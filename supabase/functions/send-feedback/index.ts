@@ -51,7 +51,14 @@ function validate(body: any): { ok: true; data: FeedbackBody } | { ok: false; er
     if (!Number.isInteger(n) || n < 1 || n > 5) return { ok: false, error: "Rating must be 1-5" };
     rating = n;
   }
-  return { ok: true, data: { subject, message, rating: rating ?? null } };
+  let category: FeedbackCategory = "other";
+  if (body.category !== undefined && body.category !== null && body.category !== "") {
+    if (typeof body.category !== "string" || !ALLOWED_CATEGORIES.includes(body.category as FeedbackCategory)) {
+      return { ok: false, error: "Category must be one of: " + ALLOWED_CATEGORIES.join(", ") };
+    }
+    category = body.category as FeedbackCategory;
+  }
+  return { ok: true, data: { subject, message, rating: rating ?? null, category } };
 }
 
 Deno.serve(async (req) => {
