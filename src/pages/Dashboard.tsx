@@ -230,17 +230,20 @@ const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: 
 const Action = ({ icon, label, to, onClick, disabled }: { icon: React.ReactNode; label: string; to?: string; onClick?: () => void; disabled?: boolean }) => {
   const inner = (
     <>
-      <div className="h-8 w-8 rounded-lg bg-primary-soft text-primary grid place-items-center transition-transform group-hover:scale-105">{icon}</div>
+      <div className="h-8 w-8 rounded-lg bg-secondary text-foreground grid place-items-center transition-all group-hover:bg-foreground group-hover:text-background group-hover:scale-105">
+        {icon}
+      </div>
       <div className="mt-3 text-sm font-medium leading-tight">{label}</div>
     </>
   );
-  const cls = "group rounded-xl border border-border/60 bg-card/40 p-4 text-left text-sm hover:bg-card/80 hover:border-border hover:shadow-soft transition-all block w-full min-h-[104px]";
+  const cls =
+    "group rounded-xl border border-border/60 bg-card/40 p-4 text-left text-sm hover:bg-card/80 hover:border-foreground/30 hover:ring-1 hover:ring-foreground/15 hover:shadow-soft transition-all duration-200 block w-full min-h-[104px]";
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
   if (onClick) return (
-    <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed" : ""}`}>{inner}</button>
+    <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed hover:bg-card/40 hover:border-border/60 hover:ring-0 hover:shadow-none" : ""}`}>{inner}</button>
   );
   return (
-    <button disabled className={`${cls} opacity-70 cursor-not-allowed`}>{inner}</button>
+    <button disabled className={`${cls} opacity-70 cursor-not-allowed hover:bg-card/40 hover:border-border/60 hover:ring-0 hover:shadow-none`}>{inner}</button>
   );
 };
 
