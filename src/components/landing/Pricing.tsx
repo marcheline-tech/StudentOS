@@ -89,8 +89,8 @@ export const Pricing = () => {
           </Button>
         </div>
 
-        <div className="rounded-2xl p-8 bg-gradient-to-br from-primary to-[hsl(265_80%_55%)] text-primary-foreground shadow-elevated relative overflow-hidden">
-          <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_top_right,white,transparent_60%)]" />
+        <div className="rounded-2xl p-8 bg-primary text-primary-foreground shadow-elevated relative overflow-hidden">
+          <div className="absolute inset-0 opacity-15 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary-foreground)),transparent_60%)]" />
           <div className="relative">
             <div className="flex items-center gap-2">
               <div className="text-sm opacity-80">Premium</div>
