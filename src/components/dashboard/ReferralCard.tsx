@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
-import { Copy, Crown, Gift, Loader2, Share2 } from "lucide-react";
+import { Copy, Crown, Gift, Loader2, Share2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import {
   buildReferralLink,
+  claimReferralCode,
   getMyReferralStats,
   type ReferralStats,
 } from "@/lib/referrals";
 import { WidgetHeader } from "./WidgetHeader";
+
+const REASON_COPY: Record<string, string> = {
+  empty_code: "Enter a code first.",
+  invalid_code: "That code doesn't exist.",
+  self_referral: "You can't redeem your own code.",
+  already_referred: "You've already redeemed a code.",
+  not_authenticated: "Please sign in first.",
+  rpc_error: "Something went wrong. Try again.",
+};
 
 /**
  * Dashboard card showing the user's invite code, qualified count,

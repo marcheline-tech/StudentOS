@@ -39,7 +39,7 @@ export function clearPendingReferral(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-type RpcResult<T> = T & { ok: boolean; reason?: string };
+
 
 type ClaimResult = { ok: boolean; reason?: string };
 
