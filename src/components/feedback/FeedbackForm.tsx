@@ -32,6 +32,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const [category, setCategory] = useState<FeedbackCategory>("idea");
   const [sending, setSending] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
