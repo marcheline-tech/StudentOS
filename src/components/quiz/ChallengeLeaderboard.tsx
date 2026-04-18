@@ -122,7 +122,7 @@ export const ChallengeLeaderboard = ({
             How does your score stack up against {ownerName}?
           </p>
         </div>
-        {!submitted && (
+        {!myAttempt && (
           <Button size="sm" variant="outline" onClick={() => setShowChallenge((v) => !v)}>
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
             {showChallenge ? "Cancel" : "Challenge"}
@@ -130,12 +130,29 @@ export const ChallengeLeaderboard = ({
         )}
       </div>
 
-      {showChallenge && (
+      {myAttempt && (
+        <div className="rounded-xl border border-primary/20 bg-primary-soft/40 px-4 py-3 flex items-center gap-3">
+          <div className="h-8 w-8 rounded-full bg-primary/15 text-primary grid place-items-center shrink-0">
+            <Trophy className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium">
+              You scored {myAttempt.score_correct}/{myAttempt.score_total} on this challenge
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              Only one attempt per person — your score stays on the board.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {showChallenge && !myAttempt && (
         <ChallengeForm
           shareId={shareId}
           payload={payload}
           defaultName={defaultName}
           onSubmitted={onSubmitted}
+          onAlreadyAttempted={onAlreadyAttempted}
         />
       )}
 
