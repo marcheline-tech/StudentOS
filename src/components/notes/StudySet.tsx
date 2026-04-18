@@ -18,6 +18,7 @@ import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNext
 import {
   exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
 } from "@/lib/exportStudySet";
+import { logReviewToday } from "@/lib/streak";
 
 type Mode = "flashcards" | "mcq" | "open";
 
@@ -423,6 +424,8 @@ const Flashcards = ({
           { onConflict: "user_id,study_set_id,card_key" }
         );
       if (error) throw error;
+      // Fire-and-forget: log the streak day
+      logReviewToday(user.id).catch((e) => console.error("logReviewToday", e));
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to save review";
       toast.error(msg);
