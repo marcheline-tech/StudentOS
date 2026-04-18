@@ -386,3 +386,18 @@
   0%,100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
+@keyframes jelly-drift-a {
+  0%   { border-radius: 52% 48% 60% 40% / 45% 55% 45% 55%; }
+  50%  { border-radius: 40% 60% 45% 55% / 55% 40% 60% 45%; }
+  100% { border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; }
+}
+@keyframes jelly-drift-b {
+  0%   { border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%; }
+  50%  { border-radius: 60% 40% 55% 45% / 40% 60% 40% 60%; }
+  100% { border-radius: 50% 50% 45% 55% / 50% 50% 55% 45%; }
+}
+@keyframes jelly-drift-c {
+  0%   { border-radius: 50% 50% 55% 45% / 50% 55% 45% 50%; }
+  50%  { border-radius: 55% 45% 40% 60% / 60% 40% 55% 45%; }
+  100% { border-radius: 45% 55% 50% 50% / 45% 50% 55% 50%; }
+}
