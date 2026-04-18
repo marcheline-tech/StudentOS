@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AppSidebar } from "./AppSidebar";
+import { JellyBackground } from "./JellyBackground";
 import { cn } from "@/lib/utils";
 
 export type DockPosition = "left" | "right" | "bottom";
@@ -50,6 +51,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   if (effectiveDock === "bottom") {
     return (
       <div className="min-h-screen flex flex-col">
+        <JellyBackground />
         <div className="flex-1 pb-24 md:pb-28">{children}</div>
         <div
           className={cn(
@@ -81,6 +83,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="min-h-screen relative">
+      <JellyBackground />
       <aside
         className={cn(
           "hidden md:block fixed top-3 bottom-3 z-40 transition-[left,right] duration-300",
