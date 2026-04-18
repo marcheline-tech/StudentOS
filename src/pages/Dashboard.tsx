@@ -85,7 +85,12 @@ const Dashboard = () => {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Action icon={<Plus className="h-4 w-4" />} label="New note" to="/notes" />
             <Action icon={<ListTodo className="h-4 w-4" />} label="Tasks" to="/tasks" />
-            <Action icon={<BookOpen className="h-4 w-4" />} label="Open notes hub" to="/notes" />
+            <Action
+              icon={predicting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
+              label={predicting ? "Building exam…" : "Predicted exam"}
+              onClick={startPredictedExam}
+              disabled={predicting}
+            />
             <Action icon={<Sparkles className="h-4 w-4" />} label="Ask AI" />
           </div>
         </div>
@@ -117,15 +122,18 @@ const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: 
   </div>
 );
 
-const Action = ({ icon, label, to }: { icon: React.ReactNode; label: string; to?: string }) => {
+const Action = ({ icon, label, to, onClick, disabled }: { icon: React.ReactNode; label: string; to?: string; onClick?: () => void; disabled?: boolean }) => {
   const inner = (
     <>
       <div className="h-7 w-7 rounded-md bg-primary-soft text-primary grid place-items-center">{icon}</div>
       <div className="mt-3 font-medium">{label}</div>
     </>
   );
-  const cls = "rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card hover:shadow-soft transition block";
+  const cls = "rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card hover:shadow-soft transition block w-full";
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
+  if (onClick) return (
+    <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed" : ""}`}>{inner}</button>
+  );
   return (
     <button disabled className={`${cls} opacity-70 cursor-not-allowed`}>{inner}</button>
   );
