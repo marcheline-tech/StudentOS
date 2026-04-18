@@ -1,5 +1,6 @@
 // Client-side helpers for the Google Calendar export integration.
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 export type GcalConnection = {
   google_user_email: string | null;
