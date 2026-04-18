@@ -70,6 +70,7 @@ const Dashboard = () => {
           if (cancelled) return;
           await refreshProfile();
           window.dispatchEvent(new CustomEvent("studentos:billing-refresh"));
+          fireUpgradeConfetti();
           toast.success("Welcome to Premium! 🎉", {
             id: toastId,
             description: "All features are unlocked.",
