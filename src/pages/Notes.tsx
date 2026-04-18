@@ -211,7 +211,7 @@ const Notes = () => {
 const SubjectButton = ({ active, onClick, emoji, name }: { active: boolean; onClick: () => void; emoji: string; name: string }) => (
   <button
     onClick={onClick}
-    className={`w-full text-left flex items-center gap-2 rounded-xl px-3 py-2 transition ${active ? "bg-primary text-primary-foreground shadow-soft" : "hover:bg-secondary"}`}
+    className={`w-full text-left flex items-center gap-2 rounded-xl px-3 py-2 transition ${active ? "bg-primary text-primary-foreground shadow-glass" : "hover:bg-secondary"}`}
   >
     <span className="text-base">{emoji}</span>
     <span className="text-sm font-medium truncate">{name}</span>
