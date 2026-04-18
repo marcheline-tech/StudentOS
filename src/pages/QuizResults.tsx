@@ -146,7 +146,14 @@ const QuizResults = () => {
             </Button>
           </div>
         ) : share && payload ? (
-          <ResultsContent share={share} payload={payload} showWatermark={showWatermark} onCopy={copyLink} />
+          <ResultsContent
+            share={share}
+            payload={payload}
+            showWatermark={showWatermark}
+            isOwner={isOwner}
+            onCopy={copyLink}
+            onChallenge={copyChallengeLink}
+          />
         ) : null}
       </section>
     </main>
@@ -154,12 +161,14 @@ const QuizResults = () => {
 };
 
 const ResultsContent = ({
-  share, payload, showWatermark, onCopy,
+  share, payload, showWatermark, isOwner, onCopy, onChallenge,
 }: {
   share: ShareRow;
   payload: SharedQuizPayload;
   showWatermark: boolean;
+  isOwner: boolean;
   onCopy: () => void;
+  onChallenge: () => void;
 }) => {
   const total = share.score_total || payload.questions.length;
   const correct = share.score_correct;
@@ -220,16 +229,31 @@ const ResultsContent = ({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
+          {isOwner && (
+            <Button
+              size="sm"
+              onClick={onChallenge}
+              className="rounded-full bg-gradient-to-r from-primary to-[hsl(265_80%_55%)] text-primary-foreground shadow-soft hover:opacity-95"
+            >
+              <Swords className="h-3.5 w-3.5 mr-1.5" />
+              Beat my score
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={onCopy}>
             <Share2 className="h-3.5 w-3.5 mr-1.5" /> Copy link
           </Button>
-          <Button asChild size="sm" className="rounded-full">
+          <Button asChild size="sm" variant="ghost" className="rounded-full">
             <Link to="/">
               <Sparkles className="h-3.5 w-3.5 mr-1.5" />
               Make your own quiz
             </Link>
           </Button>
         </div>
+        {isOwner && (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            Shares with a preview image of your score · friends can take it without signing up.
+          </p>
+        )}
       </div>
 
       {/* Leaderboard / Challenge */}
