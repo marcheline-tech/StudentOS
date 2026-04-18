@@ -215,6 +215,7 @@ const AdminPromoCodes = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead className="w-8"></TableHead>
                       <TableHead>Code</TableHead>
                       <TableHead className="text-right">Days</TableHead>
                       <TableHead className="text-right">Used</TableHead>
@@ -226,41 +227,65 @@ const AdminPromoCodes = () => {
                     {codes.map((c) => {
                       const exhausted = c.redemptions_used >= c.max_redemptions;
                       const expired = c.expires_at && new Date(c.expires_at) < new Date();
+                      const isOpen = !!expanded[c.id];
+                      const hasRedemptions = c.redemptions_used > 0;
                       return (
-                        <TableRow key={c.id}>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-sm">{c.code}</span>
-                              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(c.code)} aria-label="Copy">
-                                <Copy className="h-3 w-3" />
+                        <>
+                          <TableRow key={c.id}>
+                            <TableCell className="pr-0">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-6 w-6"
+                                disabled={!hasRedemptions}
+                                onClick={() => setExpanded((p) => ({ ...p, [c.id]: !p[c.id] }))}
+                                aria-label={isOpen ? "Collapse" : "Expand"}
+                                aria-expanded={isOpen}
+                              >
+                                {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                               </Button>
-                              {(exhausted || expired) && (
-                                <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border border-muted-foreground/30 text-muted-foreground">
-                                  {expired ? "Expired" : "Full"}
-                                </span>
-                              )}
-                            </div>
-                            {c.notes && <div className="text-xs text-muted-foreground mt-0.5">{c.notes}</div>}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">{c.days_granted}</TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {c.redemptions_used} / {c.max_redemptions}
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "—"}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="h-7 w-7 text-destructive hover:text-destructive"
-                              onClick={() => onDelete(c.id, c.code)}
-                              aria-label="Delete"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-sm">{c.code}</span>
+                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(c.code)} aria-label="Copy">
+                                  <Copy className="h-3 w-3" />
+                                </Button>
+                                {(exhausted || expired) && (
+                                  <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border border-muted-foreground/30 text-muted-foreground">
+                                    {expired ? "Expired" : "Full"}
+                                  </span>
+                                )}
+                              </div>
+                              {c.notes && <div className="text-xs text-muted-foreground mt-0.5">{c.notes}</div>}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">{c.days_granted}</TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {c.redemptions_used} / {c.max_redemptions}
+                            </TableCell>
+                            <TableCell className="text-xs text-muted-foreground">
+                              {c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "—"}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 text-destructive hover:text-destructive"
+                                onClick={() => onDelete(c.id, c.code)}
+                                aria-label="Delete"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                          {isOpen && hasRedemptions && (
+                            <TableRow key={`${c.id}-redeemers`} className="bg-muted/20 hover:bg-muted/20">
+                              <TableCell colSpan={6} className="py-1">
+                                <PromoRedeemersList promoCodeId={c.id} />
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </>
                       );
                     })}
                   </TableBody>
