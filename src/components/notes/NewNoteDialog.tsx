@@ -21,9 +21,10 @@ type Props = {
 type Tab = "text" | "pdf" | "image" | "audio" | "record";
 
 const LIMITS: Record<Exclude<Tab, "text">, { bytes: number; label: string; accept: string; mimes: string[] }> = {
-  pdf:   { bytes: 15 * 1024 * 1024, label: "15MB", accept: "application/pdf",     mimes: ["application/pdf"] },
-  image: { bytes: 10 * 1024 * 1024, label: "10MB", accept: "image/*",             mimes: ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/heic", "image/heif"] },
-  audio: { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",             mimes: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/m4a", "audio/mp4", "audio/x-m4a"] },
+  pdf:    { bytes: 15 * 1024 * 1024, label: "15MB", accept: "application/pdf", mimes: ["application/pdf"] },
+  image:  { bytes: 10 * 1024 * 1024, label: "10MB", accept: "image/*",         mimes: ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/heic", "image/heif"] },
+  audio:  { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",         mimes: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/m4a", "audio/mp4", "audio/x-m4a"] },
+  record: { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",         mimes: [] },
 };
 
 export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Props) => {
