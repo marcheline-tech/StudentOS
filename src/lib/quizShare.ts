@@ -118,3 +118,48 @@ export async function fetchPublicShareBySlug(slug: string) {
   if (error) throw error;
   return data;
 }
+
+export type LeaderboardEntry = {
+  id: string;
+  display_name: string | null;
+  score_correct: number;
+  score_total: number;
+  attempted_at: string;
+  is_owner?: boolean;
+  attempter_user_id?: string | null;
+};
+
+export async function fetchLeaderboardForShare(shareId: string): Promise<LeaderboardEntry[]> {
+  const { data, error } = await supabase
+    .from("quiz_share_attempts")
+    .select("id, display_name, score_correct, score_total, attempted_at, attempter_user_id")
+    .eq("share_id", shareId)
+    .order("score_correct", { ascending: false })
+    .order("attempted_at", { ascending: true })
+    .limit(100);
+  if (error) throw error;
+  return (data ?? []) as LeaderboardEntry[];
+}
+
+export async function submitChallengeAttempt(args: {
+  shareId: string;
+  displayName: string;
+  scoreCorrect: number;
+  scoreTotal: number;
+}): Promise<LeaderboardEntry> {
+  const { data: auth } = await supabase.auth.getUser();
+  const attempterId = auth.user?.id ?? null;
+  const { data, error } = await supabase
+    .from("quiz_share_attempts")
+    .insert({
+      share_id: args.shareId,
+      display_name: args.displayName.trim().slice(0, 40) || "Anonymous",
+      score_correct: args.scoreCorrect,
+      score_total: args.scoreTotal,
+      attempter_user_id: attempterId,
+    })
+    .select("id, display_name, score_correct, score_total, attempted_at, attempter_user_id")
+    .single();
+  if (error) throw error;
+  return data as LeaderboardEntry;
+}
