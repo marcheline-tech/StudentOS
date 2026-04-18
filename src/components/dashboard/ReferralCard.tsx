@@ -8,6 +8,8 @@ import {
   type ReferralStats,
 } from "@/lib/referrals";
 import { WidgetHeader } from "./WidgetHeader";
+import { RedeemCodeDialog } from "@/components/RedeemCodeDialog";
+import { Ticket } from "lucide-react";
 
 /**
  * Dashboard card showing the user's invite code, qualified count,
