@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Trophy, Crown, Medal, User, Loader2, Send, Sparkles } from "lucide-react";
 import {
   fetchLeaderboardForShare,
+  fetchMyAttemptForShare,
   submitChallengeAttempt,
+  AlreadyAttemptedError,
   type LeaderboardEntry,
   type SharedQuizPayload,
   type SharedMCQ,
