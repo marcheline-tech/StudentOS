@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { openPremiumCheckout } from "@/lib/paddle";
 
 type Billing = "monthly" | "yearly";
 
@@ -99,13 +100,11 @@ export const Pricing = () => {
               ))}
             </ul>
             <Button
-              asChild
               variant="secondary"
               className="mt-7 w-full rounded-full bg-white text-primary hover:bg-white/90"
+              onClick={() => void openPremiumCheckout()}
             >
-              <Link to={`/auth?mode=signup&plan=${isYearly ? "yearly" : "monthly"}`}>
-                Get Premium {isYearly ? "yearly" : "monthly"}
-              </Link>
+              Get Premium {isYearly ? "yearly" : "monthly"}
             </Button>
             <p className="mt-3 text-[11px] text-center opacity-75">
               Cancel anytime · Tax included

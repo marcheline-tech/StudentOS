@@ -1,10 +1,10 @@
 // Reusable upgrade prompt shown when a free-tier limit is hit or a premium
 // feature is locked. Dispatched globally via window.dispatchEvent("studentos:upgrade").
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Crown, Sparkles, Zap, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { openPremiumCheckout } from "@/lib/paddle";
 
 export type UpgradeReason = {
   feature?: string;
@@ -86,11 +86,15 @@ export function UpgradeModal() {
           </ul>
 
           <div className="mt-6 flex items-center gap-2">
-            <Button asChild className="rounded-full shadow-soft flex-1">
-              <Link to="/#pricing" onClick={() => setOpen(false)}>
-                <Crown className="h-4 w-4 mr-1.5" />
-                See pricing
-              </Link>
+            <Button
+              className="rounded-full shadow-soft flex-1"
+              onClick={() => {
+                setOpen(false);
+                void openPremiumCheckout();
+              }}
+            >
+              <Crown className="h-4 w-4 mr-1.5" />
+              Upgrade — $4/mo
             </Button>
             <Button variant="ghost" className="rounded-full" onClick={() => setOpen(false)}>
               Maybe later
