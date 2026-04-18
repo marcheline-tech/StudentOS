@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Loader2, FileText, Trash2, Image as ImageIcon, Mic } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
