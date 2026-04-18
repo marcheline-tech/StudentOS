@@ -140,6 +140,7 @@ export function BillingCard() {
           </div>
           <div className="mt-auto pt-4 flex gap-2">
             <Button
+              variant="premium"
               size="sm"
               className="flex-1 rounded-full"
               onClick={() => void openPremiumCheckout("monthly")}
