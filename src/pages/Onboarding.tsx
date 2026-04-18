@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { qualifyMyReferral } from "@/lib/referrals";
 import { toast } from "sonner";
 
 type Choice = "high_school" | "college";
@@ -28,6 +29,9 @@ const Onboarding = () => {
       toast.error(error.message);
       return;
     }
+    // Promote any pending referral row to "qualified" — fire-and-forget so the
+    // user isn't blocked if the RPC has a hiccup.
+    void qualifyMyReferral();
     await refreshProfile();
     toast.success("You're all set ✨");
     navigate("/dashboard", { replace: true });

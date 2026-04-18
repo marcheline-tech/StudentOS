@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { claimPendingReferral } from "@/lib/referrals";
 
 type Profile = {
   id: string;
@@ -40,12 +41,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // 1) listener first
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        // defer DB call to avoid deadlock
+        // defer DB calls to avoid deadlock
         setTimeout(() => loadProfile(sess.user.id), 0);
+        // Attach pending ?ref= code (if any) to the new user. Idempotent + safe.
+        if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+          setTimeout(() => { void claimPendingReferral(); }, 0);
+        }
       } else {
         setProfile(null);
       }

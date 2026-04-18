@@ -9,8 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Gift, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { capturePendingReferralFromUrl, getPendingReferral } from "@/lib/referrals";
 
 const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(255),
@@ -24,8 +25,15 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [refCode, setRefCode] = useState<string | null>(null);
   const navigate = useNavigate();
   const { session } = useAuth();
+
+  // Capture ?ref= as soon as the page loads so it survives OAuth round-trips.
+  useEffect(() => {
+    capturePendingReferralFromUrl();
+    setRefCode(getPendingReferral());
+  }, []);
 
   useEffect(() => {
     if (session) navigate("/dashboard", { replace: true });
@@ -92,6 +100,13 @@ const Auth = () => {
           <p className="mt-1.5 text-sm text-muted-foreground text-center">
             {mode === "signup" ? "Start studying 3× faster, free." : "Sign in to continue your streak."}
           </p>
+
+          {refCode && mode === "signup" && (
+            <div className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs text-primary">
+              <Gift className="h-3.5 w-3.5" />
+              Invited with code <span className="font-mono font-semibold">{refCode}</span>
+            </div>
+          )}
 
           <Button
             type="button"

@@ -370,6 +370,7 @@ export type Database = {
           id: string
           is_premium: boolean
           onboarded: boolean
+          premium_until: string | null
           updated_at: string
           user_id: string
           user_type: string | null
@@ -382,6 +383,7 @@ export type Database = {
           id?: string
           is_premium?: boolean
           onboarded?: boolean
+          premium_until?: string | null
           updated_at?: string
           user_id: string
           user_type?: string | null
@@ -394,6 +396,7 @@ export type Database = {
           id?: string
           is_premium?: boolean
           onboarded?: boolean
+          premium_until?: string | null
           updated_at?: string
           user_id?: string
           user_type?: string | null
@@ -750,6 +753,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_referral: { Args: { _code: string }; Returns: Json }
+      generate_referral_code: { Args: never; Returns: string }
+      get_my_referral_stats: { Args: never; Returns: Json }
+      qualify_referral: { Args: never; Returns: Json }
       search_chat_messages_ranked: {
         Args: { max_results?: number; q: string }
         Returns: {
