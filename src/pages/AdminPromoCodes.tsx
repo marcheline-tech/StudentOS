@@ -2,7 +2,7 @@
 // Access is gated both client-side (by email) and server-side (RPCs check email).
 import { Fragment, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, Loader2, Plus, Trash2, Ticket } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Download, Loader2, Plus, Trash2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
