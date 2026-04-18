@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle } from "lucide-react";
-import { fetchPublicShareBySlug, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
+import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle, Swords } from "lucide-react";
+import { fetchPublicShareBySlug, buildChallengeShareUrl, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChallengeLeaderboard } from "@/components/quiz/ChallengeLeaderboard";
+import { useAuth } from "@/hooks/useAuth";
 
 type ShareRow = {
   id: string;
@@ -18,6 +19,7 @@ type ShareRow = {
   is_premium_at_share: boolean;
   taken_at: string;
   created_at: string;
+  user_id?: string | null;
 };
 
 const QuizResults = () => {
