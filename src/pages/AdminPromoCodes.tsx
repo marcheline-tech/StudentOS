@@ -133,6 +133,20 @@ const AdminPromoCodes = () => {
         <p className="text-sm text-muted-foreground mt-1">
           Hand out premium days. Each redemption also credits a referral to your account.
         </p>
+
+        {/* Summary stats — derived from already-loaded codes. */}
+        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <StatCard label="Active codes" value={codes.length} loading={fetching} />
+          <StatCard label="Total redemptions" value={totalRedemptions} loading={fetching} />
+          <StatCard
+            label="Premium days granted"
+            value={totalDaysGranted}
+            loading={fetching}
+            hint={`${totalDaysGranted.toLocaleString()} days across all redeemers`}
+            highlight
+          />
+          <StatCard label="Remaining capacity" value={remainingCapacity} loading={fetching} />
+        </div>
       </section>
 
       <section className="container pb-6 grid lg:grid-cols-[1fr_1.4fr] gap-4 animate-fade-up">
