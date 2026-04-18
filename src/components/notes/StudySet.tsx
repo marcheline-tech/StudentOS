@@ -426,6 +426,12 @@ const Flashcards = ({
       if (error) throw error;
       // Fire-and-forget: log the streak day
       logReviewToday(user.id).catch((e) => console.error("logReviewToday", e));
+
+      // Tiny confirmation so the user knows it persisted.
+      const ratingLabel = rating.charAt(0).toUpperCase() + rating.slice(1);
+      toast.success(`${ratingLabel} · next in ${formatNextDue(next.interval_days)}`, {
+        duration: 1600,
+      });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to save review";
       toast.error(msg);
