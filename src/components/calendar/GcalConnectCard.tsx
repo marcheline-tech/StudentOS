@@ -17,6 +17,8 @@ export const GcalConnectCard = () => {
   const [conn, setConn] = useState<GcalConnection | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [backfilling, setBackfilling] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   const refresh = async () => {
     setLoading(true);
