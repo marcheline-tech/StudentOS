@@ -27,16 +27,14 @@ interface FeedbackBody {
   category: FeedbackCategory;
 }
 
-function normalizeFromAddress(raw: string): string | null {
-  const trimmed = raw.trim().replace(/^["']|["']$/g, "");
+function normalizeEmailAddress(raw: string): string | null {
+  const trimmed = raw.trim().replace(/^['"]|['"]$/g, "");
   if (!trimmed) return null;
-  // Already in "Name <email@example.com>" format
   const named = trimmed.match(/^(.+?)\s*<\s*([^>\s@]+@[^>\s@]+\.[^>\s@]+)\s*>$/);
   if (named) {
-    const name = named[1].trim().replace(/^["']|["']$/g, "");
+    const name = named[1].trim().replace(/^['"]|['"]$/g, "");
     return name ? `${name} <${named[2]}>` : named[2];
   }
-  // Plain email
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return trimmed;
   return null;
 }
@@ -97,17 +95,29 @@ Deno.serve(async (req) => {
 
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
-    if (!FEEDBACK_TO_EMAIL) throw new Error("FEEDBACK_TO_EMAIL is not configured");
+
     const fallbackSenderEmail = "onboarding@resend.dev";
-    const normalizedFrom = FEEDBACK_FROM_EMAIL ? normalizeFromAddress(FEEDBACK_FROM_EMAIL) : null;
+    const normalizedFrom = FEEDBACK_FROM_EMAIL ? normalizeEmailAddress(FEEDBACK_FROM_EMAIL) : null;
     const fromAddress = normalizedFrom
       ? normalizedFrom
       : FEEDBACK_FROM_EMAIL && FEEDBACK_FROM_EMAIL.trim()
         ? `${FEEDBACK_FROM_EMAIL.trim().replace(/[<>"']/g, "")} <${fallbackSenderEmail}>`
         : `Student OS <${fallbackSenderEmail}>`;
-    if (!normalizedFrom && FEEDBACK_FROM_EMAIL?.trim()) {
-      console.warn(`Invalid FEEDBACK_FROM_EMAIL format (\"${FEEDBACK_FROM_EMAIL}\"); using fallback sender ${fromAddress}`);
+
+    const configuredToAddress = FEEDBACK_TO_EMAIL ? normalizeEmailAddress(FEEDBACK_TO_EMAIL) : null;
+    const testingRecipientAddress = "studentos.feedback@gmail.com";
+    const isTestingSender = fromAddress === fallbackSenderEmail || fromAddress.endsWith(`<${fallbackSenderEmail}>`);
+    const toAddress = isTestingSender
+      ? testingRecipientAddress
+      : configuredToAddress ?? testingRecipientAddress;
+
+    if (!configuredToAddress && FEEDBACK_TO_EMAIL?.trim()) {
+      console.warn(`Invalid FEEDBACK_TO_EMAIL format (\"${FEEDBACK_TO_EMAIL}\"); using fallback recipient ${toAddress}`);
     }
+    if (isTestingSender && configuredToAddress && configuredToAddress !== testingRecipientAddress) {
+      console.warn(`Resend testing mode active; overriding FEEDBACK_TO_EMAIL with ${testingRecipientAddress}`);
+    }
+
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
       throw new Error("Supabase env not configured");
     }
@@ -273,7 +283,7 @@ ${message}
         },
         body: JSON.stringify({
           from: fromAddress,
-          to: [FEEDBACK_TO_EMAIL],
+          to: [toAddress],
           reply_to: user.email ?? undefined,
           subject: emailSubject,
           html,
@@ -297,19 +307,15 @@ ${message}
       .update({ email_status: emailStatus, email_error: emailError })
       .eq("id", feedbackId);
 
-    if (emailStatus !== "sent") {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          stored: true,
-          error: "Feedback saved, but email delivery failed.",
-          detail: emailError,
-        }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+    const storedButEmailFailed = emailStatus !== "sent";
 
-    return new Response(JSON.stringify({ ok: true, id: feedbackId }), {
+    return new Response(JSON.stringify({
+      ok: true,
+      id: feedbackId,
+      email_sent: !storedButEmailFailed,
+      warning: storedButEmailFailed ? "Feedback was saved, but the notification email could not be delivered." : undefined,
+      detail: storedButEmailFailed ? emailError : undefined,
+    }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
