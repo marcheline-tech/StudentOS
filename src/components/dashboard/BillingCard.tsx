@@ -25,7 +25,7 @@ export function BillingCard() {
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
-    (async () => {
+    const load = async () => {
       const { data: row } = await supabase
         .from("profiles")
         .select("is_premium, premium_until, plan, paddle_customer_id")
@@ -35,9 +35,13 @@ export function BillingCard() {
         setData((row as BillingProfile) ?? null);
         setLoading(false);
       }
-    })();
+    };
+    void load();
+    const onRefresh = () => void load();
+    window.addEventListener("studentos:billing-refresh", onRefresh);
     return () => {
       cancelled = true;
+      window.removeEventListener("studentos:billing-refresh", onRefresh);
     };
   }, [user]);
 
