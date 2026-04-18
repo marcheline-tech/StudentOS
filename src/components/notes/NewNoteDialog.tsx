@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Loader2, FileText, Upload, Image as ImageIcon, Mic } from "lucide-react";
+import { Loader2, FileText, Upload, Image as ImageIcon, Mic, Radio } from "lucide-react";
+import { AudioRecorder } from "./AudioRecorder";
 
 type Props = {
   open: boolean;
@@ -17,12 +18,13 @@ type Props = {
   onCreated: (noteId: string) => void;
 };
 
-type Tab = "text" | "pdf" | "image" | "audio";
+type Tab = "text" | "pdf" | "image" | "audio" | "record";
 
 const LIMITS: Record<Exclude<Tab, "text">, { bytes: number; label: string; accept: string; mimes: string[] }> = {
-  pdf:   { bytes: 15 * 1024 * 1024, label: "15MB", accept: "application/pdf",     mimes: ["application/pdf"] },
-  image: { bytes: 10 * 1024 * 1024, label: "10MB", accept: "image/*",             mimes: ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/heic", "image/heif"] },
-  audio: { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",             mimes: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/m4a", "audio/mp4", "audio/x-m4a"] },
+  pdf:    { bytes: 15 * 1024 * 1024, label: "15MB", accept: "application/pdf", mimes: ["application/pdf"] },
+  image:  { bytes: 10 * 1024 * 1024, label: "10MB", accept: "image/*",         mimes: ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/heic", "image/heif"] },
+  audio:  { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",         mimes: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/m4a", "audio/mp4", "audio/x-m4a"] },
+  record: { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",         mimes: [] },
 };
 
 export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Props) => {
@@ -44,13 +46,18 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
 
     if (tab !== "text") {
       const lim = LIMITS[tab];
-      if (!file) return toast.error(`Choose a ${tab} file`);
+      if (!file) {
+        if (tab === "record") return toast.error("Record something first");
+        return toast.error(`Choose a ${tab} file`);
+      }
       if (file.size > lim.bytes) return toast.error(`File too large (${lim.label} max)`);
       // Loose mime check — some browsers report odd types for audio
-      if (lim.mimes.length && file.type && !lim.mimes.includes(file.type) && !file.type.startsWith(tab + "/")) {
+      if (tab !== "record" && lim.mimes.length && file.type && !lim.mimes.includes(file.type) && !file.type.startsWith(tab + "/")) {
         return toast.error(`Unsupported ${tab} format`);
       }
     }
+
+    const sourceType: "text" | "pdf" | "image" | "audio" = tab === "record" ? "audio" : tab;
 
     setBusy(true);
     try {
@@ -76,7 +83,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
           subject_id: subjectId,
           title: title.trim().slice(0, 200),
           content: tab === "text" ? content.trim() : null,
-          source_type: tab,
+          source_type: sourceType,
           file_path,
           file_name,
           file_size,
@@ -97,7 +104,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
     }
   };
 
-  const currentLimit = tab !== "text" ? LIMITS[tab] : null;
+  
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); if (!v) reset(); }}>
@@ -119,6 +126,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
               <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />PDF</TabsTrigger>
               <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />Image</TabsTrigger>
               <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />Audio</TabsTrigger>
+              <TabsTrigger value="record" className="rounded-full"><Radio className="h-4 w-4 mr-1.5" />Record</TabsTrigger>
             </TabsList>
 
             <TabsContent value="text" className="mt-3">
@@ -151,6 +159,17 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                 </label>
               </TabsContent>
             ))}
+
+            <TabsContent value="record" className="mt-3">
+              <AudioRecorder
+                onRecorded={setFile}
+                maxBytes={LIMITS.record.bytes}
+                maxLabel={LIMITS.record.label}
+              />
+              <div className="text-xs text-muted-foreground mt-2 text-center">
+                We'll transcribe your recording with AI
+              </div>
+            </TabsContent>
           </Tabs>
         </div>
 
