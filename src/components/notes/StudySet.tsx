@@ -286,6 +286,8 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
               <Header m="mcq" />
               <MCQQuiz
                 key={active.mcq.id}
+                noteId={noteId}
+                studySetId={active.mcq.id}
                 questions={active.mcq.payload.questions}
                 onRegen={() => generate("mcq")}
                 regenerating={loading === "mcq"}
@@ -622,12 +624,42 @@ const RateBtn = ({
 };
 
 /* ---------- MCQ ---------- */
-const MCQQuiz = ({ questions, onRegen, regenerating }: { questions: MCQ[]; onRegen: () => void; regenerating: boolean }) => {
+const MCQQuiz = ({ noteId, studySetId, questions, onRegen, regenerating }: { noteId: string; studySetId: string; questions: MCQ[]; onRegen: () => void; regenerating: boolean }) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
 
   const reset = () => { setAnswers({}); setSubmitted(false); };
+
+  const handleSubmit = async () => {
+    setSubmitted(true);
+    // Record one row per answered question for the Weakness Detector.
+    try {
+      const { hashQuestion } = await import("@/lib/weakness");
+      const { data: auth } = await supabase.auth.getUser();
+      const userId = auth.user?.id;
+      if (!userId) return;
+      const rows = questions.map((q, qi) => {
+        const picked = answers[qi];
+        return {
+          user_id: userId,
+          study_set_id: studySetId,
+          note_id: noteId,
+          question_index: qi,
+          question_hash: hashQuestion(q.question, q.options, q.correctIndex),
+          question_text: q.question,
+          picked_index: picked,
+          correct_index: q.correctIndex,
+          is_correct: picked === q.correctIndex,
+        };
+      }).filter((r) => Number.isInteger(r.picked_index));
+      if (rows.length === 0) return;
+      const { error } = await supabase.from("mcq_attempts").insert(rows);
+      if (error) console.error("Failed to record MCQ attempts", error);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -691,7 +723,7 @@ const MCQQuiz = ({ questions, onRegen, regenerating }: { questions: MCQ[]; onReg
               size="sm"
               className="rounded-full"
               disabled={Object.keys(answers).length !== questions.length}
-              onClick={() => setSubmitted(true)}
+              onClick={handleSubmit}
             >
               Submit
             </Button>
