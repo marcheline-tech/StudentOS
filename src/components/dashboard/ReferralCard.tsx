@@ -150,7 +150,32 @@ export const ReferralCard = () => {
         </Button>
       </div>
 
-      {/* Progress to next reward */}
+      {/* Redeem a friend's code */}
+      <div className="mt-4 rounded-xl border border-border bg-card/40 p-3">
+        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+          <Ticket className="h-3 w-3" /> Have a code?
+        </div>
+        <div className="mt-2 flex gap-2">
+          <Input
+            value={codeInput}
+            onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+            onKeyDown={(e) => { if (e.key === "Enter") onRedeem(); }}
+            placeholder="Enter code"
+            maxLength={16}
+            disabled={redeeming}
+            className="h-9 font-mono tracking-wider uppercase placeholder:normal-case placeholder:tracking-normal"
+          />
+          <Button
+            onClick={onRedeem}
+            disabled={redeeming || !codeInput.trim()}
+            size="sm"
+            className="h-9 rounded-md"
+          >
+            {redeeming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Redeem"}
+          </Button>
+        </div>
+      </div>
+
       <div className="mt-5">
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em]">
           <span className="text-muted-foreground">Next free day</span>
