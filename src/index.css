@@ -195,6 +195,23 @@
     -webkit-backdrop-filter: saturate(115%) blur(8px);
     border: 1px solid hsl(var(--glass-border) / 0.55);
   }
+
+  /* ---------- Minimal card — no fill, no shadow, just a hairline frame ---------- */
+  /* Used on the dashboard so cards feel like cells of a quiet grid,
+     separated only by thin lines. */
+  .card-minimal {
+    position: relative;
+    background: transparent;
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-radius: var(--radius);
+    box-shadow: none;
+    transition: border-color 200ms ease, background 200ms ease;
+  }
+  .card-minimal:hover {
+    border-color: hsl(var(--border));
+    background: hsl(var(--card) / 0.35);
+  }
+
   .text-gradient {
     background: var(--gradient-text);
     -webkit-background-clip: text;
