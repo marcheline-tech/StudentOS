@@ -938,6 +938,16 @@ export type Database = {
           redemptions_used: number
         }[]
       }
+      admin_list_promo_redemptions: {
+        Args: { _promo_code_id: string }
+        Returns: {
+          days_granted: number
+          display_name: string
+          email: string
+          redeemed_at: string
+          user_id: string
+        }[]
+      }
       claim_referral: { Args: { _code: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
       get_my_referral_stats: { Args: never; Returns: Json }
