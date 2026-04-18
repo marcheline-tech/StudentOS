@@ -275,7 +275,7 @@ ${message}
         },
         body: JSON.stringify({
           from: fromAddress,
-          to: [FEEDBACK_TO_EMAIL],
+          to: [toAddress ?? fallbackToAddress],
           reply_to: user.email ?? undefined,
           subject: emailSubject,
           html,
