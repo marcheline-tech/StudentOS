@@ -1,0 +1,86 @@
+// Compact account menu shown in the sidebar footer / bottom dock.
+// Triggers the avatar -> opens a dropdown with the user's email and a
+// proper Sign out action that uses the AuthProvider's signOut().
+import { LogOut, User as UserIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+
+interface Props {
+  /** When true, renders just the avatar trigger (no inline name) — for the bottom dock. */
+  compact?: boolean;
+}
+
+export const AccountMenu = ({ compact = false }: Props) => {
+  const { t } = useTranslation();
+  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  if (!user) return null;
+
+  const display = profile?.display_name?.trim() || user.email || "Account";
+  const email = user.email ?? "";
+  const initial = (profile?.display_name?.[0] || user.email?.[0] || "?").toUpperCase();
+  const avatar = profile?.avatar_url ?? undefined;
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast.success("Signed out");
+      navigate("/", { replace: true });
+    } catch {
+      toast.error("Couldn't sign out");
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size={compact ? "icon" : "sm"}
+          aria-label="Account menu"
+          className={
+            compact
+              ? "rounded-full h-8 w-8 p-0"
+              : "h-8 px-2 gap-2 rounded-full text-muted-foreground hover:text-foreground"
+          }
+        >
+          <Avatar className="h-6 w-6">
+            {avatar ? <AvatarImage src={avatar} alt={display} /> : null}
+            <AvatarFallback className="text-[10px] font-semibold">{initial}</AvatarFallback>
+          </Avatar>
+          {!compact && <span className="truncate max-w-[8rem] text-xs">{display}</span>}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium truncate">{display}</span>
+          {email && <span className="text-[11px] text-muted-foreground truncate font-normal">{email}</span>}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => navigate("/dashboard")} className="gap-2">
+          <UserIcon className="h-3.5 w-3.5" /> Dashboard
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={(e) => { e.preventDefault(); void handleSignOut(); }}
+          className="gap-2 text-destructive focus:text-destructive"
+        >
+          <LogOut className="h-3.5 w-3.5" /> {t("common.signOut")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
