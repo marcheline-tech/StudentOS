@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { EventDialog } from "@/components/calendar/EventDialog";
+import { GcalConnectCard } from "@/components/calendar/GcalConnectCard";
 import {
   buildMonthGrid, dayKey, formatDayLabel, formatTimeRange, groupEventsByDay,
   isSameDay, KIND_STYLES, type EventRow,
@@ -124,6 +125,10 @@ const CalendarPage = () => {
           <Button variant="outline" size="sm" onClick={goNext} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
           <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> New event</Button>
         </div>
+      </section>
+
+      <section className="container pt-4 pb-2 animate-fade-up">
+        <GcalConnectCard />
       </section>
 
       <section className="container pb-12 animate-fade-up [animation-delay:80ms]">
