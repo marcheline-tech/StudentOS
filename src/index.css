@@ -325,15 +325,15 @@
     transform: translate3d(calc(var(--mx) * 30px), calc(var(--my) * -25px), 0);
     animation: jelly-drift-c 34s ease-in-out infinite alternate;
   }
-  .dark .jelly-blob { opacity: 0.6; }
+  .dark .jelly-blob { opacity: 0.85; }
   .dark .jelly-blob--a {
-    background: radial-gradient(circle, hsl(0 0% 100% / 0.07), hsl(0 0% 100% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0) 65%);
   }
   .dark .jelly-blob--b {
-    background: radial-gradient(circle, hsl(0 0% 70% / 0.05), hsl(0 0% 70% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 75% / 0.10), hsl(0 0% 75% / 0) 65%);
   }
   .dark .jelly-blob--c {
-    background: radial-gradient(circle, hsl(0 0% 0% / 0.45), hsl(0 0% 0% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 0% / 0.55), hsl(0 0% 0% / 0) 65%);
   }
   /* Soft vignette overlay — keeps content edges legible against the blobs */
   .jelly-bg::after {
@@ -341,7 +341,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(ellipse at center, transparent 35%, hsl(var(--background) / 0.55) 100%);
+    background: radial-gradient(ellipse at center, transparent 45%, hsl(var(--background) / 0.4) 100%);
   }
   /* Subtle film grain so blobs don't look like flat gradients */
   .jelly-grain {
