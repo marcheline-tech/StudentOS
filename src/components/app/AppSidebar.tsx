@@ -88,7 +88,25 @@ type Props = {
 export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) => {
   const { t } = useTranslation();
   const location = useLocation();
+  const { user } = useAuth();
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
+
+  // Owner sees an extra "Promo codes" entry in the Other group.
+  const isOwner = !!user?.email && user.email.toLowerCase() === OWNER_EMAIL;
+  const navGroups: NavGroup[] = isOwner
+    ? NAV_GROUPS.map((g) =>
+        g.i18n === "sidebar.groupOther"
+          ? {
+              ...g,
+              items: [
+                ...g.items,
+                { to: "/admin/promo-codes", i18n: "Promo codes", icon: Ticket, accent: "lavender" },
+              ],
+            }
+          : g,
+      )
+    : NAV_GROUPS;
+  const flatNav = navGroups.flatMap((g) => g.items);
 
   const horizontal = dock === "bottom";
 
