@@ -13,6 +13,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { EventDialog } from "@/components/calendar/EventDialog";
 import { GcalConnectCard } from "@/components/calendar/GcalConnectCard";
+import { SyncBadge } from "@/components/calendar/SyncBadge";
+import { fetchGcalConnection } from "@/lib/gcal";
 import {
   buildMonthGrid, dayKey, formatDayLabel, formatTimeRange, groupEventsByDay,
   isSameDay, KIND_STYLES, type EventRow,
