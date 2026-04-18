@@ -116,6 +116,29 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    // Rate limit: max 5 submissions per user per rolling hour
+    const RATE_LIMIT_MAX = 5;
+    const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+    const sinceIso = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+    const { count: recentCount, error: countErr } = await adminClient
+      .from("feedback")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", sinceIso);
+
+    if (countErr) {
+      console.error("Rate limit count error:", countErr);
+      // Fail open on count errors so users aren't blocked by infra hiccups
+    } else if ((recentCount ?? 0) >= RATE_LIMIT_MAX) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: `You've sent ${RATE_LIMIT_MAX} feedback messages in the last hour. Please wait a bit before sending more — we read every one!`,
+        }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     // Persist first so we never lose feedback even if email fails
     const { data: inserted, error: insertErr } = await adminClient
       .from("feedback")
