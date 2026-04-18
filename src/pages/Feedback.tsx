@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ArrowLeft, MessageSquareHeart } from "lucide-react";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
+import { FeedbackHistory } from "@/components/feedback/FeedbackHistory";
 
 export default function Feedback() {
+  const [refreshKey, setRefreshKey] = useState(0);
+
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
@@ -37,8 +41,10 @@ export default function Feedback() {
         </p>
 
         <div className="glass rounded-2xl p-6 md:p-8 mt-8">
-          <FeedbackForm />
+          <FeedbackForm onSent={() => setRefreshKey((k) => k + 1)} />
         </div>
+
+        <FeedbackHistory refreshKey={refreshKey} />
       </section>
     </main>
   );
