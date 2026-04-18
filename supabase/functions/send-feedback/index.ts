@@ -99,6 +99,12 @@ Deno.serve(async (req) => {
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
     if (!FEEDBACK_TO_EMAIL) throw new Error("FEEDBACK_TO_EMAIL is not configured");
     if (!FEEDBACK_FROM_EMAIL) throw new Error("FEEDBACK_FROM_EMAIL is not configured");
+    const fromAddress = normalizeFromAddress(FEEDBACK_FROM_EMAIL);
+    if (!fromAddress) {
+      throw new Error(
+        `FEEDBACK_FROM_EMAIL is invalid (got "${FEEDBACK_FROM_EMAIL}"). Use "email@example.com" or "Name <email@example.com>". For testing, use "onboarding@resend.dev".`,
+      );
+    }
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
       throw new Error("Supabase env not configured");
     }
