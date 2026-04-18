@@ -58,6 +58,16 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
 export const useTheme = () => {
   const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");
+  if (!ctx) {
+    // Safe fallback so toolbars/toasters that mount before the provider don't crash.
+    return {
+      theme: "system" as Theme,
+      resolved: "light" as const,
+      setTheme: (t: Theme) => {
+        try { localStorage.setItem(STORAGE_KEY, t); } catch { /* noop */ }
+        apply(t);
+      },
+    };
+  }
   return ctx;
 };
