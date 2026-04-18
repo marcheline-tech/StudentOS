@@ -108,7 +108,3 @@ export async function backfillAllEventsToGoogle(
   return { total, succeeded, failed };
 }
 
-// Re-export type so other modules can import it from here if convenient.
-export type { EventRow as _EventRow };
-type EventRow = Database["public"]["Tables"]["calendar_events"]["Row"];
-import type { Database } from "@/integrations/supabase/types";
