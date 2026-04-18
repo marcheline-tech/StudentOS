@@ -28,6 +28,13 @@ const REASON_COPY: Record<string, string> = {
 export const ReferralCard = () => {
   const [stats, setStats] = useState<ReferralStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [codeInput, setCodeInput] = useState("");
+  const [redeeming, setRedeeming] = useState(false);
+
+  const refreshStats = async () => {
+    const s = await getMyReferralStats();
+    setStats(s);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -36,6 +43,20 @@ export const ReferralCard = () => {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
+
+  const onRedeem = async () => {
+    if (!codeInput.trim() || redeeming) return;
+    setRedeeming(true);
+    const result = await claimReferralCode(codeInput);
+    setRedeeming(false);
+    if (result.ok) {
+      toast.success("Code redeemed! Finish onboarding to unlock the reward for your friend.");
+      setCodeInput("");
+      await refreshStats();
+    } else {
+      toast.error(REASON_COPY[result.reason ?? ""] ?? "Could not redeem code.");
+    }
+  };
 
   const link = stats?.code ? buildReferralLink(stats.code) : "";
 
