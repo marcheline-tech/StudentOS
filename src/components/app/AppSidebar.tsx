@@ -27,7 +27,10 @@ import {
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 import type { DockPosition } from "./AppShell";
+
+const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
 type AccentKey = "mint" | "lavender" | "peach";
 
