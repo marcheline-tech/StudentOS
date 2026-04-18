@@ -17,7 +17,7 @@ export function FeedbackCard() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="paper-cell p-5 min-h-[220px] flex flex-col">
+    <div data-accent="peach" className="paper-cell p-5 min-h-[220px] flex flex-col">
       <WidgetHeader icon={MessageSquareHeart} label="Feedback" />
       <p className="mt-4 text-sm text-muted-foreground flex-1">
         Found a bug or have an idea? Tell us — every note helps shape what we build next.

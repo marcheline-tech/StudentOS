@@ -209,11 +209,17 @@
   }
   .paper-cell {
     background-color: hsl(var(--background));
-    transition: background-color 200ms ease;
+    /* Reserve space for the hover accent so cell content never shifts. */
+    box-shadow: inset 2px 0 0 0 transparent;
+    transition: background-color 200ms ease, box-shadow 200ms ease;
   }
   .paper-cell:hover {
     background-color: hsl(var(--card) / 0.5);
   }
+  /* Category accent — only visible on hover, only on the left edge. */
+  .paper-cell[data-accent="mint"]:hover     { box-shadow: inset 2px 0 0 0 hsl(var(--brand-mint)); }
+  .paper-cell[data-accent="lavender"]:hover { box-shadow: inset 2px 0 0 0 hsl(var(--brand-lavender)); }
+  .paper-cell[data-accent="peach"]:hover    { box-shadow: inset 2px 0 0 0 hsl(var(--brand-peach)); }
 
   .text-gradient {
     background: var(--gradient-text);
