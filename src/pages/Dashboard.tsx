@@ -164,7 +164,7 @@ const Dashboard = () => {
       </section>
 
       {/* Stats row — equal-size cards */}
-      <section className="container grid gap-4 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
+      <section className="container grid gap-3 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
         <StreakCard />
         <XpCard />
         <StatCard icon={<Target className="h-5 w-5" />} label={t("dashboard.stats.mastery")} value="—" hint={t("dashboard.stats.masteryHint")} />
@@ -172,7 +172,7 @@ const Dashboard = () => {
 
       {/* Quick actions */}
       <section className="container mt-8 animate-fade-up [animation-delay:160ms]">
-        <div className="glass rounded-2xl p-6">
+        <div className="card-minimal p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold tracking-tight uppercase font-mono text-muted-foreground/80 [letter-spacing:0.14em]">
               {t("dashboard.actions.title")}
@@ -194,8 +194,8 @@ const Dashboard = () => {
       </section>
 
       {/* Two column placeholders */}
-      <section className="container mt-8 grid gap-4 lg:grid-cols-3 pb-16 animate-fade-up [animation-delay:240ms]">
-        <div className="glass rounded-2xl p-6 lg:col-span-2">
+      <section className="container mt-8 grid gap-3 lg:grid-cols-3 pb-16 animate-fade-up [animation-delay:240ms]">
+        <div className="card-minimal p-6 lg:col-span-2">
           <div className="flex items-center gap-2 text-sm font-medium">
             <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
           </div>
@@ -215,7 +215,7 @@ const Dashboard = () => {
 };
 
 const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string; hint: string }) => (
-  <div className="glass rounded-2xl p-5 min-h-[136px] flex flex-col justify-between">
+  <div className="card-minimal p-5 min-h-[136px] flex flex-col justify-between">
     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium uppercase tracking-[0.1em] font-mono">
       <span className="h-8 w-8 grid place-items-center rounded-lg bg-primary-soft text-primary">{icon}</span>
       {label}
