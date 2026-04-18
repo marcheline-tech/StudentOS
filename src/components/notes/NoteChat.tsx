@@ -6,30 +6,106 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { MessageSquare, Send, Sparkles, Loader2, Trash2 } from "lucide-react";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = {
+  id: string;        // local id (also DB id once persisted)
+  role: "user" | "assistant";
+  content: string;
+};
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-with-note`;
-const storageKey = (noteId: string) => `studentos.chat.${noteId}`;
+
+// Legacy localStorage key — used once per note for one-shot migration into the DB.
+const legacyKey = (noteId: string) => `studentos.chat.${noteId}`;
 
 export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: boolean }) => {
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [loading, setLoading] = useState(true);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Load + persist transcript per note
+  // Load transcript from DB (and migrate legacy localStorage on first load)
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey(noteId));
-      setMessages(raw ? (JSON.parse(raw) as Msg[]) : []);
-    } catch { setMessages([]); }
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("note_chat_messages")
+        .select("id, role, content, created_at")
+        .eq("note_id", noteId)
+        .order("created_at", { ascending: true });
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error(error);
+        setMessages([]);
+        setLoading(false);
+        return;
+      }
+
+      const dbMessages: Msg[] = (data ?? []).map((r) => ({
+        id: r.id,
+        role: r.role as "user" | "assistant",
+        content: r.content,
+      }));
+
+      // One-shot migration of any legacy localStorage transcript
+      if (dbMessages.length === 0) {
+        try {
+          const raw = localStorage.getItem(legacyKey(noteId));
+          if (raw) {
+            const legacy = JSON.parse(raw) as { role: "user" | "assistant"; content: string }[];
+            if (Array.isArray(legacy) && legacy.length > 0) {
+              const { data: { user } } = await supabase.auth.getUser();
+              if (user) {
+                const rows = legacy
+                  .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+                  .map((m) => ({
+                    user_id: user.id,
+                    note_id: noteId,
+                    role: m.role,
+                    content: m.content,
+                  }));
+                if (rows.length > 0) {
+                  const { data: inserted, error: insErr } = await supabase
+                    .from("note_chat_messages")
+                    .insert(rows)
+                    .select("id, role, content, created_at")
+                    .order("created_at", { ascending: true });
+                  if (!insErr && inserted) {
+                    inserted.forEach((r) =>
+                      dbMessages.push({
+                        id: r.id,
+                        role: r.role as "user" | "assistant",
+                        content: r.content,
+                      }),
+                    );
+                  }
+                }
+              }
+            }
+            // Clear legacy regardless to avoid re-importing
+            localStorage.removeItem(legacyKey(noteId));
+          }
+        } catch {
+          /* noop */
+        }
+      }
+
+      if (!cancelled) {
+        setMessages(dbMessages);
+        setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
   }, [noteId]);
 
+  // Auto-scroll on message changes
   useEffect(() => {
-    try { localStorage.setItem(storageKey(noteId), JSON.stringify(messages)); } catch { /* noop */ }
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, noteId]);
+  }, [messages]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -37,23 +113,62 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
     const text = input.trim();
     if (!text || streaming) return;
     setInput("");
-    const next: Msg[] = [...messages, { role: "user", content: text }];
-    setMessages(next);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast.error("Please sign in to chat");
+      return;
+    }
+
+    // 1) Persist user message to DB and append locally
+    const { data: userRow, error: userInsErr } = await supabase
+      .from("note_chat_messages")
+      .insert({ user_id: user.id, note_id: noteId, role: "user", content: text })
+      .select("id")
+      .single();
+    if (userInsErr) {
+      toast.error(userInsErr.message);
+      return;
+    }
+    const userMsg: Msg = { id: userRow.id, role: "user", content: text };
+
+    // 2) Optimistic empty assistant placeholder (not yet in DB; we insert when content arrives)
+    const placeholderId = `pending-${crypto.randomUUID()}`;
+    const placeholder: Msg = { id: placeholderId, role: "assistant", content: "" };
+    setMessages((prev) => [...prev, userMsg, placeholder]);
     setStreaming(true);
 
     const controller = new AbortController();
     abortRef.current = controller;
 
     let assistantSoFar = "";
-    const upsert = (chunk: string) => {
+    let assistantDbId: string | null = null;
+
+    const ensureAssistantRow = async () => {
+      if (assistantDbId) return assistantDbId;
+      const { data: row, error } = await supabase
+        .from("note_chat_messages")
+        .insert({ user_id: user.id, note_id: noteId, role: "assistant", content: assistantSoFar })
+        .select("id")
+        .single();
+      if (error) throw error;
+      assistantDbId = row.id;
+      // Swap placeholder id for the real DB id
+      setMessages((prev) =>
+        prev.map((m) => (m.id === placeholderId ? { ...m, id: row.id } : m)),
+      );
+      return row.id;
+    };
+
+    const onChunk = (chunk: string) => {
       assistantSoFar += chunk;
-      setMessages((prev) => {
-        const last = prev[prev.length - 1];
-        if (last?.role === "assistant") {
-          return prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: assistantSoFar } : m));
-        }
-        return [...prev, { role: "assistant", content: assistantSoFar }];
-      });
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === (assistantDbId ?? placeholderId)
+            ? { ...m, content: assistantSoFar }
+            : m,
+        ),
+      );
     };
 
     try {
@@ -67,7 +182,10 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
           Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ noteId, messages: next }),
+        body: JSON.stringify({
+          noteId,
+          messages: [...messages, userMsg].map(({ role, content }) => ({ role, content })),
+        }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -81,6 +199,7 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
       const decoder = new TextDecoder();
       let buf = "";
       let done = false;
+      let createdRowYet = false;
 
       while (!done) {
         const { done: d, value } = await reader.read();
@@ -99,20 +218,51 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
           try {
             const parsed = JSON.parse(json);
             const content = parsed?.choices?.[0]?.delta?.content as string | undefined;
-            if (content) upsert(content);
+            if (content) {
+              if (!createdRowYet) {
+                createdRowYet = true;
+                // Create the row on first content chunk so empty replies don't pollute history
+                ensureAssistantRow().catch((e) => console.error("ensureAssistantRow", e));
+              }
+              onChunk(content);
+            }
           } catch {
-            // Incomplete JSON — re-buffer and wait
             buf = line + "\n" + buf;
             break;
           }
         }
       }
+
+      // Final write of full assistant content
+      if (assistantSoFar) {
+        const id = await ensureAssistantRow();
+        await supabase
+          .from("note_chat_messages")
+          .update({ content: assistantSoFar })
+          .eq("id", id);
+      } else {
+        // No content streamed back — drop placeholder
+        setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
+      }
     } catch (err: unknown) {
-      if ((err as { name?: string })?.name === "AbortError") return;
+      if ((err as { name?: string })?.name === "AbortError") {
+        // Persist whatever streamed so far (if anything)
+        if (assistantSoFar && assistantDbId) {
+          await supabase
+            .from("note_chat_messages")
+            .update({ content: assistantSoFar })
+            .eq("id", assistantDbId);
+        } else {
+          setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
+        }
+        return;
+      }
       const msg = err instanceof Error ? err.message : "Chat failed";
       toast.error(msg);
-      // Remove dangling empty assistant if any
-      setMessages((prev) => prev.filter((m, i) => !(i === prev.length - 1 && m.role === "assistant" && !m.content)));
+      // Remove dangling empty assistant placeholder if no content arrived
+      if (!assistantSoFar) {
+        setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
+      }
     } finally {
       setStreaming(false);
       abortRef.current = null;
@@ -120,7 +270,19 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
   };
 
   const stop = () => abortRef.current?.abort();
-  const clear = () => { setMessages([]); try { localStorage.removeItem(storageKey(noteId)); } catch { /* noop */ } };
+
+  const clear = async () => {
+    const prev = messages;
+    setMessages([]);
+    const { error } = await supabase
+      .from("note_chat_messages")
+      .delete()
+      .eq("note_id", noteId);
+    if (error) {
+      toast.error(error.message);
+      setMessages(prev);
+    }
+  };
 
   const suggestions = [
     "Summarize the key ideas in 3 bullets",
@@ -143,7 +305,11 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
 
       <div className="mt-3 rounded-2xl border border-border bg-secondary/30 overflow-hidden">
         <div ref={scrollRef} className="max-h-[400px] overflow-y-auto p-4 space-y-3">
-          {messages.length === 0 ? (
+          {loading ? (
+            <div className="py-10 grid place-items-center text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
+            </div>
+          ) : messages.length === 0 ? (
             <div className="text-center py-6">
               <div className="h-10 w-10 rounded-xl bg-secondary text-foreground/70 grid place-items-center mx-auto">
                 <Sparkles className="h-4 w-4" />
@@ -166,8 +332,8 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
               )}
             </div>
           ) : (
-            messages.map((m, i) => (
-              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            messages.map((m) => (
+              <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                     m.role === "user"
