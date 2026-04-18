@@ -53,7 +53,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
       const latest: Record<Mode, SavedSet | null> = { flashcards: null, mcq: null, open: null };
       (data ?? []).forEach((row) => {
         const m = row.mode as Mode;
-        const item = { id: row.id, mode: m, payload: row.payload as Payloads[Mode], created_at: row.created_at };
+        const item = { id: row.id, mode: m, payload: row.payload, created_at: row.created_at } as SavedSet;
         grouped[m].push(item);
         if (!latest[m]) latest[m] = item;
       });
@@ -82,11 +82,11 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         .single();
       if (insErr) throw insErr;
 
-      const item: SavedSet = {
+      const item = {
         id: inserted.id, mode: m,
-        payload: inserted.payload as Payloads[Mode],
+        payload: inserted.payload,
         created_at: inserted.created_at,
-      };
+      } as SavedSet;
       setSaved((prev) => ({ ...prev, [m]: [item, ...prev[m]] }));
       setActive((prev) => ({ ...prev, [m]: item }));
       toast.success("Study set saved ✨");
