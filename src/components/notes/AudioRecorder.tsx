@@ -219,6 +219,7 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
       window.clearInterval(tickRef.current);
       tickRef.current = null;
     }
+    stopVisualizer();
     setRecording(false);
     try {
       mediaRef.current?.state !== "inactive" && mediaRef.current?.stop();
