@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
-import heroImg from "@/assets/hero-glass.jpg";
 
 export const Hero = () => {
   const { t } = useTranslation();
@@ -37,12 +36,16 @@ export const Hero = () => {
         <div className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms]">
           <div className="absolute -inset-6 bg-gradient-to-b from-foreground/5 to-transparent blur-3xl -z-10" />
           <div className="glass-strong rounded-3xl p-2 md:p-3">
-            <img
-              src={heroImg}
-              alt="StudentOS dashboard preview"
-              width={1600}
-              height={1200}
-              className="w-full h-auto rounded-2xl object-cover"
+            <video
+              src="/hero-demo.mp4"
+              poster="/hero-demo-poster.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="StudentOS note generation demo"
+              className="w-full h-auto rounded-2xl object-cover aspect-video bg-foreground/5"
             />
           </div>
         </div>
