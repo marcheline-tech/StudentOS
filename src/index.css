@@ -250,10 +250,19 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01","cv11";
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    font-feature-settings: "ss01", "ss02", "cv11";
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.005em;
     /* Smoothly transition background + text when switching themes/pastels */
     transition: background-color 320ms ease, color 320ms ease;
+  }
+  h1, h2, h3, h4 {
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .font-mono, code, kbd, pre, samp {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-feature-settings: "ss02", "cv01";
   }
   ::selection { background: hsl(var(--primary) / 0.2); }
 }
