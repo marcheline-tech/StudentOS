@@ -133,3 +133,17 @@ export async function adminDeletePromoCode(id: string): Promise<void> {
   const { error } = await callRpc("admin_delete_promo_code", { _id: id });
   if (error) throw new Error((error as { message?: string }).message ?? "delete_failed");
 }
+
+export type AdminPromoRedemption = {
+  user_id: string;
+  email: string | null;
+  display_name: string | null;
+  days_granted: number;
+  redeemed_at: string;
+};
+
+export async function adminListPromoRedemptions(promoCodeId: string): Promise<AdminPromoRedemption[]> {
+  const { data, error } = await callRpc("admin_list_promo_redemptions", { _promo_code_id: promoCodeId });
+  if (error) throw new Error((error as { message?: string }).message ?? "list_failed");
+  return (data as AdminPromoRedemption[]) ?? [];
+}
