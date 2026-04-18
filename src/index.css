@@ -290,8 +290,8 @@
   .jelly-blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.7;
+    filter: blur(90px);
+    opacity: 0.45;
     will-change: transform;
     transition: opacity 400ms ease;
   }
@@ -301,7 +301,7 @@
     height: 55vw;
     left: -10vw;
     top: -15vw;
-    background: radial-gradient(circle, hsl(0 0% 100% / 0.9), hsl(0 0% 100% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.6), hsl(0 0% 100% / 0) 65%);
     transform: translate3d(calc(var(--mx) * 40px), calc(var(--my) * 40px), 0);
     animation: jelly-drift-a 22s ease-in-out infinite alternate;
   }
@@ -311,7 +311,7 @@
     height: 50vw;
     right: -12vw;
     top: 20vh;
-    background: radial-gradient(circle, hsl(0 0% 60% / 0.45), hsl(0 0% 60% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 60% / 0.25), hsl(0 0% 60% / 0) 65%);
     transform: translate3d(calc(var(--mx) * -55px), calc(var(--my) * -35px), 0);
     animation: jelly-drift-b 28s ease-in-out infinite alternate;
   }
@@ -321,19 +321,27 @@
     height: 60vw;
     left: 10vw;
     bottom: -25vw;
-    background: radial-gradient(circle, hsl(0 0% 0% / 0.18), hsl(0 0% 0% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 0% / 0.10), hsl(0 0% 0% / 0) 65%);
     transform: translate3d(calc(var(--mx) * 30px), calc(var(--my) * -25px), 0);
     animation: jelly-drift-c 34s ease-in-out infinite alternate;
   }
+  .dark .jelly-blob { opacity: 0.6; }
   .dark .jelly-blob--a {
-    background: radial-gradient(circle, hsl(0 0% 100% / 0.10), hsl(0 0% 100% / 0) 65%);
-    opacity: 0.9;
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.07), hsl(0 0% 100% / 0) 65%);
   }
   .dark .jelly-blob--b {
-    background: radial-gradient(circle, hsl(0 0% 70% / 0.08), hsl(0 0% 70% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 70% / 0.05), hsl(0 0% 70% / 0) 65%);
   }
   .dark .jelly-blob--c {
-    background: radial-gradient(circle, hsl(0 0% 0% / 0.6), hsl(0 0% 0% / 0) 65%);
+    background: radial-gradient(circle, hsl(0 0% 0% / 0.45), hsl(0 0% 0% / 0) 65%);
+  }
+  /* Soft vignette overlay — keeps content edges legible against the blobs */
+  .jelly-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 35%, hsl(var(--background) / 0.55) 100%);
   }
   /* Subtle film grain so blobs don't look like flat gradients */
   .jelly-grain {
