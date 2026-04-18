@@ -196,6 +196,8 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
       <div className="h-10 w-10 rounded-xl bg-secondary text-foreground/70 grid place-items-center mx-auto">
         {m === "flashcards" ? <Layers className="h-4 w-4" /> :
          m === "mcq" ? <ListChecks className="h-4 w-4" /> :
+         m === "mindmap" ? <Network className="h-4 w-4" /> :
+         m === "table" ? <TableIcon className="h-4 w-4" /> :
          <MessageSquare className="h-4 w-4" />}
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
