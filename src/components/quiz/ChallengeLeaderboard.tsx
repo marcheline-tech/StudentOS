@@ -37,14 +37,19 @@ export const ChallengeLeaderboard = ({
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<LeaderboardEntry[]>([]);
   const [showChallenge, setShowChallenge] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [myAttempt, setMyAttempt] = useState<LeaderboardEntry | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const entries = await fetchLeaderboardForShare(shareId);
-        if (!cancelled) setRows(entries);
+        const [entries, mine] = await Promise.all([
+          fetchLeaderboardForShare(shareId),
+          fetchMyAttemptForShare(shareId),
+        ]);
+        if (cancelled) return;
+        setRows(entries);
+        setMyAttempt(mine);
       } catch (e) {
         console.error(e);
       } finally {
@@ -76,10 +81,29 @@ export const ChallengeLeaderboard = ({
   }, [rows, ownerName, ownerScoreCorrect, ownerScoreTotal, ownerTakenAt, shareId]);
 
   const onSubmitted = (entry: LeaderboardEntry) => {
-    setRows((prev) => [entry, ...prev]);
+    setRows((prev) => {
+      // Replace any existing row with same id, otherwise prepend
+      const filtered = prev.filter((r) => r.id !== entry.id);
+      return [entry, ...filtered];
+    });
     setShowChallenge(false);
-    setSubmitted(true);
+    setMyAttempt(entry);
     toast.success("Score added to the leaderboard!");
+  };
+
+  const onAlreadyAttempted = async () => {
+    setShowChallenge(false);
+    try {
+      const [entries, mine] = await Promise.all([
+        fetchLeaderboardForShare(shareId),
+        fetchMyAttemptForShare(shareId),
+      ]);
+      setRows(entries);
+      setMyAttempt(mine);
+    } catch (e) {
+      console.error(e);
+    }
+    toast.error("You've already submitted a score for this challenge.");
   };
 
   const defaultName =
