@@ -40,14 +40,119 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
   const tickRef = useRef<number | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
+  // Waveform refs
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const rafRef = useRef<number | null>(null);
+
   useEffect(() => {
     return () => {
       stopStream();
+      stopVisualizer();
       if (tickRef.current) window.clearInterval(tickRef.current);
       if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const stopVisualizer = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    try { sourceRef.current?.disconnect(); } catch { /* noop */ }
+    try { analyserRef.current?.disconnect(); } catch { /* noop */ }
+    sourceRef.current = null;
+    analyserRef.current = null;
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      audioCtxRef.current.close().catch(() => { /* noop */ });
+    }
+    audioCtxRef.current = null;
+  };
+
+  const getAccent = () => {
+    if (typeof window === "undefined") return "hsl(240, 80%, 60%)";
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+    return v ? `hsl(${v})` : "hsl(240, 80%, 60%)";
+  };
+
+  const startVisualizer = (stream: MediaStream) => {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const source = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.85;
+    source.connect(analyser);
+
+    audioCtxRef.current = ctx;
+    sourceRef.current = source;
+    analyserRef.current = analyser;
+
+    const data = new Uint8Array(analyser.fftSize);
+    const accent = getAccent();
+
+    const draw = () => {
+      const canvas = canvasRef.current;
+      const a = analyserRef.current;
+      if (!canvas || !a) {
+        rafRef.current = requestAnimationFrame(draw);
+        return;
+      }
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth;
+      const cssH = canvas.clientHeight;
+      if (canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
+        canvas.width = cssW * dpr;
+        canvas.height = cssH * dpr;
+      }
+      const g = canvas.getContext("2d");
+      if (!g) {
+        rafRef.current = requestAnimationFrame(draw);
+        return;
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, cssW, cssH);
+
+      a.getByteTimeDomainData(data);
+
+      const bars = Math.max(24, Math.floor(cssW / 6));
+      const step = Math.floor(data.length / bars);
+      const barW = (cssW / bars) * 0.6;
+      const gap = (cssW / bars) * 0.4;
+      const mid = cssH / 2;
+
+      g.fillStyle = accent;
+      for (let i = 0; i < bars; i++) {
+        let peak = 0;
+        for (let j = 0; j < step; j++) {
+          const v = Math.abs(data[i * step + j] - 128) / 128;
+          if (v > peak) peak = v;
+        }
+        const h = Math.max(2, peak * cssH * 0.9);
+        const x = i * (barW + gap);
+        const y = mid - h / 2;
+        const r = Math.min(barW / 2, 3);
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.lineTo(x + barW - r, y);
+        g.quadraticCurveTo(x + barW, y, x + barW, y + r);
+        g.lineTo(x + barW, y + h - r);
+        g.quadraticCurveTo(x + barW, y + h, x + barW - r, y + h);
+        g.lineTo(x + r, y + h);
+        g.quadraticCurveTo(x, y + h, x, y + h - r);
+        g.lineTo(x, y + r);
+        g.quadraticCurveTo(x, y, x + r, y);
+        g.closePath();
+        g.fill();
+      }
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
+    rafRef.current = requestAnimationFrame(draw);
+  };
 
   const stopStream = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
