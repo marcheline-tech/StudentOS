@@ -229,11 +229,12 @@ const CalendarPage = () => {
                             >
                               <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${KIND_STYLES[e.kind].dot}`} />
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-medium truncate">{e.title}</span>
                                   <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border ${KIND_STYLES[e.kind].chip}`}>
                                     {KIND_STYLES[e.kind].label}
                                   </span>
+                                  <SyncBadge event={e} connected={gcalConnected} />
                                 </div>
                                 <div className="text-xs text-muted-foreground mt-0.5">{formatTimeRange(e)}</div>
                                 {e.description && (
