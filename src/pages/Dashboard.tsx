@@ -110,6 +110,7 @@ const Dashboard = () => {
         <UpcomingEventsWidget />
         <TasksWidget />
         <DueTodayWidget />
+        <WeakestNoteWidget />
       </section>
     </main>
   );
