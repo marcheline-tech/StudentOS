@@ -51,7 +51,7 @@ export function UpgradeModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md p-0 overflow-hidden border-0 glass">
-        <div className="relative bg-gradient-to-br from-primary/15 via-transparent to-primary/5 p-6 pt-8">
+        <div className="relative bg-gradient-to-br from-foreground/10 via-transparent to-foreground/5 p-6 pt-8">
           <button
             onClick={() => setOpen(false)}
             className="absolute right-3 top-3 h-8 w-8 grid place-items-center rounded-full hover:bg-secondary text-muted-foreground"
