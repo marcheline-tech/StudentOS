@@ -12,9 +12,12 @@ import { toast } from "sonner";
 import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
-  History, Trash2, Brain, Shuffle,
+  History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue } from "@/lib/srs";
+import {
+  exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
+} from "@/lib/exportStudySet";
 
 type Mode = "flashcards" | "mcq" | "open";
 
@@ -38,6 +41,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [] });
   const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null });
+  const [noteTitle, setNoteTitle] = useState<string>("Study set");
 
   // Load saved sets for this note
   useEffect(() => {
