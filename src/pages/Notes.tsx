@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, BookOpen, ArrowLeft, FileText, Sparkles, Loader2, Image as ImageIcon, Mic } from "lucide-react";
+import { Plus, BookOpen, ArrowLeft, FileText, Sparkles, Loader2, Image as ImageIcon, Mic, Link as LinkIcon, Video as VideoIcon } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note } from "@/components/notes/NoteViewer";
@@ -174,6 +174,8 @@ const Notes = () => {
                     {n.source_type === "pdf" ? <FileText className="h-3.5 w-3.5" /> :
                      n.source_type === "image" ? <ImageIcon className="h-3.5 w-3.5" /> :
                      n.source_type === "audio" ? <Mic className="h-3.5 w-3.5" /> :
+                     n.source_type === "video" ? <VideoIcon className="h-3.5 w-3.5" /> :
+                     n.source_type === "link" ? <LinkIcon className="h-3.5 w-3.5" /> :
                      <BookOpen className="h-3.5 w-3.5" />}
                   </span>
                   <div className="min-w-0">
