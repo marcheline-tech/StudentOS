@@ -19,6 +19,18 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import confetti from "canvas-confetti";
+
+const fireUpgradeConfetti = () => {
+  const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
+  // Center burst
+  confetti({ ...defaults, particleCount: 80, origin: { x: 0.5, y: 0.3 } });
+  // Side bursts shortly after
+  setTimeout(() => {
+    confetti({ ...defaults, particleCount: 50, angle: 60, origin: { x: 0, y: 0.6 } });
+    confetti({ ...defaults, particleCount: 50, angle: 120, origin: { x: 1, y: 0.6 } });
+  }, 200);
+};
 
 const Dashboard = () => {
   const { profile, user, signOut, refreshProfile } = useAuth();
@@ -58,6 +70,7 @@ const Dashboard = () => {
           if (cancelled) return;
           await refreshProfile();
           window.dispatchEvent(new CustomEvent("studentos:billing-refresh"));
+          fireUpgradeConfetti();
           toast.success("Welcome to Premium! 🎉", {
             id: toastId,
             description: "All features are unlocked.",
