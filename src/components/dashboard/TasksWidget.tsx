@@ -5,10 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Checkbox } from "@/components/ui/checkbox";
 import { awardXp } from "@/lib/xp";
+import { subjectDot } from "@/lib/subjects";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
 
-type Task = Database["public"]["Tables"]["tasks"]["Row"];
+type Task = Database["public"]["Tables"]["tasks"]["Row"] & {
+  subjects?: { name: string; color: string; emoji: string } | null;
+};
 type Priority = Database["public"]["Enums"]["task_priority"];
 
 const PRIORITY_DOT: Record<Priority, string> = {
@@ -43,7 +46,7 @@ export const TasksWidget = () => {
     (async () => {
       const { data, error } = await supabase
         .from("tasks")
-        .select("*")
+        .select("*, subjects(name, color, emoji)")
         .neq("status", "done")
         .order("due_at", { ascending: true, nullsFirst: false })
         .limit(20);
@@ -51,7 +54,7 @@ export const TasksWidget = () => {
       if (error) console.error(error);
       else {
         // Prefer overdue + today, then by priority/order returned.
-        const rows = (data ?? []) as Task[];
+        const rows = (data ?? []) as unknown as Task[];
         const score = (t: Task) => (isOverdue(t.due_at) ? 0 : isToday(t.due_at) ? 1 : t.due_at ? 2 : 3);
         rows.sort((a, b) => score(a) - score(b));
         setTasks(rows.slice(0, 3));
@@ -103,11 +106,19 @@ export const TasksWidget = () => {
           {tasks.map((t) => {
             const overdue = isOverdue(t.due_at);
             return (
-              <li key={t.id} className="flex items-start gap-3 py-2.5">
+              <li key={t.id} className="relative flex items-start gap-3 py-2.5 pl-3">
+                {t.subjects && (
+                  <span className={`absolute left-0 top-3 bottom-3 w-1 rounded-r ${subjectDot(t.subjects.color)}`} aria-hidden />
+                )}
                 <Checkbox checked={false} onCheckedChange={() => complete(t)} className="mt-0.5" aria-label="Complete task" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm leading-snug truncate">{t.title}</p>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-1 flex items-center gap-2 flex-wrap">
+                    {t.subjects && (
+                      <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
+                        <span aria-hidden>{t.subjects.emoji}</span>{t.subjects.name}
+                      </span>
+                    )}
                     <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[t.priority]}`} aria-hidden />
                     <span className="text-[11px] text-muted-foreground capitalize">{t.priority}</span>
                     {t.due_at && (
