@@ -1,6 +1,6 @@
 // Owner-only admin page for issuing promo codes that grant premium days.
 // Access is gated both client-side (by email) and server-side (RPCs check email).
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, ChevronDown, ChevronRight, Copy, Loader2, Plus, Trash2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
