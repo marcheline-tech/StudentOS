@@ -43,16 +43,20 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
   const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null });
   const [noteTitle, setNoteTitle] = useState<string>("Study set");
 
-  // Load saved sets for this note
+  // Load saved sets + note title for this note
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("study_sets")
-        .select("id, mode, payload, created_at")
-        .eq("note_id", noteId)
-        .order("created_at", { ascending: false });
+      const [{ data, error }, { data: noteRow }] = await Promise.all([
+        supabase
+          .from("study_sets")
+          .select("id, mode, payload, created_at")
+          .eq("note_id", noteId)
+          .order("created_at", { ascending: false }),
+        supabase.from("notes").select("title").eq("id", noteId).maybeSingle(),
+      ]);
       if (cancelled) return;
+      if (noteRow?.title) setNoteTitle(noteRow.title);
       if (error) { console.error(error); return; }
       const grouped: Record<Mode, SavedSet[]> = { flashcards: [], mcq: [], open: [] };
       const latest: Record<Mode, SavedSet | null> = { flashcards: null, mcq: null, open: null };
@@ -181,12 +185,70 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
     </div>
   );
 
+  const ExportMenu = ({ m }: { m: Mode }) => {
+    const set = active[m];
+    if (!set) return null;
+
+    const handleExport = (kind: "csv" | "pdf") => {
+      try {
+        if (set.mode === "flashcards") {
+          const cards = set.payload.cards ?? [];
+          if (cards.length === 0) return toast.error("Nothing to export");
+          if (kind === "csv") exportFlashcardsCSV(cards, noteTitle);
+          else exportFlashcardsPDF(cards, noteTitle);
+        } else if (set.mode === "mcq") {
+          const qs = set.payload.questions ?? [];
+          if (qs.length === 0) return toast.error("Nothing to export");
+          exportMCQPDF(qs, noteTitle);
+        } else {
+          const qs = set.payload.questions ?? [];
+          if (qs.length === 0) return toast.error("Nothing to export");
+          exportOpenPDF(qs, noteTitle);
+        }
+        toast.success(kind === "csv" ? "CSV downloaded" : "PDF downloaded");
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Export failed";
+        toast.error(msg);
+      }
+    };
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="rounded-full">
+            <Download className="h-3.5 w-3.5 mr-1.5" />
+            Export
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel className="text-xs text-muted-foreground">
+            Export current set
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport("pdf"); }}>
+            <FileText className="h-3.5 w-3.5 mr-2" />
+            Printable PDF
+          </DropdownMenuItem>
+          {m === "flashcards" && (
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport("csv"); }}>
+              <FileSpreadsheet className="h-3.5 w-3.5 mr-2" />
+              Anki-compatible CSV
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
   const Header = ({ m }: { m: Mode }) => (
-    <div className="flex items-center justify-between mb-3">
-      <div className="text-[11px] text-muted-foreground">
+    <div className="flex items-center justify-between mb-3 gap-2">
+      <div className="text-[11px] text-muted-foreground truncate">
         {active[m] ? `Saved ${new Date(active[m]!.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : ""}
       </div>
-      <RecentMenu m={m} />
+      <div className="flex items-center gap-1 shrink-0">
+        <ExportMenu m={m} />
+        <RecentMenu m={m} />
+      </div>
     </div>
   );
 
