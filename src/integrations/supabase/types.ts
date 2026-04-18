@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          color: string | null
+          created_at: string
+          description: string | null
+          ends_at: string
+          google_etag: string | null
+          google_event_id: string | null
+          id: string
+          kind: Database["public"]["Enums"]["calendar_event_kind"]
+          last_synced_at: string | null
+          starts_at: string
+          subject_id: string | null
+          sync_status: Database["public"]["Enums"]["sync_status"]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          all_day?: boolean
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          google_etag?: string | null
+          google_event_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["calendar_event_kind"]
+          last_synced_at?: string | null
+          starts_at: string
+          subject_id?: string | null
+          sync_status?: Database["public"]["Enums"]["sync_status"]
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          all_day?: boolean
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          google_etag?: string | null
+          google_event_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["calendar_event_kind"]
+          last_synced_at?: string | null
+          starts_at?: string
+          subject_id?: string | null
+          sync_status?: Database["public"]["Enums"]["sync_status"]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_review_log: {
         Row: {
           created_at: string
@@ -96,6 +161,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      google_calendar_tokens: {
+        Row: {
+          access_token_enc: string | null
+          calendar_id: string
+          channel_expires_at: string | null
+          channel_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          last_synced_at: string | null
+          refresh_token_enc: string | null
+          resource_id: string | null
+          sync_token: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token_enc?: string | null
+          calendar_id?: string
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          last_synced_at?: string | null
+          refresh_token_enc?: string | null
+          resource_id?: string | null
+          sync_token?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token_enc?: string | null
+          calendar_id?: string
+          channel_expires_at?: string | null
+          channel_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          last_synced_at?: string | null
+          refresh_token_enc?: string | null
+          resource_id?: string | null
+          sync_token?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       mcq_attempts: {
         Row: {
@@ -255,6 +368,7 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
+          is_premium: boolean
           onboarded: boolean
           updated_at: string
           user_id: string
@@ -266,6 +380,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          is_premium?: boolean
           onboarded?: boolean
           updated_at?: string
           user_id: string
@@ -277,10 +392,205 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          is_premium?: boolean
           onboarded?: boolean
           updated_at?: string
           user_id?: string
           user_type?: string | null
+        }
+        Relationships: []
+      }
+      quiz_share_attempts: {
+        Row: {
+          attempted_at: string
+          attempter_user_id: string | null
+          display_name: string | null
+          id: string
+          score_correct: number
+          score_total: number
+          share_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          attempter_user_id?: string | null
+          display_name?: string | null
+          id?: string
+          score_correct?: number
+          score_total?: number
+          share_id: string
+        }
+        Update: {
+          attempted_at?: string
+          attempter_user_id?: string | null
+          display_name?: string | null
+          id?: string
+          score_correct?: number
+          score_total?: number
+          share_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_share_attempts_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_shares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_shares: {
+        Row: {
+          allow_retake: boolean
+          created_at: string
+          id: string
+          note_id: string | null
+          public_slug: string
+          score_correct: number
+          score_total: number
+          study_set_id: string
+          taken_at: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          allow_retake?: boolean
+          created_at?: string
+          id?: string
+          note_id?: string | null
+          public_slug: string
+          score_correct?: number
+          score_total?: number
+          study_set_id: string
+          taken_at?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          allow_retake?: boolean
+          created_at?: string
+          id?: string
+          note_id?: string | null
+          public_slug?: string
+          score_correct?: number
+          score_total?: number
+          study_set_id?: string
+          taken_at?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_shares_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_shares_study_set_id_fkey"
+            columns: ["study_set_id"]
+            isOneToOne: false
+            referencedRelation: "study_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          premium_granted_until: string | null
+          qualified_at: string | null
+          referred_user_id: string
+          referrer_user_id: string
+          rewarded_at: string | null
+          status: Database["public"]["Enums"]["referral_status"]
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          premium_granted_until?: string | null
+          qualified_at?: string | null
+          referred_user_id: string
+          referrer_user_id: string
+          rewarded_at?: string | null
+          status?: Database["public"]["Enums"]["referral_status"]
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          premium_granted_until?: string | null
+          qualified_at?: string | null
+          referred_user_id?: string
+          referrer_user_id?: string
+          rewarded_at?: string | null
+          status?: Database["public"]["Enums"]["referral_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      solver_sessions: {
+        Row: {
+          answer: Json | null
+          audio_path: string | null
+          created_at: string
+          error: string | null
+          id: string
+          image_path: string | null
+          input_kind: Database["public"]["Enums"]["solver_input_kind"]
+          model: string | null
+          prompt: string | null
+          user_id: string
+        }
+        Insert: {
+          answer?: Json | null
+          audio_path?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          image_path?: string | null
+          input_kind: Database["public"]["Enums"]["solver_input_kind"]
+          model?: string | null
+          prompt?: string | null
+          user_id: string
+        }
+        Update: {
+          answer?: Json | null
+          audio_path?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          image_path?: string | null
+          input_kind?: Database["public"]["Enums"]["solver_input_kind"]
+          model?: string | null
+          prompt?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -352,6 +662,89 @@ export type Database = {
         }
         Relationships: []
       }
+      tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          due_at: string | null
+          id: string
+          notes: string | null
+          position: number
+          priority: Database["public"]["Enums"]["task_priority"]
+          status: Database["public"]["Enums"]["task_status"]
+          subject_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          due_at?: string | null
+          id?: string
+          notes?: string | null
+          position?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          status?: Database["public"]["Enums"]["task_status"]
+          subject_id?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          due_at?: string | null
+          id?: string
+          notes?: string | null
+          position?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          status?: Database["public"]["Enums"]["task_status"]
+          subject_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      xp_events: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          reason: string
+          ref_id: string | null
+          ref_table: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          reason: string
+          ref_id?: string | null
+          ref_table?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          reason?: string
+          ref_id?: string | null
+          ref_table?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -382,7 +775,12 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      calendar_event_kind: "exam" | "study" | "deadline" | "other"
+      referral_status: "pending" | "qualified" | "rewarded"
+      solver_input_kind: "text" | "image" | "voice" | "mixed"
+      sync_status: "local" | "synced" | "pending" | "error"
+      task_priority: "low" | "medium" | "high" | "urgent"
+      task_status: "todo" | "in_progress" | "done"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -509,6 +907,13 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      calendar_event_kind: ["exam", "study", "deadline", "other"],
+      referral_status: ["pending", "qualified", "rewarded"],
+      solver_input_kind: ["text", "image", "voice", "mixed"],
+      sync_status: ["local", "synced", "pending", "error"],
+      task_priority: ["low", "medium", "high", "urgent"],
+      task_status: ["todo", "in_progress", "done"],
+    },
   },
 } as const
