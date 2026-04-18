@@ -165,6 +165,7 @@ const Solver = () => {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="e.g. Solve for x:  2x + 7 = 19. Explain each step."
+            variant="glow"
             className="mt-2 min-h-[110px] resize-y"
             maxLength={4000}
             disabled={solving}

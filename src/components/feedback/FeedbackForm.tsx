@@ -155,6 +155,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
           rows={compact ? 4 : 6}
           required
           maxLength={MAX_MESSAGE}
+          variant="glow"
         />
         <div className="flex justify-end text-[11px] text-muted-foreground">
           {message.length}/{MAX_MESSAGE}
