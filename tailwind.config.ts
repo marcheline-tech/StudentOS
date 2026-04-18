@@ -61,6 +61,11 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        brand: {
+          mint: "hsl(var(--brand-mint))",
+          lavender: "hsl(var(--brand-lavender))",
+          peach: "hsl(var(--brand-peach))",
+        },
       },
       borderRadius: {
         "2xl": "1.25rem",
