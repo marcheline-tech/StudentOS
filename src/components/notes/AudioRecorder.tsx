@@ -253,13 +253,15 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
       {!blobUrl ? (
         <>
           <div className="flex items-center justify-center">
-            <div
-              className={`h-14 w-14 rounded-full flex items-center justify-center ${
-                recording ? "bg-destructive/15" : "bg-background"
-              }`}
-            >
-              <Mic className={`h-6 w-6 ${recording ? "text-destructive animate-pulse" : "text-muted-foreground"}`} />
-            </div>
+            {recording ? (
+              <div className="w-full h-20 rounded-xl bg-background/60 px-3 flex items-center">
+                <canvas ref={canvasRef} className="w-full h-full block" aria-label="Live waveform" />
+              </div>
+            ) : (
+              <div className="h-14 w-14 rounded-full flex items-center justify-center bg-background">
+                <Mic className="h-6 w-6 text-muted-foreground" />
+              </div>
+            )}
           </div>
           <div className="mt-3 font-mono text-2xl tabular-nums">{fmt(seconds)}</div>
           <div className="text-xs text-muted-foreground mt-1">
