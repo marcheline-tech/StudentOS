@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { Trophy, Users, Sparkles, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { WidgetHeader } from "./WidgetHeader";
 
 type ShareRow = {
   id: string;
@@ -109,49 +110,47 @@ export function ChallengesWidget() {
   if (!loading && shares.length === 0) return null;
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between">
-        <Link
-          to="/challenges"
-          className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
-        >
-          <Trophy className="h-4 w-4 text-primary" /> Challenges
-        </Link>
-        {total > 0 && (
-          <span
-            className={`inline-flex items-center gap-1 rounded-full bg-primary-soft text-primary px-2 py-0.5 text-[11px] font-medium transition-transform ${
-              pulse ? "animate-pulse scale-110" : ""
-            }`}
-            aria-live="polite"
-          >
-            <Sparkles className="h-3 w-3" />
-            {total} attempt{total === 1 ? "" : "s"}
-          </span>
-        )}
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={Trophy}
+        label="Challenges"
+        right={
+          total > 0 ? (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full bg-secondary text-foreground px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] transition-transform ${
+                pulse ? "animate-pulse scale-110" : ""
+              }`}
+              aria-live="polite"
+            >
+              <Sparkles className="h-3 w-3" />
+              {total}
+            </span>
+          ) : undefined
+        }
+      />
 
       {loading ? (
-        <div className="mt-4 h-20 rounded-xl bg-muted/40 animate-pulse" />
+        <div className="mt-4 flex-1 rounded-xl bg-muted/40 animate-pulse" />
       ) : total === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border py-8 grid place-items-center text-center">
-          <p className="text-sm text-muted-foreground max-w-xs px-4">
+        <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
+          <p className="text-sm text-muted-foreground max-w-xs">
             Share a quiz with friends to see their scores here.
           </p>
         </div>
       ) : (
-        <div className="mt-4 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="mt-4 space-y-3 flex-1 flex flex-col">
+          <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl border border-border bg-card/60 p-3">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Users className="h-3.5 w-3.5" /> Attempts
+              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+                <Users className="h-3 w-3" /> Attempts
               </div>
-              <div className="mt-1 text-2xl font-semibold tracking-tight">{total}</div>
+              <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{total}</div>
             </div>
             <div className="rounded-xl border border-border bg-card/60 p-3">
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Trophy className="h-3.5 w-3.5" /> Top score
+              <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+                <Trophy className="h-3 w-3" /> Top
               </div>
-              <div className="mt-1 text-2xl font-semibold tracking-tight">
+              <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
                 {top ? `${top.score_correct}/${top.score_total}` : "—"}
               </div>
             </div>
@@ -169,7 +168,7 @@ export function ChallengesWidget() {
                 {top.slug && (
                   <Link
                     to={`/q/${top.slug}`}
-                    className="shrink-0 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    className="shrink-0 inline-flex items-center gap-1 text-xs text-foreground hover:opacity-70"
                   >
                     View <ArrowRight className="h-3 w-3" />
                   </Link>
@@ -180,9 +179,9 @@ export function ChallengesWidget() {
 
           <Link
             to="/challenges"
-            className="block text-xs text-muted-foreground hover:text-foreground text-center"
+            className="mt-auto text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground text-center"
           >
-            View all challenges →
+            View all →
           </Link>
         </div>
       )}

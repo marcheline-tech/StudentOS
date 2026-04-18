@@ -5,6 +5,7 @@ import { CalendarDays } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { KIND_STYLES, formatTimeRange, type EventRow } from "@/lib/calendar";
+import { WidgetHeader } from "./WidgetHeader";
 
 export const UpcomingEventsWidget = () => {
   const { user } = useAuth();
@@ -29,20 +30,23 @@ export const UpcomingEventsWidget = () => {
   }, [user]);
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <CalendarDays className="h-4 w-4 text-primary" /> Next up
-        </div>
-        <Link to="/calendar" className="text-xs text-muted-foreground hover:text-foreground">View all</Link>
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={CalendarDays}
+        label="Next up"
+        right={
+          <Link to="/calendar" className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+            View all
+          </Link>
+        }
+      />
 
       {loading ? (
-        <p className="mt-4 text-xs text-muted-foreground">Loading…</p>
+        <p className="mt-4 text-xs text-muted-foreground flex-1">Loading…</p>
       ) : events.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border py-8 grid place-items-center text-center">
-          <p className="text-sm text-muted-foreground max-w-xs px-4">
-            Nothing scheduled. <Link to="/calendar" className="text-primary hover:underline">Add an event</Link>.
+        <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
+          <p className="text-sm text-muted-foreground max-w-xs">
+            Nothing scheduled. <Link to="/calendar" className="text-foreground hover:opacity-70">Add an event</Link>.
           </p>
         </div>
       ) : (
@@ -56,7 +60,7 @@ export const UpcomingEventsWidget = () => {
                 <span className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${KIND_STYLES[e.kind].dot}`} />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{e.title}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
+                  <div className="text-xs text-muted-foreground mt-0.5 font-mono">
                     {formatRelativeDay(e.starts_at)} · {formatTimeRange(e)}
                   </div>
                 </div>

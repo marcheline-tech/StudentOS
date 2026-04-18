@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Flame, Loader2, Sparkles, Layers } from "lucide-react";
+import { WidgetHeader } from "./WidgetHeader";
 
 type DueRow = {
   study_set_id: string;
@@ -135,59 +136,60 @@ export const DueTodayWidget = () => {
   }, [user]);
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Flame className="h-4 w-4 text-primary" /> Due today
-        </div>
-        {!loading && summary.totalDue > 0 && (
-          <span className="text-xs text-muted-foreground">
-            {summary.setsCount} {summary.setsCount === 1 ? "set" : "sets"}
-          </span>
-        )}
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={Flame}
+        label="Due today"
+        right={
+          !loading && summary.totalDue > 0 ? (
+            <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              {summary.setsCount} {summary.setsCount === 1 ? "set" : "sets"}
+            </span>
+          ) : undefined
+        }
+      />
 
       {loading ? (
-        <div className="mt-6 grid place-items-center py-6">
+        <div className="mt-4 flex-1 grid place-items-center">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : summary.totalDue === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border py-8 grid place-items-center text-center">
-          <Sparkles className="h-4 w-4 text-primary mb-2" />
-          <p className="text-sm text-muted-foreground max-w-xs px-4">
+        <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
+          <Sparkles className="h-4 w-4 text-muted-foreground mb-2" />
+          <p className="text-sm text-muted-foreground max-w-xs">
             You're all caught up. Generate flashcards from a note to start a streak.
           </p>
         </div>
       ) : (
         <>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-4xl font-semibold tracking-tight">{summary.totalDue}</span>
+            <span className="text-3xl font-semibold tracking-tight tabular-nums">{summary.totalDue}</span>
             <span className="text-sm text-muted-foreground">
               card{summary.totalDue === 1 ? "" : "s"} ready
             </span>
           </div>
           {summary.newCards > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground font-mono">
               Includes {summary.newCards} new card{summary.newCards === 1 ? "" : "s"}
             </p>
           )}
 
           {summary.topSet && (
             <div className="mt-4 rounded-xl border border-border bg-card/60 p-3 flex items-center gap-3">
-              <div className="h-8 w-8 rounded-md bg-primary-soft text-primary grid place-items-center shrink-0">
+              <div className="h-8 w-8 rounded-md bg-secondary text-foreground grid place-items-center shrink-0">
                 <Layers className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs text-muted-foreground">Next up</div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">Next up</div>
                 <div className="text-sm font-medium truncate">{summary.topSet.noteTitle}</div>
               </div>
-              <span className="text-xs text-muted-foreground shrink-0">
+              <span className="text-xs text-muted-foreground shrink-0 tabular-nums font-mono">
                 {summary.topSet.due} due
               </span>
             </div>
           )}
 
-          <Button asChild className="mt-4 w-full rounded-full shadow-soft">
+          <Button asChild className="mt-auto pt-4 w-full rounded-full shadow-soft">
             <Link to={`/notes?note=${summary.topSet?.noteId}&review=1`}>
               <Flame className="h-4 w-4 mr-1.5" /> Start review
             </Link>

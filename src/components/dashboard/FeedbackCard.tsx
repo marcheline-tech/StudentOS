@@ -11,22 +11,21 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
+import { WidgetHeader } from "./WidgetHeader";
 
 export function FeedbackCard() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="glass rounded-2xl p-6 flex flex-col">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <MessageSquareHeart className="h-4 w-4 text-primary" /> Feedback
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader icon={MessageSquareHeart} label="Feedback" />
+      <p className="mt-4 text-sm text-muted-foreground flex-1">
         Found a bug or have an idea? Tell us — every note helps shape what we build next.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm">Send feedback</Button>
+            <Button size="sm" className="rounded-full">Send feedback</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
@@ -38,7 +37,7 @@ export function FeedbackCard() {
             <FeedbackForm compact onSent={() => setOpen(false)} />
           </DialogContent>
         </Dialog>
-        <Button asChild size="sm" variant="outline">
+        <Button asChild size="sm" variant="outline" className="rounded-full">
           <Link to="/feedback">
             Open page <ArrowRight className="h-3.5 w-3.5 ml-1" />
           </Link>
