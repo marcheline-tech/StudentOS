@@ -58,7 +58,7 @@ export const XpCard = () => {
 
       <div className="mt-3 h-2 w-full rounded-full bg-secondary overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-primary to-primary/70 transition-[width] duration-500"
+          className="h-full bg-foreground transition-[width] duration-500"
           style={{ width: `${pct}%` }}
           aria-label={`${pct}% to level ${level + 1}`}
         />

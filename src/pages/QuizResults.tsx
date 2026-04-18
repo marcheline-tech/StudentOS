@@ -233,7 +233,7 @@ const ResultsContent = ({
             <Button
               size="sm"
               onClick={onChallenge}
-              className="rounded-full bg-gradient-to-r from-primary to-[hsl(265_80%_55%)] text-primary-foreground shadow-soft hover:opacity-95"
+              className="rounded-full bg-primary text-primary-foreground shadow-soft hover:opacity-90"
             >
               <Swords className="h-3.5 w-3.5 mr-1.5" />
               Beat my score

@@ -127,7 +127,7 @@ export const ReferralCard = () => {
         </div>
         <div className="mt-2 h-2 rounded-full bg-secondary overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-primary to-primary/60 transition-all"
+            className="h-full bg-foreground transition-all"
             style={{ width: `${progressPct}%` }}
           />
         </div>

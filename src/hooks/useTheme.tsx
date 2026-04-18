@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-// Base appearance modes
+// Strict monochrome — appearance mode only. Pastel accents fully removed.
 export type ThemeMode = "light" | "dark" | "system";
-// Optional pastel accent — applied on top of mode. `null` = monochrome default.
-export type Pastel = "mint" | "lavender" | "peach" | "sky" | null;
+// Kept for backwards compatibility with any leftover imports — always null.
+export type Pastel = null;
 
 type Ctx = {
   mode: ThemeMode;
@@ -20,13 +20,13 @@ const PASTEL_KEY = "studentos.theme.pastel";
 const getSystem = (): "light" | "dark" =>
   typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
-const apply = (mode: ThemeMode, pastel: Pastel) => {
+const apply = (mode: ThemeMode) => {
   const root = document.documentElement;
   const resolved = mode === "system" ? getSystem() : mode;
   root.classList.toggle("dark", resolved === "dark");
   root.style.colorScheme = resolved;
-  if (pastel) root.setAttribute("data-theme", pastel);
-  else root.removeAttribute("data-theme");
+  // Always strip any legacy pastel attribute so the monochrome theme wins.
+  root.removeAttribute("data-theme");
   return resolved;
 };
 
@@ -35,44 +35,38 @@ const readMode = (): ThemeMode => {
   const v = localStorage.getItem(MODE_KEY);
   return v === "light" || v === "dark" || v === "system" ? v : "system";
 };
-const readPastel = (): Pastel => {
-  if (typeof window === "undefined") return null;
-  const v = localStorage.getItem(PASTEL_KEY);
-  return v === "mint" || v === "lavender" || v === "peach" || v === "sky" ? v : null;
-};
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [mode, setModeState] = useState<ThemeMode>(readMode);
-  const [pastel, setPastelState] = useState<Pastel>(readPastel);
   const [resolved, setResolved] = useState<"light" | "dark">(() =>
     typeof window === "undefined" ? "light" : (mode === "system" ? getSystem() : mode),
   );
 
+  // One-time cleanup of any persisted pastel preference from the old theme.
   useEffect(() => {
-    setResolved(apply(mode, pastel));
-  }, [mode, pastel]);
+    try { localStorage.removeItem(PASTEL_KEY); } catch { /* noop */ }
+  }, []);
 
-  // Follow system changes when in system mode
+  useEffect(() => {
+    setResolved(apply(mode));
+  }, [mode]);
+
   useEffect(() => {
     if (mode !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => setResolved(apply("system", pastel));
+    const handler = () => setResolved(apply("system"));
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
-  }, [mode, pastel]);
+  }, [mode]);
 
   const setMode = (m: ThemeMode) => {
     localStorage.setItem(MODE_KEY, m);
     setModeState(m);
   };
-  const setPastel = (p: Pastel) => {
-    if (p) localStorage.setItem(PASTEL_KEY, p);
-    else localStorage.removeItem(PASTEL_KEY);
-    setPastelState(p);
-  };
+  const setPastel = (_p: Pastel) => { /* no-op — monochrome only */ };
 
   return (
-    <ThemeContext.Provider value={{ mode, pastel, resolved, setMode, setPastel }}>
+    <ThemeContext.Provider value={{ mode, pastel: null, resolved, setMode, setPastel }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -81,22 +75,15 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 export const useTheme = () => {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
-    // Safe fallback so toolbars/toasters that mount before the provider don't crash.
     return {
       mode: "system" as ThemeMode,
       pastel: null as Pastel,
       resolved: "light" as const,
       setMode: (m: ThemeMode) => {
         try { localStorage.setItem(MODE_KEY, m); } catch { /* noop */ }
-        apply(m, readPastel());
+        apply(m);
       },
-      setPastel: (p: Pastel) => {
-        try {
-          if (p) localStorage.setItem(PASTEL_KEY, p);
-          else localStorage.removeItem(PASTEL_KEY);
-        } catch { /* noop */ }
-        apply(readMode(), p);
-      },
+      setPastel: (_p: Pastel) => { /* no-op */ },
     };
   }
   return ctx;
