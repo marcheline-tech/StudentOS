@@ -201,6 +201,7 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
 
       mediaRef.current = rec;
       rec.start(250);
+      startVisualizer(stream);
       setRecording(true);
       setSeconds(0);
       tickRef.current = window.setInterval(() => {
