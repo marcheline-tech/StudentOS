@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard.tsx";
 import Notes from "./pages/Notes.tsx";
 import Tasks from "./pages/Tasks.tsx";
 import CalendarPage from "./pages/Calendar.tsx";
+import Feedback from "./pages/Feedback.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,14 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <CalendarPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/feedback"
+                element={
+                  <ProtectedRoute>
+                    <Feedback />
                   </ProtectedRoute>
                 }
               />
