@@ -285,7 +285,7 @@ const AdminPromoCodes = () => {
                               </TableCell>
                             </TableRow>
                           )}
-                        </>
+                        </Fragment>
                       );
                     })}
                   </TableBody>
