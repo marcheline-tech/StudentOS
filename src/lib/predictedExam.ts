@@ -53,7 +53,7 @@ type RawMCQ = {
  * still need, return the first MCQ payload that matches. Returns a Map keyed
  * by hash so callers can preserve their own ordering.
  */
-async function fetchMCQsByHash(neededHashes: Set<string>): Promise<Map<string, PredictedExamMCQ & { noteId: string }>> {
+export async function fetchMCQsByHash(neededHashes: Set<string>): Promise<Map<string, PredictedExamMCQ & { noteId: string }>> {
   const out = new Map<string, PredictedExamMCQ & { noteId: string }>();
   if (neededHashes.size === 0) return out;
 
