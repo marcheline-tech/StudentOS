@@ -6,6 +6,7 @@ import { Flame, BookOpen, Target, Sparkles, Plus, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
+import { GlobalSearch } from "@/components/GlobalSearch";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
@@ -26,6 +27,7 @@ const Dashboard = () => {
             <span className="hidden sm:inline text-xs text-muted-foreground capitalize">
               {profile?.user_type === "high_school" ? "High School" : profile?.user_type === "college" ? "College" : ""}
             </span>
+            <GlobalSearch />
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={signOut}>
               <LogOut className="h-4 w-4 mr-1.5" /> Sign out
