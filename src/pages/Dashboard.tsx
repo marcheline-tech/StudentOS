@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Flame, BookOpen, Target, Calendar, ListChecks, Sparkles, Plus, LogOut } from "lucide-react";
+import { Flame, BookOpen, Target, Sparkles, Plus, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 
