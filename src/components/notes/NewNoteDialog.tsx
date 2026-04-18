@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Loader2, FileText, Upload, Image as ImageIcon, Mic } from "lucide-react";
+import { Loader2, FileText, Upload, Image as ImageIcon, Mic, Radio } from "lucide-react";
+import { AudioRecorder } from "./AudioRecorder";
 
 type Props = {
   open: boolean;
@@ -17,7 +18,7 @@ type Props = {
   onCreated: (noteId: string) => void;
 };
 
-type Tab = "text" | "pdf" | "image" | "audio";
+type Tab = "text" | "pdf" | "image" | "audio" | "record";
 
 const LIMITS: Record<Exclude<Tab, "text">, { bytes: number; label: string; accept: string; mimes: string[] }> = {
   pdf:   { bytes: 15 * 1024 * 1024, label: "15MB", accept: "application/pdf",     mimes: ["application/pdf"] },
