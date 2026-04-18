@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Navbar = () => {
   return (
@@ -13,7 +14,8 @@ export const Navbar = () => {
             <a href="#how" className="hover:text-foreground transition">How it works</a>
             <a href="#pricing" className="hover:text-foreground transition">Pricing</a>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/auth">Sign in</Link>
             </Button>

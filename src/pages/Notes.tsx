@@ -9,6 +9,7 @@ import { Plus, BookOpen, ArrowLeft, FileText, Sparkles, Loader2, Image as ImageI
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note } from "@/components/notes/NoteViewer";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type Subject = { id: string; name: string; emoji: string };
 type NoteListItem = { id: string; title: string; source_type: Note["source_type"]; updated_at: string; summary: string | null };
@@ -100,9 +101,12 @@ const Notes = () => {
       <header className="container pt-6">
         <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
           <Logo />
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard</Link>
-          </Button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard</Link>
+            </Button>
+          </div>
         </nav>
       </header>
 
