@@ -83,7 +83,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
           subject_id: subjectId,
           title: title.trim().slice(0, 200),
           content: tab === "text" ? content.trim() : null,
-          source_type: tab,
+          source_type: sourceType,
           file_path,
           file_name,
           file_size,
