@@ -8,12 +8,13 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
+import { invokeAI, AILimitError } from "@/lib/aiInvoke";
 import { toast } from "sonner";
 import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
-  Share2, Copy,
+  Share2, Copy, Network, Table as TableIcon,
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
@@ -21,8 +22,17 @@ import {
 } from "@/lib/exportStudySet";
 import { logReviewToday } from "@/lib/streak";
 import { createOrGetQuizShare, type SharedMCQ } from "@/lib/quizShare";
+import {
+  TechniqueSelector,
+  type StudyTechnique,
+  MindMapView,
+  type MindMap,
+  DataTableView,
+  type DataTable,
+  StudyEmpty,
+} from "@/components/notes/StudyExtras";
 
-type Mode = "flashcards" | "mcq" | "open";
+type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
 
 type Flashcard = { front: string; back: string };
 type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
@@ -32,18 +42,23 @@ type Payloads = {
   flashcards: { cards?: Flashcard[] };
   mcq: { questions?: MCQ[] };
   open: { questions?: Open[] };
+  mindmap: MindMap;
+  table: DataTable;
 };
 
 type SavedSet =
   | { id: string; mode: "flashcards"; payload: Payloads["flashcards"]; created_at: string }
   | { id: string; mode: "mcq"; payload: Payloads["mcq"]; created_at: string }
-  | { id: string; mode: "open"; payload: Payloads["open"]; created_at: string };
+  | { id: string; mode: "open"; payload: Payloads["open"]; created_at: string }
+  | { id: string; mode: "mindmap"; payload: Payloads["mindmap"]; created_at: string }
+  | { id: string; mode: "table"; payload: Payloads["table"]; created_at: string };
 
 export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { noteId: string; hasSummary: boolean; autoStartReview?: boolean }) => {
   const [mode, setMode] = useState<Mode>("flashcards");
+  const [technique, setTechnique] = useState<StudyTechnique>("default");
   const [loading, setLoading] = useState<Mode | null>(null);
-  const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [] });
-  const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null });
+  const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [], mindmap: [], table: [] });
+  const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null, mindmap: null, table: null });
   const [noteTitle, setNoteTitle] = useState<string>("Study set");
 
   // Load saved sets + note title for this note
@@ -61,10 +76,11 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
       if (cancelled) return;
       if (noteRow?.title) setNoteTitle(noteRow.title);
       if (error) { console.error(error); return; }
-      const grouped: Record<Mode, SavedSet[]> = { flashcards: [], mcq: [], open: [] };
-      const latest: Record<Mode, SavedSet | null> = { flashcards: null, mcq: null, open: null };
+      const grouped: Record<Mode, SavedSet[]> = { flashcards: [], mcq: [], open: [], mindmap: [], table: [] };
+      const latest: Record<Mode, SavedSet | null> = { flashcards: null, mcq: null, open: null, mindmap: null, table: null };
       (data ?? []).forEach((row) => {
         const m = row.mode as Mode;
+        if (!grouped[m]) return;
         const item = { id: row.id, mode: m, payload: row.payload, created_at: row.created_at } as SavedSet;
         grouped[m].push(item);
         if (!latest[m]) latest[m] = item;
@@ -78,11 +94,15 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
   const generate = async (m: Mode) => {
     setLoading(m);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-study-set", {
-        body: { noteId, mode: m, count: m === "flashcards" ? 8 : 6 },
+      const data = await invokeAI<{ data?: unknown }>("generate-study-set", {
+        body: {
+          noteId,
+          mode: m,
+          count: m === "flashcards" ? 8 : m === "table" ? 8 : 6,
+          technique,
+        },
       });
-      if (error) throw error;
-      const payload = ((data as { data?: unknown })?.data ?? {}) as Payloads[Mode];
+      const payload = (data?.data ?? {}) as Payloads[Mode];
 
       // Persist
       const { data: { user } } = await supabase.auth.getUser();
@@ -103,6 +123,10 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
       setActive((prev) => ({ ...prev, [m]: item }));
       toast.success("Study set saved ✨");
     } catch (err: unknown) {
+      if (err instanceof AILimitError) {
+        // upgrade modal already shown by invokeAI
+        return;
+      }
       const msg = err instanceof Error ? err.message : "Failed to generate";
       toast.error(msg);
     } finally {
