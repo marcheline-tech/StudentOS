@@ -109,6 +109,82 @@ export const NoteChat = ({ noteId, hasContext }: { noteId: string; hasContext: b
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // Realtime: sync chat messages across devices for this note + user.
+  // We listen for INSERT/UPDATE/DELETE filtered by note_id and reconcile against
+  // local state (which already includes optimistic rows we just wrote ourselves).
+  useEffect(() => {
+    let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+
+      channel = supabase
+        .channel(`note_chat:${noteId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "note_chat_messages",
+            filter: `note_id=eq.${noteId}`,
+          },
+          (payload) => {
+            const row = payload.new as { id: string; role: string; content: string; user_id: string };
+            if (row.user_id !== user.id) return; // RLS already enforces this; belt & suspenders.
+            setMessages((prev) => {
+              if (prev.some((m) => m.id === row.id)) return prev; // we wrote it locally
+              return [
+                ...prev,
+                { id: row.id, role: row.role as "user" | "assistant", content: row.content },
+              ];
+            });
+          },
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "note_chat_messages",
+            filter: `note_id=eq.${noteId}`,
+          },
+          (payload) => {
+            const row = payload.new as { id: string; content: string; user_id: string };
+            if (row.user_id !== user.id) return;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === row.id ? { ...m, content: row.content } : m)),
+            );
+          },
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "DELETE",
+            schema: "public",
+            table: "note_chat_messages",
+            filter: `note_id=eq.${noteId}`,
+          },
+          (payload) => {
+            const row = payload.old as { id?: string };
+            if (!row?.id) {
+              // Bulk delete (e.g. Clear) — fallback: clear the list.
+              setMessages([]);
+              return;
+            }
+            setMessages((prev) => prev.filter((m) => m.id !== row.id));
+          },
+        )
+        .subscribe();
+    })();
+
+    return () => {
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [noteId]);
+
   const send = async () => {
     const text = input.trim();
     if (!text || streaming) return;
