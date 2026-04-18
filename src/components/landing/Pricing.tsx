@@ -77,7 +77,7 @@ export const Pricing = () => {
           <div className="mt-2 text-4xl font-semibold tracking-tight">$0</div>
           <p className="mt-1 text-sm text-muted-foreground">Forever, for the essentials.</p>
           <ul className="mt-6 space-y-2.5 text-sm">
-            {["3 AI summaries / day", "3 quizzes / day", "Basic notes hub", "Streaks & XP"].map((f) => (
+            {["3 summaries / day", "3 quizzes / day", "Limited study packs", "Basic AI tools"].map((f) => (
               <li key={f} className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-primary" />
                 {f}
@@ -112,11 +112,13 @@ export const Pricing = () => {
             <p className="mt-1 text-sm opacity-80">{subcopy}</p>
             <ul className="mt-6 space-y-2.5 text-sm">
               {[
-                "Unlimited AI summaries & quizzes",
-                "Advanced flashcards",
-                "Exam mode + predictor",
-                "Weakness insights",
-                "Faster AI, no watermark",
+                "Unlimited summaries & quizzes",
+                "Flashcards & mind maps",
+                "Exam mode (timed quizzes)",
+                "Weakness analysis",
+                "Exam predictor",
+                "Faster AI responses",
+                "No watermark on shared content",
               ].map((f) => (
                 <li key={f} className="flex items-center gap-2">
                   <Check className="h-4 w-4" />
