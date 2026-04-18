@@ -199,7 +199,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         </TabsList>
 
         <TabsContent value="flashcards" className="mt-4">
-          {active.flashcards?.payload?.cards?.length ? (
+          {active.flashcards && active.flashcards.mode === "flashcards" && active.flashcards.payload.cards?.length ? (
             <>
               <Header m="flashcards" />
               <Flashcards
@@ -213,7 +213,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         </TabsContent>
 
         <TabsContent value="mcq" className="mt-4">
-          {active.mcq?.payload?.questions?.length ? (
+          {active.mcq && active.mcq.mode === "mcq" && active.mcq.payload.questions?.length ? (
             <>
               <Header m="mcq" />
               <MCQQuiz
@@ -227,7 +227,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         </TabsContent>
 
         <TabsContent value="open" className="mt-4">
-          {active.open?.payload?.questions?.length ? (
+          {active.open && active.open.mode === "open" && active.open.payload.questions?.length ? (
             <>
               <Header m="open" />
               <OpenList
