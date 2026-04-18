@@ -19,6 +19,7 @@ import {
   adminListPromoCodes, type AdminPromoCode,
 } from "@/lib/promoCodes";
 import { PromoRedeemersList } from "@/components/admin/PromoRedeemersList";
+import { RedemptionsChart } from "@/components/admin/RedemptionsChart";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
@@ -185,6 +186,11 @@ const AdminPromoCodes = () => {
           />
           <StatCard label="Remaining capacity" value={remainingCapacity} loading={fetching} />
         </div>
+      </section>
+
+      {/* 30-day redemptions chart — refreshes when codes list changes. */}
+      <section className="container pb-4 animate-fade-up">
+        <RedemptionsChart refreshKey={codes.length} />
       </section>
 
       <section className="container pb-6 grid lg:grid-cols-[1fr_1.4fr] gap-4 animate-fade-up">
