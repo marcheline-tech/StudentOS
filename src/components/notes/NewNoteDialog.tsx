@@ -173,6 +173,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                 id="note-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                variant="glow"
                 className="mt-1 h-11 rounded-xl"
                 placeholder={tab === "link" ? "Leave blank to auto-detect" : "Cell respiration — Ch. 7"}
               />
