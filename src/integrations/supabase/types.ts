@@ -97,6 +97,63 @@ export type Database = {
           },
         ]
       }
+      mcq_attempts: {
+        Row: {
+          attempted_at: string
+          correct_index: number
+          id: string
+          is_correct: boolean
+          note_id: string
+          picked_index: number
+          question_hash: string
+          question_index: number
+          question_text: string
+          study_set_id: string
+          user_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          correct_index: number
+          id?: string
+          is_correct: boolean
+          note_id: string
+          picked_index: number
+          question_hash: string
+          question_index: number
+          question_text: string
+          study_set_id: string
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          correct_index?: number
+          id?: string
+          is_correct?: boolean
+          note_id?: string
+          picked_index?: number
+          question_hash?: string
+          question_index?: number
+          question_text?: string
+          study_set_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mcq_attempts_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mcq_attempts_study_set_id_fkey"
+            columns: ["study_set_id"]
+            isOneToOne: false
+            referencedRelation: "study_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       note_chat_messages: {
         Row: {
           content: string
