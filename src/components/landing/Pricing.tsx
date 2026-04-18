@@ -137,6 +137,43 @@ export const Pricing = () => {
           </div>
         </div>
       </div>
+
+      <div className="mt-20 max-w-2xl mx-auto">
+        <div className="text-center">
+          <h3 className="text-2xl md:text-3xl font-semibold tracking-tight">
+            Frequently asked <span className="text-gradient">questions</span>
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Still curious? Email{" "}
+            <a
+              href="mailto:studentos.feedback@gmail.com"
+              className="text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              studentos.feedback@gmail.com
+            </a>
+            .
+          </p>
+        </div>
+
+        <div className="mt-8 glass rounded-2xl px-5 sm:px-7">
+          <Accordion type="single" collapsible className="w-full">
+            {FAQS.map((item, i) => (
+              <AccordionItem
+                key={item.q}
+                value={`faq-${i}`}
+                className={i === FAQS.length - 1 ? "border-b-0" : ""}
+              >
+                <AccordionTrigger className="text-left text-base">
+                  {item.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </div>
     </section>
   );
 };
