@@ -129,7 +129,8 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const { subject, message, rating } = v.data;
+    const { subject, message, rating, category } = v.data;
+    const categoryLabel = CATEGORY_LABELS[category];
 
     const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -144,6 +145,7 @@ Deno.serve(async (req) => {
         subject: subject ?? null,
         message,
         rating: rating ?? null,
+        category,
         email_status: "pending",
       })
       .select("id")
@@ -163,8 +165,8 @@ Deno.serve(async (req) => {
       "A user";
     const ratingText = rating ? `${rating}/5` : "—";
     const emailSubject = subject
-      ? `[Feedback] ${subject}`
-      : `[Feedback] from ${senderName}`;
+      ? `[Feedback][${categoryLabel}] ${subject}`
+      : `[Feedback][${categoryLabel}] from ${senderName}`;
 
     const html = `
 <!doctype html>
