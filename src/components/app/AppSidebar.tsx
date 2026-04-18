@@ -197,7 +197,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
       </div>
 
       <nav className="flex-1 flex flex-col gap-3 overflow-y-auto no-scrollbar">
-        {NAV_GROUPS.map((group, gi) => (
+        {navGroups.map((group, gi) => (
           <div key={group.i18n} className="flex flex-col gap-0.5">
             {!collapsed && (
               <div className="px-2.5 pt-1 pb-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70 font-mono font-medium">
