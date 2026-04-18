@@ -1,0 +1,151 @@
+{
+  "common": {
+    "appName": "StudentOS",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signUp": "Sign up",
+    "startFree": "Start free",
+    "getStarted": "Get started",
+    "back": "Back",
+    "loading": "Loading…",
+    "language": "Language",
+    "theme": "Theme",
+    "comingSoon": "Coming soon"
+  },
+  "nav": {
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "dashboard": "Dashboard",
+    "notes": "Notes",
+    "tasks": "Tasks",
+    "calendar": "Calendar",
+    "solver": "Solver",
+    "challenges": "Challenges",
+    "feedback": "Feedback"
+  },
+  "footer": {
+    "pricing": "Pricing",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "refund": "Refund policy",
+    "contact": "Contact",
+    "tagline": "© {{year}} StudentOS. Study smarter."
+  },
+  "hero": {
+    "badge": "AI-powered study, built for students",
+    "titleA": "Study",
+    "titleB": "3× faster",
+    "titleC": "with AI on your side.",
+    "subtitle": "Turn notes, PDFs, and lectures into summaries, quizzes, and flashcards in seconds. Your all-in-one study system — beautifully simple.",
+    "ctaPrimary": "Start free",
+    "ctaSecondary": "See features"
+  },
+  "features": {
+    "title": "Everything you need to study,",
+    "titleAccent": "in one place.",
+    "subtitle": "Replace ten apps with one calm, focused workspace built for the way you actually study.",
+    "items": {
+      "notes": { "title": "Notes → Quizzes instantly", "desc": "Drop in notes, PDFs, photos, or audio. Get summaries, flashcards, and quizzes in seconds." },
+      "smart": { "title": "Smart explanations", "desc": "Adaptive answers tuned to high school or college level — ask anything, in plain language." },
+      "test": { "title": "Test yourself", "desc": "Custom quizzes by topic, difficulty, and timer. Instant feedback and weakness analysis." },
+      "hub": { "title": "Notes Hub", "desc": "Organize by subject. Everything searchable, beautifully clean — like Notion for studying." },
+      "streaks": { "title": "Streaks & XP", "desc": "Daily streaks, levels, and badges that make studying actually feel rewarding." },
+      "personal": { "title": "Personalized to you", "desc": "Active recall, spaced repetition, Feynman — pick your method, AI adapts to it." }
+    }
+  },
+  "how": {
+    "title": "From chaos to clarity in three steps.",
+    "steps": {
+      "1": { "title": "Drop in your material", "desc": "Upload notes, PDFs, recordings, or photos. Even a YouTube link." },
+      "2": { "title": "Pick your study method", "desc": "Active recall, spaced repetition, Feynman — your call." },
+      "3": { "title": "Learn, test, and master", "desc": "Quizzes, flashcards, and mind maps tuned to your level." }
+    }
+  },
+  "pricing": {
+    "title": "Unlock your",
+    "titleAccent": "full potential.",
+    "subtitle": "Start free. Upgrade whenever you're ready.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "save": "Save 25%",
+    "free": "Free",
+    "freePerYear": "Forever, for the essentials.",
+    "premium": "Premium",
+    "bestValue": "Best value",
+    "billedYearly": "Just ${{m}}/mo, billed yearly.",
+    "study": "Study smarter, not harder.",
+    "getMonthly": "Get Premium monthly",
+    "getYearly": "Get Premium yearly",
+    "cancelAnytime": "Cancel anytime · Tax included",
+    "freeBullets": {
+      "summaries": "3 summaries / day",
+      "quizzes": "3 quizzes / day",
+      "packs": "Limited study packs",
+      "ai": "Basic AI tools"
+    },
+    "premiumBullets": {
+      "unlimited": "Unlimited summaries & quizzes",
+      "flashcards": "Flashcards & mind maps",
+      "exam": "Exam mode (timed quizzes)",
+      "weakness": "Weakness analysis",
+      "predictor": "Exam predictor",
+      "fast": "Faster AI responses",
+      "watermark": "No watermark on shared content"
+    },
+    "faq": {
+      "title": "Frequently asked",
+      "titleAccent": "questions",
+      "contact": "Still curious? Email"
+    }
+  },
+  "auth": {
+    "signupTitle": "Create your account",
+    "signinTitle": "Welcome back",
+    "signupSubtitle": "Start studying 3× faster, free.",
+    "signinSubtitle": "Sign in to continue your streak.",
+    "google": "Continue with Google",
+    "or": "or",
+    "email": "Email",
+    "password": "Password",
+    "create": "Create account",
+    "signIn": "Sign in",
+    "haveAccount": "Already have an account?",
+    "noAccount": "New to StudentOS?",
+    "createOne": "Create one",
+    "backHome": "← Back home",
+    "invitedWith": "Invited with code"
+  },
+  "dashboard": {
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "tagline": "Here's your study at a glance.",
+    "highSchool": "High School",
+    "college": "College",
+    "stats": {
+      "mastery": "Mastery",
+      "masteryHint": "Take quizzes to track mastery"
+    },
+    "actions": {
+      "title": "Quick actions",
+      "newNote": "New note",
+      "solve": "Solve a question",
+      "tasks": "Tasks",
+      "calendar": "Calendar",
+      "predicted": "Predicted exam",
+      "predictedBuilding": "Building exam…"
+    },
+    "recentNotes": "Recent notes",
+    "recentNotesEmpty": "No notes yet. Your study material will appear here."
+  },
+  "sidebar": {
+    "dock": "Dock position",
+    "dockLeft": "Left",
+    "dockRight": "Right",
+    "dockBottom": "Bottom",
+    "collapse": "Collapse",
+    "expand": "Expand"
+  },
+  "legalNote": "This page is available in English only."
+}
