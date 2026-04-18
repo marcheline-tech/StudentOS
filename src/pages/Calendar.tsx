@@ -13,6 +13,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { EventDialog } from "@/components/calendar/EventDialog";
 import { GcalConnectCard } from "@/components/calendar/GcalConnectCard";
+import { SyncBadge } from "@/components/calendar/SyncBadge";
+import { fetchGcalConnection } from "@/lib/gcal";
 import {
   buildMonthGrid, dayKey, formatDayLabel, formatTimeRange, groupEventsByDay,
   isSameDay, KIND_STYLES, type EventRow,
@@ -32,6 +34,16 @@ const CalendarPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<EventRow | null>(null);
   const [initialDate, setInitialDate] = useState<Date | null>(null);
+  const [gcalConnected, setGcalConnected] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchGcalConnection()
+      .then((c) => { if (!cancelled) setGcalConnected(!!c); })
+      .catch(() => { /* badge just stays hidden */ });
+    return () => { cancelled = true; };
+  }, [user]);
 
   // Range covers the visible 6×7 grid plus a little padding so agenda view also has data.
   const range = useMemo(() => {
@@ -217,11 +229,12 @@ const CalendarPage = () => {
                             >
                               <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${KIND_STYLES[e.kind].dot}`} />
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-medium truncate">{e.title}</span>
                                   <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border ${KIND_STYLES[e.kind].chip}`}>
                                     {KIND_STYLES[e.kind].label}
                                   </span>
+                                  <SyncBadge event={e} connected={gcalConnected} />
                                 </div>
                                 <div className="text-xs text-muted-foreground mt-0.5">{formatTimeRange(e)}</div>
                                 {e.description && (
