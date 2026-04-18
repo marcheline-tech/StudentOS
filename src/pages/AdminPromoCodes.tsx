@@ -332,4 +332,29 @@ function humanizeReason(r?: string): string {
   }
 }
 
+// Compact stat tile used in the summary row at the top of the page.
+function StatCard({
+  label, value, hint, loading, highlight,
+}: {
+  label: string;
+  value: number;
+  hint?: string;
+  loading?: boolean;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={`glass rounded-xl px-4 py-3 ${
+        highlight ? "ring-1 ring-primary/40 bg-primary/5" : ""
+      }`}
+    >
+      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className={`mt-1 text-2xl font-semibold tabular-nums ${highlight ? "text-primary" : ""}`}>
+        {loading ? "—" : value.toLocaleString()}
+      </div>
+      {hint && <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</div>}
+    </div>
+  );
+}
+
 export default AdminPromoCodes;
