@@ -129,8 +129,8 @@ Deno.serve(async (req) => {
 
     const parts: Part[] = [];
 
-    const sourceType = note.source_type as "text" | "pdf" | "image" | "audio";
-    const needsMedia = sourceType !== "text" && !!note.file_path;
+    const sourceType = note.source_type as "text" | "pdf" | "image" | "audio" | "video" | "link";
+    const needsMedia = (sourceType === "pdf" || sourceType === "image" || sourceType === "audio" || sourceType === "video") && !!note.file_path;
 
     if (needsMedia) {
       const { data: file, error: dlErr } = await supabase.storage
@@ -156,8 +156,12 @@ Deno.serve(async (req) => {
         ? `An image is attached. First, perform OCR to extract any visible text/handwriting. Then summarize the content (text + visual context).`
         : sourceType === "audio"
         ? `An audio recording is attached. Transcribe it briefly internally, then produce the summary based on the spoken content.`
+        : sourceType === "video"
+        ? `A video file is attached. Transcribe its spoken audio internally, then summarize the content.`
         : sourceType === "pdf"
         ? `A PDF document is attached. Read it carefully and summarize.`
+        : sourceType === "link"
+        ? `The student imported the following content from a link. Summarize it.`
         : `Summarize the typed notes below.`;
 
     parts.push({
