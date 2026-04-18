@@ -9,6 +9,7 @@ import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
 import { UpcomingEventsWidget } from "@/components/dashboard/UpcomingEventsWidget";
+import { XpCard } from "@/components/dashboard/XpCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { toast } from "sonner";
@@ -72,7 +73,7 @@ const Dashboard = () => {
       {/* Stats row */}
       <section className="container grid gap-4 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
         <StreakCard />
-        <StatCard icon={<Sparkles className="h-5 w-5" />} label="XP" value="0" hint="Earn XP for studying & quizzes" />
+        <XpCard />
         <StatCard icon={<Target className="h-5 w-5" />} label="Mastery" value="—" hint="Take quizzes to track mastery" />
       </section>
 
