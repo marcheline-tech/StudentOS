@@ -16,15 +16,16 @@ type Flashcard = { front: string; back: string };
 type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
 type Open = { question: string; answer: string };
 
-type StudyData =
-  | { mode: "flashcards"; data: { cards?: Flashcard[] } }
-  | { mode: "mcq"; data: { questions?: MCQ[] } }
-  | { mode: "open"; data: { questions?: Open[] } };
+type StudyResults = {
+  flashcards: { cards?: Flashcard[] } | null;
+  mcq: { questions?: MCQ[] } | null;
+  open: { questions?: Open[] } | null;
+};
 
 export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: boolean }) => {
   const [mode, setMode] = useState<Mode>("flashcards");
   const [loading, setLoading] = useState<Mode | null>(null);
-  const [result, setResult] = useState<Record<Mode, StudyData | null>>({
+  const [result, setResult] = useState<StudyResults>({
     flashcards: null, mcq: null, open: null,
   });
 
@@ -35,7 +36,8 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         body: { noteId, mode: m, count: m === "flashcards" ? 8 : 6 },
       });
       if (error) throw error;
-      setResult((prev) => ({ ...prev, [m]: data as StudyData }));
+      const payload = (data as { data?: unknown })?.data ?? {};
+      setResult((prev) => ({ ...prev, [m]: payload as StudyResults[typeof m] }));
       toast.success("Study set ready ✨");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to generate";
@@ -80,20 +82,20 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         </TabsList>
 
         <TabsContent value="flashcards" className="mt-4">
-          {result.flashcards?.data?.cards?.length
-            ? <Flashcards cards={result.flashcards.data.cards} onRegen={() => generate("flashcards")} regenerating={loading === "flashcards"} />
+          {result.flashcards?.cards?.length
+            ? <Flashcards cards={result.flashcards.cards} onRegen={() => generate("flashcards")} regenerating={loading === "flashcards"} />
             : <Empty m="flashcards" label="flashcards" />}
         </TabsContent>
 
         <TabsContent value="mcq" className="mt-4">
-          {result.mcq?.data?.questions?.length
-            ? <MCQQuiz questions={result.mcq.data.questions} onRegen={() => generate("mcq")} regenerating={loading === "mcq"} />
+          {result.mcq?.questions?.length
+            ? <MCQQuiz questions={result.mcq.questions} onRegen={() => generate("mcq")} regenerating={loading === "mcq"} />
             : <Empty m="mcq" label="multiple-choice questions" />}
         </TabsContent>
 
         <TabsContent value="open" className="mt-4">
-          {result.open?.data?.questions?.length
-            ? <OpenList questions={result.open.data.questions} onRegen={() => generate("open")} regenerating={loading === "open"} />
+          {result.open?.questions?.length
+            ? <OpenList questions={result.open.questions} onRegen={() => generate("open")} regenerating={loading === "open"} />
             : <Empty m="open" label="open-ended questions" />}
         </TabsContent>
       </Tabs>
