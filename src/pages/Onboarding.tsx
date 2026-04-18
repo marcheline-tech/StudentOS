@@ -17,6 +17,7 @@ const Onboarding = () => {
   const { user, refreshProfile } = useAuth();
   const [choice, setChoice] = useState<Choice | null>(null);
   const [saving, setSaving] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
   const navigate = useNavigate();
 
   const submit = async () => {
@@ -26,15 +27,23 @@ const Onboarding = () => {
       .from("profiles")
       .update({ user_type: choice, onboarded: true })
       .eq("user_id", user.id);
-    setSaving(false);
     if (error) {
+      setSaving(false);
       toast.error(error.message);
       return;
     }
-    // Promote any pending referral row to "qualified" — fire-and-forget so the
-    // user isn't blocked if the RPC has a hiccup.
+    // Promote any pending referral row to "qualified" — fire-and-forget.
     void qualifyMyReferral();
+
+    // If the user typed a code into the field, try to redeem it.
+    if (promoCode.trim()) {
+      const res = await redeemAnyCode(promoCode);
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+    }
+
     await refreshProfile();
+    setSaving(false);
     toast.success("You're all set ✨");
     navigate("/dashboard", { replace: true });
   };
