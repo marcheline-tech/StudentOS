@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, School, Loader2 } from "lucide-react";
+import { GraduationCap, School, Loader2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { qualifyMyReferral } from "@/lib/referrals";
+import { redeemAnyCode } from "@/lib/promoCodes";
 import { toast } from "sonner";
 
 type Choice = "high_school" | "college";
