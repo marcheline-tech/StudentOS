@@ -1,4 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { checkDailyLimit, logUsage } from "../_shared/dailyLimit.ts";
+
+const FREE_DAILY_SUMMARIES = 3;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,6 +74,14 @@ Deno.serve(async (req) => {
       });
     }
     const user = userData.user;
+
+    // Free-tier daily cap
+    const limit = await checkDailyLimit(supabase, user.id, {
+      reason: "summary_generated",
+      freeMax: FREE_DAILY_SUMMARIES,
+      featureLabel: "summaries",
+    });
+    if (!limit.allowed) return limit.response;
 
     const body = await req.json().catch(() => ({}));
     const noteId: string | undefined = body?.noteId;
@@ -220,6 +231,8 @@ Be concise. Do not invent facts not present in the source.`;
       .update({ summary })
       .eq("id", noteId);
     if (updErr) console.error("Update note error:", updErr);
+
+    logUsage(supabase, user.id, "summary_generated", 0).catch(() => {});
 
     return new Response(JSON.stringify({ summary }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

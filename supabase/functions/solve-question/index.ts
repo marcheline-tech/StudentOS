@@ -2,6 +2,9 @@
 // asks Lovable AI to produce a structured step-by-step explanation in two
 // modes (standard + ELI10), and persists the session to solver_sessions.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { checkDailyLimit, logUsage } from "../_shared/dailyLimit.ts";
+
+const FREE_DAILY_SOLVES = 3;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,6 +43,14 @@ Deno.serve(async (req) => {
       });
     }
     const userId = auth.user.id;
+
+    // Free-tier daily cap
+    const limit = await checkDailyLimit(supabase, userId, {
+      reason: "question_solved",
+      freeMax: FREE_DAILY_SOLVES,
+      featureLabel: "question solves",
+    });
+    if (!limit.allowed) return limit.response;
 
     const body = (await req.json().catch(() => ({}))) as SolveBody;
     const prompt = (body.prompt ?? "").trim();
@@ -214,6 +225,8 @@ Deno.serve(async (req) => {
       .from("solver_sessions")
       .update({ answer })
       .eq("id", sessionId);
+
+    logUsage(supabase, userId, "question_solved", 0).catch(() => {});
 
     return new Response(JSON.stringify({ sessionId, answer }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
