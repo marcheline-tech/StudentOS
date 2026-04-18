@@ -1,0 +1,151 @@
+{
+  "common": {
+    "appName": "StudentOS",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "signUp": "Registrieren",
+    "startFree": "Kostenlos starten",
+    "getStarted": "Loslegen",
+    "back": "Zurück",
+    "loading": "Lädt…",
+    "language": "Sprache",
+    "theme": "Thema",
+    "comingSoon": "Demnächst"
+  },
+  "nav": {
+    "features": "Funktionen",
+    "howItWorks": "So funktioniert's",
+    "pricing": "Preise",
+    "dashboard": "Dashboard",
+    "notes": "Notizen",
+    "tasks": "Aufgaben",
+    "calendar": "Kalender",
+    "solver": "Löser",
+    "challenges": "Herausforderungen",
+    "feedback": "Feedback"
+  },
+  "footer": {
+    "pricing": "Preise",
+    "terms": "AGB",
+    "privacy": "Datenschutz",
+    "refund": "Rückerstattung",
+    "contact": "Kontakt",
+    "tagline": "© {{year}} StudentOS. Klüger lernen."
+  },
+  "hero": {
+    "badge": "KI-gestütztes Lernen, gemacht für Studierende",
+    "titleA": "Lerne",
+    "titleB": "3× schneller",
+    "titleC": "mit KI an deiner Seite.",
+    "subtitle": "Verwandle Notizen, PDFs und Vorlesungen in Sekunden in Zusammenfassungen, Quizze und Karteikarten. Dein All-in-One-Lernsystem — wunderschön einfach.",
+    "ctaPrimary": "Kostenlos starten",
+    "ctaSecondary": "Funktionen ansehen"
+  },
+  "features": {
+    "title": "Alles zum Lernen,",
+    "titleAccent": "an einem Ort.",
+    "subtitle": "Ersetze zehn Apps durch einen ruhigen, fokussierten Arbeitsbereich — gemacht für die Art, wie du wirklich lernst.",
+    "items": {
+      "notes": { "title": "Notizen → Quizze sofort", "desc": "Lade Notizen, PDFs, Fotos oder Audio hoch. Erhalte Zusammenfassungen, Karteikarten und Quizze in Sekunden." },
+      "smart": { "title": "Smarte Erklärungen", "desc": "Adaptive Antworten auf Schul- oder Uni-Niveau — frag alles in einfacher Sprache." },
+      "test": { "title": "Teste dich selbst", "desc": "Eigene Quizze nach Thema, Schwierigkeit und Zeit. Sofortiges Feedback und Schwächenanalyse." },
+      "hub": { "title": "Notizen-Hub", "desc": "Sortiere nach Fach. Alles durchsuchbar und blitzsauber — wie Notion fürs Lernen." },
+      "streaks": { "title": "Streaks & XP", "desc": "Tägliche Streaks, Level und Abzeichen, die Lernen wirklich belohnend machen." },
+      "personal": { "title": "Persönlich für dich", "desc": "Aktives Erinnern, verteiltes Wiederholen, Feynman — wähle deine Methode, die KI passt sich an." }
+    }
+  },
+  "how": {
+    "title": "Vom Chaos zur Klarheit in drei Schritten.",
+    "steps": {
+      "1": { "title": "Material hochladen", "desc": "Notizen, PDFs, Aufnahmen oder Fotos. Sogar ein YouTube-Link." },
+      "2": { "title": "Lernmethode wählen", "desc": "Aktives Erinnern, verteiltes Wiederholen, Feynman — du entscheidest." },
+      "3": { "title": "Lernen, testen, meistern", "desc": "Quizze, Karteikarten und Mindmaps auf deinem Niveau." }
+    }
+  },
+  "pricing": {
+    "title": "Entfalte dein",
+    "titleAccent": "volles Potenzial.",
+    "subtitle": "Kostenlos starten. Jederzeit upgraden.",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "save": "25% sparen",
+    "free": "Kostenlos",
+    "freePerYear": "Für immer, das Wesentliche.",
+    "premium": "Premium",
+    "bestValue": "Bester Wert",
+    "billedYearly": "Nur {{m}} $/Monat, jährlich abgerechnet.",
+    "study": "Klüger lernen, nicht härter.",
+    "getMonthly": "Premium monatlich",
+    "getYearly": "Premium jährlich",
+    "cancelAnytime": "Jederzeit kündbar · Steuern inkl.",
+    "freeBullets": {
+      "summaries": "3 Zusammenfassungen / Tag",
+      "quizzes": "3 Quizze / Tag",
+      "packs": "Begrenzte Lernpakete",
+      "ai": "Basis-KI-Werkzeuge"
+    },
+    "premiumBullets": {
+      "unlimited": "Unbegrenzte Zusammenfassungen & Quizze",
+      "flashcards": "Karteikarten & Mindmaps",
+      "exam": "Prüfungsmodus (mit Zeit)",
+      "weakness": "Schwächenanalyse",
+      "predictor": "Prüfungs-Vorhersage",
+      "fast": "Schnellere KI-Antworten",
+      "watermark": "Kein Wasserzeichen beim Teilen"
+    },
+    "faq": {
+      "title": "Häufig gestellte",
+      "titleAccent": "Fragen",
+      "contact": "Noch Fragen? Schreib an"
+    }
+  },
+  "auth": {
+    "signupTitle": "Konto erstellen",
+    "signinTitle": "Willkommen zurück",
+    "signupSubtitle": "Lerne 3× schneller — kostenlos.",
+    "signinSubtitle": "Melde dich an, um deinen Streak fortzusetzen.",
+    "google": "Mit Google fortfahren",
+    "or": "oder",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "create": "Konto erstellen",
+    "signIn": "Anmelden",
+    "haveAccount": "Schon ein Konto?",
+    "noAccount": "Neu bei StudentOS?",
+    "createOne": "Erstelle eins",
+    "backHome": "← Zur Startseite",
+    "invitedWith": "Eingeladen mit Code"
+  },
+  "dashboard": {
+    "greetingMorning": "Guten Morgen",
+    "greetingAfternoon": "Guten Tag",
+    "greetingEvening": "Guten Abend",
+    "tagline": "Dein Lernen auf einen Blick.",
+    "highSchool": "Schule",
+    "college": "Uni",
+    "stats": {
+      "mastery": "Beherrschung",
+      "masteryHint": "Mach Quizze, um deine Beherrschung zu messen"
+    },
+    "actions": {
+      "title": "Schnellaktionen",
+      "newNote": "Neue Notiz",
+      "solve": "Frage lösen",
+      "tasks": "Aufgaben",
+      "calendar": "Kalender",
+      "predicted": "Vorhergesagte Prüfung",
+      "predictedBuilding": "Prüfung wird erstellt…"
+    },
+    "recentNotes": "Neueste Notizen",
+    "recentNotesEmpty": "Noch keine Notizen. Dein Material erscheint hier."
+  },
+  "sidebar": {
+    "dock": "Position",
+    "dockLeft": "Links",
+    "dockRight": "Rechts",
+    "dockBottom": "Unten",
+    "collapse": "Einklappen",
+    "expand": "Ausklappen"
+  },
+  "legalNote": "Diese Seite ist nur auf Englisch verfügbar."
+}

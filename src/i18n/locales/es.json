@@ -1,0 +1,151 @@
+{
+  "common": {
+    "appName": "StudentOS",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "signUp": "Registrarse",
+    "startFree": "Empezar gratis",
+    "getStarted": "Comenzar",
+    "back": "Volver",
+    "loading": "Cargando…",
+    "language": "Idioma",
+    "theme": "Tema",
+    "comingSoon": "Próximamente"
+  },
+  "nav": {
+    "features": "Funciones",
+    "howItWorks": "Cómo funciona",
+    "pricing": "Precios",
+    "dashboard": "Panel",
+    "notes": "Apuntes",
+    "tasks": "Tareas",
+    "calendar": "Calendario",
+    "solver": "Resolver",
+    "challenges": "Retos",
+    "feedback": "Comentarios"
+  },
+  "footer": {
+    "pricing": "Precios",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "refund": "Política de reembolso",
+    "contact": "Contacto",
+    "tagline": "© {{year}} StudentOS. Estudia mejor."
+  },
+  "hero": {
+    "badge": "Estudio con IA, hecho para estudiantes",
+    "titleA": "Estudia",
+    "titleB": "3× más rápido",
+    "titleC": "con la IA de tu lado.",
+    "subtitle": "Convierte apuntes, PDFs y clases en resúmenes, cuestionarios y tarjetas en segundos. Tu sistema de estudio todo en uno — bellamente simple.",
+    "ctaPrimary": "Empezar gratis",
+    "ctaSecondary": "Ver funciones"
+  },
+  "features": {
+    "title": "Todo lo que necesitas para estudiar,",
+    "titleAccent": "en un solo lugar.",
+    "subtitle": "Reemplaza diez apps con un espacio de trabajo tranquilo y enfocado, hecho para la forma en que realmente estudias.",
+    "items": {
+      "notes": { "title": "Apuntes → Cuestionarios al instante", "desc": "Sube apuntes, PDFs, fotos o audio. Obtén resúmenes, tarjetas y cuestionarios en segundos." },
+      "smart": { "title": "Explicaciones inteligentes", "desc": "Respuestas adaptadas al nivel de secundaria o universidad — pregunta lo que quieras, en lenguaje simple." },
+      "test": { "title": "Ponte a prueba", "desc": "Cuestionarios personalizados por tema, dificultad y tiempo. Retroalimentación instantánea y análisis de debilidades." },
+      "hub": { "title": "Centro de Apuntes", "desc": "Organiza por materia. Todo buscable, perfectamente limpio — como Notion para estudiar." },
+      "streaks": { "title": "Rachas y XP", "desc": "Rachas diarias, niveles e insignias que hacen que estudiar sea realmente gratificante." },
+      "personal": { "title": "Personalizado para ti", "desc": "Recuerdo activo, repetición espaciada, Feynman — elige tu método y la IA se adapta." }
+    }
+  },
+  "how": {
+    "title": "Del caos a la claridad en tres pasos.",
+    "steps": {
+      "1": { "title": "Sube tu material", "desc": "Carga apuntes, PDFs, grabaciones o fotos. Incluso un enlace de YouTube." },
+      "2": { "title": "Elige tu método de estudio", "desc": "Recuerdo activo, repetición espaciada, Feynman — tú decides." },
+      "3": { "title": "Aprende, prueba y domina", "desc": "Cuestionarios, tarjetas y mapas mentales adaptados a tu nivel." }
+    }
+  },
+  "pricing": {
+    "title": "Desbloquea tu",
+    "titleAccent": "máximo potencial.",
+    "subtitle": "Empieza gratis. Mejora cuando quieras.",
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "save": "Ahorra 25%",
+    "free": "Gratis",
+    "freePerYear": "Para siempre, lo esencial.",
+    "premium": "Premium",
+    "bestValue": "Mejor valor",
+    "billedYearly": "Solo ${{m}}/mes, facturado anualmente.",
+    "study": "Estudia mejor, no más duro.",
+    "getMonthly": "Obtén Premium mensual",
+    "getYearly": "Obtén Premium anual",
+    "cancelAnytime": "Cancela cuando quieras · Impuestos incluidos",
+    "freeBullets": {
+      "summaries": "3 resúmenes / día",
+      "quizzes": "3 cuestionarios / día",
+      "packs": "Paquetes de estudio limitados",
+      "ai": "Herramientas de IA básicas"
+    },
+    "premiumBullets": {
+      "unlimited": "Resúmenes y cuestionarios ilimitados",
+      "flashcards": "Tarjetas y mapas mentales",
+      "exam": "Modo examen (con tiempo)",
+      "weakness": "Análisis de debilidades",
+      "predictor": "Predictor de exámenes",
+      "fast": "Respuestas de IA más rápidas",
+      "watermark": "Sin marca de agua al compartir"
+    },
+    "faq": {
+      "title": "Preguntas",
+      "titleAccent": "frecuentes",
+      "contact": "¿Más dudas? Escríbenos a"
+    }
+  },
+  "auth": {
+    "signupTitle": "Crea tu cuenta",
+    "signinTitle": "Bienvenido de nuevo",
+    "signupSubtitle": "Empieza a estudiar 3× más rápido, gratis.",
+    "signinSubtitle": "Inicia sesión para continuar tu racha.",
+    "google": "Continuar con Google",
+    "or": "o",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "create": "Crear cuenta",
+    "signIn": "Iniciar sesión",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "noAccount": "¿Nuevo en StudentOS?",
+    "createOne": "Crea una",
+    "backHome": "← Volver al inicio",
+    "invitedWith": "Invitado con el código"
+  },
+  "dashboard": {
+    "greetingMorning": "Buenos días",
+    "greetingAfternoon": "Buenas tardes",
+    "greetingEvening": "Buenas noches",
+    "tagline": "Aquí está tu estudio de un vistazo.",
+    "highSchool": "Secundaria",
+    "college": "Universidad",
+    "stats": {
+      "mastery": "Dominio",
+      "masteryHint": "Haz cuestionarios para medir tu dominio"
+    },
+    "actions": {
+      "title": "Acciones rápidas",
+      "newNote": "Nuevo apunte",
+      "solve": "Resolver una pregunta",
+      "tasks": "Tareas",
+      "calendar": "Calendario",
+      "predicted": "Examen predicho",
+      "predictedBuilding": "Creando examen…"
+    },
+    "recentNotes": "Apuntes recientes",
+    "recentNotesEmpty": "Aún no hay apuntes. Tu material aparecerá aquí."
+  },
+  "sidebar": {
+    "dock": "Posición",
+    "dockLeft": "Izquierda",
+    "dockRight": "Derecha",
+    "dockBottom": "Abajo",
+    "collapse": "Contraer",
+    "expand": "Expandir"
+  },
+  "legalNote": "Esta página solo está disponible en inglés."
+}

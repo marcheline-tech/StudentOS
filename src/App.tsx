@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppShell } from "@/components/app/AppShell";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
 import Onboarding from "./pages/Onboarding.tsx";
@@ -26,6 +27,14 @@ import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
 
+// Wraps an authenticated page with both ProtectedRoute and AppShell so the
+// dockable sidebar appears across the whole signed-in experience.
+const AuthedShell = ({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute>
+    <AppShell>{children}</AppShell>
+  </ProtectedRoute>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -45,62 +54,13 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/notes"
-                element={
-                  <ProtectedRoute>
-                    <Notes />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/tasks"
-                element={
-                  <ProtectedRoute>
-                    <Tasks />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/calendar"
-                element={
-                  <ProtectedRoute>
-                    <CalendarPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/feedback"
-                element={
-                  <ProtectedRoute>
-                    <Feedback />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/solver"
-                element={
-                  <ProtectedRoute>
-                    <Solver />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/challenges"
-                element={
-                  <ProtectedRoute>
-                    <Challenges />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/dashboard" element={<AuthedShell><Dashboard /></AuthedShell>} />
+              <Route path="/notes" element={<AuthedShell><Notes /></AuthedShell>} />
+              <Route path="/tasks" element={<AuthedShell><Tasks /></AuthedShell>} />
+              <Route path="/calendar" element={<AuthedShell><CalendarPage /></AuthedShell>} />
+              <Route path="/feedback" element={<AuthedShell><Feedback /></AuthedShell>} />
+              <Route path="/solver" element={<AuthedShell><Solver /></AuthedShell>} />
+              <Route path="/challenges" element={<AuthedShell><Challenges /></AuthedShell>} />
               <Route path="/q/:slug" element={<QuizResults />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/terms-and-conditions" element={<Terms />} />
