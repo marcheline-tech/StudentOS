@@ -28,10 +28,13 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 import type { DockPosition } from "./AppShell";
 
+type AccentKey = "mint" | "lavender" | "peach";
+
 type NavItem = {
   to: string;
   i18n: string;
   icon: typeof LayoutDashboard;
+  accent?: AccentKey;
 };
 
 type NavGroup = {
@@ -39,27 +42,31 @@ type NavGroup = {
   items: NavItem[];
 };
 
+// Accent mapping mirrors the dashboard widget categorization:
+//   Mint     → progress / learning surfaces
+//   Lavender → knowledge / planning surfaces
+//   Peach    → action / value surfaces
 const NAV_GROUPS: NavGroup[] = [
   {
     i18n: "sidebar.groupCore",
     items: [
       { to: "/dashboard", i18n: "nav.dashboard", icon: LayoutDashboard },
-      { to: "/notes", i18n: "nav.notes", icon: BookOpen },
+      { to: "/notes", i18n: "nav.notes", icon: BookOpen, accent: "lavender" },
     ],
   },
   {
     i18n: "sidebar.groupTools",
     items: [
-      { to: "/tasks", i18n: "nav.tasks", icon: ListTodo },
-      { to: "/calendar", i18n: "nav.calendar", icon: CalendarDays },
-      { to: "/solver", i18n: "nav.solver", icon: Wand2 },
+      { to: "/tasks", i18n: "nav.tasks", icon: ListTodo, accent: "peach" },
+      { to: "/calendar", i18n: "nav.calendar", icon: CalendarDays, accent: "lavender" },
+      { to: "/solver", i18n: "nav.solver", icon: Wand2, accent: "peach" },
     ],
   },
   {
     i18n: "sidebar.groupOther",
     items: [
-      { to: "/challenges", i18n: "nav.challenges", icon: Trophy },
-      { to: "/feedback", i18n: "nav.feedback", icon: MessageSquare },
+      { to: "/challenges", i18n: "nav.challenges", icon: Trophy, accent: "mint" },
+      { to: "/feedback", i18n: "nav.feedback", icon: MessageSquare, accent: "peach" },
     ],
   },
 ];
@@ -105,6 +112,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
                 key={item.to}
                 to={item.to}
                 aria-current={active ? "page" : undefined}
+                data-accent={item.accent}
                 title={t(item.i18n)}
                 className={cn(
                   "shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all",
@@ -185,6 +193,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
                   key={item.to}
                   to={item.to}
                   aria-current={active ? "page" : undefined}
+                  data-accent={item.accent}
                   title={collapsed ? t(item.i18n) : undefined}
                   className={cn(
                     "group inline-flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-all",

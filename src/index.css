@@ -248,6 +248,34 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+  /* ---------- Brand accent edge — left 2px inset on hover ---------- */
+  /* Used by dashboard cells and sidebar nav items via data-accent="mint|lavender|peach" */
+  [data-accent]:hover {
+    box-shadow: inset 2px 0 0 0 hsl(var(--foreground) / 0.2);
+  }
+  [data-accent="mint"]:hover {
+    box-shadow: inset 2px 0 0 0 hsl(var(--brand-mint));
+  }
+  [data-accent="lavender"]:hover {
+    box-shadow: inset 2px 0 0 0 hsl(var(--brand-lavender));
+  }
+  [data-accent="peach"]:hover {
+    box-shadow: inset 2px 0 0 0 hsl(var(--brand-peach));
+  }
+  /* When the nav item is active, keep the accent persistent */
+  [data-accent][aria-current="page"] {
+    box-shadow: inset 2px 0 0 0 hsl(var(--foreground) / 0.25);
+  }
+  [data-accent="mint"][aria-current="page"] {
+    box-shadow: inset 2px 0 0 0 hsl(var(--brand-mint));
+  }
+  [data-accent="lavender"][aria-current="page"] {
+    box-shadow: inset 2px 0 0 0 hsl(var(--brand-lavender));
+  }
+  [data-accent="peach"][aria-current="page"] {
+    box-shadow: inset 2px 0 0 0 hsl(var(--brand-peach));
+  }
+
   /* Typography for legal/policy pages */
   .prose-legal { color: hsl(var(--foreground)); font-size: 0.95rem; line-height: 1.7; }
   .prose-legal > * + * { margin-top: 1rem; }
