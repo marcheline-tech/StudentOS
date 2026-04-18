@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Loader2, FileText, Trash2, Image as ImageIcon, Mic } from "lucide-react";
+import { Sparkles, Loader2, FileText, Trash2, Image as ImageIcon, Mic, Link as LinkIcon, Video as VideoIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
@@ -37,11 +37,14 @@ export const NoteViewer = ({
   const [searchParams] = useSearchParams();
   const autoStartReview = searchParams.get("review") === "1";
 
-  // Generate a short-lived signed URL for image/audio previews
+  // Generate a short-lived signed URL for image/audio/video previews
   useEffect(() => {
     let cancelled = false;
     setSignedUrl(null);
-    if (note.file_path && (note.source_type === "image" || note.source_type === "audio")) {
+    if (
+      note.file_path &&
+      (note.source_type === "image" || note.source_type === "audio" || note.source_type === "video")
+    ) {
       supabase.storage.from("notes").createSignedUrl(note.file_path, 60 * 30).then(({ data }) => {
         if (!cancelled) setSignedUrl(data?.signedUrl ?? null);
       });
@@ -81,6 +84,8 @@ export const NoteViewer = ({
   const summarizeLabel =
     note.source_type === "image" ? "Extract & summarize" :
     note.source_type === "audio" ? "Transcribe & summarize" :
+    note.source_type === "video" ? "Transcribe & summarize" :
+    note.source_type === "link" ? "Summarize" :
     note.summary ? "Regenerate" : "Summarize";
 
   return (
@@ -118,12 +123,25 @@ export const NoteViewer = ({
       </div>
 
       {note.file_name && note.source_type !== "text" && (
-        <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1.5">
-          {note.source_type === "image" ? <ImageIcon className="h-3.5 w-3.5" /> :
-           note.source_type === "audio" ? <Mic className="h-3.5 w-3.5" /> :
-           <FileText className="h-3.5 w-3.5" />}
-          {note.file_name}
-        </div>
+        note.source_type === "link" ? (
+          <a
+            href={note.file_name}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors text-xs px-3 py-1.5 max-w-full"
+          >
+            <LinkIcon className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{note.file_name}</span>
+          </a>
+        ) : (
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1.5">
+            {note.source_type === "image" ? <ImageIcon className="h-3.5 w-3.5" /> :
+             note.source_type === "audio" ? <Mic className="h-3.5 w-3.5" /> :
+             note.source_type === "video" ? <VideoIcon className="h-3.5 w-3.5" /> :
+             <FileText className="h-3.5 w-3.5" />}
+            {note.file_name}
+          </div>
+        )
       )}
 
       {note.source_type === "image" && signedUrl && (
@@ -135,6 +153,12 @@ export const NoteViewer = ({
       {note.source_type === "audio" && signedUrl && (
         <div className="mt-5 rounded-xl border border-border bg-secondary/40 p-4">
           <audio src={signedUrl} controls className="w-full" />
+        </div>
+      )}
+
+      {note.source_type === "video" && signedUrl && (
+        <div className="mt-5 rounded-xl overflow-hidden border border-border bg-black">
+          <video src={signedUrl} controls className="w-full max-h-[480px] bg-black" />
         </div>
       )}
 
