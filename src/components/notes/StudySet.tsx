@@ -27,12 +27,10 @@ type Payloads = {
   open: { questions?: Open[] };
 };
 
-type SavedSet<M extends Mode = Mode> = {
-  id: string;
-  mode: M;
-  payload: Payloads[M];
-  created_at: string;
-};
+type SavedSet =
+  | { id: string; mode: "flashcards"; payload: Payloads["flashcards"]; created_at: string }
+  | { id: string; mode: "mcq"; payload: Payloads["mcq"]; created_at: string }
+  | { id: string; mode: "open"; payload: Payloads["open"]; created_at: string };
 
 export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: boolean }) => {
   const [mode, setMode] = useState<Mode>("flashcards");
