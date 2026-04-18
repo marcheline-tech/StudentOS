@@ -28,6 +28,7 @@ const AdminPromoCodes = () => {
   const [fetching, setFetching] = useState(true);
   const [creating, setCreating] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [exporting, setExporting] = useState(false);
 
   // Form state.
   const [code, setCode] = useState("");
