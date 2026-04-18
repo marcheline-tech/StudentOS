@@ -159,6 +159,17 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                 </label>
               </TabsContent>
             ))}
+
+            <TabsContent value="record" className="mt-3">
+              <AudioRecorder
+                onRecorded={setFile}
+                maxBytes={LIMITS.record.bytes}
+                maxLabel={LIMITS.record.label}
+              />
+              <div className="text-xs text-muted-foreground mt-2 text-center">
+                We'll transcribe your recording with AI
+              </div>
+            </TabsContent>
           </Tabs>
         </div>
 
