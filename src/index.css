@@ -235,7 +235,7 @@
   }
   .bg-gradient-primary { background: var(--gradient-primary); }
   .hero-bg {
-    background: var(--gradient-hero);
+    background: transparent;
     transition: background 280ms ease;
   }
   .hover-lift {
