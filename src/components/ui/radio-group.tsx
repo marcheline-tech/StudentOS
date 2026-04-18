@@ -18,12 +18,12 @@ const radioItemVariants = cva(
   {
     variants: {
       variant: {
-        default: "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         // Soft monochrome focus glow — matches Input/Textarea/Select/Switch/Checkbox glow variant.
         glow: "border-foreground/40 text-foreground hover:border-foreground/70 focus-visible:border-foreground focus-visible:shadow-[0_0_0_4px_hsl(var(--foreground)/0.08)] data-[state=checked]:border-foreground",
+        classic: "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
       },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: { variant: "glow" },
   },
 );
 
