@@ -9,10 +9,10 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const PADDLE_API_KEY = Deno.env.get("PADDLE_API_KEY")!;
-const PADDLE_CLIENT_TOKEN = Deno.env.get("PADDLE_CLIENT_TOKEN")!;
-const PADDLE_PRICE_ID_MONTHLY = Deno.env.get("PADDLE_PRICE_ID_MONTHLY")!;
-const PADDLE_PRICE_ID_YEARLY = Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "";
+const PADDLE_API_KEY = (Deno.env.get("PADDLE_API_KEY") ?? "").trim();
+const PADDLE_CLIENT_TOKEN = (Deno.env.get("PADDLE_CLIENT_TOKEN") ?? "").trim();
+const PADDLE_PRICE_ID_MONTHLY = (Deno.env.get("PADDLE_PRICE_ID_MONTHLY") ?? "").trim();
+const PADDLE_PRICE_ID_YEARLY = (Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "").trim();
 const PADDLE_ENVIRONMENT =
   (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase() === "live"
     ? "live"

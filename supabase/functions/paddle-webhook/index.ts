@@ -55,8 +55,6 @@ Deno.serve(async (req) => {
       case "subscription.resumed":
       case "subscription.updated": {
         if (!userId) break;
-        // Determine premium_until from subscription next_billed_at if available,
-        // else fall back to ~31 days from now for one-off transactions.
         const nextBilled = data?.next_billed_at as string | undefined;
         const currentEnd =
           data?.current_billing_period?.ends_at as string | undefined;
@@ -65,14 +63,26 @@ Deno.serve(async (req) => {
           currentEnd ??
           new Date(Date.now() + 31 * 24 * 60 * 60 * 1000).toISOString();
 
-        await supabase
-          .from("profiles")
-          .update({
-            is_premium: true,
-            premium_until: until,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", userId);
+        const customerId = (data?.customer_id as string | undefined) ?? null;
+        const subscriptionId =
+          (data?.subscription_id as string | undefined) ??
+          (type?.startsWith("subscription.") ? (data?.id as string | undefined) : undefined) ??
+          null;
+        const plan =
+          (data?.custom_data?.plan as string | undefined) ??
+          (data?.billing_cycle?.interval === "year" ? "yearly" : undefined) ??
+          null;
+
+        const update: Record<string, unknown> = {
+          is_premium: true,
+          premium_until: until,
+          updated_at: new Date().toISOString(),
+        };
+        if (customerId) update.paddle_customer_id = customerId;
+        if (subscriptionId) update.paddle_subscription_id = subscriptionId;
+        if (plan) update.plan = plan;
+
+        await supabase.from("profiles").update(update).eq("user_id", userId);
         break;
       }
       case "subscription.canceled":

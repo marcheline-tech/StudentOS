@@ -412,6 +412,9 @@ export type Database = {
           id: string
           is_premium: boolean
           onboarded: boolean
+          paddle_customer_id: string | null
+          paddle_subscription_id: string | null
+          plan: string | null
           premium_until: string | null
           updated_at: string
           user_id: string
@@ -425,6 +428,9 @@ export type Database = {
           id?: string
           is_premium?: boolean
           onboarded?: boolean
+          paddle_customer_id?: string | null
+          paddle_subscription_id?: string | null
+          plan?: string | null
           premium_until?: string | null
           updated_at?: string
           user_id: string
@@ -438,6 +444,9 @@ export type Database = {
           id?: string
           is_premium?: boolean
           onboarded?: boolean
+          paddle_customer_id?: string | null
+          paddle_subscription_id?: string | null
+          plan?: string | null
           premium_until?: string | null
           updated_at?: string
           user_id?: string

@@ -1,0 +1,157 @@
+// Billing summary card on the dashboard. Shows current plan, renewal date,
+// and a "Manage subscription" button that opens the Paddle customer portal.
+// Falls back to an upgrade CTA when the user isn't on Premium.
+import { useEffect, useState } from "react";
+import { Crown, CreditCard, ExternalLink, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { openPremiumCheckout } from "@/lib/paddle";
+import { toast } from "sonner";
+
+type BillingProfile = {
+  is_premium: boolean;
+  premium_until: string | null;
+  plan: string | null;
+  paddle_customer_id: string | null;
+};
+
+export function BillingCard() {
+  const { user } = useAuth();
+  const [data, setData] = useState<BillingProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data: row } = await supabase
+        .from("profiles")
+        .select("is_premium, premium_until, plan, paddle_customer_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!cancelled) {
+        setData((row as BillingProfile) ?? null);
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const premiumActive =
+    !!data?.is_premium ||
+    (!!data?.premium_until && new Date(data.premium_until).getTime() > Date.now());
+  const renewsAt = data?.premium_until
+    ? new Date(data.premium_until).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
+  const planLabel = data?.plan === "yearly" ? "Yearly" : data?.plan === "monthly" ? "Monthly" : "Premium";
+
+  const openPortal = async () => {
+    if (opening) return;
+    setOpening(true);
+    try {
+      const { data: res, error } = await supabase.functions.invoke("paddle-portal", {
+        body: {},
+      });
+      if (error || !res?.url) {
+        if ((res as { error?: string } | null)?.error === "no_customer") {
+          toast.error("No active subscription on this account yet.");
+        } else {
+          console.error("paddle-portal error", error, res);
+          toast.error("Couldn't open the billing portal. Please try again.");
+        }
+        return;
+      }
+      window.open(res.url, "_blank", "noopener,noreferrer");
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  return (
+    <div className="glass rounded-2xl p-6">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <CreditCard className="h-4 w-4 text-primary" />
+          Billing
+        </div>
+        {premiumActive && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
+            <Crown className="h-3 w-3" /> Premium
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+        </div>
+      ) : premiumActive ? (
+        <>
+          <div className="mt-4">
+            <div className="text-2xl font-semibold tracking-tight">{planLabel}</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {renewsAt ? `Renews ${renewsAt}` : "Active subscription"}
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-5 w-full rounded-full"
+            onClick={openPortal}
+            disabled={opening || !data?.paddle_customer_id}
+          >
+            {opening ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Opening…
+              </>
+            ) : (
+              <>
+                Manage subscription
+                <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
+              </>
+            )}
+          </Button>
+          {!data?.paddle_customer_id && (
+            <p className="mt-2 text-[11px] text-muted-foreground text-center">
+              Subscription details syncing — try again in a moment.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="mt-4">
+            <div className="text-2xl font-semibold tracking-tight">Free plan</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Upgrade to unlock unlimited AI, exam predictor & more.
+            </p>
+          </div>
+          <div className="mt-5 flex gap-2">
+            <Button
+              size="sm"
+              className="flex-1 rounded-full"
+              onClick={() => void openPremiumCheckout("monthly")}
+            >
+              <Crown className="h-3.5 w-3.5 mr-1.5" /> $4 / mo
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={() => void openPremiumCheckout("yearly")}
+            >
+              $36 / yr
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

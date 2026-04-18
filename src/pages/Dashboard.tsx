@@ -14,6 +14,7 @@ import { XpCard } from "@/components/dashboard/XpCard";
 import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { FeedbackCard } from "@/components/dashboard/FeedbackCard";
 import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
+import { BillingCard } from "@/components/dashboard/BillingCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { toast } from "sonner";
@@ -116,6 +117,7 @@ const Dashboard = () => {
         <DueTodayWidget />
         <WeakestNoteWidget />
         <ChallengesWidget />
+        <BillingCard />
         <ReferralCard />
         <FeedbackCard />
       </section>
