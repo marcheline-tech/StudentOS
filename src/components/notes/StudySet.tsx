@@ -33,7 +33,7 @@ type SavedSet =
   | { id: string; mode: "mcq"; payload: Payloads["mcq"]; created_at: string }
   | { id: string; mode: "open"; payload: Payloads["open"]; created_at: string };
 
-export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: boolean }) => {
+export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { noteId: string; hasSummary: boolean; autoStartReview?: boolean }) => {
   const [mode, setMode] = useState<Mode>("flashcards");
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [] });
