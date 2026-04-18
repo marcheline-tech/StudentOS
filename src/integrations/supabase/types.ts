@@ -484,6 +484,77 @@ export type Database = {
         }
         Relationships: []
       }
+      promo_codes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          days_granted: number
+          expires_at: string | null
+          id: string
+          max_redemptions: number
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by: string
+          days_granted: number
+          expires_at?: string | null
+          id?: string
+          max_redemptions: number
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          days_granted?: number
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      promo_redemptions: {
+        Row: {
+          days_granted: number
+          id: string
+          premium_until_after: string
+          promo_code_id: string
+          redeemed_at: string
+          user_id: string
+        }
+        Insert: {
+          days_granted: number
+          id?: string
+          premium_until_after: string
+          promo_code_id: string
+          redeemed_at?: string
+          user_id: string
+        }
+        Update: {
+          days_granted?: number
+          id?: string
+          premium_until_after?: string
+          promo_code_id?: string
+          redeemed_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_redemptions_promo_code_id_fkey"
+            columns: ["promo_code_id"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quiz_share_attempts: {
         Row: {
           attempted_at: string
@@ -843,10 +914,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_create_promo_code: {
+        Args: {
+          _code: string
+          _days_granted: number
+          _expires_at?: string
+          _max_redemptions: number
+          _notes?: string
+        }
+        Returns: Json
+      }
+      admin_delete_promo_code: { Args: { _id: string }; Returns: Json }
+      admin_list_promo_codes: {
+        Args: never
+        Returns: {
+          code: string
+          created_at: string
+          days_granted: number
+          expires_at: string
+          id: string
+          max_redemptions: number
+          notes: string
+          redemptions_used: number
+        }[]
+      }
       claim_referral: { Args: { _code: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
       get_my_referral_stats: { Args: never; Returns: Json }
+      is_owner_user: { Args: never; Returns: boolean }
       qualify_referral: { Args: never; Returns: Json }
+      redeem_promo_code: { Args: { _code: string }; Returns: Json }
       search_chat_messages_ranked: {
         Args: { max_results?: number; q: string }
         Returns: {
