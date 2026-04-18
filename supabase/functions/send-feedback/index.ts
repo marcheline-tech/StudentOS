@@ -269,7 +269,7 @@ ${message}
           "X-Connection-Api-Key": RESEND_API_KEY,
         },
         body: JSON.stringify({
-          from: FEEDBACK_FROM_EMAIL,
+          from: fromAddress,
           to: [FEEDBACK_TO_EMAIL],
           reply_to: user.email ?? undefined,
           subject: emailSubject,
