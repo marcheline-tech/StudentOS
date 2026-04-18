@@ -15,7 +15,8 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
-  adminCreatePromoCode, adminDeletePromoCode, adminListPromoCodes, type AdminPromoCode,
+  adminCreatePromoCode, adminDeletePromoCode, adminExportPromoCodesCsv,
+  adminListPromoCodes, type AdminPromoCode,
 } from "@/lib/promoCodes";
 import { PromoRedeemersList } from "@/components/admin/PromoRedeemersList";
 
