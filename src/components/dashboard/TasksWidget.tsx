@@ -54,7 +54,7 @@ export const TasksWidget = () => {
       if (error) console.error(error);
       else {
         // Prefer overdue + today, then by priority/order returned.
-        const rows = (data ?? []) as Task[];
+        const rows = (data ?? []) as unknown as Task[];
         const score = (t: Task) => (isOverdue(t.due_at) ? 0 : isToday(t.due_at) ? 1 : t.due_at ? 2 : 3);
         rows.sort((a, b) => score(a) - score(b));
         setTasks(rows.slice(0, 3));
