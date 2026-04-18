@@ -589,7 +589,7 @@ const CardHistory = ({ state }: { state: ReviewState }) => {
   );
 };
 
-
+const RateBtn = ({
   label, hint, tone, onClick, disabled,
 }: {
   label: string;
