@@ -117,6 +117,14 @@ export const ReferralCard = () => {
         <Button onClick={share} variant="premium" className="w-full rounded-full" size="sm">
           <Share2 className="h-3.5 w-3.5 mr-1.5" /> Share invite link
         </Button>
+
+        <RedeemCodeDialog
+          trigger={
+            <Button variant="outline" className="w-full rounded-full" size="sm">
+              <Ticket className="h-3.5 w-3.5 mr-1.5" /> Redeem a code
+            </Button>
+          }
+        />
       </div>
 
       {/* Progress to next reward */}
