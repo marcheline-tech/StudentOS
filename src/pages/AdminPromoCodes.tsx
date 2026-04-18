@@ -26,6 +26,7 @@ const AdminPromoCodes = () => {
   const [codes, setCodes] = useState<AdminPromoCode[]>([]);
   const [fetching, setFetching] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   // Form state.
   const [code, setCode] = useState("");
