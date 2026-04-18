@@ -4,6 +4,7 @@ import { Sparkles, Loader2, FileText, Trash2, Image as ImageIcon, Mic } from "lu
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
+import { StudySet } from "./StudySet";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -153,6 +154,8 @@ export const NoteViewer = ({
           <pre className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground/85 font-sans leading-relaxed">{note.content}</pre>
         </div>
       )}
+
+      <StudySet noteId={note.id} hasSummary={!!note.summary || !!note.content} />
     </div>
   );
 };
