@@ -40,10 +40,16 @@
     /* Glass + ambient — neutral, subtle */
     --glass-bg: 0 0% 100%;
     --glass-border: 0 0% 90%;
+    --glass-tint: 0 0% 100%;       /* second-layer tint for liquid feel */
+    --glass-highlight: 0 0% 100%;  /* inner top highlight */
     --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(0 0% 96% / 0.9), transparent 60%),
                      linear-gradient(180deg, hsl(0 0% 100%), hsl(0 0% 98%));
     --gradient-text: linear-gradient(180deg, hsl(0 0% 8%), hsl(0 0% 35%));
-    --shadow-glass: 0 1px 0 hsl(0 0% 100% / 0.7) inset, 0 20px 60px -20px hsl(0 0% 0% / 0.10);
+    --shadow-glass:
+      inset 0 1px 0 hsl(var(--glass-highlight) / 0.7),
+      inset 0 0 0 1px hsl(0 0% 100% / 0.04),
+      0 1px 2px hsl(0 0% 0% / 0.04),
+      0 24px 60px -24px hsl(0 0% 0% / 0.18);
     --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.04), 0 8px 24px -12px hsl(0 0% 0% / 0.06);
     --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.05), 0 24px 48px -16px hsl(0 0% 0% / 0.12);
 
@@ -88,11 +94,17 @@
     --ring: 0 0% 96%;
 
     --glass-bg: 0 0% 10%;
-    --glass-border: 0 0% 20%;
+    --glass-border: 0 0% 22%;
+    --glass-tint: 0 0% 14%;
+    --glass-highlight: 0 0% 100%;
     --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(0 0% 14% / 0.9), transparent 60%),
                      linear-gradient(180deg, hsl(0 0% 6%), hsl(0 0% 4%));
     --gradient-text: linear-gradient(180deg, hsl(0 0% 98%), hsl(0 0% 70%));
-    --shadow-glass: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 20px 60px -20px hsl(0 0% 0% / 0.6);
+    --shadow-glass:
+      inset 0 1px 0 hsl(var(--glass-highlight) / 0.06),
+      inset 0 0 0 1px hsl(0 0% 100% / 0.02),
+      0 1px 2px hsl(0 0% 0% / 0.4),
+      0 28px 70px -28px hsl(0 0% 0% / 0.7);
     --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.5);
     --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.4), 0 24px 48px -16px hsl(0 0% 0% / 0.6);
 
@@ -104,6 +116,128 @@
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 16%;
     --sidebar-ring: 0 0% 96%;
+  }
+
+  /* ---------- Pastel themes (light) ---------- */
+  /* Each pastel keeps the same neutral content surfaces but tints background,
+     primary accent and the glass tint so cards feel softly colored. */
+  :root[data-theme="mint"] {
+    --background: 152 60% 97%;
+    --primary: 158 55% 38%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 152 55% 92%;
+    --ring: 158 55% 38%;
+    --accent: 152 50% 92%;
+    --accent-foreground: 158 55% 22%;
+    --glass-tint: 152 70% 96%;
+    --glass-border: 152 40% 86%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(152 70% 90% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(152 60% 98%), hsl(152 50% 95%));
+    --gradient-text: linear-gradient(180deg, hsl(158 55% 22%), hsl(158 30% 40%));
+  }
+  :root[data-theme="lavender"] {
+    --background: 265 55% 98%;
+    --primary: 265 60% 55%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 265 55% 94%;
+    --ring: 265 60% 55%;
+    --accent: 265 55% 94%;
+    --accent-foreground: 265 55% 28%;
+    --glass-tint: 265 70% 97%;
+    --glass-border: 265 40% 88%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(265 70% 92% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(265 60% 99%), hsl(265 50% 96%));
+    --gradient-text: linear-gradient(180deg, hsl(265 55% 28%), hsl(265 30% 45%));
+  }
+  :root[data-theme="peach"] {
+    --background: 22 80% 98%;
+    --primary: 18 80% 56%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 22 80% 94%;
+    --ring: 18 80% 56%;
+    --accent: 22 75% 94%;
+    --accent-foreground: 18 60% 28%;
+    --glass-tint: 22 85% 97%;
+    --glass-border: 22 50% 88%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(22 85% 91% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(22 80% 99%), hsl(22 70% 96%));
+    --gradient-text: linear-gradient(180deg, hsl(18 60% 28%), hsl(18 35% 45%));
+  }
+  :root[data-theme="sky"] {
+    --background: 205 80% 98%;
+    --primary: 205 75% 48%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 205 75% 94%;
+    --ring: 205 75% 48%;
+    --accent: 205 70% 94%;
+    --accent-foreground: 205 70% 25%;
+    --glass-tint: 205 85% 97%;
+    --glass-border: 205 50% 88%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(205 85% 91% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(205 80% 99%), hsl(205 70% 96%));
+    --gradient-text: linear-gradient(180deg, hsl(205 70% 25%), hsl(205 35% 45%));
+  }
+
+  /* ---------- Pastel themes (dark) — combine .dark + [data-theme] ---------- */
+  .dark[data-theme="mint"] {
+    --background: 158 25% 7%;
+    --card: 158 22% 10%;
+    --primary: 152 55% 70%;
+    --primary-foreground: 158 40% 10%;
+    --primary-soft: 158 30% 16%;
+    --ring: 152 55% 70%;
+    --accent: 158 25% 16%;
+    --accent-foreground: 152 55% 85%;
+    --glass-tint: 158 30% 14%;
+    --glass-border: 158 25% 24%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(158 30% 18% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(158 25% 8%), hsl(158 22% 5%));
+    --gradient-text: linear-gradient(180deg, hsl(152 55% 92%), hsl(152 30% 70%));
+  }
+  .dark[data-theme="lavender"] {
+    --background: 265 25% 8%;
+    --card: 265 22% 11%;
+    --primary: 265 70% 78%;
+    --primary-foreground: 265 40% 12%;
+    --primary-soft: 265 30% 18%;
+    --ring: 265 70% 78%;
+    --accent: 265 25% 18%;
+    --accent-foreground: 265 60% 88%;
+    --glass-tint: 265 30% 15%;
+    --glass-border: 265 25% 26%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(265 30% 20% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(265 25% 9%), hsl(265 22% 6%));
+    --gradient-text: linear-gradient(180deg, hsl(265 70% 92%), hsl(265 35% 70%));
+  }
+  .dark[data-theme="peach"] {
+    --background: 22 22% 8%;
+    --card: 22 20% 11%;
+    --primary: 18 80% 72%;
+    --primary-foreground: 22 40% 12%;
+    --primary-soft: 22 30% 18%;
+    --ring: 18 80% 72%;
+    --accent: 22 25% 18%;
+    --accent-foreground: 18 70% 86%;
+    --glass-tint: 22 30% 15%;
+    --glass-border: 22 25% 26%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(22 35% 20% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(22 22% 9%), hsl(22 20% 6%));
+    --gradient-text: linear-gradient(180deg, hsl(22 80% 92%), hsl(22 35% 70%));
+  }
+  .dark[data-theme="sky"] {
+    --background: 205 25% 8%;
+    --card: 205 22% 11%;
+    --primary: 205 80% 72%;
+    --primary-foreground: 205 40% 12%;
+    --primary-soft: 205 30% 18%;
+    --ring: 205 80% 72%;
+    --accent: 205 25% 18%;
+    --accent-foreground: 205 70% 86%;
+    --glass-tint: 205 30% 15%;
+    --glass-border: 205 25% 26%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(205 35% 20% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(205 25% 9%), hsl(205 22% 6%));
+    --gradient-text: linear-gradient(180deg, hsl(205 80% 92%), hsl(205 35% 70%));
   }
 }
 
@@ -118,24 +252,49 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "ss01","cv11";
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    /* Smoothly transition background + text when switching themes/pastels */
+    transition: background-color 320ms ease, color 320ms ease;
   }
   ::selection { background: hsl(var(--primary) / 0.2); }
 }
 
 @layer components {
+  /* ---------- Liquid-glass surfaces ---------- */
+  /* Two stacked translucent layers + inner highlight + soft shadow create
+     a smooth "liquid glass" depth without feeling heavy. */
   .glass {
-    background: hsl(var(--glass-bg) / 0.65);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid hsl(var(--glass-border) / 0.7);
+    position: relative;
+    background:
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.55), hsl(var(--glass-bg) / 0.35)),
+      hsl(var(--glass-bg) / 0.45);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid hsl(var(--glass-border) / 0.65);
     box-shadow: var(--shadow-glass);
+    transition:
+      background 240ms ease,
+      border-color 240ms ease,
+      box-shadow 240ms ease,
+      transform 240ms ease;
+  }
+  .glass:hover {
+    border-color: hsl(var(--glass-border) / 0.9);
   }
   .glass-strong {
-    background: hsl(var(--glass-bg) / 0.8);
-    backdrop-filter: saturate(180%) blur(28px);
-    -webkit-backdrop-filter: saturate(180%) blur(28px);
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: var(--shadow-elevated);
+    position: relative;
+    background:
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.75), hsl(var(--glass-bg) / 0.55)),
+      hsl(var(--glass-bg) / 0.65);
+    backdrop-filter: saturate(190%) blur(32px);
+    -webkit-backdrop-filter: saturate(190%) blur(32px);
+    border: 1px solid hsl(var(--glass-border) / 0.85);
+    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.6);
+  }
+  .glass-soft {
+    background: hsl(var(--glass-tint) / 0.4);
+    backdrop-filter: saturate(160%) blur(16px);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    border: 1px solid hsl(var(--glass-border) / 0.5);
   }
   .text-gradient {
     background: var(--gradient-text);
@@ -143,7 +302,10 @@
     background-clip: text;
     color: transparent;
   }
-  .hero-bg { background: var(--gradient-hero); }
+  .hero-bg {
+    background: var(--gradient-hero);
+    transition: background 320ms ease;
+  }
 
   /* Typography for legal/policy pages — keeps copy readable without pulling
      in @tailwindcss/typography. Uses semantic tokens only. */
