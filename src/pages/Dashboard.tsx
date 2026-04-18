@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -51,8 +52,8 @@ const Dashboard = () => {
             <span className="text-xs text-muted-foreground">Coming soon</span>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Action icon={<Plus className="h-4 w-4" />} label="New note" />
-            <Action icon={<BookOpen className="h-4 w-4" />} label="Open notes hub" />
+            <Action icon={<Plus className="h-4 w-4" />} label="New note" to="/notes" />
+            <Action icon={<BookOpen className="h-4 w-4" />} label="Open notes hub" to="/notes" />
             <Action icon={<Target className="h-4 w-4" />} label="Test yourself" />
             <Action icon={<Sparkles className="h-4 w-4" />} label="Ask AI" />
           </div>
@@ -92,15 +93,19 @@ const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: 
   </div>
 );
 
-const Action = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-  <button
-    disabled
-    className="rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card transition disabled:opacity-70 disabled:cursor-not-allowed"
-  >
-    <div className="h-7 w-7 rounded-md bg-primary-soft text-primary grid place-items-center">{icon}</div>
-    <div className="mt-3 font-medium">{label}</div>
-  </button>
-);
+const Action = ({ icon, label, to }: { icon: React.ReactNode; label: string; to?: string }) => {
+  const inner = (
+    <>
+      <div className="h-7 w-7 rounded-md bg-primary-soft text-primary grid place-items-center">{icon}</div>
+      <div className="mt-3 font-medium">{label}</div>
+    </>
+  );
+  const cls = "rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card hover:shadow-soft transition block";
+  if (to) return <Link to={to} className={cls}>{inner}</Link>;
+  return (
+    <button disabled className={`${cls} opacity-70 cursor-not-allowed`}>{inner}</button>
+  );
+};
 
 const EmptyState = ({ text, compact }: { text: string; compact?: boolean }) => (
   <div className={`mt-4 rounded-xl border border-dashed border-border ${compact ? "py-8" : "py-14"} grid place-items-center text-center`}>
