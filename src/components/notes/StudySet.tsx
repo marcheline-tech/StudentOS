@@ -13,12 +13,14 @@ import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
+  Share2, Copy,
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
   exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
 } from "@/lib/exportStudySet";
 import { logReviewToday } from "@/lib/streak";
+import { createOrGetQuizShare, type SharedMCQ } from "@/lib/quizShare";
 
 type Mode = "flashcards" | "mcq" | "open";
 
@@ -288,6 +290,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
                 key={active.mcq.id}
                 noteId={noteId}
                 studySetId={active.mcq.id}
+                noteTitle={noteTitle}
                 questions={active.mcq.payload.questions}
                 onRegen={() => generate("mcq")}
                 regenerating={loading === "mcq"}
@@ -624,12 +627,14 @@ const RateBtn = ({
 };
 
 /* ---------- MCQ ---------- */
-const MCQQuiz = ({ noteId, studySetId, questions, onRegen, regenerating }: { noteId: string; studySetId: string; questions: MCQ[]; onRegen: () => void; regenerating: boolean }) => {
+const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerating }: { noteId: string; studySetId: string; noteTitle: string; questions: MCQ[]; onRegen: () => void; regenerating: boolean }) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
 
-  const reset = () => { setAnswers({}); setSubmitted(false); };
+  const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); };
 
   const handleSubmit = async () => {
     setSubmitted(true);
@@ -658,6 +663,57 @@ const MCQQuiz = ({ noteId, studySetId, questions, onRegen, regenerating }: { not
       if (error) console.error("Failed to record MCQ attempts", error);
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      const sharedQuestions: SharedMCQ[] = questions.map((q, qi) => {
+        const picked = answers[qi];
+        return {
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          pickedIndex: Number.isInteger(picked) ? picked : null,
+        };
+      });
+      const result = await createOrGetQuizShare({
+        studySetId,
+        noteId,
+        noteTitle,
+        scoreCorrect: score,
+        scoreTotal: questions.length,
+        questions: sharedQuestions,
+      });
+      if (!result) {
+        toast.error("Couldn't create share link. Try again.");
+        return;
+      }
+      setShareUrl(result.url);
+      try {
+        await navigator.clipboard.writeText(result.url);
+        toast.success("Share link copied to clipboard");
+      } catch {
+        toast.success("Share link ready");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Share failed";
+      toast.error(msg);
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const copyExisting = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy link");
     }
   };
 
@@ -705,17 +761,23 @@ const MCQQuiz = ({ noteId, studySetId, questions, onRegen, regenerating }: { not
         );
       })}
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         {submitted ? (
           <div className="text-sm">
             Score: <span className="font-semibold">{score} / {questions.length}</span>
           </div>
         ) : <span />}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button variant="ghost" size="sm" onClick={onRegen} disabled={regenerating}>
             {regenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <RotateCw className="h-3.5 w-3.5 mr-1.5" />}
             Regenerate
           </Button>
+          {submitted && (
+            <Button variant="outline" size="sm" className="rounded-full" onClick={handleShare} disabled={sharing}>
+              {sharing ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <Share2 className="h-3.5 w-3.5 mr-1.5" />}
+              {shareUrl ? "Re-copy share link" : "Share results"}
+            </Button>
+          )}
           {submitted ? (
             <Button size="sm" className="rounded-full" onClick={reset}>Retry</Button>
           ) : (
@@ -730,6 +792,23 @@ const MCQQuiz = ({ noteId, studySetId, questions, onRegen, regenerating }: { not
           )}
         </div>
       </div>
+
+      {shareUrl && (
+        <div className="rounded-xl border border-border bg-secondary/40 p-3 flex items-center gap-2">
+          <Share2 className="h-4 w-4 text-primary shrink-0" />
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs truncate hover:underline flex-1 min-w-0"
+          >
+            {shareUrl}
+          </a>
+          <Button variant="ghost" size="sm" onClick={copyExisting}>
+            <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

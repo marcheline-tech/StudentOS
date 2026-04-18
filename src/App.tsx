@@ -14,6 +14,7 @@ import Notes from "./pages/Notes.tsx";
 import Tasks from "./pages/Tasks.tsx";
 import CalendarPage from "./pages/Calendar.tsx";
 import Feedback from "./pages/Feedback.tsx";
+import QuizResults from "./pages/QuizResults.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -77,6 +78,7 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
+              <Route path="/q/:slug" element={<QuizResults />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>

@@ -485,7 +485,9 @@ export type Database = {
           allow_retake: boolean
           created_at: string
           id: string
+          is_premium_at_share: boolean
           note_id: string | null
+          payload: Json
           public_slug: string
           score_correct: number
           score_total: number
@@ -499,7 +501,9 @@ export type Database = {
           allow_retake?: boolean
           created_at?: string
           id?: string
+          is_premium_at_share?: boolean
           note_id?: string | null
+          payload?: Json
           public_slug: string
           score_correct?: number
           score_total?: number
@@ -513,7 +517,9 @@ export type Database = {
           allow_retake?: boolean
           created_at?: string
           id?: string
+          is_premium_at_share?: boolean
           note_id?: string | null
+          payload?: Json
           public_slug?: string
           score_correct?: number
           score_total?: number
