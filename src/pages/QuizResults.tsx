@@ -6,6 +6,7 @@ import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle } from 
 import { fetchPublicShareBySlug, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ChallengeLeaderboard } from "@/components/quiz/ChallengeLeaderboard";
 
 type ShareRow = {
   id: string;
