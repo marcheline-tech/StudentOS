@@ -25,7 +25,7 @@ export function FeedbackCard() {
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm" className="rounded-full">Send feedback</Button>
+            <Button size="sm" variant="premium" className="rounded-full">Send feedback</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
