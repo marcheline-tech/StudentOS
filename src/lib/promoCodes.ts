@@ -16,10 +16,14 @@ type RedeemPromoResult = {
   premium_until?: string;
 };
 
-const callRpc = supabase.rpc as unknown as (
+const callRpc = (
   fn: string,
   args?: Record<string, unknown>,
-) => Promise<{ data: unknown; error: unknown }>;
+): Promise<{ data: unknown; error: unknown }> =>
+  (supabase.rpc as unknown as (
+    fn: string,
+    args?: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: unknown }>)(fn, args);
 
 /** Redeems a promo code directly. */
 export async function redeemPromoCode(code: string): Promise<RedeemPromoResult> {
