@@ -290,6 +290,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
                 key={active.mcq.id}
                 noteId={noteId}
                 studySetId={active.mcq.id}
+                noteTitle={noteTitle}
                 questions={active.mcq.payload.questions}
                 onRegen={() => generate("mcq")}
                 regenerating={loading === "mcq"}
