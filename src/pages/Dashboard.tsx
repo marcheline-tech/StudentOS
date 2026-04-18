@@ -17,6 +17,7 @@ import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { FeedbackCard } from "@/components/dashboard/FeedbackCard";
 import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
+import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
@@ -208,6 +209,7 @@ const Dashboard = () => {
           <WeakestNoteWidget />
           <ChallengesWidget />
           <BillingCard />
+          <PhilosopherQuoteCard />
           <ReferralCard />
           <FeedbackCard />
         </div>
