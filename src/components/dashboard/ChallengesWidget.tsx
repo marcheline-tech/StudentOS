@@ -88,7 +88,7 @@ export function ChallengesWidget() {
     };
   }, [user, shares]);
 
-  const { total, top, latestSlug } = useMemo(() => {
+  const { total, top } = useMemo(() => {
     const shareById = new Map(shares.map((s) => [s.id, s]));
     let topAttempt: TopAttempt | null = null;
     let topPct = -1;
@@ -100,9 +100,7 @@ export function ChallengesWidget() {
         topAttempt = { ...a, slug: s?.public_slug ?? "", quizTitle: s?.title ?? null };
       }
     }
-    const latest = attempts[0];
-    const latestSlug = latest ? shareById.get(latest.share_id)?.public_slug ?? null : null;
-    return { total: attempts.length, top: topAttempt, latestSlug };
+    return { total: attempts.length, top: topAttempt };
   }, [attempts, shares]);
 
   if (!user) return null;
@@ -113,9 +111,12 @@ export function ChallengesWidget() {
   return (
     <div className="glass rounded-2xl p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
+        <Link
+          to="/challenges"
+          className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
+        >
           <Trophy className="h-4 w-4 text-primary" /> Challenges
-        </div>
+        </Link>
         {total > 0 && (
           <span
             className={`inline-flex items-center gap-1 rounded-full bg-primary-soft text-primary px-2 py-0.5 text-[11px] font-medium transition-transform ${
@@ -177,14 +178,12 @@ export function ChallengesWidget() {
             </div>
           )}
 
-          {latestSlug && (
-            <Link
-              to={`/q/${latestSlug}`}
-              className="block text-xs text-muted-foreground hover:text-foreground text-center"
-            >
-              See latest leaderboard →
-            </Link>
-          )}
+          <Link
+            to="/challenges"
+            className="block text-xs text-muted-foreground hover:text-foreground text-center"
+          >
+            View all challenges →
+          </Link>
         </div>
       )}
     </div>

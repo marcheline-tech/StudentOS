@@ -16,6 +16,7 @@ import CalendarPage from "./pages/Calendar.tsx";
 import Feedback from "./pages/Feedback.tsx";
 import QuizResults from "./pages/QuizResults.tsx";
 import Solver from "./pages/Solver.tsx";
+import Challenges from "./pages/Challenges.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -84,6 +85,14 @@ const App = () => (
                 element={
                   <ProtectedRoute>
                     <Solver />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/challenges"
+                element={
+                  <ProtectedRoute>
+                    <Challenges />
                   </ProtectedRoute>
                 }
               />
