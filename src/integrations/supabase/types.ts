@@ -450,6 +450,7 @@ export type Database = {
           attempted_at: string
           attempter_user_id: string | null
           display_name: string | null
+          fingerprint: string | null
           id: string
           score_correct: number
           score_total: number
@@ -459,6 +460,7 @@ export type Database = {
           attempted_at?: string
           attempter_user_id?: string | null
           display_name?: string | null
+          fingerprint?: string | null
           id?: string
           score_correct?: number
           score_total?: number
@@ -468,6 +470,7 @@ export type Database = {
           attempted_at?: string
           attempter_user_id?: string | null
           display_name?: string | null
+          fingerprint?: string | null
           id?: string
           score_correct?: number
           score_total?: number
