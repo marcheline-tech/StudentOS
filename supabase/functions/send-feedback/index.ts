@@ -283,7 +283,7 @@ ${message}
         },
         body: JSON.stringify({
           from: fromAddress,
-          to: [toAddress ?? fallbackToAddress],
+          to: [toAddress],
           reply_to: user.email ?? undefined,
           subject: emailSubject,
           html,
@@ -307,19 +307,15 @@ ${message}
       .update({ email_status: emailStatus, email_error: emailError })
       .eq("id", feedbackId);
 
-    if (emailStatus !== "sent") {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          stored: true,
-          error: "Feedback saved, but email delivery failed.",
-          detail: emailError,
-        }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+    const storedButEmailFailed = emailStatus !== "sent";
 
-    return new Response(JSON.stringify({ ok: true, id: feedbackId }), {
+    return new Response(JSON.stringify({
+      ok: true,
+      id: feedbackId,
+      email_sent: !storedButEmailFailed,
+      warning: storedButEmailFailed ? "Feedback was saved, but the notification email could not be delivered." : undefined,
+      detail: storedButEmailFailed ? emailError : undefined,
+    }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
