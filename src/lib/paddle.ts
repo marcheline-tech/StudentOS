@@ -48,20 +48,22 @@ function loadPaddleScript(): Promise<void> {
 
 let initializedFor: string | null = null;
 
-export async function openPremiumCheckout(): Promise<void> {
+export async function openPremiumCheckout(
+  plan: "monthly" | "yearly" = "monthly"
+): Promise<void> {
   // 1) Make sure user is signed in. If not, send them to /auth?next=...
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
     const next = encodeURIComponent(
       window.location.pathname + window.location.search + "#pricing"
     );
-    window.location.assign(`/auth?mode=signup&next=${next}`);
+    window.location.assign(`/auth?mode=signup&plan=${plan}&next=${next}`);
     return;
   }
 
   // 2) Ask the edge function to create a transaction.
   const { data, error } = await supabase.functions.invoke("paddle-checkout", {
-    body: {},
+    body: { plan },
   });
   if (error || !data?.transactionId || !data?.clientToken) {
     console.error("paddle-checkout error", error, data);
