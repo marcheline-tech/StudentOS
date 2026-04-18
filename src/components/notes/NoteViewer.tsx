@@ -33,6 +33,8 @@ export const NoteViewer = ({
 }) => {
   const [summarizing, setSummarizing] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const autoStartReview = searchParams.get("review") === "1";
 
   // Generate a short-lived signed URL for image/audio previews
   useEffect(() => {
@@ -157,7 +159,7 @@ export const NoteViewer = ({
         </div>
       )}
 
-      <StudySet noteId={note.id} hasSummary={!!note.summary || !!note.content} />
+      <StudySet noteId={note.id} hasSummary={!!note.summary || !!note.content} autoStartReview={autoStartReview} />
 
       <NoteChat noteId={note.id} hasContext={!!note.summary || !!note.content} />
     </div>
