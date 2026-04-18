@@ -227,10 +227,12 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
           const qs = set.payload.questions ?? [];
           if (qs.length === 0) return toast.error("Nothing to export");
           exportMCQPDF(qs, noteTitle);
-        } else {
+        } else if (set.mode === "open") {
           const qs = set.payload.questions ?? [];
           if (qs.length === 0) return toast.error("Nothing to export");
           exportOpenPDF(qs, noteTitle);
+        } else {
+          return toast.info("Export not available for this mode yet.");
         }
         toast.success(kind === "csv" ? "CSV downloaded" : "PDF downloaded");
       } catch (e) {
@@ -281,13 +283,18 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
 
   return (
     <div className="mt-8">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Study mode</h3>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Study mode</h3>
+        <TechniqueSelector value={technique} onChange={setTechnique} />
+      </div>
 
       <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)} className="mt-3">
-        <TabsList className="rounded-full">
+        <TabsList className="rounded-full flex-wrap h-auto">
           <TabsTrigger value="flashcards" className="rounded-full"><Layers className="h-3.5 w-3.5 mr-1.5" />Flashcards</TabsTrigger>
           <TabsTrigger value="mcq" className="rounded-full"><ListChecks className="h-3.5 w-3.5 mr-1.5" />Multiple choice</TabsTrigger>
           <TabsTrigger value="open" className="rounded-full"><MessageSquare className="h-3.5 w-3.5 mr-1.5" />Open-ended</TabsTrigger>
+          <TabsTrigger value="mindmap" className="rounded-full"><Network className="h-3.5 w-3.5 mr-1.5" />Mind map</TabsTrigger>
+          <TabsTrigger value="table" className="rounded-full"><TableIcon className="h-3.5 w-3.5 mr-1.5" />Table</TabsTrigger>
         </TabsList>
 
         <TabsContent value="flashcards" className="mt-4">
