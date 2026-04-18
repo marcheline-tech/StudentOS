@@ -20,8 +20,9 @@ import { generatePredictedExam } from "@/lib/predictedExam";
 import { toast } from "sonner";
 
 const Dashboard = () => {
-  const { profile, user, signOut } = useAuth();
+  const { profile, user, signOut, refreshProfile } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [predicting, setPredicting] = useState(false);
   const name = profile?.display_name || user?.email?.split("@")[0] || "there";
   const greet = (() => {
