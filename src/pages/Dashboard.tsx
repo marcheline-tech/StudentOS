@@ -14,6 +14,8 @@ import { toast } from "sonner";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [predicting, setPredicting] = useState(false);
   const name = profile?.display_name || user?.email?.split("@")[0] || "there";
   const greet = (() => {
     const h = new Date().getHours();
@@ -21,6 +23,25 @@ const Dashboard = () => {
     if (h < 18) return "Good afternoon";
     return "Good evening";
   })();
+
+  const startPredictedExam = async () => {
+    if (predicting) return;
+    setPredicting(true);
+    try {
+      const result = await generatePredictedExam(10);
+      if (!result) {
+        toast.error("Take a few MCQ quizzes first — we need attempts to predict from.");
+        return;
+      }
+      toast.success(`Predicted exam ready · ${result.questions.length} question${result.questions.length === 1 ? "" : "s"}`);
+      navigate(`/notes?note=${result.noteId}`);
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't build the predicted exam.");
+    } finally {
+      setPredicting(false);
+    }
+  };
 
   return (
     <main className="min-h-screen hero-bg">
