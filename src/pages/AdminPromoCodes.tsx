@@ -20,6 +20,7 @@ import {
 } from "@/lib/promoCodes";
 import { PromoRedeemersList } from "@/components/admin/PromoRedeemersList";
 import { RedemptionsChart } from "@/components/admin/RedemptionsChart";
+import { PromoQrPopover } from "@/components/admin/PromoQrPopover";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
@@ -332,6 +333,7 @@ const AdminPromoCodes = () => {
                                 >
                                   <Link2 className="h-3 w-3" />
                                 </Button>
+                                <PromoQrPopover code={c.code} />
                                 {(exhausted || expired) && (
                                   <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border border-muted-foreground/30 text-muted-foreground">
                                     {expired ? "Expired" : "Full"}
