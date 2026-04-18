@@ -161,7 +161,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
             <div className="space-y-1.5">
               <Label>Type</Label>
               <Select value={kind} onValueChange={(v) => setKind(v as EventKind)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger variant="glow"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {EVENT_KINDS.map((k) => (
                     <SelectItem key={k} value={k}>
