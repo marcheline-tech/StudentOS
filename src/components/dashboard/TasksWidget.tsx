@@ -77,9 +77,8 @@ export const TasksWidget = () => {
   };
 
   return (
-    <div className="card-minimal p-5 min-h-[220px] flex flex-col">
+    <div className="paper-cell p-5 min-h-[220px] flex flex-col">
       <WidgetHeader
-        accent="peach"
         icon={ListTodo}
         label="Top tasks"
         right={

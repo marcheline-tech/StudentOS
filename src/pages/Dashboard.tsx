@@ -163,22 +163,22 @@ const Dashboard = () => {
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
 
-      {/* Stats row — equal-size cards */}
-      <section className="container grid gap-3 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
-        <StreakCard />
-        <XpCard />
-        <StatCard icon={<Target className="h-5 w-5" />} label={t("dashboard.stats.mastery")} value="—" hint={t("dashboard.stats.masteryHint")} />
+      {/* Stats row — equal-size cells in one paper sheet */}
+      <section className="container animate-fade-up [animation-delay:80ms]">
+        <div className="paper-grid grid md:grid-cols-3">
+          <StreakCard />
+          <XpCard />
+          <StatCard icon={<Target className="h-5 w-5" />} label={t("dashboard.stats.mastery")} value="—" hint={t("dashboard.stats.masteryHint")} />
+        </div>
       </section>
 
-      {/* Quick actions */}
-      <section className="container mt-8 animate-fade-up [animation-delay:160ms]">
-        <div className="card-minimal p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold tracking-tight uppercase font-mono text-muted-foreground/80 [letter-spacing:0.14em]">
-              {t("dashboard.actions.title")}
-            </h2>
-          </div>
-          <div className="mt-4 grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Quick actions — single sheet, action cells inside */}
+      <section className="container mt-6 animate-fade-up [animation-delay:160ms]">
+        <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-6">
+          <h2 className="text-sm font-semibold tracking-tight uppercase font-mono text-muted-foreground/80 [letter-spacing:0.14em]">
+            {t("dashboard.actions.title")}
+          </h2>
+          <div className="paper-grid mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             <Action icon={<Plus className="h-4 w-4" />} label={t("dashboard.actions.newNote")} to="/notes" />
             <Action icon={<Wand2 className="h-4 w-4" />} label={t("dashboard.actions.solve")} to="/solver" />
             <Action icon={<ListTodo className="h-4 w-4" />} label={t("dashboard.actions.tasks")} to="/tasks" />
@@ -193,29 +193,31 @@ const Dashboard = () => {
         </div>
       </section>
 
-      {/* Two column placeholders */}
-      <section className="container mt-8 grid gap-3 lg:grid-cols-3 pb-16 animate-fade-up [animation-delay:240ms]">
-        <div className="card-minimal p-6 lg:col-span-2">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
+      {/* Widgets — one continuous sheet of paper, divided into cells */}
+      <section className="container mt-6 pb-16 animate-fade-up [animation-delay:240ms]">
+        <div className="paper-grid grid lg:grid-cols-3">
+          <div className="paper-cell p-6 lg:col-span-2">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
+            </div>
+            <EmptyState text={t("dashboard.recentNotesEmpty")} />
           </div>
-          <EmptyState text={t("dashboard.recentNotesEmpty")} />
+          <UpcomingEventsWidget />
+          <TasksWidget />
+          <DueTodayWidget />
+          <WeakestNoteWidget />
+          <ChallengesWidget />
+          <BillingCard />
+          <ReferralCard />
+          <FeedbackCard />
         </div>
-        <UpcomingEventsWidget />
-        <TasksWidget />
-        <DueTodayWidget />
-        <WeakestNoteWidget />
-        <ChallengesWidget />
-        <BillingCard />
-        <ReferralCard />
-        <FeedbackCard />
       </section>
     </main>
   );
 };
 
 const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string; hint: string }) => (
-  <div className="card-minimal p-5 min-h-[136px] flex flex-col justify-between">
+  <div className="paper-cell p-5 min-h-[136px] flex flex-col justify-between">
     <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium uppercase tracking-[0.1em] font-mono">
       <span className="h-8 w-8 grid place-items-center rounded-lg bg-primary-soft text-primary">{icon}</span>
       {label}
@@ -237,13 +239,13 @@ const Action = ({ icon, label, to, onClick, disabled }: { icon: React.ReactNode;
     </>
   );
   const cls =
-    "group rounded-xl border border-border/60 bg-card/40 p-4 text-left text-sm hover:bg-card/80 hover:border-foreground/30 hover:ring-1 hover:ring-foreground/15 hover:shadow-soft transition-all duration-200 block w-full min-h-[104px]";
+    "group bg-background p-4 text-left text-sm hover:bg-card/60 transition-colors duration-200 block w-full min-h-[104px]";
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
   if (onClick) return (
-    <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed hover:bg-card/40 hover:border-border/60 hover:ring-0 hover:shadow-none" : ""}`}>{inner}</button>
+    <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed hover:bg-background" : ""}`}>{inner}</button>
   );
   return (
-    <button disabled className={`${cls} opacity-70 cursor-not-allowed hover:bg-card/40 hover:border-border/60 hover:ring-0 hover:shadow-none`}>{inner}</button>
+    <button disabled className={`${cls} opacity-70 cursor-not-allowed hover:bg-background`}>{inner}</button>
   );
 };
 

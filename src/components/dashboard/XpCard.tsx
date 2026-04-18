@@ -40,9 +40,8 @@ export const XpCard = () => {
   const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
 
   return (
-    <div className="card-minimal p-5 min-h-[220px] flex flex-col">
+    <div className="paper-cell p-5 min-h-[220px] flex flex-col">
       <WidgetHeader
-        accent="mint"
         icon={Sparkles}
         label="XP"
         right={

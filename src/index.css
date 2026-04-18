@@ -196,20 +196,23 @@
     border: 1px solid hsl(var(--glass-border) / 0.55);
   }
 
-  /* ---------- Minimal card — no fill, no shadow, just a hairline frame ---------- */
-  /* Used on the dashboard so cards feel like cells of a quiet grid,
-     separated only by thin lines. */
-  .card-minimal {
-    position: relative;
-    background: transparent;
+  /* ---------- Paper grid — one continuous sheet divided by hairlines ----------
+     Wrap any CSS grid in `.paper-grid` and give every cell `.paper-cell`.
+     The 1px gap exposes the parent's border-color, producing crisp divider
+     lines without per-cell borders. The outer wrapper rounds the whole sheet. */
+  .paper-grid {
+    background-color: hsl(var(--border) / 0.7);
     border: 1px solid hsl(var(--border) / 0.7);
     border-radius: var(--radius);
-    box-shadow: none;
-    transition: border-color 200ms ease, background 200ms ease;
+    overflow: hidden;
+    gap: 1px !important;
   }
-  .card-minimal:hover {
-    border-color: hsl(var(--border));
-    background: hsl(var(--card) / 0.35);
+  .paper-cell {
+    background-color: hsl(var(--background));
+    transition: background-color 200ms ease;
+  }
+  .paper-cell:hover {
+    background-color: hsl(var(--card) / 0.5);
   }
 
   .text-gradient {

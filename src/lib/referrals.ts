@@ -39,42 +39,33 @@ export function clearPendingReferral(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-
-
-type ClaimResult = { ok: boolean; reason?: string };
-
-/** Low-level call to claim_referral RPC. Returns the RPC result (or a thrown reason). */
-export async function claimReferralCode(code: string): Promise<ClaimResult> {
-  const trimmed = code.trim().toUpperCase();
-  if (!trimmed) return { ok: false, reason: "empty_code" };
-  try {
-    const { data, error } = await (supabase.rpc as unknown as (
-      fn: string,
-      args: Record<string, unknown>,
-    ) => Promise<{ data: ClaimResult | null; error: unknown }>)(
-      "claim_referral",
-      { _code: trimmed },
-    );
-    if (error) {
-      console.warn("claim_referral failed", error);
-      return { ok: false, reason: "rpc_error" };
-    }
-    return data ?? { ok: false, reason: "no_result" };
-  } catch (e) {
-    console.warn("claim_referral threw", e);
-    return { ok: false, reason: "threw" };
-  }
-}
+type RpcResult<T> = T & { ok: boolean; reason?: string };
 
 /** Attach the pending referral code (if any) to the current user. Idempotent. */
 export async function claimPendingReferral(): Promise<void> {
   const code = getPendingReferral();
   if (!code) return;
-  const result = await claimReferralCode(code);
-  // Always clear after the call so we don't keep retrying a bad code.
-  clearPendingReferral();
-  if (!result.ok) {
-    console.info("referral not applied:", result.reason);
+  try {
+    // Cast: claim_referral isn't in the generated types yet (no codegen run after migration).
+    // Using rpc with `as never` lets us call it without breaking the strict types.
+    const { data, error } = await (supabase.rpc as unknown as (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: RpcResult<Record<string, unknown>> | null; error: unknown }>)(
+      "claim_referral",
+      { _code: code },
+    );
+    if (error) {
+      console.warn("claim_referral failed", error);
+      return;
+    }
+    // Always clear after the call so we don't keep retrying a bad code.
+    clearPendingReferral();
+    if (data && data.ok === false) {
+      console.info("referral not applied:", data.reason);
+    }
+  } catch (e) {
+    console.warn("claim_referral threw", e);
   }
 }
 

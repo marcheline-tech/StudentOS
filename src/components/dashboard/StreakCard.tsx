@@ -44,8 +44,8 @@ export const StreakCard = () => {
   else hint = "Review today before midnight to keep your streak alive ⚠️";
 
   return (
-    <div className="card-minimal p-5 min-h-[220px] flex flex-col">
-      <WidgetHeader icon={Flame} label="Study streak" accent="mint" />
+    <div className="paper-cell p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader icon={Flame} label="Study streak" />
       <div className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
       <p className="mt-1 text-xs text-muted-foreground flex-1">{hint}</p>
     </div>
