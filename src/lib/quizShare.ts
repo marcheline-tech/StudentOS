@@ -111,12 +111,31 @@ export async function fetchPublicShareBySlug(slug: string) {
   const { data, error } = await supabase
     .from("quiz_shares")
     .select(
-      "id, public_slug, title, score_correct, score_total, payload, is_premium_at_share, taken_at, created_at"
+      "id, public_slug, title, score_correct, score_total, payload, is_premium_at_share, taken_at, created_at, user_id"
     )
     .eq("public_slug", slug)
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+/**
+ * Builds the public "challenge" URL — the one designed to be pasted into
+ * social/chat apps. It points at the quiz-share edge function which:
+ *  - serves rich Open Graph meta tags + a generated preview image to bots
+ *  - 302-redirects real users to the SPA route /q/<slug>
+ *
+ * The current window origin is forwarded as ?origin= so the edge function
+ * knows where to send humans (works in preview, prod, and custom domains).
+ */
+export function buildChallengeShareUrl(slug: string): string {
+  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID as string | undefined;
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const base = supabaseUrl
+    ? supabaseUrl.replace(/\/$/, "")
+    : `https://${projectId}.supabase.co`;
+  const origin = encodeURIComponent(window.location.origin);
+  return `${base}/functions/v1/quiz-share/${slug}?origin=${origin}`;
 }
 
 export type LeaderboardEntry = {

@@ -24,6 +24,7 @@ type ShareRow = {
 
 const QuizResults = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [share, setShare] = useState<ShareRow | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +68,7 @@ const QuizResults = () => {
   }, [share]);
 
   const showWatermark = !!share && !share.is_premium_at_share;
+  const isOwner = !!user && !!share?.user_id && user.id === share.user_id;
 
   const copyLink = async () => {
     try {
@@ -74,6 +76,41 @@ const QuizResults = () => {
       toast.success("Link copied");
     } catch {
       toast.error("Couldn't copy. Long-press the URL bar to copy.");
+    }
+  };
+
+  const copyChallengeLink = async () => {
+    if (!share) return;
+    const challengeUrl = buildChallengeShareUrl(share.public_slug);
+    const author = (payload?.authorName as string | undefined) || "I";
+    const total = share.score_total || payload?.questions.length || 0;
+    const correct = share.score_correct;
+    const text = `${author} scored ${correct}/${total} on "${share.title || "this quiz"}". Can you beat it? ${challengeUrl}`;
+
+    // Prefer native share sheet on mobile; fallback to clipboard
+    const nav = navigator as Navigator & {
+      share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>;
+    };
+    if (nav.share) {
+      try {
+        await nav.share({
+          title: "Beat my score on StudentOS",
+          text: `Scored ${correct}/${total} — can you beat it?`,
+          url: challengeUrl,
+        });
+        return;
+      } catch (err) {
+        // User cancelled or share failed — fall through to clipboard
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Challenge link copied — paste it anywhere!", {
+        description: "Includes a preview image of your score.",
+      });
+    } catch {
+      toast.error("Couldn't copy. Long-press to copy manually.");
     }
   };
 
