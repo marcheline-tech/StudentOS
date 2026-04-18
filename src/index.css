@@ -141,8 +141,12 @@
   html, body, #root {
     @apply h-full;
   }
+  html {
+    @apply bg-background;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
+    background: transparent;
     font-feature-settings: "ss01", "ss02", "cv11";
     font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.005em;
