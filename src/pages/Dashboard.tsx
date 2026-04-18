@@ -45,6 +45,18 @@ const Dashboard = () => {
     return "Good evening";
   })();
 
+  // Handle ?paddle=cancelled
+  useEffect(() => {
+    if (searchParams.get("paddle") !== "cancelled") return;
+    toast.message("No charge made", {
+      description: "You closed the checkout — your card wasn't billed.",
+    });
+    const next = new URLSearchParams(searchParams);
+    next.delete("paddle");
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Handle ?paddle=success after checkout: poll until the webhook flips
   // the profile to premium, then toast and clean the URL.
   useEffect(() => {
