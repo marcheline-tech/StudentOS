@@ -723,7 +723,7 @@ const MCQQuiz = ({ noteId, studySetId, questions, onRegen, regenerating }: { not
               size="sm"
               className="rounded-full"
               disabled={Object.keys(answers).length !== questions.length}
-              onClick={() => setSubmitted(true)}
+              onClick={handleSubmit}
             >
               Submit
             </Button>
