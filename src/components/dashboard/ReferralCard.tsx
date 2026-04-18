@@ -1,0 +1,148 @@
+import { useEffect, useState } from "react";
+import { Copy, Crown, Gift, Loader2, Share2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import {
+  buildReferralLink,
+  getMyReferralStats,
+  type ReferralStats,
+} from "@/lib/referrals";
+
+/**
+ * Dashboard card showing the user's invite code, qualified count,
+ * progress to next reward (1 free premium day per 3 qualified referrals),
+ * and current premium expiry if any.
+ */
+export const ReferralCard = () => {
+  const [stats, setStats] = useState<ReferralStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyReferralStats()
+      .then((s) => { if (!cancelled) setStats(s); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const link = stats?.code ? buildReferralLink(stats.code) : "";
+
+  const copy = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error("Couldn't copy to clipboard");
+    }
+  };
+
+  const share = async () => {
+    if (!link) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Join me on StudentOS",
+          text: "Study 3× faster with AI-powered notes, quizzes, and flashcards.",
+          url: link,
+        });
+        return;
+      } catch {
+        // user cancelled — fall through to clipboard fallback
+      }
+    }
+    copy(link, "Invite link");
+  };
+
+  if (loading) {
+    return (
+      <div className="glass rounded-2xl p-6 flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" /> Loading invites…
+      </div>
+    );
+  }
+
+  if (!stats || !stats.ok || !stats.code) {
+    return (
+      <div className="glass rounded-2xl p-6">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Gift className="h-4 w-4 text-primary" /> Invite friends
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Your invite code will appear here shortly.
+        </p>
+      </div>
+    );
+  }
+
+  const qualified = stats.qualified;
+  const towardNext = qualified % 3;
+  const progressPct = Math.round((towardNext / 3) * 100);
+  const premiumActive =
+    stats.premium_until && new Date(stats.premium_until).getTime() > Date.now();
+
+  return (
+    <div className="glass rounded-2xl p-6">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Gift className="h-4 w-4 text-primary" /> Invite friends
+        </div>
+        {premiumActive && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
+            <Crown className="h-3 w-3" /> Premium until{" "}
+            {new Date(stats.premium_until!).toLocaleDateString()}
+          </span>
+        )}
+      </div>
+
+      <p className="mt-2 text-xs text-muted-foreground">
+        Get <strong className="text-foreground">1 free day of Premium</strong> for every
+        3 friends who sign up and finish setup.
+      </p>
+
+      {/* Code + link */}
+      <div className="mt-4 space-y-2">
+        <button
+          onClick={() => copy(stats.code!, "Code")}
+          className="w-full flex items-center justify-between rounded-xl border border-border bg-card/60 px-3 py-2.5 text-left hover:bg-card transition"
+        >
+          <div>
+            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Your code</div>
+            <div className="font-mono text-base font-semibold tracking-wider">{stats.code}</div>
+          </div>
+          <Copy className="h-4 w-4 text-muted-foreground" />
+        </button>
+
+        <Button onClick={share} className="w-full rounded-full shadow-soft" size="sm">
+          <Share2 className="h-3.5 w-3.5 mr-1.5" /> Share invite link
+        </Button>
+      </div>
+
+      {/* Progress to next reward */}
+      <div className="mt-5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">Progress to next free day</span>
+          <span className="font-medium">
+            {towardNext}/3
+          </span>
+        </div>
+        <div className="mt-2 h-2 rounded-full bg-secondary overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-primary to-primary/60 transition-all"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3 text-center">
+          <Stat label="Qualified" value={qualified} />
+          <Stat label="Pending" value={stats.pending} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Stat = ({ label, value }: { label: string; value: number }) => (
+  <div className="rounded-lg bg-secondary/40 border border-border py-2">
+    <div className="text-lg font-semibold tracking-tight">{value}</div>
+    <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
+  </div>
+);
