@@ -1,13 +1,16 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo } from "lucide-react";
+import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo, Loader2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { generatePredictedExam } from "@/lib/predictedExam";
+import { toast } from "sonner";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
