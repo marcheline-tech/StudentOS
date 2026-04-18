@@ -1,0 +1,111 @@
+import { Logo } from "@/components/Logo";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { Flame, BookOpen, Target, Calendar, ListChecks, Sparkles, Plus, LogOut } from "lucide-react";
+
+const Dashboard = () => {
+  const { profile, user, signOut } = useAuth();
+  const name = profile?.display_name || user?.email?.split("@")[0] || "there";
+  const greet = (() => {
+    const h = new Date().getHours();
+    if (h < 12) return "Good morning";
+    if (h < 18) return "Good afternoon";
+    return "Good evening";
+  })();
+
+  return (
+    <main className="min-h-screen hero-bg">
+      <header className="container pt-6">
+        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline text-xs text-muted-foreground capitalize">
+              {profile?.user_type === "high_school" ? "High School" : profile?.user_type === "college" ? "College" : ""}
+            </span>
+            <Button variant="ghost" size="sm" onClick={signOut}>
+              <LogOut className="h-4 w-4 mr-1.5" /> Sign out
+            </Button>
+          </div>
+        </nav>
+      </header>
+
+      <section className="container pt-10 pb-6 animate-fade-up">
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+          {greet}, <span className="text-gradient">{name}</span>.
+        </h1>
+        <p className="mt-2 text-muted-foreground">Here's your study at a glance.</p>
+      </section>
+
+      {/* Stats row */}
+      <section className="container grid gap-4 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
+        <StatCard icon={<Flame className="h-5 w-5" />} label="Study streak" value="0 days" hint="Start today to begin your streak 🔥" />
+        <StatCard icon={<Sparkles className="h-5 w-5" />} label="XP" value="0" hint="Earn XP for studying & quizzes" />
+        <StatCard icon={<Target className="h-5 w-5" />} label="Mastery" value="—" hint="Take quizzes to track mastery" />
+      </section>
+
+      {/* Quick actions */}
+      <section className="container mt-6 animate-fade-up [animation-delay:160ms]">
+        <div className="glass rounded-2xl p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold tracking-tight">Quick actions</h2>
+            <span className="text-xs text-muted-foreground">Coming soon</span>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Action icon={<Plus className="h-4 w-4" />} label="New note" />
+            <Action icon={<BookOpen className="h-4 w-4" />} label="Open notes hub" />
+            <Action icon={<Target className="h-4 w-4" />} label="Test yourself" />
+            <Action icon={<Sparkles className="h-4 w-4" />} label="Ask AI" />
+          </div>
+        </div>
+      </section>
+
+      {/* Two column placeholders */}
+      <section className="container mt-6 grid gap-4 lg:grid-cols-3 pb-16 animate-fade-up [animation-delay:240ms]">
+        <div className="glass rounded-2xl p-6 lg:col-span-2">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <BookOpen className="h-4 w-4 text-primary" /> Recent notes
+          </div>
+          <EmptyState text="No notes yet. Your study material will appear here." />
+        </div>
+        <div className="glass rounded-2xl p-6">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <ListChecks className="h-4 w-4 text-primary" /> Upcoming
+          </div>
+          <EmptyState text="No tasks or events. Add some from the calendar." compact />
+          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+            <Calendar className="h-3.5 w-3.5" /> Calendar coming soon
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+};
+
+const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string; hint: string }) => (
+  <div className="glass rounded-2xl p-5">
+    <div className="flex items-center gap-2 text-muted-foreground text-sm">
+      <span className="h-8 w-8 grid place-items-center rounded-lg bg-primary-soft text-primary">{icon}</span>
+      {label}
+    </div>
+    <div className="mt-3 text-3xl font-semibold tracking-tight">{value}</div>
+    <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+  </div>
+);
+
+const Action = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
+  <button
+    disabled
+    className="rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card transition disabled:opacity-70 disabled:cursor-not-allowed"
+  >
+    <div className="h-7 w-7 rounded-md bg-primary-soft text-primary grid place-items-center">{icon}</div>
+    <div className="mt-3 font-medium">{label}</div>
+  </button>
+);
+
+const EmptyState = ({ text, compact }: { text: string; compact?: boolean }) => (
+  <div className={`mt-4 rounded-xl border border-dashed border-border ${compact ? "py-8" : "py-14"} grid place-items-center text-center`}>
+    <p className="text-sm text-muted-foreground max-w-xs px-4">{text}</p>
+  </div>
+);
+
+export default Dashboard;

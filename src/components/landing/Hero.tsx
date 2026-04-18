@@ -1,0 +1,51 @@
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Sparkles } from "lucide-react";
+import heroImg from "@/assets/hero-glass.jpg";
+
+export const Hero = () => {
+  return (
+    <section className="relative overflow-hidden">
+      <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center">
+        <div className="inline-flex items-center gap-2 glass rounded-full px-3 py-1 text-xs text-muted-foreground animate-fade-in">
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
+          AI-powered study, built for students
+        </div>
+
+        <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] animate-fade-up">
+          Study <span className="text-gradient">3× faster</span>
+          <br className="hidden sm:block" /> with AI on your side.
+        </h1>
+
+        <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto animate-fade-up [animation-delay:80ms]">
+          Turn notes, PDFs, and lectures into summaries, quizzes, and flashcards in seconds.
+          Your all-in-one study system — beautifully simple.
+        </p>
+
+        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-up [animation-delay:160ms]">
+          <Button asChild size="lg" className="rounded-full px-7 shadow-elevated">
+            <Link to="/auth?mode=signup">
+              Start free <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="ghost" className="rounded-full px-7">
+            <a href="#features">See features</a>
+          </Button>
+        </div>
+
+        <div className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms]">
+          <div className="absolute -inset-6 bg-gradient-to-b from-primary/10 to-transparent blur-3xl -z-10" />
+          <div className="glass-strong rounded-3xl p-2 md:p-3">
+            <img
+              src={heroImg}
+              alt="StudentOS dashboard preview"
+              width={1600}
+              height={1200}
+              className="w-full h-auto rounded-2xl object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
