@@ -192,7 +192,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
             </TabsList>
 
             <TabsContent value="text" className="mt-3">
-              <Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Paste or write your notes…" rows={9} className="rounded-xl resize-none" />
+              <Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Paste or write your notes…" rows={9} variant="glow" className="rounded-xl resize-none" />
             </TabsContent>
 
             {(["pdf", "image", "audio", "video"] as const).map((kind) => (
