@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Flame, BookOpen, Target, Calendar, ListChecks, Sparkles, Plus, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
@@ -70,15 +71,7 @@ const Dashboard = () => {
           </div>
           <EmptyState text="No notes yet. Your study material will appear here." />
         </div>
-        <div className="glass rounded-2xl p-6">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <ListChecks className="h-4 w-4 text-primary" /> Upcoming
-          </div>
-          <EmptyState text="No tasks or events. Add some from the calendar." compact />
-          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-            <Calendar className="h-3.5 w-3.5" /> Calendar coming soon
-          </div>
-        </div>
+        <DueTodayWidget />
       </section>
     </main>
   );
