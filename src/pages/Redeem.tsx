@@ -97,7 +97,7 @@ const Redeem = () => {
             )}
 
             {status === "done" && (
-              <p className="text-sm text-emerald-500">{message} Redirecting…</p>
+              <p className="text-sm text-primary">{message} Redirecting…</p>
             )}
 
             {status === "error" && (
