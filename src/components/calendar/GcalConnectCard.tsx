@@ -1,0 +1,101 @@
+// Connect / disconnect card for Google Calendar export.
+// Shown above the Calendar grid; reflects real connection state.
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { CalendarCheck2, Link2, Loader2, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  disconnectGcal, fetchGcalConnection, startGcalConnect, type GcalConnection,
+} from "@/lib/gcal";
+
+export const GcalConnectCard = () => {
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const [conn, setConn] = useState<GcalConnection | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = async () => {
+    setLoading(true);
+    try {
+      setConn(await fetchGcalConnection());
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) refresh();
+  }, [user]);
+
+  // Surface the OAuth result returned via ?gcal=success|error&gcal_msg=...
+  useEffect(() => {
+    const status = params.get("gcal");
+    if (!status) return;
+    if (status === "success") toast.success("Google Calendar connected");
+    else toast.error(`Google Calendar: ${params.get("gcal_msg") || "connection failed"}`);
+    params.delete("gcal");
+    params.delete("gcal_msg");
+    setParams(params, { replace: true });
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onConnect = async () => {
+    setBusy(true);
+    try {
+      await startGcalConnect("/calendar");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't start Google sign-in");
+      setBusy(false);
+    }
+  };
+
+  const onDisconnect = async () => {
+    setBusy(true);
+    try {
+      await disconnectGcal();
+      toast.success("Google Calendar disconnected");
+      setConn(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't disconnect");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="glass rounded-2xl p-4 flex items-center gap-3">
+      <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+        <CalendarCheck2 className="h-4 w-4" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-medium">Google Calendar</div>
+        <div className="text-xs text-muted-foreground truncate">
+          {loading
+            ? "Checking connection…"
+            : conn
+              ? <>Connected as <span className="text-foreground">{conn.google_user_email ?? "your Google account"}</span> — new events sync automatically.</>
+              : "Push your study sessions, exams, and deadlines to Google Calendar."}
+        </div>
+      </div>
+      {!loading && (
+        conn ? (
+          <Button size="sm" variant="outline" onClick={onDisconnect} disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <LogOut className="h-4 w-4 mr-1.5" />}
+            Disconnect
+          </Button>
+        ) : (
+          <Button size="sm" onClick={onConnect} disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Link2 className="h-4 w-4 mr-1.5" />}
+            Connect
+          </Button>
+        )
+      )}
+    </div>
+  );
+};

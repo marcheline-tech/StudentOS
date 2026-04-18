@@ -20,6 +20,7 @@ import {
   EVENT_KINDS, KIND_STYLES, defaultTimesForDay, fromLocalInput, toLocalInput,
   type EventKind, type EventRow,
 } from "@/lib/calendar";
+import { fetchGcalConnection, pushEventToGoogle } from "@/lib/gcal";
 
 type Props = {
   open: boolean;
@@ -77,6 +78,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
 
     setSaving(true);
     try {
+      let saved: EventRow;
       if (event) {
         const { data, error } = await supabase
           .from("calendar_events")
@@ -85,12 +87,13 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
             description: description.trim() || null,
             kind, all_day: allDay,
             starts_at: startsIso, ends_at: endsIso,
+            sync_status: event.google_event_id ? "pending" : "local",
           })
           .eq("id", event.id)
           .select()
           .single();
         if (error) throw error;
-        onSaved(data as EventRow);
+        saved = data as EventRow;
         toast.success("Event updated");
       } else {
         const { data, error } = await supabase
@@ -105,10 +108,14 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
           .select()
           .single();
         if (error) throw error;
-        onSaved(data as EventRow);
+        saved = data as EventRow;
         toast.success("Event created");
       }
+      onSaved(saved);
       onOpenChange(false);
+
+      // Fire-and-forget Google push if user has a connected calendar.
+      pushIfConnected(saved.id, "upsert");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Couldn't save event";
       toast.error(msg);
@@ -121,6 +128,10 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
     if (!event) return;
     setSaving(true);
     try {
+      // Delete from Google FIRST (while we still have google_event_id), then delete locally.
+      if (event.google_event_id) {
+        try { await pushIfConnected(event.id, "delete"); } catch (e) { console.warn("gcal delete failed:", e); }
+      }
       const { error } = await supabase.from("calendar_events").delete().eq("id", event.id);
       if (error) throw error;
       onDeleted?.(event.id);
@@ -131,6 +142,21 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
       toast.error(msg);
     } finally {
       setSaving(false);
+    }
+  };
+
+  // Helper: only push if the user actually has Google connected. Toast on failure
+  // but never block the local save.
+  const pushIfConnected = async (id: string, action: "upsert" | "delete") => {
+    try {
+      const conn = await fetchGcalConnection();
+      if (!conn) return;
+      await pushEventToGoogle(id, action);
+    } catch (e) {
+      console.warn("gcal push failed:", e);
+      toast.error("Saved locally — Google sync failed", {
+        description: e instanceof Error ? e.message : undefined,
+      });
     }
   };
 
