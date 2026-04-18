@@ -149,6 +149,13 @@ function buildGoogleEvent(e: Record<string, unknown>) {
   const endsAt = e.ends_at as string;
   const allDay = !!e.all_day;
 
+  // Default 30-minute popup reminder before every event so users get native
+  // Google notifications before exams and study sessions.
+  const reminders = {
+    useDefault: false,
+    overrides: [{ method: "popup", minutes: 30 }],
+  };
+
   if (allDay) {
     const startDate = startsAt.slice(0, 10);
     // Google's all-day end date is exclusive — bump to next day if same.
@@ -160,6 +167,7 @@ function buildGoogleEvent(e: Record<string, unknown>) {
       description,
       start: { date: startDate },
       end: { date: endDate },
+      reminders,
     };
   }
 
@@ -168,6 +176,7 @@ function buildGoogleEvent(e: Record<string, unknown>) {
     description,
     start: { dateTime: startsAt },
     end: { dateTime: endsAt },
+    reminders,
   };
 }
 
