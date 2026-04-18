@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Flame, BookOpen, Target, Sparkles, Plus, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
+import { StreakCard } from "@/components/dashboard/StreakCard";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
@@ -42,7 +43,7 @@ const Dashboard = () => {
 
       {/* Stats row */}
       <section className="container grid gap-4 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
-        <StatCard icon={<Flame className="h-5 w-5" />} label="Study streak" value="0 days" hint="Start today to begin your streak 🔥" />
+        <StreakCard />
         <StatCard icon={<Sparkles className="h-5 w-5" />} label="XP" value="0" hint="Earn XP for studying & quizzes" />
         <StatCard icon={<Target className="h-5 w-5" />} label="Mastery" value="—" hint="Take quizzes to track mastery" />
       </section>
