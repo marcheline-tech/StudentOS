@@ -112,6 +112,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
                 key={item.to}
                 to={item.to}
                 aria-current={active ? "page" : undefined}
+                data-accent={item.accent}
                 title={t(item.i18n)}
                 className={cn(
                   "shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all",
