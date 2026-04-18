@@ -88,7 +88,7 @@ export const ReferralCard = () => {
 
   if (loading) {
     return (
-      <div className="glass rounded-2xl p-5 min-h-[220px] flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="card-minimal p-5 min-h-[220px] flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading invites…
       </div>
     );
@@ -96,7 +96,7 @@ export const ReferralCard = () => {
 
   if (!stats || !stats.ok || !stats.code) {
     return (
-      <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <div className="card-minimal p-5 min-h-[220px] flex flex-col">
         <WidgetHeader icon={Gift} label="Invite friends" accent="lavender" />
         <p className="mt-4 text-xs text-muted-foreground">
           Your invite code will appear here shortly.
@@ -112,7 +112,7 @@ export const ReferralCard = () => {
     stats.premium_until && new Date(stats.premium_until).getTime() > Date.now();
 
   return (
-    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+    <div className="card-minimal p-5 min-h-[220px] flex flex-col">
       <WidgetHeader
         accent="lavender"
         icon={Gift}

@@ -85,7 +85,7 @@ export const WeakestNoteWidget = () => {
   }, [user]);
 
   return (
-    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+    <div className="card-minimal p-5 min-h-[220px] flex flex-col">
       <WidgetHeader
         accent="lavender"
         icon={TrendingDown}
