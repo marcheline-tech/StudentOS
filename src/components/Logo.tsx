@@ -11,9 +11,9 @@ export const Logo = ({ className = "" }: { className?: string }) => (
     <img
       src={logoMark}
       alt=""
-      width={32}
-      height={32}
-      className="h-8 w-8 object-contain dark:invert"
+      width={40}
+      height={40}
+      className="h-10 w-10 object-contain dark:invert"
       loading="lazy"
       decoding="async"
     />
