@@ -180,14 +180,12 @@ export function ChallengesWidget() {
             </div>
           )}
 
-          {latestSlug && (
-            <Link
-              to={`/q/${latestSlug}`}
-              className="block text-xs text-muted-foreground hover:text-foreground text-center"
-            >
-              See latest leaderboard →
-            </Link>
-          )}
+          <Link
+            to="/challenges"
+            className="block text-xs text-muted-foreground hover:text-foreground text-center"
+          >
+            View all challenges →
+          </Link>
         </div>
       )}
     </div>
