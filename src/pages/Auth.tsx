@@ -131,13 +131,13 @@ const Auth = () => {
           <form onSubmit={handleEmail} className="space-y-3">
             <div>
               <Label htmlFor="email" className="text-xs text-muted-foreground">{t("auth.email")}</Label>
-              <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="you@school.edu" />
+              <Input id="email" type="email" variant="glow" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="you@school.edu" />
             </div>
             <div>
               <Label htmlFor="password" className="text-xs text-muted-foreground">{t("auth.password")}</Label>
-              <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="••••••••" />
+              <Input id="password" type="password" variant="glow" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="••••••••" />
             </div>
-            <Button type="submit" className="w-full h-11 rounded-full shadow-soft" disabled={loading}>
+            <Button type="submit" variant="premium" className="w-full h-11 rounded-full" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signup" ? t("auth.create") : t("auth.signIn")}
             </Button>
           </form>

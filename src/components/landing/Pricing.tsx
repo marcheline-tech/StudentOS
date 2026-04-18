@@ -84,7 +84,7 @@ export const Pricing = () => {
               </li>
             ))}
           </ul>
-          <Button asChild variant="outline" className="mt-7 w-full rounded-full">
+          <Button asChild variant="premium" className="mt-7 w-full rounded-full">
             <Link to="/auth?mode=signup">Start free</Link>
           </Button>
         </div>

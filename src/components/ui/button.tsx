@@ -15,6 +15,9 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        // Monochrome "premium" CTA: subtle gradient surface, soft white ring on hover.
+        premium:
+          "bg-gradient-to-b from-foreground to-foreground/85 text-background shadow-soft hover:from-foreground hover:to-foreground hover:shadow-elevated hover:ring-1 hover:ring-foreground/30 transition-all duration-300",
       },
       size: {
         default: "h-10 px-4 py-2",
