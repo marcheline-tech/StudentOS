@@ -12,8 +12,9 @@ import { toast } from "sonner";
 import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
-  History, Trash2,
+  History, Trash2, Brain, Shuffle,
 } from "lucide-react";
+import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue } from "@/lib/srs";
 
 type Mode = "flashcards" | "mcq" | "open";
 
@@ -202,6 +203,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
               <Header m="flashcards" />
               <Flashcards
                 key={active.flashcards.id}
+                studySetId={active.flashcards.id}
                 cards={active.flashcards.payload.cards}
                 onRegen={() => generate("flashcards")}
                 regenerating={loading === "flashcards"}
