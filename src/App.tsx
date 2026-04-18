@@ -17,6 +17,10 @@ import Feedback from "./pages/Feedback.tsx";
 import QuizResults from "./pages/QuizResults.tsx";
 import Solver from "./pages/Solver.tsx";
 import Challenges from "./pages/Challenges.tsx";
+import PricingPage from "./pages/PricingPage.tsx";
+import Terms from "./pages/Terms.tsx";
+import Privacy from "./pages/Privacy.tsx";
+import Refund from "./pages/Refund.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -97,6 +101,10 @@ const App = () => (
                 }
               />
               <Route path="/q/:slug" element={<QuizResults />} />
+              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/terms-and-conditions" element={<Terms />} />
+              <Route path="/privacy-policy" element={<Privacy />} />
+              <Route path="/refund-policy" element={<Refund />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>
