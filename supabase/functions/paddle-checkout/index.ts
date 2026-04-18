@@ -12,6 +12,7 @@ const corsHeaders = {
 const PADDLE_API_KEY = Deno.env.get("PADDLE_API_KEY")!;
 const PADDLE_CLIENT_TOKEN = Deno.env.get("PADDLE_CLIENT_TOKEN")!;
 const PADDLE_PRICE_ID_MONTHLY = Deno.env.get("PADDLE_PRICE_ID_MONTHLY")!;
+const PADDLE_PRICE_ID_YEARLY = Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "";
 const PADDLE_ENVIRONMENT =
   (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase() === "live"
     ? "live"
@@ -52,6 +53,19 @@ Deno.serve(async (req) => {
       return json({ error: "paddle_not_configured" }, 500);
     }
 
+    // Pick price based on requested plan.
+    let plan: "monthly" | "yearly" = "monthly";
+    try {
+      const body = await req.json().catch(() => ({}));
+      if (body?.plan === "yearly") plan = "yearly";
+    } catch {
+      // body optional
+    }
+    const priceId =
+      plan === "yearly" && PADDLE_PRICE_ID_YEARLY
+        ? PADDLE_PRICE_ID_YEARLY
+        : PADDLE_PRICE_ID_MONTHLY;
+
     // Create a transaction tied to this user via custom_data so the webhook
     // can map it back to the right profile.
     const txRes = await fetch(`${PADDLE_API_BASE}/transactions`, {
@@ -61,9 +75,9 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        items: [{ price_id: PADDLE_PRICE_ID_MONTHLY, quantity: 1 }],
+        items: [{ price_id: priceId, quantity: 1 }],
         customer_email: user.email ?? undefined,
-        custom_data: { user_id: user.id },
+        custom_data: { user_id: user.id, plan },
         collection_mode: "automatic",
       }),
     });

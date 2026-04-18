@@ -102,7 +102,7 @@ export const Pricing = () => {
             <Button
               variant="secondary"
               className="mt-7 w-full rounded-full bg-white text-primary hover:bg-white/90"
-              onClick={() => void openPremiumCheckout()}
+              onClick={() => void openPremiumCheckout(isYearly ? "yearly" : "monthly")}
             >
               Get Premium {isYearly ? "yearly" : "monthly"}
             </Button>
