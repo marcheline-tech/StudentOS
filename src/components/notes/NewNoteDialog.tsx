@@ -46,13 +46,18 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
 
     if (tab !== "text") {
       const lim = LIMITS[tab];
-      if (!file) return toast.error(`Choose a ${tab} file`);
+      if (!file) {
+        if (tab === "record") return toast.error("Record something first");
+        return toast.error(`Choose a ${tab} file`);
+      }
       if (file.size > lim.bytes) return toast.error(`File too large (${lim.label} max)`);
       // Loose mime check — some browsers report odd types for audio
-      if (lim.mimes.length && file.type && !lim.mimes.includes(file.type) && !file.type.startsWith(tab + "/")) {
+      if (tab !== "record" && lim.mimes.length && file.type && !lim.mimes.includes(file.type) && !file.type.startsWith(tab + "/")) {
         return toast.error(`Unsupported ${tab} format`);
       }
     }
+
+    const sourceType: "text" | "pdf" | "image" | "audio" = tab === "record" ? "audio" : tab;
 
     setBusy(true);
     try {
