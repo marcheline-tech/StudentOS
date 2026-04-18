@@ -261,11 +261,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    await logUsage(supabase, user.id, {
-      reason: "link_ingested",
-      refTable: "notes",
-      refId: inserted.id,
-    });
+    await logUsage(supabase, user.id, "link_ingested");
 
     return new Response(
       JSON.stringify({ noteId: inserted.id, kind, title: finalTitle }),

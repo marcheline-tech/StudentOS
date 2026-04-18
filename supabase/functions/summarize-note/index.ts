@@ -40,6 +40,13 @@ function guessMime(sourceType: string, fileName: string | null): string {
     if (ext === "flac") return "audio/flac";
     return "audio/mpeg";
   }
+  if (sourceType === "video") {
+    if (ext === "mov") return "video/quicktime";
+    if (ext === "webm") return "video/webm";
+    if (ext === "mkv") return "video/x-matroska";
+    if (ext === "avi") return "video/x-msvideo";
+    return "video/mp4";
+  }
   return "application/octet-stream";
 }
 
