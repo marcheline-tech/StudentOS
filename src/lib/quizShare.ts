@@ -91,7 +91,7 @@ export async function createOrGetQuizShare(args: {
         allow_retake: true,
         payload: payload as unknown as Record<string, unknown>,
         is_premium_at_share: isPremiumNow,
-      })
+      } as never)
       .select("public_slug")
       .single();
 
