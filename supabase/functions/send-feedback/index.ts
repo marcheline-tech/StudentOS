@@ -27,6 +27,20 @@ interface FeedbackBody {
   category: FeedbackCategory;
 }
 
+function normalizeFromAddress(raw: string): string | null {
+  const trimmed = raw.trim().replace(/^["']|["']$/g, "");
+  if (!trimmed) return null;
+  // Already in "Name <email@example.com>" format
+  const named = trimmed.match(/^(.+?)\s*<\s*([^>\s@]+@[^>\s@]+\.[^>\s@]+)\s*>$/);
+  if (named) {
+    const name = named[1].trim().replace(/^["']|["']$/g, "");
+    return name ? `${name} <${named[2]}>` : named[2];
+  }
+  // Plain email
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return trimmed;
+  return null;
+}
+
 function escapeHtml(s: string) {
   return s
     .replace(/&/g, "&amp;")
@@ -85,6 +99,12 @@ Deno.serve(async (req) => {
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
     if (!FEEDBACK_TO_EMAIL) throw new Error("FEEDBACK_TO_EMAIL is not configured");
     if (!FEEDBACK_FROM_EMAIL) throw new Error("FEEDBACK_FROM_EMAIL is not configured");
+    const fromAddress = normalizeFromAddress(FEEDBACK_FROM_EMAIL);
+    if (!fromAddress) {
+      throw new Error(
+        `FEEDBACK_FROM_EMAIL is invalid (got "${FEEDBACK_FROM_EMAIL}"). Use "email@example.com" or "Name <email@example.com>". For testing, use "onboarding@resend.dev".`,
+      );
+    }
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
       throw new Error("Supabase env not configured");
     }
@@ -249,7 +269,7 @@ ${message}
           "X-Connection-Api-Key": RESEND_API_KEY,
         },
         body: JSON.stringify({
-          from: FEEDBACK_FROM_EMAIL,
+          from: fromAddress,
           to: [FEEDBACK_TO_EMAIL],
           reply_to: user.email ?? undefined,
           subject: emailSubject,
