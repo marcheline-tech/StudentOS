@@ -152,6 +152,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Calculus midterm"
+              variant="glow"
               autoFocus
             />
           </div>
@@ -191,6 +192,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
                 type="datetime-local"
                 value={startsAt}
                 onChange={(e) => setStartsAt(e.target.value)}
+                variant="glow"
               />
             </div>
             <div className="space-y-1.5">
@@ -200,6 +202,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
                 type="datetime-local"
                 value={endsAt}
                 onChange={(e) => setEndsAt(e.target.value)}
+                variant="glow"
               />
             </div>
           </div>
@@ -212,6 +215,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Topics, location, links…"
               rows={3}
+              variant="glow"
             />
           </div>
         </div>
@@ -224,7 +228,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
           )}
           <div className="flex-1" />
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button onClick={save} disabled={saving}>
+          <Button onClick={save} disabled={saving} variant="premium">
             {saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
             {event ? "Save" : "Create"}
           </Button>

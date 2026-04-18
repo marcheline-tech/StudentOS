@@ -46,7 +46,7 @@ const Onboarding = () => {
       <div className="flex-1 grid place-items-center px-4 py-10">
         <div className="w-full max-w-2xl text-center animate-fade-up">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight">
-            Quick question — <span className="text-gradient">where are you studying?</span>
+            Quick question — <span className="text-foreground">where are you studying?</span>
           </h1>
           <p className="mt-3 text-muted-foreground">
             We'll tune AI explanations to your level.
@@ -71,7 +71,8 @@ const Onboarding = () => {
 
           <Button
             size="lg"
-            className="mt-10 rounded-full px-8 shadow-elevated"
+            variant="premium"
+            className="mt-10 rounded-full px-8"
             disabled={!choice || saving}
             onClick={submit}
           >
@@ -86,9 +87,9 @@ const Onboarding = () => {
 const Card = ({ icon, title, desc, active, onClick }: { icon: React.ReactNode; title: string; desc: string; active: boolean; onClick: () => void; }) => (
   <button
     onClick={onClick}
-    className={`text-left glass rounded-2xl p-7 transition hover:-translate-y-0.5 hover:shadow-elevated ${active ? "ring-2 ring-primary shadow-elevated" : ""}`}
+    className={`text-left glass rounded-2xl p-7 transition hover:-translate-y-0.5 ${active ? "ring-2 ring-foreground/40 shadow-[0_0_0_4px_hsl(var(--foreground)/0.06)]" : "hover:ring-1 hover:ring-foreground/15"}`}
   >
-    <div className={`h-11 w-11 rounded-xl grid place-items-center ${active ? "bg-primary text-primary-foreground" : "bg-primary-soft text-primary"}`}>
+    <div className={`h-11 w-11 rounded-xl grid place-items-center ${active ? "bg-foreground text-background" : "bg-secondary text-foreground"}`}>
       {icon}
     </div>
     <div className="mt-5 text-lg font-semibold tracking-tight">{title}</div>
