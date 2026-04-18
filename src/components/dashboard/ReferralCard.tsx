@@ -65,7 +65,7 @@ export const ReferralCard = () => {
   if (!stats || !stats.ok || !stats.code) {
     return (
       <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
-        <WidgetHeader icon={Gift} label="Invite friends" />
+        <WidgetHeader icon={Gift} label="Invite friends" accent="lavender" />
         <p className="mt-4 text-xs text-muted-foreground">
           Your invite code will appear here shortly.
         </p>
@@ -82,6 +82,7 @@ export const ReferralCard = () => {
   return (
     <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
       <WidgetHeader
+        accent="lavender"
         icon={Gift}
         label="Invite friends"
         right={

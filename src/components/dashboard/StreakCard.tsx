@@ -45,7 +45,7 @@ export const StreakCard = () => {
 
   return (
     <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
-      <WidgetHeader icon={Flame} label="Study streak" />
+      <WidgetHeader icon={Flame} label="Study streak" accent="mint" />
       <div className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
       <p className="mt-1 text-xs text-muted-foreground flex-1">{hint}</p>
     </div>
