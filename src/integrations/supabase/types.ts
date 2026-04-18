@@ -212,10 +212,13 @@ export type Database = {
           channel_id: string | null
           created_at: string
           expires_at: string | null
+          google_user_email: string | null
+          granted_scopes: string | null
           id: string
           last_synced_at: string | null
           refresh_token_enc: string | null
           resource_id: string | null
+          revoked_at: string | null
           sync_token: string | null
           updated_at: string
           user_id: string
@@ -227,10 +230,13 @@ export type Database = {
           channel_id?: string | null
           created_at?: string
           expires_at?: string | null
+          google_user_email?: string | null
+          granted_scopes?: string | null
           id?: string
           last_synced_at?: string | null
           refresh_token_enc?: string | null
           resource_id?: string | null
+          revoked_at?: string | null
           sync_token?: string | null
           updated_at?: string
           user_id: string
@@ -242,12 +248,36 @@ export type Database = {
           channel_id?: string | null
           created_at?: string
           expires_at?: string | null
+          google_user_email?: string | null
+          granted_scopes?: string | null
           id?: string
           last_synced_at?: string | null
           refresh_token_enc?: string | null
           resource_id?: string | null
+          revoked_at?: string | null
           sync_token?: string | null
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      google_oauth_states: {
+        Row: {
+          created_at: string
+          expires_at: string
+          state: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          state?: string
           user_id?: string
         }
         Relationships: []
