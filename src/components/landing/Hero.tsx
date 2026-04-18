@@ -14,8 +14,8 @@ export const Hero = () => {
           {t("hero.badge")}
         </div>
 
-        <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] animate-fade-up">
-          {t("hero.titleA")} <span className="text-gradient">{t("hero.titleB")}</span>
+        <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] animate-fade-up text-foreground">
+          {t("hero.titleA")} {t("hero.titleB")}
           <br className="hidden sm:block" /> {t("hero.titleC")}
         </h1>
 
