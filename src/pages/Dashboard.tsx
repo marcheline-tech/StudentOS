@@ -11,6 +11,7 @@ import { TasksWidget } from "@/components/dashboard/TasksWidget";
 import { UpcomingEventsWidget } from "@/components/dashboard/UpcomingEventsWidget";
 import { WeakestNoteWidget } from "@/components/dashboard/WeakestNoteWidget";
 import { XpCard } from "@/components/dashboard/XpCard";
+import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { toast } from "sonner";
@@ -111,6 +112,7 @@ const Dashboard = () => {
         <TasksWidget />
         <DueTodayWidget />
         <WeakestNoteWidget />
+        <ReferralCard />
       </section>
     </main>
   );
