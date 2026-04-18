@@ -94,6 +94,29 @@ const AdminPromoCodes = () => {
     }
   };
 
+  const onExportCsv = async () => {
+    setExporting(true);
+    try {
+      const csv = await adminExportPromoCodesCsv();
+      // Prepend BOM so Excel detects UTF-8 correctly.
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const ts = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `promo-codes-${ts}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("CSV downloaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't export CSV");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const copy = (text: string) => {
     navigator.clipboard.writeText(text).then(
       () => toast.success("Copied"),
