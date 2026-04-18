@@ -56,6 +56,55 @@
     --sidebar-border: 0 0% 92%;
     --sidebar-ring: 0 0% 9%;
   }
+
+  .dark {
+    --background: 0 0% 6%;
+    --foreground: 0 0% 96%;
+
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 96%;
+
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 8%;
+    --primary-soft: 0 0% 14%;
+
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 96%;
+
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 62%;
+
+    --accent: 0 0% 14%;
+    --accent-foreground: 0 0% 96%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 0 0% 96%;
+
+    --glass-bg: 0 0% 10%;
+    --glass-border: 0 0% 20%;
+    --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(0 0% 14% / 0.9), transparent 60%),
+                     linear-gradient(180deg, hsl(0 0% 6%), hsl(0 0% 4%));
+    --gradient-text: linear-gradient(180deg, hsl(0 0% 98%), hsl(0 0% 70%));
+    --shadow-glass: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 20px 60px -20px hsl(0 0% 0% / 0.6);
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.5);
+    --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.4), 0 24px 48px -16px hsl(0 0% 0% / 0.6);
+
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 0 0% 96%;
+    --sidebar-primary-foreground: 0 0% 8%;
+    --sidebar-accent: 0 0% 14%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 0 0% 96%;
+  }
 }
 
 @layer base {
