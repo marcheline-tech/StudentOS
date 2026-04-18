@@ -71,8 +71,28 @@ export const GcalConnectCard = () => {
     }
   };
 
+  const onBackfill = async () => {
+    setBackfilling(true);
+    setProgress({ done: 0, total: 0 });
+    try {
+      const res = await backfillAllEventsToGoogle((done, total) => setProgress({ done, total }));
+      if (res.total === 0) {
+        toast.info("No events to push yet");
+      } else if (res.failed === 0) {
+        toast.success(`Pushed ${res.succeeded} event${res.succeeded === 1 ? "" : "s"} to Google`);
+      } else {
+        toast.warning(`Pushed ${res.succeeded} of ${res.total} — ${res.failed} failed`);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Backfill failed");
+    } finally {
+      setBackfilling(false);
+      setProgress(null);
+    }
+  };
+
   return (
-    <div className="glass rounded-2xl p-4 flex items-center gap-3">
+    <div className="glass rounded-2xl p-4 flex items-center gap-3 flex-wrap">
       <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
         <CalendarCheck2 className="h-4 w-4" />
       </div>
@@ -82,16 +102,24 @@ export const GcalConnectCard = () => {
           {loading
             ? "Checking connection…"
             : conn
-              ? <>Connected as <span className="text-foreground">{conn.google_user_email ?? "your Google account"}</span> — new events sync automatically.</>
+              ? backfilling && progress
+                ? <>Pushing events to Google… {progress.done}/{progress.total}</>
+                : <>Connected as <span className="text-foreground">{conn.google_user_email ?? "your Google account"}</span> — new events sync automatically.</>
               : "Push your study sessions, exams, and deadlines to Google Calendar."}
         </div>
       </div>
       {!loading && (
         conn ? (
-          <Button size="sm" variant="outline" onClick={onDisconnect} disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <LogOut className="h-4 w-4 mr-1.5" />}
-            Disconnect
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" onClick={onBackfill} disabled={busy || backfilling}>
+              {backfilling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <UploadCloud className="h-4 w-4 mr-1.5" />}
+              Push all events
+            </Button>
+            <Button size="sm" variant="outline" onClick={onDisconnect} disabled={busy || backfilling}>
+              {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <LogOut className="h-4 w-4 mr-1.5" />}
+              Disconnect
+            </Button>
+          </div>
         ) : (
           <Button size="sm" onClick={onConnect} disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Link2 className="h-4 w-4 mr-1.5" />}
