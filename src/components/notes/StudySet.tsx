@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
+  History, Trash2,
 } from "lucide-react";
 
 type Mode = "flashcards" | "mcq" | "open";
@@ -16,18 +21,49 @@ type Flashcard = { front: string; back: string };
 type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
 type Open = { question: string; answer: string };
 
-type StudyResults = {
-  flashcards: { cards?: Flashcard[] } | null;
-  mcq: { questions?: MCQ[] } | null;
-  open: { questions?: Open[] } | null;
+type Payloads = {
+  flashcards: { cards?: Flashcard[] };
+  mcq: { questions?: MCQ[] };
+  open: { questions?: Open[] };
+};
+
+type SavedSet<M extends Mode = Mode> = {
+  id: string;
+  mode: M;
+  payload: Payloads[M];
+  created_at: string;
 };
 
 export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: boolean }) => {
   const [mode, setMode] = useState<Mode>("flashcards");
   const [loading, setLoading] = useState<Mode | null>(null);
-  const [result, setResult] = useState<StudyResults>({
-    flashcards: null, mcq: null, open: null,
-  });
+  const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [] });
+  const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null });
+
+  // Load saved sets for this note
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("study_sets")
+        .select("id, mode, payload, created_at")
+        .eq("note_id", noteId)
+        .order("created_at", { ascending: false });
+      if (cancelled) return;
+      if (error) { console.error(error); return; }
+      const grouped: Record<Mode, SavedSet[]> = { flashcards: [], mcq: [], open: [] };
+      const latest: Record<Mode, SavedSet | null> = { flashcards: null, mcq: null, open: null };
+      (data ?? []).forEach((row) => {
+        const m = row.mode as Mode;
+        const item = { id: row.id, mode: m, payload: row.payload as Payloads[Mode], created_at: row.created_at };
+        grouped[m].push(item);
+        if (!latest[m]) latest[m] = item;
+      });
+      setSaved(grouped);
+      setActive(latest);
+    })();
+    return () => { cancelled = true; };
+  }, [noteId]);
 
   const generate = async (m: Mode) => {
     setLoading(m);
@@ -36,15 +72,89 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         body: { noteId, mode: m, count: m === "flashcards" ? 8 : 6 },
       });
       if (error) throw error;
-      const payload = (data as { data?: unknown })?.data ?? {};
-      setResult((prev) => ({ ...prev, [m]: payload as StudyResults[typeof m] }));
-      toast.success("Study set ready ✨");
+      const payload = ((data as { data?: unknown })?.data ?? {}) as Payloads[Mode];
+
+      // Persist
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not signed in");
+      const { data: inserted, error: insErr } = await supabase
+        .from("study_sets")
+        .insert({ user_id: user.id, note_id: noteId, mode: m, payload })
+        .select("id, mode, payload, created_at")
+        .single();
+      if (insErr) throw insErr;
+
+      const item: SavedSet = {
+        id: inserted.id, mode: m,
+        payload: inserted.payload as Payloads[Mode],
+        created_at: inserted.created_at,
+      };
+      setSaved((prev) => ({ ...prev, [m]: [item, ...prev[m]] }));
+      setActive((prev) => ({ ...prev, [m]: item }));
+      toast.success("Study set saved ✨");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to generate";
       toast.error(msg);
     } finally {
       setLoading(null);
     }
+  };
+
+  const removeSet = async (m: Mode, id: string) => {
+    const { error } = await supabase.from("study_sets").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    setSaved((prev) => {
+      const next = prev[m].filter((s) => s.id !== id);
+      return { ...prev, [m]: next };
+    });
+    setActive((prev) => {
+      if (prev[m]?.id !== id) return prev;
+      const fallback = saved[m].find((s) => s.id !== id) ?? null;
+      return { ...prev, [m]: fallback };
+    });
+    toast.success("Deleted");
+  };
+
+  const RecentMenu = ({ m }: { m: Mode }) => {
+    const list = saved[m];
+    if (list.length === 0) return null;
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="rounded-full">
+            <History className="h-3.5 w-3.5 mr-1.5" />
+            Recent ({list.length})
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-72">
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Saved sets</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {list.map((s) => (
+            <DropdownMenuItem
+              key={s.id}
+              onSelect={(e) => { e.preventDefault(); setActive((p) => ({ ...p, [m]: s })); }}
+              className="flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <div className="text-sm truncate">
+                  {new Date(s.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                </div>
+                <div className="text-[11px] text-muted-foreground">
+                  {active[m]?.id === s.id ? "Currently viewing" : "Tap to load"}
+                </div>
+              </div>
+              <button
+                onClick={(e) => { e.stopPropagation(); removeSet(m, s.id); }}
+                className="text-muted-foreground hover:text-destructive shrink-0 p-1 rounded-md"
+                aria-label="Delete saved set"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
   };
 
   const Empty = ({ m, label }: { m: Mode; label: string }) => (
@@ -68,11 +178,18 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
     </div>
   );
 
+  const Header = ({ m }: { m: Mode }) => (
+    <div className="flex items-center justify-between mb-3">
+      <div className="text-[11px] text-muted-foreground">
+        {active[m] ? `Saved ${new Date(active[m]!.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : ""}
+      </div>
+      <RecentMenu m={m} />
+    </div>
+  );
+
   return (
     <div className="mt-8">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Study mode</h3>
-      </div>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Study mode</h3>
 
       <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)} className="mt-3">
         <TabsList className="rounded-full">
@@ -82,21 +199,45 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
         </TabsList>
 
         <TabsContent value="flashcards" className="mt-4">
-          {result.flashcards?.cards?.length
-            ? <Flashcards cards={result.flashcards.cards} onRegen={() => generate("flashcards")} regenerating={loading === "flashcards"} />
-            : <Empty m="flashcards" label="flashcards" />}
+          {active.flashcards?.payload?.cards?.length ? (
+            <>
+              <Header m="flashcards" />
+              <Flashcards
+                key={active.flashcards.id}
+                cards={active.flashcards.payload.cards}
+                onRegen={() => generate("flashcards")}
+                regenerating={loading === "flashcards"}
+              />
+            </>
+          ) : <Empty m="flashcards" label="flashcards" />}
         </TabsContent>
 
         <TabsContent value="mcq" className="mt-4">
-          {result.mcq?.questions?.length
-            ? <MCQQuiz questions={result.mcq.questions} onRegen={() => generate("mcq")} regenerating={loading === "mcq"} />
-            : <Empty m="mcq" label="multiple-choice questions" />}
+          {active.mcq?.payload?.questions?.length ? (
+            <>
+              <Header m="mcq" />
+              <MCQQuiz
+                key={active.mcq.id}
+                questions={active.mcq.payload.questions}
+                onRegen={() => generate("mcq")}
+                regenerating={loading === "mcq"}
+              />
+            </>
+          ) : <Empty m="mcq" label="multiple-choice questions" />}
         </TabsContent>
 
         <TabsContent value="open" className="mt-4">
-          {result.open?.questions?.length
-            ? <OpenList questions={result.open.questions} onRegen={() => generate("open")} regenerating={loading === "open"} />
-            : <Empty m="open" label="open-ended questions" />}
+          {active.open?.payload?.questions?.length ? (
+            <>
+              <Header m="open" />
+              <OpenList
+                key={active.open.id}
+                questions={active.open.payload.questions}
+                onRegen={() => generate("open")}
+                regenerating={loading === "open"}
+              />
+            </>
+          ) : <Empty m="open" label="open-ended questions" />}
         </TabsContent>
       </Tabs>
     </div>
