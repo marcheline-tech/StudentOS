@@ -15,15 +15,16 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { awardXp } from "@/lib/xp";
+import { fetchSubjects, subjectChip, subjectDot, type Subject } from "@/lib/subjects";
 import { toast } from "sonner";
 import {
   ArrowLeft, Plus, Loader2, MoreHorizontal, Trash2, Pencil,
   Calendar as CalIcon, Flag, ListTodo, CheckCircle2, Clock,
+  BookOpen, Filter, LayoutList, Layers,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
 type Priority = Database["public"]["Enums"]["task_priority"];
-type Status = Database["public"]["Enums"]["task_status"];
 type Task = Database["public"]["Tables"]["tasks"]["Row"];
 
 const PRIORITY_ORDER: Record<Priority, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
@@ -56,61 +57,115 @@ const formatDue = (iso: string | null) => {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 };
 
+/** "all" → show every task. null → no subject. uuid → that subject only. */
+type SubjectFilter = "all" | "none" | string;
+type GroupMode = "date" | "subject";
+
 const TasksPage = () => {
   const { user } = useAuth();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [newTitle, setNewTitle] = useState("");
   const [newPriority, setNewPriority] = useState<Priority>("medium");
   const [newDue, setNewDue] = useState<Date | undefined>();
+  const [newSubjectId, setNewSubjectId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
+
+  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>("all");
+  const [groupMode, setGroupMode] = useState<GroupMode>("date");
+
+  // Fast subject lookup for rows.
+  const subjectById = useMemo(() => {
+    const m = new Map<string, Subject>();
+    subjects.forEach((s) => m.set(s.id, s));
+    return m;
+  }, [subjects]);
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("tasks")
-        .select("*")
-        .order("status", { ascending: true })
-        .order("due_at", { ascending: true, nullsFirst: false })
-        .order("created_at", { ascending: false });
+      const [{ data: tdata, error: terr }, subs] = await Promise.all([
+        supabase
+          .from("tasks")
+          .select("*")
+          .order("status", { ascending: true })
+          .order("due_at", { ascending: true, nullsFirst: false })
+          .order("created_at", { ascending: false }),
+        fetchSubjects(),
+      ]);
       if (cancelled) return;
-      if (error) { console.error(error); toast.error("Couldn't load tasks"); }
-      else setTasks((data ?? []) as Task[]);
+      if (terr) { console.error(terr); toast.error("Couldn't load tasks"); }
+      else setTasks((tdata ?? []) as Task[]);
+      setSubjects(subs);
       setLoading(false);
     })();
     return () => { cancelled = true; };
   }, [user]);
 
-  const groups = useMemo(() => {
+  // Apply the subject filter before any grouping.
+  const visibleTasks = useMemo(() => {
+    if (subjectFilter === "all") return tasks;
+    if (subjectFilter === "none") return tasks.filter((t) => !t.subject_id);
+    return tasks.filter((t) => t.subject_id === subjectFilter);
+  }, [tasks, subjectFilter]);
+
+  const sortOpen = (a: Task, b: Task) => {
+    const p = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+    if (p !== 0) return p;
+    const ad = a.due_at ? new Date(a.due_at).getTime() : Number.POSITIVE_INFINITY;
+    const bd = b.due_at ? new Date(b.due_at).getTime() : Number.POSITIVE_INFINITY;
+    return ad - bd;
+  };
+
+  const dateGroups = useMemo(() => {
     const overdue: Task[] = [];
     const today: Task[] = [];
     const upcoming: Task[] = [];
     const someday: Task[] = [];
     const done: Task[] = [];
-    for (const t of tasks) {
+    for (const t of visibleTasks) {
       if (t.status === "done") { done.push(t); continue; }
       if (isOverdue(t.due_at)) overdue.push(t);
       else if (isToday(t.due_at)) today.push(t);
       else if (t.due_at) upcoming.push(t);
       else someday.push(t);
     }
-    const sortOpen = (a: Task, b: Task) => {
-      const p = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
-      if (p !== 0) return p;
-      const ad = a.due_at ? new Date(a.due_at).getTime() : Number.POSITIVE_INFINITY;
-      const bd = b.due_at ? new Date(b.due_at).getTime() : Number.POSITIVE_INFINITY;
-      return ad - bd;
-    };
     [overdue, today, upcoming, someday].forEach((g) => g.sort(sortOpen));
     done.sort((a, b) => new Date(b.completed_at ?? b.updated_at).getTime() - new Date(a.completed_at ?? a.updated_at).getTime());
     return { overdue, today, upcoming, someday, done };
-  }, [tasks]);
+  }, [visibleTasks]);
 
-  const openCount = tasks.filter((t) => t.status !== "done").length;
+  const subjectGroups = useMemo(() => {
+    // Map subject_id (or "none") → tasks (open + done in one bucket so the
+    // user sees full subject context). Keep order: configured subject order,
+    // then "No subject" last.
+    const open = new Map<string, Task[]>();
+    const done: Task[] = [];
+    for (const t of visibleTasks) {
+      if (t.status === "done") { done.push(t); continue; }
+      const key = t.subject_id ?? "__none__";
+      const arr = open.get(key) ?? [];
+      arr.push(t);
+      open.set(key, arr);
+    }
+    open.forEach((arr) => arr.sort(sortOpen));
+    done.sort((a, b) => new Date(b.completed_at ?? b.updated_at).getTime() - new Date(a.completed_at ?? a.updated_at).getTime());
+
+    const ordered: { key: string; subject: Subject | null; tasks: Task[] }[] = [];
+    subjects.forEach((s) => {
+      const arr = open.get(s.id);
+      if (arr && arr.length) ordered.push({ key: s.id, subject: s, tasks: arr });
+    });
+    const noneArr = open.get("__none__");
+    if (noneArr && noneArr.length) ordered.push({ key: "__none__", subject: null, tasks: noneArr });
+    return { groups: ordered, done };
+  }, [visibleTasks, subjects]);
+
+  const openCount = visibleTasks.filter((t) => t.status !== "done").length;
 
   const createTask = async () => {
     const title = newTitle.trim();
@@ -119,7 +174,7 @@ const TasksPage = () => {
     const optimistic: Task = {
       id: `tmp-${crypto.randomUUID()}`,
       user_id: user.id,
-      subject_id: null,
+      subject_id: newSubjectId,
       title,
       notes: null,
       due_at: newDue ? newDue.toISOString() : null,
@@ -132,6 +187,8 @@ const TasksPage = () => {
     };
     setTasks((t) => [optimistic, ...t]);
     setNewTitle(""); setNewDue(undefined); setNewPriority("medium");
+    // Keep newSubjectId so a user adding several tasks for one subject doesn't
+    // have to re-pick it every time. Reset it explicitly below if filtering.
     const { data, error } = await supabase
       .from("tasks")
       .insert({
@@ -139,6 +196,7 @@ const TasksPage = () => {
         title,
         priority: newPriority,
         due_at: optimistic.due_at,
+        subject_id: newSubjectId,
       })
       .select("*")
       .single();
@@ -162,7 +220,6 @@ const TasksPage = () => {
     const { error } = await supabase.from("tasks").update(next).eq("id", task.id);
     if (error) {
       console.error(error);
-      // revert
       setTasks((all) => all.map((t) => (t.id === task.id ? task : t)));
       toast.error("Couldn't update task");
       return;
@@ -186,6 +243,12 @@ const TasksPage = () => {
     if (error) { console.error(error); toast.error("Couldn't update due date"); }
   };
 
+  const setSubject = async (task: Task, subject_id: string | null) => {
+    setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, subject_id } : t)));
+    const { error } = await supabase.from("tasks").update({ subject_id }).eq("id", task.id);
+    if (error) { console.error(error); toast.error("Couldn't update subject"); }
+  };
+
   const deleteTask = async (task: Task) => {
     const prev = tasks;
     setTasks((all) => all.filter((t) => t.id !== task.id));
@@ -205,6 +268,17 @@ const TasksPage = () => {
     setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, title } : t)));
     const { error } = await supabase.from("tasks").update({ title }).eq("id", task.id);
     if (error) { console.error(error); toast.error("Couldn't rename"); }
+  };
+
+  const rowProps = {
+    onToggle: toggleComplete,
+    onDelete: deleteTask,
+    onSetPriority: setPriority,
+    onSetDue: setDueAt,
+    onSetSubject: setSubject,
+    subjects,
+    subjectById,
+    editingId, editTitle, setEditTitle, startEdit, saveEdit,
   };
 
   return (
@@ -234,6 +308,15 @@ const TasksPage = () => {
               {openCount === 0 ? "Inbox zero. Nice." : `${openCount} open ${openCount === 1 ? "task" : "tasks"}.`}
             </p>
           </div>
+
+          <div className="flex items-center gap-2">
+            <SubjectFilterMenu
+              subjects={subjects}
+              value={subjectFilter}
+              onChange={setSubjectFilter}
+            />
+            <GroupModeToggle value={groupMode} onChange={setGroupMode} />
+          </div>
         </div>
       </section>
 
@@ -247,7 +330,12 @@ const TasksPage = () => {
             placeholder="Add a task and press Enter…"
             className="bg-background/60"
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <SubjectPicker
+              subjects={subjects}
+              value={newSubjectId}
+              onChange={setNewSubjectId}
+            />
             <PriorityPicker value={newPriority} onChange={setNewPriority} />
             <DueDatePicker value={newDue} onChange={setNewDue} />
             <Button onClick={createTask} disabled={!newTitle.trim() || creating} className="rounded-full">
@@ -263,15 +351,28 @@ const TasksPage = () => {
           <div className="glass rounded-2xl p-10 grid place-items-center text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
           </div>
-        ) : tasks.length === 0 ? (
-          <EmptyState />
+        ) : visibleTasks.length === 0 ? (
+          <EmptyState filtered={subjectFilter !== "all"} />
+        ) : groupMode === "date" ? (
+          <>
+            <Group title="Overdue" tone="destructive" tasks={dateGroups.overdue} {...rowProps} />
+            <Group title="Today" tasks={dateGroups.today} {...rowProps} />
+            <Group title="Upcoming" tasks={dateGroups.upcoming} {...rowProps} />
+            <Group title="No date" tasks={dateGroups.someday} {...rowProps} />
+            <Group title="Done" tasks={dateGroups.done} dim {...rowProps} />
+          </>
         ) : (
           <>
-            <Group title="Overdue" tone="destructive" tasks={groups.overdue} onToggle={toggleComplete} onDelete={deleteTask} onSetPriority={setPriority} onSetDue={setDueAt} editingId={editingId} editTitle={editTitle} setEditTitle={setEditTitle} startEdit={startEdit} saveEdit={saveEdit} />
-            <Group title="Today" tasks={groups.today} onToggle={toggleComplete} onDelete={deleteTask} onSetPriority={setPriority} onSetDue={setDueAt} editingId={editingId} editTitle={editTitle} setEditTitle={setEditTitle} startEdit={startEdit} saveEdit={saveEdit} />
-            <Group title="Upcoming" tasks={groups.upcoming} onToggle={toggleComplete} onDelete={deleteTask} onSetPriority={setPriority} onSetDue={setDueAt} editingId={editingId} editTitle={editTitle} setEditTitle={setEditTitle} startEdit={startEdit} saveEdit={saveEdit} />
-            <Group title="No date" tasks={groups.someday} onToggle={toggleComplete} onDelete={deleteTask} onSetPriority={setPriority} onSetDue={setDueAt} editingId={editingId} editTitle={editTitle} setEditTitle={setEditTitle} startEdit={startEdit} saveEdit={saveEdit} />
-            <Group title="Done" tasks={groups.done} dim onToggle={toggleComplete} onDelete={deleteTask} onSetPriority={setPriority} onSetDue={setDueAt} editingId={editingId} editTitle={editTitle} setEditTitle={setEditTitle} startEdit={startEdit} saveEdit={saveEdit} />
+            {subjectGroups.groups.map((g) => (
+              <Group
+                key={g.key}
+                title={g.subject ? `${g.subject.emoji} ${g.subject.name}` : "No subject"}
+                accentColor={g.subject?.color ?? null}
+                tasks={g.tasks}
+                {...rowProps}
+              />
+            ))}
+            <Group title="Done" tasks={subjectGroups.done} dim {...rowProps} />
           </>
         )}
       </section>
@@ -280,26 +381,36 @@ const TasksPage = () => {
 };
 
 /* ---------- Group ---------- */
-type GroupProps = {
-  title: string;
-  tasks: Task[];
-  tone?: "destructive";
-  dim?: boolean;
+type RowSharedProps = {
   onToggle: (t: Task) => void;
   onDelete: (t: Task) => void;
   onSetPriority: (t: Task, p: Priority) => void;
   onSetDue: (t: Task, d: Date | undefined) => void;
+  onSetSubject: (t: Task, s: string | null) => void;
+  subjects: Subject[];
+  subjectById: Map<string, Subject>;
   editingId: string | null;
   editTitle: string;
   setEditTitle: (s: string) => void;
   startEdit: (t: Task) => void;
   saveEdit: (t: Task) => void;
 };
-const Group = ({ title, tasks, tone, dim, onToggle, onDelete, onSetPriority, onSetDue, editingId, editTitle, setEditTitle, startEdit, saveEdit }: GroupProps) => {
+
+type GroupProps = RowSharedProps & {
+  title: string;
+  tasks: Task[];
+  tone?: "destructive";
+  dim?: boolean;
+  accentColor?: string | null;
+};
+const Group = ({ title, tasks, tone, dim, accentColor, ...row }: GroupProps) => {
   if (tasks.length === 0) return null;
   return (
     <div>
       <div className="flex items-center gap-2 px-1 mb-2">
+        {accentColor !== undefined && accentColor !== null && (
+          <span className={`h-2 w-2 rounded-full ${subjectDot(accentColor)}`} aria-hidden />
+        )}
         <h2 className={`text-sm font-medium ${tone === "destructive" ? "text-destructive" : "text-muted-foreground"}`}>{title}</h2>
         <span className="text-xs text-muted-foreground">{tasks.length}</span>
       </div>
@@ -309,15 +420,18 @@ const Group = ({ title, tasks, tone, dim, onToggle, onDelete, onSetPriority, onS
             key={t.id}
             task={t}
             dim={dim}
-            onToggle={() => onToggle(t)}
-            onDelete={() => onDelete(t)}
-            onSetPriority={(p) => onSetPriority(t, p)}
-            onSetDue={(d) => onSetDue(t, d)}
-            editing={editingId === t.id}
-            editTitle={editTitle}
-            setEditTitle={setEditTitle}
-            startEdit={() => startEdit(t)}
-            saveEdit={() => saveEdit(t)}
+            onToggle={() => row.onToggle(t)}
+            onDelete={() => row.onDelete(t)}
+            onSetPriority={(p) => row.onSetPriority(t, p)}
+            onSetDue={(d) => row.onSetDue(t, d)}
+            onSetSubject={(s) => row.onSetSubject(t, s)}
+            subjects={row.subjects}
+            subject={t.subject_id ? row.subjectById.get(t.subject_id) ?? null : null}
+            editing={row.editingId === t.id}
+            editTitle={row.editTitle}
+            setEditTitle={row.setEditTitle}
+            startEdit={() => row.startEdit(t)}
+            saveEdit={() => row.saveEdit(t)}
           />
         ))}
       </div>
@@ -327,7 +441,8 @@ const Group = ({ title, tasks, tone, dim, onToggle, onDelete, onSetPriority, onS
 
 /* ---------- Row ---------- */
 const TaskRow = ({
-  task, dim, onToggle, onDelete, onSetPriority, onSetDue,
+  task, dim, onToggle, onDelete, onSetPriority, onSetDue, onSetSubject,
+  subjects, subject,
   editing, editTitle, setEditTitle, startEdit, saveEdit,
 }: {
   task: Task;
@@ -336,6 +451,9 @@ const TaskRow = ({
   onDelete: () => void;
   onSetPriority: (p: Priority) => void;
   onSetDue: (d: Date | undefined) => void;
+  onSetSubject: (s: string | null) => void;
+  subjects: Subject[];
+  subject: Subject | null;
   editing: boolean;
   editTitle: string;
   setEditTitle: (s: string) => void;
@@ -343,12 +461,16 @@ const TaskRow = ({
   saveEdit: () => void;
 }) => {
   const overdue = task.status !== "done" && isOverdue(task.due_at);
+  // Left edge accent in the subject color makes rows scannable at a glance.
+  const accent = subject ? subjectDot(subject.color) : "bg-transparent";
+
   return (
-    <div className={`group flex items-start gap-3 p-3 sm:px-4 transition ${dim ? "opacity-70" : ""}`}>
+    <div className={`group relative flex items-start gap-3 p-3 sm:px-4 transition ${dim ? "opacity-70" : ""}`}>
+      <span className={`absolute left-0 top-2 bottom-2 w-1 rounded-r ${accent}`} aria-hidden />
       <Checkbox
         checked={task.status === "done"}
         onCheckedChange={onToggle}
-        className="mt-1"
+        className="mt-1 ml-1"
         aria-label={task.status === "done" ? "Mark as not done" : "Mark as done"}
       />
       <div className="flex-1 min-w-0">
@@ -370,6 +492,12 @@ const TaskRow = ({
           </button>
         )}
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          {subject && (
+            <span className={`text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded-md border inline-flex items-center gap-1 ${subjectChip(subject.color)}`}>
+              <span aria-hidden>{subject.emoji}</span>
+              {subject.name}
+            </span>
+          )}
           <span className={`text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded-md border ${PRIORITY_STYLES[task.priority]}`}>
             {task.priority}
           </span>
@@ -386,7 +514,18 @@ const TaskRow = ({
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuLabel>Subject</DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => onSetSubject(null)}>
+            <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> No subject
+          </DropdownMenuItem>
+          {subjects.map((s) => (
+            <DropdownMenuItem key={s.id} onClick={() => onSetSubject(s.id)}>
+              <span className={`h-2 w-2 rounded-full mr-2 ${subjectDot(s.color)}`} />
+              <span className="mr-1.5">{s.emoji}</span>{s.name}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
           <DropdownMenuLabel>Priority</DropdownMenuLabel>
           {(["urgent", "high", "medium", "low"] as Priority[]).map((p) => (
             <DropdownMenuItem key={p} onClick={() => onSetPriority(p)}>
@@ -422,6 +561,108 @@ const PriorityPicker = ({ value, onChange }: { value: Priority; onChange: (p: Pr
   </DropdownMenu>
 );
 
+const SubjectPicker = ({
+  subjects, value, onChange,
+}: {
+  subjects: Subject[];
+  value: string | null;
+  onChange: (s: string | null) => void;
+}) => {
+  const selected = value ? subjects.find((s) => s.id === value) ?? null : null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="rounded-full">
+          {selected ? (
+            <>
+              <span className={`h-2 w-2 rounded-full mr-1.5 ${subjectDot(selected.color)}`} />
+              <span className="mr-1">{selected.emoji}</span>
+              <span className="truncate max-w-[8rem]">{selected.name}</span>
+            </>
+          ) : (
+            <><BookOpen className="h-3.5 w-3.5 mr-1.5" />Subject</>
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuItem onClick={() => onChange(null)}>
+          <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> No subject
+        </DropdownMenuItem>
+        {subjects.length === 0 ? (
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+            Create subjects from the Notes page.
+          </DropdownMenuLabel>
+        ) : (
+          subjects.map((s) => (
+            <DropdownMenuItem key={s.id} onClick={() => onChange(s.id)}>
+              <span className={`h-2 w-2 rounded-full mr-2 ${subjectDot(s.color)}`} />
+              <span className="mr-1.5">{s.emoji}</span>{s.name}
+            </DropdownMenuItem>
+          ))
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+const SubjectFilterMenu = ({
+  subjects, value, onChange,
+}: {
+  subjects: Subject[];
+  value: SubjectFilter;
+  onChange: (v: SubjectFilter) => void;
+}) => {
+  const label =
+    value === "all" ? "All subjects" :
+    value === "none" ? "No subject" :
+    subjects.find((s) => s.id === value)?.name ?? "Filter";
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="rounded-full">
+          <Filter className="h-3.5 w-3.5 mr-1.5" /> {label}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuItem onClick={() => onChange("all")}>All subjects</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange("none")}>
+          <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> No subject
+        </DropdownMenuItem>
+        {subjects.length > 0 && <DropdownMenuSeparator />}
+        {subjects.map((s) => (
+          <DropdownMenuItem key={s.id} onClick={() => onChange(s.id)}>
+            <span className={`h-2 w-2 rounded-full mr-2 ${subjectDot(s.color)}`} />
+            <span className="mr-1.5">{s.emoji}</span>{s.name}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+const GroupModeToggle = ({ value, onChange }: { value: GroupMode; onChange: (v: GroupMode) => void }) => (
+  <div className="inline-flex rounded-full border border-border p-0.5 bg-background/60">
+    <button
+      onClick={() => onChange("date")}
+      className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs transition ${
+        value === "date" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+      }`}
+      aria-pressed={value === "date"}
+    >
+      <LayoutList className="h-3.5 w-3.5" /> Date
+    </button>
+    <button
+      onClick={() => onChange("subject")}
+      className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs transition ${
+        value === "subject" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+      }`}
+      aria-pressed={value === "subject"}
+    >
+      <Layers className="h-3.5 w-3.5" /> Subject
+    </button>
+  </div>
+);
+
 const DueDatePicker = ({ value, onChange }: { value: Date | undefined; onChange: (d: Date | undefined) => void }) => (
   <Popover>
     <PopoverTrigger asChild>
@@ -431,7 +672,7 @@ const DueDatePicker = ({ value, onChange }: { value: Date | undefined; onChange:
       </Button>
     </PopoverTrigger>
     <PopoverContent align="end" className="w-auto p-0">
-      <Calendar mode="single" selected={value} onSelect={onChange} initialFocus />
+      <Calendar mode="single" selected={value} onSelect={onChange} initialFocus className="p-3 pointer-events-auto" />
       {value && (
         <div className="p-2 border-t border-border">
           <Button variant="ghost" size="sm" className="w-full" onClick={() => onChange(undefined)}>Clear</Button>
@@ -442,12 +683,14 @@ const DueDatePicker = ({ value, onChange }: { value: Date | undefined; onChange:
 );
 
 /* ---------- Empty ---------- */
-const EmptyState = () => (
+const EmptyState = ({ filtered }: { filtered?: boolean }) => (
   <div className="glass rounded-2xl p-10 grid place-items-center text-center">
     <CheckCircle2 className="h-10 w-10 text-primary/60" />
-    <p className="mt-3 font-medium">No tasks yet</p>
+    <p className="mt-3 font-medium">{filtered ? "Nothing in this subject" : "No tasks yet"}</p>
     <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-      Capture what you need to study, what's due, and the small wins. They'll appear here grouped by date.
+      {filtered
+        ? "Try a different subject or switch the filter back to All."
+        : "Capture what you need to study, what's due, and the small wins. They'll appear here grouped by date."}
     </p>
   </div>
 );
