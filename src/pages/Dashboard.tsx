@@ -158,7 +158,7 @@ const Dashboard = () => {
 
       <section className="container pt-10 pb-8 animate-fade-up">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
-          {greet}, <span className="text-gradient-primary">{name}</span>.
+          {greet}, <span className="text-foreground">{name}</span>.
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
