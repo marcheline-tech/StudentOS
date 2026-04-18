@@ -104,7 +104,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
     }
   };
 
-  const currentLimit = tab !== "text" ? LIMITS[tab] : null;
+  
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); if (!v) reset(); }}>
