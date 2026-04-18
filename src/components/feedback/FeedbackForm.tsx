@@ -78,6 +78,27 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
   return (
     <form onSubmit={submit} className={cn("space-y-4", compact && "space-y-3")}>
       <div className="space-y-1.5">
+        <Label htmlFor="feedback-category" className="text-xs text-muted-foreground">
+          What kind of feedback is this?
+        </Label>
+        <Select value={category} onValueChange={(v) => setCategory(v as FeedbackCategory)}>
+          <SelectTrigger id="feedback-category">
+            <SelectValue placeholder="Select a category" />
+          </SelectTrigger>
+          <SelectContent>
+            {CATEGORIES.map(({ value, label, icon: Icon }) => (
+              <SelectItem key={value} value={value}>
+                <span className="flex items-center gap-2">
+                  <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+                  {label}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">How would you rate your experience?</Label>
         <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => {
