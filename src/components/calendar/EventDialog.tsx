@@ -161,7 +161,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
             <div className="space-y-1.5">
               <Label>Type</Label>
               <Select value={kind} onValueChange={(v) => setKind(v as EventKind)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger variant="glow"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {EVENT_KINDS.map((k) => (
                     <SelectItem key={k} value={k}>
@@ -178,7 +178,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
             <div className="space-y-1.5">
               <Label>All day</Label>
               <div className="h-10 flex items-center px-3 rounded-md border border-input">
-                <Switch checked={allDay} onCheckedChange={setAllDay} />
+                <Switch variant="glow" checked={allDay} onCheckedChange={setAllDay} />
                 <span className="ml-3 text-sm text-muted-foreground">{allDay ? "Yes" : "No"}</span>
               </div>
             </div>

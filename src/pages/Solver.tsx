@@ -297,7 +297,7 @@ const AnswerCard = ({
           <Label htmlFor="eli10" className="text-xs whitespace-nowrap cursor-pointer">
             Explain like I'm 10
           </Label>
-          <Switch id="eli10" checked={eli10} onCheckedChange={setEli10} />
+          <Switch id="eli10" variant="glow" checked={eli10} onCheckedChange={setEli10} />
         </div>
       </div>
 

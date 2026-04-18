@@ -82,7 +82,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
           What kind of feedback is this?
         </Label>
         <Select value={category} onValueChange={(v) => setCategory(v as FeedbackCategory)}>
-          <SelectTrigger id="feedback-category">
+          <SelectTrigger id="feedback-category" variant="glow">
             <SelectValue placeholder="Select a category" />
           </SelectTrigger>
           <SelectContent>
