@@ -106,11 +106,19 @@ export const TasksWidget = () => {
           {tasks.map((t) => {
             const overdue = isOverdue(t.due_at);
             return (
-              <li key={t.id} className="flex items-start gap-3 py-2.5">
+              <li key={t.id} className="relative flex items-start gap-3 py-2.5 pl-3">
+                {t.subjects && (
+                  <span className={`absolute left-0 top-3 bottom-3 w-1 rounded-r ${subjectDot(t.subjects.color)}`} aria-hidden />
+                )}
                 <Checkbox checked={false} onCheckedChange={() => complete(t)} className="mt-0.5" aria-label="Complete task" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm leading-snug truncate">{t.title}</p>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-1 flex items-center gap-2 flex-wrap">
+                    {t.subjects && (
+                      <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
+                        <span aria-hidden>{t.subjects.emoji}</span>{t.subjects.name}
+                      </span>
+                    )}
                     <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[t.priority]}`} aria-hidden />
                     <span className="text-[11px] text-muted-foreground capitalize">{t.priority}</span>
                     {t.due_at && (
