@@ -23,6 +23,7 @@ import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Refund from "./pages/Refund.tsx";
 import BillingCancelled from "./pages/BillingCancelled.tsx";
+import AdminPromoCodes from "./pages/AdminPromoCodes.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -67,6 +68,7 @@ const App = () => (
               <Route path="/privacy-policy" element={<Privacy />} />
               <Route path="/refund-policy" element={<Refund />} />
               <Route path="/billing/cancelled" element={<BillingCancelled />} />
+              <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>

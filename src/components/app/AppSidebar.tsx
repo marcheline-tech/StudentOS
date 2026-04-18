@@ -11,6 +11,7 @@ import {
   PanelLeft,
   PanelRight,
   PanelBottom,
+  Ticket,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -26,7 +27,10 @@ import {
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 import type { DockPosition } from "./AppShell";
+
+const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
 type AccentKey = "mint" | "lavender" | "peach";
 
@@ -84,7 +88,25 @@ type Props = {
 export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) => {
   const { t } = useTranslation();
   const location = useLocation();
+  const { user } = useAuth();
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
+
+  // Owner sees an extra "Promo codes" entry in the Other group.
+  const isOwner = !!user?.email && user.email.toLowerCase() === OWNER_EMAIL;
+  const navGroups: NavGroup[] = isOwner
+    ? NAV_GROUPS.map((g) =>
+        g.i18n === "sidebar.groupOther"
+          ? {
+              ...g,
+              items: [
+                ...g.items,
+                { to: "/admin/promo-codes", i18n: "Promo codes", icon: Ticket, accent: "lavender" },
+              ],
+            }
+          : g,
+      )
+    : NAV_GROUPS;
+  const flatNav = navGroups.flatMap((g) => g.items);
 
   const horizontal = dock === "bottom";
 
@@ -104,7 +126,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
         </Link>
         <div className="h-6 w-px bg-border/60 mx-1 shrink-0" />
         <nav className="flex items-center gap-0.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-          {FLAT_NAV.map((item) => {
+          {flatNav.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
             return (
@@ -175,7 +197,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
       </div>
 
       <nav className="flex-1 flex flex-col gap-3 overflow-y-auto no-scrollbar">
-        {NAV_GROUPS.map((group, gi) => (
+        {navGroups.map((group, gi) => (
           <div key={group.i18n} className="flex flex-col gap-0.5">
             {!collapsed && (
               <div className="px-2.5 pt-1 pb-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70 font-mono font-medium">

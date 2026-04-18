@@ -1,0 +1,286 @@
+// Owner-only admin page for issuing promo codes that grant premium days.
+// Access is gated both client-side (by email) and server-side (RPCs check email).
+import { useEffect, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { ArrowLeft, Copy, Loader2, Plus, Trash2, Ticket } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+import {
+  adminCreatePromoCode, adminDeletePromoCode, adminListPromoCodes, type AdminPromoCode,
+} from "@/lib/promoCodes";
+
+const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
+
+const AdminPromoCodes = () => {
+  const { user, loading } = useAuth();
+  const [codes, setCodes] = useState<AdminPromoCode[]>([]);
+  const [fetching, setFetching] = useState(true);
+  const [creating, setCreating] = useState(false);
+
+  // Form state.
+  const [code, setCode] = useState("");
+  const [days, setDays] = useState<number>(30);
+  const [maxRedemptions, setMaxRedemptions] = useState<number>(50);
+  const [expiresAt, setExpiresAt] = useState<string>("");
+  const [notes, setNotes] = useState<string>("");
+
+  const isOwner = !!user?.email && user.email.toLowerCase() === OWNER_EMAIL;
+
+  useEffect(() => {
+    if (!isOwner) return;
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOwner]);
+
+  const refresh = async () => {
+    setFetching(true);
+    try {
+      setCodes(await adminListPromoCodes());
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't load codes");
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const onCreate = async () => {
+    if (!code.trim() || days <= 0 || maxRedemptions <= 0) {
+      toast.error("Fill in code, days, and max redemptions");
+      return;
+    }
+    setCreating(true);
+    try {
+      const res = await adminCreatePromoCode({
+        code: code.trim().toUpperCase(),
+        days_granted: days,
+        max_redemptions: maxRedemptions,
+        expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+        notes: notes.trim() || null,
+      });
+      if (!res.ok) {
+        toast.error(humanizeReason(res.reason));
+        return;
+      }
+      toast.success(`Code ${res.code} created`);
+      setCode("");
+      setNotes("");
+      await refresh();
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const onDelete = async (id: string, codeText: string) => {
+    if (!confirm(`Delete code ${codeText}? Existing redemptions stay valid for those users.`)) return;
+    try {
+      await adminDeletePromoCode(id);
+      toast.success("Code deleted");
+      setCodes((prev) => prev.filter((c) => c.id !== id));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't delete");
+    }
+  };
+
+  const copy = (text: string) => {
+    navigator.clipboard.writeText(text).then(
+      () => toast.success("Copied"),
+      () => toast.error("Copy failed"),
+    );
+  };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen hero-bg grid place-items-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </main>
+    );
+  }
+
+  if (!isOwner) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return (
+    <main className="min-h-screen hero-bg">
+      <header className="container pt-6">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard</Link>
+            </Button>
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+
+      <section className="container pt-8 pb-4 animate-fade-up">
+        <div className="flex items-center gap-2">
+          <Ticket className="h-5 w-5 text-primary" />
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Promo codes</h1>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1">
+          Hand out premium days. Each redemption also credits a referral to your account.
+        </p>
+      </section>
+
+      <section className="container pb-6 grid lg:grid-cols-[1fr_1.4fr] gap-4 animate-fade-up">
+        <Card className="glass">
+          <CardHeader>
+            <CardTitle className="text-base">Create a new code</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="pc-code">Code</Label>
+              <Input
+                id="pc-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="e.g. STUDY30"
+                maxLength={32}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="pc-days">Days granted</Label>
+                <Input
+                  id="pc-days"
+                  type="number"
+                  min={1}
+                  max={3650}
+                  value={days}
+                  onChange={(e) => setDays(Number(e.target.value))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pc-max">Max redemptions</Label>
+                <Input
+                  id="pc-max"
+                  type="number"
+                  min={1}
+                  max={100000}
+                  value={maxRedemptions}
+                  onChange={(e) => setMaxRedemptions(Number(e.target.value))}
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pc-exp">Expires (optional)</Label>
+              <Input
+                id="pc-exp"
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pc-notes">Notes (optional)</Label>
+              <Input
+                id="pc-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="e.g. Reddit launch giveaway"
+                maxLength={200}
+              />
+            </div>
+            <Button onClick={onCreate} disabled={creating} variant="premium" className="w-full">
+              {creating ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Plus className="h-4 w-4 mr-1.5" />}
+              Create code
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="glass">
+          <CardHeader>
+            <CardTitle className="text-base">Active codes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {fetching ? (
+              <div className="py-8 grid place-items-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            ) : codes.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-6 text-center">No codes yet — create one on the left.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Code</TableHead>
+                      <TableHead className="text-right">Days</TableHead>
+                      <TableHead className="text-right">Used</TableHead>
+                      <TableHead>Expires</TableHead>
+                      <TableHead></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {codes.map((c) => {
+                      const exhausted = c.redemptions_used >= c.max_redemptions;
+                      const expired = c.expires_at && new Date(c.expires_at) < new Date();
+                      return (
+                        <TableRow key={c.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-sm">{c.code}</span>
+                              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(c.code)} aria-label="Copy">
+                                <Copy className="h-3 w-3" />
+                              </Button>
+                              {(exhausted || expired) && (
+                                <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border border-muted-foreground/30 text-muted-foreground">
+                                  {expired ? "Expired" : "Full"}
+                                </span>
+                              )}
+                            </div>
+                            {c.notes && <div className="text-xs text-muted-foreground mt-0.5">{c.notes}</div>}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">{c.days_granted}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {c.redemptions_used} / {c.max_redemptions}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "—"}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7 text-destructive hover:text-destructive"
+                              onClick={() => onDelete(c.id, c.code)}
+                              aria-label="Delete"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+    </main>
+  );
+};
+
+function humanizeReason(r?: string): string {
+  switch (r) {
+    case "duplicate_code": return "That code already exists.";
+    case "invalid_code": return "Code must be 3–32 characters.";
+    case "invalid_days": return "Days must be between 1 and 3650.";
+    case "invalid_max_redemptions": return "Max redemptions must be between 1 and 100000.";
+    case "not_authorized": return "You're not authorized to do that.";
+    default: return r ?? "Couldn't create code";
+  }
+}
+
+export default AdminPromoCodes;

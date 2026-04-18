@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, School, Loader2 } from "lucide-react";
+import { GraduationCap, School, Loader2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { qualifyMyReferral } from "@/lib/referrals";
+import { redeemAnyCode } from "@/lib/promoCodes";
 import { toast } from "sonner";
 
 type Choice = "high_school" | "college";
@@ -15,6 +17,7 @@ const Onboarding = () => {
   const { user, refreshProfile } = useAuth();
   const [choice, setChoice] = useState<Choice | null>(null);
   const [saving, setSaving] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
   const navigate = useNavigate();
 
   const submit = async () => {
@@ -24,15 +27,23 @@ const Onboarding = () => {
       .from("profiles")
       .update({ user_type: choice, onboarded: true })
       .eq("user_id", user.id);
-    setSaving(false);
     if (error) {
+      setSaving(false);
       toast.error(error.message);
       return;
     }
-    // Promote any pending referral row to "qualified" — fire-and-forget so the
-    // user isn't blocked if the RPC has a hiccup.
+    // Promote any pending referral row to "qualified" — fire-and-forget.
     void qualifyMyReferral();
+
+    // If the user typed a code into the field, try to redeem it.
+    if (promoCode.trim()) {
+      const res = await redeemAnyCode(promoCode);
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+    }
+
     await refreshProfile();
+    setSaving(false);
     toast.success("You're all set ✨");
     navigate("/dashboard", { replace: true });
   };
@@ -69,10 +80,24 @@ const Onboarding = () => {
             />
           </div>
 
+          <div className="mt-8 max-w-sm mx-auto text-left">
+            <label htmlFor="ob-code" className="text-xs text-muted-foreground inline-flex items-center gap-1.5">
+              <Ticket className="h-3.5 w-3.5" /> Have a referral or promo code? (optional)
+            </label>
+            <Input
+              id="ob-code"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+              placeholder="e.g. STUDY30"
+              maxLength={32}
+              className="mt-2"
+            />
+          </div>
+
           <Button
             size="lg"
             variant="premium"
-            className="mt-10 rounded-full px-8"
+            className="mt-8 rounded-full px-8"
             disabled={!choice || saving}
             onClick={submit}
           >
