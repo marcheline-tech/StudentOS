@@ -104,6 +104,7 @@ export type Database = {
           id: string
           note_id: string
           role: string
+          search_tsv: unknown
           user_id: string
         }
         Insert: {
@@ -112,6 +113,7 @@ export type Database = {
           id?: string
           note_id: string
           role: string
+          search_tsv?: unknown
           user_id: string
         }
         Update: {
@@ -120,6 +122,7 @@ export type Database = {
           id?: string
           note_id?: string
           role?: string
+          search_tsv?: unknown
           user_id?: string
         }
         Relationships: [
@@ -140,6 +143,7 @@ export type Database = {
           file_path: string | null
           file_size: number | null
           id: string
+          search_tsv: unknown
           source_type: string
           subject_id: string | null
           summary: string | null
@@ -154,6 +158,7 @@ export type Database = {
           file_path?: string | null
           file_size?: number | null
           id?: string
+          search_tsv?: unknown
           source_type?: string
           subject_id?: string | null
           summary?: string | null
@@ -168,6 +173,7 @@ export type Database = {
           file_path?: string | null
           file_size?: number | null
           id?: string
+          search_tsv?: unknown
           source_type?: string
           subject_id?: string | null
           summary?: string | null
@@ -294,7 +300,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      search_chat_messages_ranked: {
+        Args: { max_results?: number; q: string }
+        Returns: {
+          content: string
+          created_at: string
+          id: string
+          note_id: string
+          rank: number
+          role: string
+        }[]
+      }
+      search_notes_ranked: {
+        Args: { max_results?: number; q: string }
+        Returns: {
+          content: string
+          id: string
+          matched_field: string
+          rank: number
+          summary: string
+          title: string
+          updated_at: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
