@@ -285,9 +285,7 @@
     /* --mx / --my are set by JellyBackground via pointermove (range ~[-1, 1]) */
     --mx: 0;
     --my: 0;
-    background:
-      radial-gradient(ellipse at 50% 0%, hsl(var(--muted) / 0.5), transparent 60%),
-      hsl(var(--background));
+    background: transparent;
   }
   .jelly-blob {
     position: absolute;
