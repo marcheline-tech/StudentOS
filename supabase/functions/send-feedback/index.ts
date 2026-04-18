@@ -183,6 +183,10 @@ Deno.serve(async (req) => {
           <td style="padding:8px 0;"><strong>${escapeHtml(ratingText)}</strong></td>
         </tr>
         <tr>
+          <td style="padding:8px 0; color:#666;">Category</td>
+          <td style="padding:8px 0;"><strong>${escapeHtml(categoryLabel)}</strong></td>
+        </tr>
+        <tr>
           <td style="padding:8px 0; color:#666;">Subject</td>
           <td style="padding:8px 0;">${subject ? escapeHtml(subject) : "<em style='color:#999;'>(none)</em>"}</td>
         </tr>
@@ -203,6 +207,7 @@ ${escapeHtml(message)}
 
 From: ${senderName}${user.email ? ` <${user.email}>` : ""}
 Rating: ${ratingText}
+Category: ${categoryLabel}
 Subject: ${subject ?? "(none)"}
 User ID: ${user.id}
 
