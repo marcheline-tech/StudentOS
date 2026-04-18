@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Loader2, Send, Star } from "lucide-react";
+import { Loader2, Send, Star, Bug, Lightbulb, HelpCircle, Heart, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,16 @@ interface FeedbackFormProps {
   onSent?: () => void;
   compact?: boolean;
 }
+
+type FeedbackCategory = "bug" | "idea" | "question" | "praise" | "other";
+
+const CATEGORIES: { value: FeedbackCategory; label: string; icon: typeof Bug }[] = [
+  { value: "bug", label: "Bug", icon: Bug },
+  { value: "idea", label: "Idea", icon: Lightbulb },
+  { value: "question", label: "Question", icon: HelpCircle },
+  { value: "praise", label: "Praise", icon: Heart },
+  { value: "other", label: "Other", icon: MessageSquare },
+];
 
 const MAX_MESSAGE = 5000;
 const MAX_SUBJECT = 200;
