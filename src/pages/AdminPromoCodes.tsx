@@ -28,6 +28,14 @@ const AdminPromoCodes = () => {
   const [creating, setCreating] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
+  // Derived totals across all loaded codes.
+  const totalRedemptions = codes.reduce((sum, c) => sum + c.redemptions_used, 0);
+  const totalDaysGranted = codes.reduce((sum, c) => sum + c.redemptions_used * c.days_granted, 0);
+  const remainingCapacity = codes.reduce(
+    (sum, c) => sum + Math.max(0, c.max_redemptions - c.redemptions_used),
+    0,
+  );
+
   // Form state.
   const [code, setCode] = useState("");
   const [days, setDays] = useState<number>(30);
