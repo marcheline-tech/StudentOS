@@ -196,22 +196,42 @@ const Dashboard = () => {
 
       {/* Widgets — one continuous sheet of paper, divided into cells */}
       <section className="container mt-6 pb-16 animate-fade-up [animation-delay:240ms]">
-        <div className="paper-grid grid lg:grid-cols-3">
-          <div className="paper-cell p-6 lg:col-span-2">
+        <div className="paper-grid grid lg:grid-cols-6">
+          <div className="paper-cell p-6 lg:col-span-4">
             <div className="flex items-center gap-2 text-sm font-medium">
               <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
             </div>
             <EmptyState text={t("dashboard.recentNotesEmpty")} />
           </div>
-          <UpcomingEventsWidget />
-          <TasksWidget />
-          <DueTodayWidget />
-          <WeakestNoteWidget />
-          <ChallengesWidget />
-          <BillingCard />
-          <PhilosopherQuoteCard />
-          <ReferralCard />
-          <FeedbackCard />
+          <div className="lg:col-span-2 contents lg:block">
+            <UpcomingEventsWidget />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <TasksWidget />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <DueTodayWidget />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <WeakestNoteWidget />
+          </div>
+          <div className="lg:col-span-6 contents lg:block">
+            <ChallengesWidget />
+          </div>
+          {/* Daily wisdom + Invite friends share a row 50/50 */}
+          <div className="lg:col-span-3 contents lg:block">
+            <PhilosopherQuoteCard />
+          </div>
+          <div className="lg:col-span-3 contents lg:block">
+            <ReferralCard />
+          </div>
+          {/* Billing takes the long rectangle next to Feedback */}
+          <div className="lg:col-span-4 contents lg:block">
+            <BillingCard />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <FeedbackCard />
+          </div>
         </div>
       </section>
     </main>
