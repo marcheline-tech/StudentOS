@@ -3,6 +3,31 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { openPremiumCheckout } from "@/lib/paddle";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
+const FAQS = [
+  {
+    q: "Can I cancel anytime?",
+    a: "Yes — you can cancel your Premium subscription at any time from your dashboard's Billing section. You'll keep Premium access until the end of your current billing period, and you won't be charged again.",
+  },
+  {
+    q: "Do you offer refunds?",
+    a: "Yes. If you're not happy with Premium, email us within 7 days of your purchase and we'll issue a full refund. See our refund policy for full details.",
+  },
+  {
+    q: "Is there a student discount?",
+    a: "StudentOS is already built — and priced — for students. At $4/month (or $36/year, ~25% off), Premium is intentionally affordable so anyone studying can unlock the full toolkit.",
+  },
+  {
+    q: "What payment methods do you accept?",
+    a: "Checkout is handled securely by Paddle. We accept all major credit and debit cards (Visa, Mastercard, American Express), Apple Pay, Google Pay, and PayPal in supported regions.",
+  },
+];
 
 type Billing = "monthly" | "yearly";
 
@@ -110,6 +135,43 @@ export const Pricing = () => {
               Cancel anytime · Tax included
             </p>
           </div>
+        </div>
+      </div>
+
+      <div className="mt-20 max-w-2xl mx-auto">
+        <div className="text-center">
+          <h3 className="text-2xl md:text-3xl font-semibold tracking-tight">
+            Frequently asked <span className="text-gradient">questions</span>
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Still curious? Email{" "}
+            <a
+              href="mailto:studentos.feedback@gmail.com"
+              className="text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              studentos.feedback@gmail.com
+            </a>
+            .
+          </p>
+        </div>
+
+        <div className="mt-8 glass rounded-2xl px-5 sm:px-7">
+          <Accordion type="single" collapsible className="w-full">
+            {FAQS.map((item, i) => (
+              <AccordionItem
+                key={item.q}
+                value={`faq-${i}`}
+                className={i === FAQS.length - 1 ? "border-b-0" : ""}
+              >
+                <AccordionTrigger className="text-left text-base">
+                  {item.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </div>
     </section>
