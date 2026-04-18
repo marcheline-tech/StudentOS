@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,6 +16,7 @@ type NoteListItem = { id: string; title: string; source_type: Note["source_type"
 
 const Notes = () => {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [activeSubject, setActiveSubject] = useState<string | "all">("all");
@@ -70,6 +71,15 @@ const Notes = () => {
     if (error || !data) return toast.error(error?.message ?? "Couldn't open note");
     setActiveNote(data as Note);
   };
+
+  // Auto-open note from ?note=<id> query param (e.g. from Dashboard "Start review")
+  useEffect(() => {
+    const noteId = searchParams.get("note");
+    if (noteId && user && (!activeNote || activeNote.id !== noteId)) {
+      openNote(noteId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, user]);
 
   const handleNoteCreated = async (id: string) => {
     // refresh list and open it

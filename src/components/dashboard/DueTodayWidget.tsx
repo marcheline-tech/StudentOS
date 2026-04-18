@@ -1,0 +1,199 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Flame, Loader2, Sparkles, Layers } from "lucide-react";
+
+type DueRow = {
+  study_set_id: string;
+  card_key: string;
+};
+
+type SetRow = {
+  id: string;
+  note_id: string;
+  payload: { cards?: { front: string; back: string }[] } | null;
+  notes: { title: string } | null;
+};
+
+type DueSummary = {
+  totalDue: number;
+  newCards: number;
+  setsCount: number;
+  topSet: { noteId: string; noteTitle: string; due: number } | null;
+};
+
+export const DueTodayWidget = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<DueSummary>({
+    totalDue: 0,
+    newCards: 0,
+    setsCount: 0,
+    topSet: null,
+  });
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      const nowIso = new Date().toISOString();
+
+      // 1) All flashcard study sets with their parent note title
+      const { data: setsData, error: setsErr } = await supabase
+        .from("study_sets")
+        .select("id, note_id, payload, notes ( title )")
+        .eq("mode", "flashcards");
+
+      if (setsErr) {
+        console.error(setsErr);
+        if (!cancelled) setLoading(false);
+        return;
+      }
+      const sets = (setsData ?? []) as unknown as SetRow[];
+      if (sets.length === 0) {
+        if (!cancelled) {
+          setSummary({ totalDue: 0, newCards: 0, setsCount: 0, topSet: null });
+          setLoading(false);
+        }
+        return;
+      }
+
+      // 2) Reviews that are due now
+      const { data: reviewsData, error: revErr } = await supabase
+        .from("flashcard_reviews")
+        .select("study_set_id, card_key")
+        .lte("due_at", nowIso);
+
+      if (revErr) {
+        console.error(revErr);
+        if (!cancelled) setLoading(false);
+        return;
+      }
+      const reviews = (reviewsData ?? []) as DueRow[];
+
+      // Per-set: count due-from-reviews + new (cards never reviewed)
+      const dueByReviewSet = new Map<string, number>();
+      const reviewedKeysBySet = new Map<string, Set<string>>();
+
+      // Track ALL reviewed keys so we can compute "new" cards per set
+      const { data: allReviews } = await supabase
+        .from("flashcard_reviews")
+        .select("study_set_id, card_key");
+      (allReviews ?? []).forEach((r) => {
+        const set = reviewedKeysBySet.get(r.study_set_id) ?? new Set<string>();
+        set.add(r.card_key);
+        reviewedKeysBySet.set(r.study_set_id, set);
+      });
+
+      reviews.forEach((r) => {
+        dueByReviewSet.set(r.study_set_id, (dueByReviewSet.get(r.study_set_id) ?? 0) + 1);
+      });
+
+      const norm = (s: string) =>
+        s.trim().toLowerCase().replace(/\s+/g, " ");
+      const cardKey = (front: string, back: string) =>
+        `${norm(front)}::${norm(back)}`.slice(0, 256);
+
+      let totalDue = 0;
+      let newCards = 0;
+      let topSet: DueSummary["topSet"] = null;
+      let setsWithDue = 0;
+
+      sets.forEach((s) => {
+        const cards = s.payload?.cards ?? [];
+        if (cards.length === 0) return;
+        const reviewedKeys = reviewedKeysBySet.get(s.id) ?? new Set<string>();
+        const newForSet = cards.filter(
+          (c) => !reviewedKeys.has(cardKey(c.front, c.back)),
+        ).length;
+        const dueForSet = (dueByReviewSet.get(s.id) ?? 0) + newForSet;
+        if (dueForSet > 0) {
+          setsWithDue += 1;
+          totalDue += dueForSet;
+          newCards += newForSet;
+          if (!topSet || dueForSet > topSet.due) {
+            topSet = {
+              noteId: s.note_id,
+              noteTitle: s.notes?.title ?? "Untitled note",
+              due: dueForSet,
+            };
+          }
+        }
+      });
+
+      if (!cancelled) {
+        setSummary({ totalDue, newCards, setsCount: setsWithDue, topSet });
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  return (
+    <div className="glass rounded-2xl p-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Flame className="h-4 w-4 text-primary" /> Due today
+        </div>
+        {!loading && summary.totalDue > 0 && (
+          <span className="text-xs text-muted-foreground">
+            {summary.setsCount} {summary.setsCount === 1 ? "set" : "sets"}
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="mt-6 grid place-items-center py-6">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
+      ) : summary.totalDue === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-border py-8 grid place-items-center text-center">
+          <Sparkles className="h-4 w-4 text-primary mb-2" />
+          <p className="text-sm text-muted-foreground max-w-xs px-4">
+            You're all caught up. Generate flashcards from a note to start a streak.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 flex items-baseline gap-2">
+            <span className="text-4xl font-semibold tracking-tight">{summary.totalDue}</span>
+            <span className="text-sm text-muted-foreground">
+              card{summary.totalDue === 1 ? "" : "s"} ready
+            </span>
+          </div>
+          {summary.newCards > 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Includes {summary.newCards} new card{summary.newCards === 1 ? "" : "s"}
+            </p>
+          )}
+
+          {summary.topSet && (
+            <div className="mt-4 rounded-xl border border-border bg-card/60 p-3 flex items-center gap-3">
+              <div className="h-8 w-8 rounded-md bg-primary-soft text-primary grid place-items-center shrink-0">
+                <Layers className="h-4 w-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs text-muted-foreground">Next up</div>
+                <div className="text-sm font-medium truncate">{summary.topSet.noteTitle}</div>
+              </div>
+              <span className="text-xs text-muted-foreground shrink-0">
+                {summary.topSet.due} due
+              </span>
+            </div>
+          )}
+
+          <Button asChild className="mt-4 w-full rounded-full shadow-soft">
+            <Link to={`/notes?note=${summary.topSet?.noteId}&review=1`}>
+              <Flame className="h-4 w-4 mr-1.5" /> Start review
+            </Link>
+          </Button>
+        </>
+      )}
+    </div>
+  );
+};

@@ -33,7 +33,7 @@ type SavedSet =
   | { id: string; mode: "mcq"; payload: Payloads["mcq"]; created_at: string }
   | { id: string; mode: "open"; payload: Payloads["open"]; created_at: string };
 
-export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: boolean }) => {
+export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { noteId: string; hasSummary: boolean; autoStartReview?: boolean }) => {
   const [mode, setMode] = useState<Mode>("flashcards");
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [] });
@@ -207,6 +207,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
                 cards={active.flashcards.payload.cards}
                 onRegen={() => generate("flashcards")}
                 regenerating={loading === "flashcards"}
+                autoStartReview={autoStartReview}
               />
             </>
           ) : <Empty m="flashcards" label="flashcards" />}
@@ -246,12 +247,13 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
 
 /* ---------- Flashcards ---------- */
 const Flashcards = ({
-  studySetId, cards, onRegen, regenerating,
+  studySetId, cards, onRegen, regenerating, autoStartReview = false,
 }: {
   studySetId: string;
   cards: Flashcard[];
   onRegen: () => void;
   regenerating: boolean;
+  autoStartReview?: boolean;
 }) => {
   const [states, setStates] = useState<Record<string, ReviewState>>({});
   const [loaded, setLoaded] = useState(false);
@@ -260,6 +262,7 @@ const Flashcards = ({
   const [pos, setPos] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autoStarted, setAutoStarted] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -309,6 +312,14 @@ const Flashcards = ({
     setFlipped(false);
     setReviewMode(true);
   };
+
+  // Auto-start review when arriving from Dashboard "Start review" link
+  useEffect(() => {
+    if (!autoStartReview || autoStarted || !loaded || reviewMode) return;
+    setAutoStarted(true);
+    startReview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStartReview, autoStarted, loaded, reviewMode]);
 
   const exitReview = () => {
     setReviewMode(false);
