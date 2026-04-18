@@ -145,7 +145,10 @@
     "dockRight": "Droite",
     "dockBottom": "Bas",
     "collapse": "Réduire",
-    "expand": "Étendre"
+    "expand": "Étendre",
+    "groupCore": "Principal",
+    "groupTools": "Outils",
+    "groupOther": "Autres"
   },
   "legalNote": "Cette page n'est disponible qu'en anglais."
 }

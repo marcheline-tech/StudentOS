@@ -3,12 +3,12 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme, type Pastel, type ThemeMode } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
 
 const MODES: { v: ThemeMode; label: string; icon: typeof Sun }[] = [
   { v: "light", label: "Light", icon: Sun },
@@ -16,7 +16,8 @@ const MODES: { v: ThemeMode; label: string; icon: typeof Sun }[] = [
   { v: "system", label: "System", icon: Monitor },
 ];
 
-const PASTELS: { v: Exclude<Pastel, null>; label: string; swatch: string }[] = [
+const ACCENTS: { v: Pastel; label: string; swatch: string }[] = [
+  { v: null, label: "Default", swatch: "linear-gradient(135deg, hsl(265 60% 55%), hsl(205 75% 55%))" },
   { v: "mint", label: "Mint", swatch: "hsl(158 55% 70%)" },
   { v: "lavender", label: "Lavender", swatch: "hsl(265 70% 78%)" },
   { v: "peach", label: "Peach", swatch: "hsl(18 80% 72%)" },
@@ -33,65 +34,76 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
           variant="ghost"
           size="icon"
           aria-label="Toggle theme"
-          className={`rounded-full ${className ?? ""}`}
+          className={cn("rounded-full", className)}
         >
           <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+      <DropdownMenuContent align="end" className="w-60 p-3">
+        <DropdownMenuLabel className="px-1 pb-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono font-medium">
           Appearance
         </DropdownMenuLabel>
-        {MODES.map(({ v, label, icon: Icon }) => (
-          <DropdownMenuItem
-            key={v}
-            onSelect={() => setMode(v)}
-            className="flex items-center justify-between"
-          >
-            <span className="flex items-center gap-2">
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </span>
-            {mode === v && <Check className="h-3.5 w-3.5 text-foreground" />}
-          </DropdownMenuItem>
-        ))}
+        <div className="grid grid-cols-3 gap-1.5">
+          {MODES.map(({ v, label, icon: Icon }) => {
+            const active = mode === v;
+            return (
+              <button
+                key={v}
+                onClick={() => setMode(v)}
+                aria-pressed={active}
+                className={cn(
+                  "group flex flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-[11px] font-medium transition-all",
+                  "border",
+                  active
+                    ? "border-foreground/20 bg-accent text-foreground shadow-soft"
+                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/60",
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-3" />
 
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal flex items-center gap-1.5">
-          <Palette className="h-3 w-3" /> Pastel
+        <DropdownMenuLabel className="px-1 pb-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono font-medium flex items-center gap-1.5">
+          <Palette className="h-3 w-3" /> Accent
         </DropdownMenuLabel>
-        <DropdownMenuItem
-          onSelect={() => setPastel(null)}
-          className="flex items-center justify-between"
-        >
-          <span className="flex items-center gap-2">
-            <span
-              aria-hidden
-              className="h-3.5 w-3.5 rounded-full border border-border bg-background"
-            />
-            Default
-          </span>
-          {pastel === null && <Check className="h-3.5 w-3.5 text-foreground" />}
-        </DropdownMenuItem>
-        {PASTELS.map(({ v, label, swatch }) => (
-          <DropdownMenuItem
-            key={v}
-            onSelect={() => setPastel(v)}
-            className="flex items-center justify-between"
-          >
-            <span className="flex items-center gap-2">
-              <span
-                aria-hidden
-                className="h-3.5 w-3.5 rounded-full border border-border"
-                style={{ background: swatch }}
-              />
-              {label}
-            </span>
-            {pastel === v && <Check className="h-3.5 w-3.5 text-foreground" />}
-          </DropdownMenuItem>
-        ))}
+        <div className="grid grid-cols-5 gap-1.5">
+          {ACCENTS.map(({ v, label, swatch }) => {
+            const active = pastel === v;
+            return (
+              <button
+                key={String(v)}
+                onClick={() => setPastel(v)}
+                aria-pressed={active}
+                title={label}
+                className={cn(
+                  "relative flex flex-col items-center gap-1 rounded-lg p-1.5 transition-all",
+                  active ? "bg-accent" : "hover:bg-accent/60",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-7 w-7 rounded-full border transition-all",
+                    active
+                      ? "border-foreground/40 ring-2 ring-foreground/15 ring-offset-2 ring-offset-popover scale-105"
+                      : "border-border",
+                  )}
+                  style={{ background: swatch }}
+                />
+                <span className="text-[9.5px] text-muted-foreground leading-none">{label}</span>
+                {active && (
+                  <Check className="absolute top-1 right-1 h-2.5 w-2.5 text-foreground" />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -3,8 +3,6 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  ChevronUp,
   LayoutDashboard,
   ListTodo,
   MessageSquare,
@@ -36,15 +34,38 @@ type NavItem = {
   icon: typeof LayoutDashboard;
 };
 
-const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", i18n: "nav.dashboard", icon: LayoutDashboard },
-  { to: "/notes", i18n: "nav.notes", icon: BookOpen },
-  { to: "/tasks", i18n: "nav.tasks", icon: ListTodo },
-  { to: "/calendar", i18n: "nav.calendar", icon: CalendarDays },
-  { to: "/solver", i18n: "nav.solver", icon: Wand2 },
-  { to: "/challenges", i18n: "nav.challenges", icon: Trophy },
-  { to: "/feedback", i18n: "nav.feedback", icon: MessageSquare },
+type NavGroup = {
+  i18n: string;
+  items: NavItem[];
+};
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    i18n: "sidebar.groupCore",
+    items: [
+      { to: "/dashboard", i18n: "nav.dashboard", icon: LayoutDashboard },
+      { to: "/notes", i18n: "nav.notes", icon: BookOpen },
+    ],
+  },
+  {
+    i18n: "sidebar.groupTools",
+    items: [
+      { to: "/tasks", i18n: "nav.tasks", icon: ListTodo },
+      { to: "/calendar", i18n: "nav.calendar", icon: CalendarDays },
+      { to: "/solver", i18n: "nav.solver", icon: Wand2 },
+    ],
+  },
+  {
+    i18n: "sidebar.groupOther",
+    items: [
+      { to: "/challenges", i18n: "nav.challenges", icon: Trophy },
+      { to: "/feedback", i18n: "nav.feedback", icon: MessageSquare },
+    ],
+  },
 ];
+
+// Flat list for the bottom dock (mobile / horizontal mode)
+const FLAT_NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 
 type Props = {
   dock: DockPosition;
@@ -74,9 +95,9 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
         >
           <Logo />
         </Link>
-        <div className="h-6 w-px bg-border mx-1 shrink-0" />
+        <div className="h-6 w-px bg-border/60 mx-1 shrink-0" />
         <nav className="flex items-center gap-0.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-          {NAV_ITEMS.map((item) => {
+          {FLAT_NAV.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
             return (
@@ -86,10 +107,10 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
                 aria-current={active ? "page" : undefined}
                 title={t(item.i18n)}
                 className={cn(
-                  "shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors",
+                  "shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all",
                   active
-                    ? "bg-primary text-primary-foreground shadow-soft"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent",
+                    ? "bg-accent text-foreground shadow-soft"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent/60",
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -98,7 +119,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
             );
           })}
         </nav>
-        <div className="h-6 w-px bg-border mx-1 shrink-0" />
+        <div className="h-6 w-px bg-border/60 mx-1 shrink-0" />
         <div className="flex items-center gap-0.5 shrink-0">
           <DockMenu dock={dock} setDock={setDock} t={t} />
           <LanguageSwitcher />
@@ -108,18 +129,18 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
     );
   }
 
-  // ---------- Left/Right dock: vertical column ----------
+  // ---------- Left/Right dock: vertical column with grouped sections ----------
   return (
     <aside
       aria-label="Primary"
       className={cn(
         "glass-strong rounded-2xl flex flex-col p-2 transition-[width] duration-300 ease-out h-full",
-        collapsed ? "w-[68px]" : "w-60",
+        collapsed ? "w-[64px]" : "w-56",
       )}
     >
       <div
         className={cn(
-          "flex items-center px-1 pt-1 pb-2",
+          "flex items-center px-1 pt-1 pb-3",
           collapsed ? "justify-center" : "justify-between",
         )}
       >
@@ -131,7 +152,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full h-8 w-8"
+          className="rounded-full h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
         >
@@ -145,34 +166,51 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
         </Button>
       </div>
 
-      <nav className="mt-2 flex-1 flex flex-col gap-0.5 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item.to);
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-current={active ? "page" : undefined}
-              title={collapsed ? t(item.i18n) : undefined}
-              className={cn(
-                "group inline-flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
-                active
-                  ? "bg-primary text-primary-foreground shadow-soft"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent",
-                collapsed && "justify-center",
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">{t(item.i18n)}</span>}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 flex flex-col gap-3 overflow-y-auto no-scrollbar">
+        {NAV_GROUPS.map((group, gi) => (
+          <div key={group.i18n} className="flex flex-col gap-0.5">
+            {!collapsed && (
+              <div className="px-2.5 pt-1 pb-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70 font-mono font-medium">
+                {t(group.i18n)}
+              </div>
+            )}
+            {collapsed && gi > 0 && (
+              <div className="mx-3 my-1 h-px bg-border/50" />
+            )}
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? "page" : undefined}
+                  title={collapsed ? t(item.i18n) : undefined}
+                  className={cn(
+                    "group inline-flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-all",
+                    active
+                      ? "bg-accent text-foreground shadow-soft"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/60",
+                    collapsed && "justify-center",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-colors",
+                      active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
+                    )}
+                  />
+                  {!collapsed && <span className="truncate">{t(item.i18n)}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div
         className={cn(
-          "mt-2 pt-2 border-t border-border flex items-center gap-1",
+          "mt-3 pt-3 border-t border-border/60 flex items-center gap-1",
           collapsed ? "flex-col" : "flex-wrap justify-between",
         )}
       >
@@ -200,14 +238,14 @@ const DockMenu = ({
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full h-8 w-8"
+          className="rounded-full h-8 w-8 text-muted-foreground hover:text-foreground"
           aria-label={t("sidebar.dock")}
         >
           <Icon className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+        <DropdownMenuLabel className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono font-medium">
           {t("sidebar.dock")}
         </DropdownMenuLabel>
         <DropdownMenuItem onSelect={() => setDock("left")} className="gap-2">
@@ -226,6 +264,3 @@ const DockMenu = ({
     </DropdownMenu>
   );
 };
-
-// re-export for parent
-export { ChevronDown, ChevronUp };

@@ -73,11 +73,11 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   const contentPad =
     effectiveDock === "left"
       ? collapsed
-        ? "md:pl-[88px]"
-        : "md:pl-[260px]"
+        ? "md:pl-[84px]"
+        : "md:pl-[244px]"
       : collapsed
-        ? "md:pr-[88px]"
-        : "md:pr-[260px]";
+        ? "md:pr-[84px]"
+        : "md:pr-[244px]";
 
   return (
     <div className="min-h-screen relative">

@@ -145,7 +145,10 @@
     "dockRight": "Rechts",
     "dockBottom": "Unten",
     "collapse": "Einklappen",
-    "expand": "Ausklappen"
+    "expand": "Ausklappen",
+    "groupCore": "Hauptmenü",
+    "groupTools": "Werkzeuge",
+    "groupOther": "Sonstiges"
   },
   "legalNote": "Diese Seite ist nur auf Englisch verfügbar."
 }
