@@ -2,12 +2,13 @@
 // Shown above the Calendar grid; reflects real connection state.
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarCheck2, Link2, Loader2, LogOut } from "lucide-react";
+import { CalendarCheck2, Link2, Loader2, LogOut, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  disconnectGcal, fetchGcalConnection, startGcalConnect, type GcalConnection,
+  backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection,
+  startGcalConnect, type GcalConnection,
 } from "@/lib/gcal";
 
 export const GcalConnectCard = () => {
