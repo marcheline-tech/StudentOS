@@ -88,7 +88,7 @@ export function ChallengesWidget() {
     };
   }, [user, shares]);
 
-  const { total, top, latestSlug } = useMemo(() => {
+  const { total, top } = useMemo(() => {
     const shareById = new Map(shares.map((s) => [s.id, s]));
     let topAttempt: TopAttempt | null = null;
     let topPct = -1;
@@ -100,9 +100,7 @@ export function ChallengesWidget() {
         topAttempt = { ...a, slug: s?.public_slug ?? "", quizTitle: s?.title ?? null };
       }
     }
-    const latest = attempts[0];
-    const latestSlug = latest ? shareById.get(latest.share_id)?.public_slug ?? null : null;
-    return { total: attempts.length, top: topAttempt, latestSlug };
+    return { total: attempts.length, top: topAttempt };
   }, [attempts, shares]);
 
   if (!user) return null;
