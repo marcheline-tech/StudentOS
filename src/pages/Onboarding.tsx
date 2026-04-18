@@ -1,0 +1,91 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { GraduationCap, School, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/Logo";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+type Choice = "high_school" | "college";
+
+const Onboarding = () => {
+  const { user, refreshProfile } = useAuth();
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
+
+  const submit = async () => {
+    if (!choice || !user) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ user_type: choice, onboarded: true })
+      .eq("user_id", user.id);
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await refreshProfile();
+    toast.success("You're all set ✨");
+    navigate("/dashboard", { replace: true });
+  };
+
+  return (
+    <main className="min-h-screen hero-bg flex flex-col">
+      <div className="container pt-6"><Logo /></div>
+      <div className="flex-1 grid place-items-center px-4 py-10">
+        <div className="w-full max-w-2xl text-center animate-fade-up">
+          <h1 className="text-3xl md:text-5xl font-semibold tracking-tight">
+            Quick question — <span className="text-gradient">where are you studying?</span>
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            We'll tune AI explanations to your level.
+          </p>
+
+          <div className="mt-10 grid sm:grid-cols-2 gap-4">
+            <Card
+              icon={<School className="h-6 w-6" />}
+              title="High School"
+              desc="Clearer, simpler explanations."
+              active={choice === "high_school"}
+              onClick={() => setChoice("high_school")}
+            />
+            <Card
+              icon={<GraduationCap className="h-6 w-6" />}
+              title="College"
+              desc="Deeper, more detailed answers."
+              active={choice === "college"}
+              onClick={() => setChoice("college")}
+            />
+          </div>
+
+          <Button
+            size="lg"
+            className="mt-10 rounded-full px-8 shadow-elevated"
+            disabled={!choice || saving}
+            onClick={submit}
+          >
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continue →"}
+          </Button>
+        </div>
+      </div>
+    </main>
+  );
+};
+
+const Card = ({ icon, title, desc, active, onClick }: { icon: React.ReactNode; title: string; desc: string; active: boolean; onClick: () => void; }) => (
+  <button
+    onClick={onClick}
+    className={`text-left glass rounded-2xl p-7 transition hover:-translate-y-0.5 hover:shadow-elevated ${active ? "ring-2 ring-primary shadow-elevated" : ""}`}
+  >
+    <div className={`h-11 w-11 rounded-xl grid place-items-center ${active ? "bg-primary text-primary-foreground" : "bg-primary-soft text-primary"}`}>
+      {icon}
+    </div>
+    <div className="mt-5 text-lg font-semibold tracking-tight">{title}</div>
+    <div className="mt-1 text-sm text-muted-foreground">{desc}</div>
+  </button>
+);
+
+export default Onboarding;
