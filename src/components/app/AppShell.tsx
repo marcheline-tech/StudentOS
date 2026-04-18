@@ -51,6 +51,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   if (effectiveDock === "bottom") {
     return (
       <div className="min-h-screen flex flex-col">
+        <JellyBackground />
         <div className="flex-1 pb-24 md:pb-28">{children}</div>
         <div
           className={cn(
