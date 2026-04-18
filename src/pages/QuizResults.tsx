@@ -193,6 +193,16 @@ const ResultsContent = ({
         </div>
       </div>
 
+      {/* Leaderboard / Challenge */}
+      <ChallengeLeaderboard
+        shareId={share.id}
+        ownerName={author}
+        ownerScoreCorrect={correct}
+        ownerScoreTotal={total}
+        ownerTakenAt={share.taken_at}
+        payload={payload}
+      />
+
       {/* Question breakdown */}
       <div className="space-y-3">
         <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">
