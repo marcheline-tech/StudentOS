@@ -227,8 +227,21 @@ const AdminPromoCodes = () => {
         </Card>
 
         <Card className="glass">
-          <CardHeader>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base">Active codes</CardTitle>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onExportCsv}
+              disabled={exporting || codes.length === 0}
+            >
+              {exporting ? (
+                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5 mr-1.5" />
+              )}
+              Export CSV
+            </Button>
           </CardHeader>
           <CardContent>
             {fetching ? (
