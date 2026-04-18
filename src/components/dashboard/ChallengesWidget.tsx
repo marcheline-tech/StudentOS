@@ -113,9 +113,12 @@ export function ChallengesWidget() {
   return (
     <div className="glass rounded-2xl p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
+        <Link
+          to="/challenges"
+          className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
+        >
           <Trophy className="h-4 w-4 text-primary" /> Challenges
-        </div>
+        </Link>
         {total > 0 && (
           <span
             className={`inline-flex items-center gap-1 rounded-full bg-primary-soft text-primary px-2 py-0.5 text-[11px] font-medium transition-transform ${
