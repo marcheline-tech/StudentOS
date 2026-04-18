@@ -2,7 +2,7 @@
 // Access is gated both client-side (by email) and server-side (RPCs check email).
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowLeft, Copy, Loader2, Plus, Trash2, Ticket } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Loader2, Plus, Trash2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import {
   adminCreatePromoCode, adminDeletePromoCode, adminListPromoCodes, type AdminPromoCode,
 } from "@/lib/promoCodes";
+import { PromoRedeemersList } from "@/components/admin/PromoRedeemersList";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
