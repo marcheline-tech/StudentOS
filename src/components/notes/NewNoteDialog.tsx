@@ -247,6 +247,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                   inputMode="url"
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
+                  variant="glow"
                   className="mt-1.5 h-11 rounded-xl bg-background"
                   placeholder="https://youtube.com/watch?v=… or https://en.wikipedia.org/wiki/…"
                 />
@@ -267,7 +268,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button onClick={submit} disabled={busy} className="rounded-full">
+          <Button onClick={submit} disabled={busy} variant="premium" className="rounded-full">
             {busy ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
