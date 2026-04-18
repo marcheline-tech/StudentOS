@@ -104,10 +104,18 @@ Deno.serve(async (req) => {
         ? `${FEEDBACK_FROM_EMAIL.trim().replace(/[<>"']/g, "")} <${fallbackSenderEmail}>`
         : `Student OS <${fallbackSenderEmail}>`;
 
-    const fallbackToAddress = "setiawanmarcheline@gmail.com";
-    const toAddress = FEEDBACK_TO_EMAIL ? normalizeEmailAddress(FEEDBACK_TO_EMAIL) : null;
-    if (!toAddress && FEEDBACK_TO_EMAIL?.trim()) {
-      console.warn(`Invalid FEEDBACK_TO_EMAIL format (\"${FEEDBACK_TO_EMAIL}\"); using fallback recipient ${fallbackToAddress}`);
+    const configuredToAddress = FEEDBACK_TO_EMAIL ? normalizeEmailAddress(FEEDBACK_TO_EMAIL) : null;
+    const testingRecipientAddress = "studentos.feedback@gmail.com";
+    const isTestingSender = fromAddress === fallbackSenderEmail || fromAddress.endsWith(`<${fallbackSenderEmail}>`);
+    const toAddress = isTestingSender
+      ? testingRecipientAddress
+      : configuredToAddress ?? testingRecipientAddress;
+
+    if (!configuredToAddress && FEEDBACK_TO_EMAIL?.trim()) {
+      console.warn(`Invalid FEEDBACK_TO_EMAIL format (\"${FEEDBACK_TO_EMAIL}\"); using fallback recipient ${toAddress}`);
+    }
+    if (isTestingSender && configuredToAddress && configuredToAddress !== testingRecipientAddress) {
+      console.warn(`Resend testing mode active; overriding FEEDBACK_TO_EMAIL with ${testingRecipientAddress}`);
     }
 
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
