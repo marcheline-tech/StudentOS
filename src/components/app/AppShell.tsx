@@ -83,6 +83,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="min-h-screen relative">
+      <JellyBackground />
       <aside
         className={cn(
           "hidden md:block fixed top-3 bottom-3 z-40 transition-[left,right] duration-300",
