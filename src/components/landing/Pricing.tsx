@@ -47,8 +47,8 @@ export const Pricing = () => {
   return (
     <section id="pricing" className="container py-24 md:py-32">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
-          Unlock your <span className="text-gradient">full potential.</span>
+        <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground">
+          Unlock your full potential.
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">Start free. Upgrade whenever you're ready.</p>
 
@@ -142,8 +142,8 @@ export const Pricing = () => {
 
       <div className="mt-20 max-w-2xl mx-auto">
         <div className="text-center">
-          <h3 className="text-2xl md:text-3xl font-semibold tracking-tight">
-            Frequently asked <span className="text-gradient">questions</span>
+          <h3 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
+            Frequently asked questions
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
             Still curious? Email{" "}
