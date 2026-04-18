@@ -5,10 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Checkbox } from "@/components/ui/checkbox";
 import { awardXp } from "@/lib/xp";
+import { subjectDot } from "@/lib/subjects";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
 
-type Task = Database["public"]["Tables"]["tasks"]["Row"];
+type Task = Database["public"]["Tables"]["tasks"]["Row"] & {
+  subjects?: { name: string; color: string; emoji: string } | null;
+};
 type Priority = Database["public"]["Enums"]["task_priority"];
 
 const PRIORITY_DOT: Record<Priority, string> = {
