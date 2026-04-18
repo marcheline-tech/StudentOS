@@ -80,10 +80,24 @@ const Onboarding = () => {
             />
           </div>
 
+          <div className="mt-8 max-w-sm mx-auto text-left">
+            <label htmlFor="ob-code" className="text-xs text-muted-foreground inline-flex items-center gap-1.5">
+              <Ticket className="h-3.5 w-3.5" /> Have a referral or promo code? (optional)
+            </label>
+            <Input
+              id="ob-code"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+              placeholder="e.g. STUDY30"
+              maxLength={32}
+              className="mt-2"
+            />
+          </div>
+
           <Button
             size="lg"
             variant="premium"
-            className="mt-10 rounded-full px-8"
+            className="mt-8 rounded-full px-8"
             disabled={!choice || saving}
             onClick={submit}
           >
