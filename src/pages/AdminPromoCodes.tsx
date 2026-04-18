@@ -2,7 +2,7 @@
 // Access is gated both client-side (by email) and server-side (RPCs check email).
 import { Fragment, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, Download, Loader2, Plus, Trash2, Ticket } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Download, Link2, Loader2, Plus, Trash2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -125,11 +125,16 @@ const AdminPromoCodes = () => {
     }
   };
 
-  const copy = (text: string) => {
+  const copy = (text: string, label = "Copied") => {
     navigator.clipboard.writeText(text).then(
-      () => toast.success("Copied"),
+      () => toast.success(label),
       () => toast.error("Copy failed"),
     );
+  };
+
+  const copyShareLink = (codeText: string) => {
+    const url = `${window.location.origin}/redeem/${encodeURIComponent(codeText)}`;
+    copy(url, "Share link copied");
   };
 
   if (loading) {
@@ -308,8 +313,18 @@ const AdminPromoCodes = () => {
                             <TableCell>
                               <div className="flex items-center gap-2">
                                 <span className="font-mono text-sm">{c.code}</span>
-                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(c.code)} aria-label="Copy">
+                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => copy(c.code)} aria-label="Copy code" title="Copy code">
                                   <Copy className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6"
+                                  onClick={() => copyShareLink(c.code)}
+                                  aria-label="Copy share link"
+                                  title={`Copy ${window.location.origin}/redeem/${c.code}`}
+                                >
+                                  <Link2 className="h-3 w-3" />
                                 </Button>
                                 {(exhausted || expired) && (
                                   <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border border-muted-foreground/30 text-muted-foreground">
