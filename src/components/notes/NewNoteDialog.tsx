@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Loader2, FileText, Upload } from "lucide-react";
+import { Loader2, FileText, Upload, Image as ImageIcon, Mic } from "lucide-react";
 
 type Props = {
   open: boolean;
@@ -17,11 +17,17 @@ type Props = {
   onCreated: (noteId: string) => void;
 };
 
-const MAX_PDF_BYTES = 15 * 1024 * 1024; // 15MB
+type Tab = "text" | "pdf" | "image" | "audio";
+
+const LIMITS: Record<Exclude<Tab, "text">, { bytes: number; label: string; accept: string; mimes: string[] }> = {
+  pdf:   { bytes: 15 * 1024 * 1024, label: "15MB", accept: "application/pdf",     mimes: ["application/pdf"] },
+  image: { bytes: 10 * 1024 * 1024, label: "10MB", accept: "image/*",             mimes: ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/heic", "image/heif"] },
+  audio: { bytes: 25 * 1024 * 1024, label: "25MB", accept: "audio/*",             mimes: ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/m4a", "audio/mp4", "audio/x-m4a"] },
+};
 
 export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Props) => {
   const { user } = useAuth();
-  const [tab, setTab] = useState<"text" | "pdf">("text");
+  const [tab, setTab] = useState<Tab>("text");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -35,9 +41,16 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
     if (!user) return;
     if (!title.trim()) return toast.error("Add a title");
     if (tab === "text" && !content.trim()) return toast.error("Add some content");
-    if (tab === "pdf" && !file) return toast.error("Choose a PDF");
-    if (tab === "pdf" && file && file.size > MAX_PDF_BYTES) return toast.error("PDF too large (15MB max)");
-    if (tab === "pdf" && file && file.type !== "application/pdf") return toast.error("Only PDF files are supported here");
+
+    if (tab !== "text") {
+      const lim = LIMITS[tab];
+      if (!file) return toast.error(`Choose a ${tab} file`);
+      if (file.size > lim.bytes) return toast.error(`File too large (${lim.label} max)`);
+      // Loose mime check — some browsers report odd types for audio
+      if (lim.mimes.length && file.type && !lim.mimes.includes(file.type) && !file.type.startsWith(tab + "/")) {
+        return toast.error(`Unsupported ${tab} format`);
+      }
+    }
 
     setBusy(true);
     try {
@@ -45,14 +58,14 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
       let file_name: string | null = null;
       let file_size: number | null = null;
 
-      if (tab === "pdf" && file) {
+      if (tab !== "text" && file) {
         const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g, "_");
         file_path = `${user.id}/${crypto.randomUUID()}-${safeName}`;
         file_name = file.name;
         file_size = file.size;
         const { error: upErr } = await supabase.storage
           .from("notes")
-          .upload(file_path, file, { contentType: "application/pdf", upsert: false });
+          .upload(file_path, file, { contentType: file.type || undefined, upsert: false });
         if (upErr) throw upErr;
       }
 
@@ -84,12 +97,14 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
     }
   };
 
+  const currentLimit = tab !== "text" ? LIMITS[tab] : null;
+
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); if (!v) reset(); }}>
       <DialogContent className="sm:max-w-xl rounded-2xl">
         <DialogHeader>
           <DialogTitle>New note</DialogTitle>
-          <DialogDescription>Type it out or upload a PDF — AI can summarize it next.</DialogDescription>
+          <DialogDescription>Type, upload a PDF, snap an image, or record audio — AI handles the rest.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -98,29 +113,44 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
             <Input id="note-title" value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="Cell respiration — Ch. 7" />
           </div>
 
-          <Tabs value={tab} onValueChange={(v) => setTab(v as "text" | "pdf")}>
-            <TabsList className="rounded-full">
+          <Tabs value={tab} onValueChange={(v) => { setTab(v as Tab); setFile(null); }}>
+            <TabsList className="rounded-full flex-wrap h-auto">
               <TabsTrigger value="text" className="rounded-full"><FileText className="h-4 w-4 mr-1.5" />Typed</TabsTrigger>
               <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />PDF</TabsTrigger>
+              <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />Image</TabsTrigger>
+              <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />Audio</TabsTrigger>
             </TabsList>
+
             <TabsContent value="text" className="mt-3">
               <Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Paste or write your notes…" rows={9} className="rounded-xl resize-none" />
             </TabsContent>
-            <TabsContent value="pdf" className="mt-3">
-              <label className="block rounded-xl border border-dashed border-border bg-secondary/40 p-6 text-center cursor-pointer hover:bg-secondary transition">
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  className="hidden"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                />
-                <Upload className="h-5 w-5 mx-auto text-muted-foreground" />
-                <div className="mt-2 text-sm">
-                  {file ? <span className="font-medium">{file.name}</span> : "Click to choose a PDF"}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">Up to 15MB</div>
-              </label>
-            </TabsContent>
+
+            {(["pdf", "image", "audio"] as const).map((kind) => (
+              <TabsContent key={kind} value={kind} className="mt-3">
+                <label className="block rounded-xl border border-dashed border-border bg-secondary/40 p-6 text-center cursor-pointer hover:bg-secondary transition">
+                  <input
+                    type="file"
+                    accept={LIMITS[kind].accept}
+                    className="hidden"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  />
+                  {kind === "image" ? <ImageIcon className="h-5 w-5 mx-auto text-muted-foreground" /> :
+                   kind === "audio" ? <Mic className="h-5 w-5 mx-auto text-muted-foreground" /> :
+                   <Upload className="h-5 w-5 mx-auto text-muted-foreground" />}
+                  <div className="mt-2 text-sm">
+                    {file ? <span className="font-medium">{file.name}</span> :
+                      kind === "image" ? "Click to choose an image" :
+                      kind === "audio" ? "Click to choose an audio file" :
+                      "Click to choose a PDF"}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Up to {LIMITS[kind].label}
+                    {kind === "image" && " · We'll extract text with AI"}
+                    {kind === "audio" && " · We'll transcribe with AI"}
+                  </div>
+                </label>
+              </TabsContent>
+            ))}
           </Tabs>
         </div>
 

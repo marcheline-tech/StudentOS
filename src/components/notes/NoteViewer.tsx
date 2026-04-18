@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Loader2, FileText, Trash2 } from "lucide-react";
+import { Sparkles, Loader2, FileText, Trash2, Image as ImageIcon, Mic } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
@@ -29,6 +29,19 @@ export const NoteViewer = ({
   onDeleted: (id: string) => void;
 }) => {
   const [summarizing, setSummarizing] = useState(false);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+
+  // Generate a short-lived signed URL for image/audio previews
+  useEffect(() => {
+    let cancelled = false;
+    setSignedUrl(null);
+    if (note.file_path && (note.source_type === "image" || note.source_type === "audio")) {
+      supabase.storage.from("notes").createSignedUrl(note.file_path, 60 * 30).then(({ data }) => {
+        if (!cancelled) setSignedUrl(data?.signedUrl ?? null);
+      });
+    }
+    return () => { cancelled = true; };
+  }, [note.file_path, note.source_type]);
 
   const summarize = async () => {
     setSummarizing(true);
@@ -50,7 +63,6 @@ export const NoteViewer = ({
   };
 
   const remove = async () => {
-    // delete file (best effort) then row
     if (note.file_path) {
       await supabase.storage.from("notes").remove([note.file_path]);
     }
@@ -59,6 +71,11 @@ export const NoteViewer = ({
     toast.success("Note deleted");
     onDeleted(note.id);
   };
+
+  const summarizeLabel =
+    note.source_type === "image" ? "Extract & summarize" :
+    note.source_type === "audio" ? "Transcribe & summarize" :
+    note.summary ? "Regenerate" : "Summarize";
 
   return (
     <div className="glass rounded-2xl p-6 md:p-8 animate-fade-in">
@@ -70,7 +87,7 @@ export const NoteViewer = ({
         <div className="flex items-center gap-2 shrink-0">
           <Button onClick={summarize} disabled={summarizing} className="rounded-full shadow-soft">
             {summarizing ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Sparkles className="h-4 w-4 mr-1.5" />}
-            {note.summary ? "Regenerate" : "Summarize"}
+            {summarizeLabel}
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -94,9 +111,24 @@ export const NoteViewer = ({
         </div>
       </div>
 
-      {note.source_type === "pdf" && note.file_name && (
+      {note.file_name && note.source_type !== "text" && (
         <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1.5">
-          <FileText className="h-3.5 w-3.5" /> {note.file_name}
+          {note.source_type === "image" ? <ImageIcon className="h-3.5 w-3.5" /> :
+           note.source_type === "audio" ? <Mic className="h-3.5 w-3.5" /> :
+           <FileText className="h-3.5 w-3.5" />}
+          {note.file_name}
+        </div>
+      )}
+
+      {note.source_type === "image" && signedUrl && (
+        <div className="mt-5 rounded-xl overflow-hidden border border-border bg-secondary/40">
+          <img src={signedUrl} alt={note.title} className="w-full max-h-[480px] object-contain" />
+        </div>
+      )}
+
+      {note.source_type === "audio" && signedUrl && (
+        <div className="mt-5 rounded-xl border border-border bg-secondary/40 p-4">
+          <audio src={signedUrl} controls className="w-full" />
         </div>
       )}
 
@@ -111,7 +143,7 @@ export const NoteViewer = ({
         </div>
       ) : (
         <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-          No summary yet. Tap <span className="text-foreground font-medium">Summarize</span> to generate one with AI.
+          No summary yet. Tap <span className="text-foreground font-medium">{summarizeLabel}</span> to generate one with AI.
         </div>
       )}
 

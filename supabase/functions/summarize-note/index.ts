@@ -8,6 +8,38 @@ const corsHeaders = {
 
 const MAX_CHARS = 18000;
 
+// Cap inline media sent to the model (Gemini supports inline data; keep under ~15MB to stay safe)
+const MAX_INLINE_BYTES = 14 * 1024 * 1024;
+
+function bufferToBase64(buf: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < buf.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, Array.from(buf.subarray(i, i + chunk)));
+  }
+  return btoa(binary);
+}
+
+function guessMime(sourceType: string, fileName: string | null): string {
+  const ext = (fileName ?? "").toLowerCase().split(".").pop() ?? "";
+  if (sourceType === "pdf") return "application/pdf";
+  if (sourceType === "image") {
+    if (ext === "png") return "image/png";
+    if (ext === "webp") return "image/webp";
+    if (ext === "heic" || ext === "heif") return "image/heic";
+    return "image/jpeg";
+  }
+  if (sourceType === "audio") {
+    if (ext === "wav") return "audio/wav";
+    if (ext === "ogg") return "audio/ogg";
+    if (ext === "webm") return "audio/webm";
+    if (ext === "m4a" || ext === "mp4") return "audio/mp4";
+    if (ext === "flac") return "audio/flac";
+    return "audio/mpeg";
+  }
+  return "application/octet-stream";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -27,7 +59,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // User-scoped client (RLS enforced)
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -50,10 +81,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Load note (RLS protects)
     const { data: note, error: noteErr } = await supabase
       .from("notes")
-      .select("id, title, content, source_type, file_path")
+      .select("id, title, content, source_type, file_path, file_name")
       .eq("id", noteId)
       .maybeSingle();
 
@@ -64,7 +94,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Load profile for user level
     const { data: profile } = await supabase
       .from("profiles")
       .select("user_type")
@@ -72,27 +101,54 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const level = profile?.user_type === "college" ? "college" : "high_school";
 
-    // Build text content
     let sourceText = (note.content ?? "").trim();
 
-    // For PDF: download file and ask the model with attached PDF (Gemini supports PDFs natively)
-    let pdfBase64: string | null = null;
-    if (note.source_type === "pdf" && note.file_path) {
+    // Build multimodal user content. Gemini (via OpenAI-compatible gateway) accepts inline files
+    // as `image_url` data URLs for images, PDFs and audio.
+    type Part =
+      | { type: "text"; text: string }
+      | { type: "image_url"; image_url: { url: string } };
+
+    const parts: Part[] = [];
+
+    const sourceType = note.source_type as "text" | "pdf" | "image" | "audio";
+    const needsMedia = sourceType !== "text" && !!note.file_path;
+
+    if (needsMedia) {
       const { data: file, error: dlErr } = await supabase.storage
         .from("notes")
-        .download(note.file_path);
-      if (dlErr || !file) throw new Error(`Could not load PDF: ${dlErr?.message ?? "unknown"}`);
+        .download(note.file_path!);
+      if (dlErr || !file) throw new Error(`Could not load file: ${dlErr?.message ?? "unknown"}`);
       const buf = new Uint8Array(await file.arrayBuffer());
-      // base64 encode
-      let binary = "";
-      const chunk = 0x8000;
-      for (let i = 0; i < buf.length; i += chunk) {
-        binary += String.fromCharCode.apply(null, Array.from(buf.subarray(i, i + chunk)));
+      if (buf.length > MAX_INLINE_BYTES) {
+        return new Response(
+          JSON.stringify({ error: "File too large to process. Try a smaller file." }),
+          { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
       }
-      pdfBase64 = btoa(binary);
+      const mime = guessMime(sourceType, note.file_name);
+      const b64 = bufferToBase64(buf);
+      parts.push({ type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } });
     }
 
     if (sourceText.length > MAX_CHARS) sourceText = sourceText.slice(0, MAX_CHARS);
+
+    const intro =
+      sourceType === "image"
+        ? `An image is attached. First, perform OCR to extract any visible text/handwriting. Then summarize the content (text + visual context).`
+        : sourceType === "audio"
+        ? `An audio recording is attached. Transcribe it briefly internally, then produce the summary based on the spoken content.`
+        : sourceType === "pdf"
+        ? `A PDF document is attached. Read it carefully and summarize.`
+        : `Summarize the typed notes below.`;
+
+    parts.push({
+      type: "text",
+      text:
+        `Note title: ${note.title}\n\n` +
+        `${intro}\n\n` +
+        (sourceText ? `Additional context from the student:\n${sourceText}\n` : ""),
+    });
 
     const levelPrompt =
       level === "college"
@@ -117,25 +173,6 @@ A well-structured explanation in 2-4 short paragraphs.
 
 Be concise. Do not invent facts not present in the source.`;
 
-    const userParts: Array<{ type: string; text?: string; image_url?: { url: string } }> = [];
-    if (pdfBase64) {
-      // Gemini multimodal: pass file via data URL using image_url? PDFs are not image — use OpenAI-compatible "file" via data URL inside a system message.
-      // The Lovable AI Gateway supports inline data via "image_url" only for images. For PDFs, we extract by passing as text fallback fails — instead embed a note and rely on text fallback if extracted. Since we cannot extract here, we send guidance with the file name and any note title/content. (Future: add pdf-parse.)
-      userParts.push({
-        type: "text",
-        text:
-          `Note title: ${note.title}\n\n` +
-          (sourceText ? `Existing notes / context:\n${sourceText}\n\n` : "") +
-          `A PDF document is attached as base64 below. Read it carefully and summarize its content.\n\n` +
-          `<<PDF_BASE64>>\n${pdfBase64.slice(0, 200000)}\n<<END>>`,
-      });
-    } else {
-      userParts.push({
-        type: "text",
-        text: `Note title: ${note.title}\n\nContent:\n${sourceText || "(no content provided)"}`,
-      });
-    }
-
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -143,10 +180,10 @@ Be concise. Do not invent facts not present in the source.`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: userParts },
+          { role: "user", content: parts },
         ],
       }),
     });
@@ -178,7 +215,6 @@ Be concise. Do not invent facts not present in the source.`;
 
     if (!summary) throw new Error("Empty AI response");
 
-    // Save summary on note
     const { error: updErr } = await supabase
       .from("notes")
       .update({ summary })

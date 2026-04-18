@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, BookOpen, ArrowLeft, FileText, Sparkles, Loader2 } from "lucide-react";
+import { Plus, BookOpen, ArrowLeft, FileText, Sparkles, Loader2, Image as ImageIcon, Mic } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note } from "@/components/notes/NoteViewer";
@@ -155,7 +155,10 @@ const Notes = () => {
               >
                 <div className="flex items-center gap-2">
                   <span className="h-7 w-7 rounded-md bg-secondary text-foreground/70 grid place-items-center shrink-0">
-                    {n.source_type === "pdf" ? <FileText className="h-3.5 w-3.5" /> : <BookOpen className="h-3.5 w-3.5" />}
+                    {n.source_type === "pdf" ? <FileText className="h-3.5 w-3.5" /> :
+                     n.source_type === "image" ? <ImageIcon className="h-3.5 w-3.5" /> :
+                     n.source_type === "audio" ? <Mic className="h-3.5 w-3.5" /> :
+                     <BookOpen className="h-3.5 w-3.5" />}
                   </span>
                   <div className="min-w-0">
                     <div className="text-sm font-medium truncate">{n.title}</div>
