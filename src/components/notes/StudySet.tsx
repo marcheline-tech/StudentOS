@@ -345,6 +345,34 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
             </>
           ) : <Empty m="open" label="open-ended questions" />}
         </TabsContent>
+
+        <TabsContent value="mindmap" className="mt-4">
+          {active.mindmap && active.mindmap.mode === "mindmap" && active.mindmap.payload?.root ? (
+            <>
+              <Header m="mindmap" />
+              <MindMapView
+                key={active.mindmap.id}
+                data={active.mindmap.payload}
+                onRegen={() => generate("mindmap")}
+                regenerating={loading === "mindmap"}
+              />
+            </>
+          ) : <Empty m="mindmap" label="a mind map" />}
+        </TabsContent>
+
+        <TabsContent value="table" className="mt-4">
+          {active.table && active.table.mode === "table" && active.table.payload?.columns?.length ? (
+            <>
+              <Header m="table" />
+              <DataTableView
+                key={active.table.id}
+                data={active.table.payload}
+                onRegen={() => generate("table")}
+                regenerating={loading === "table"}
+              />
+            </>
+          ) : <Empty m="table" label="a data table" />}
+        </TabsContent>
       </Tabs>
     </div>
   );
