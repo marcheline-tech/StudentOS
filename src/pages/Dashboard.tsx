@@ -208,9 +208,19 @@ const Dashboard = () => {
           <DueTodayWidget />
           <WeakestNoteWidget />
           <ChallengesWidget />
-          <BillingCard />
-          <PhilosopherQuoteCard />
-          <ReferralCard />
+          <div className="paper-cell p-0 lg:col-span-3">
+            <div className="grid md:grid-cols-2">
+              <div className="paper-cell border-0 p-0">
+                <PhilosopherQuoteCard />
+              </div>
+              <div className="paper-cell border-0 p-0 border-t md:border-t-0 md:border-l border-border/70">
+                <ReferralCard />
+              </div>
+            </div>
+          </div>
+          <div className="paper-cell p-0 lg:col-span-2">
+            <BillingCard />
+          </div>
           <FeedbackCard />
         </div>
       </section>
