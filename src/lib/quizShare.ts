@@ -148,6 +148,57 @@ export type LeaderboardEntry = {
   attempter_user_id?: string | null;
 };
 
+const FINGERPRINT_KEY = "studentos.attempterFingerprint";
+
+/**
+ * Stable per-browser identifier for anonymous attempters. Stored in
+ * localStorage; not a hard guarantee (clearable) but blocks casual
+ * leaderboard spamming alongside the DB unique index.
+ */
+export function getAttempterFingerprint(): string {
+  try {
+    let fp = localStorage.getItem(FINGERPRINT_KEY);
+    if (!fp) {
+      const buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      fp = Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(FINGERPRINT_KEY, fp);
+    }
+    return fp;
+  } catch {
+    // localStorage blocked — fall back to a per-session random id
+    return "ephemeral-" + Math.random().toString(36).slice(2);
+  }
+}
+
+/**
+ * Returns the existing attempt for the current viewer (signed-in user OR
+ * anonymous fingerprint) on a given share, or null if they haven't played yet.
+ */
+export async function fetchMyAttemptForShare(
+  shareId: string
+): Promise<LeaderboardEntry | null> {
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth.user?.id ?? null;
+
+  let query = supabase
+    .from("quiz_share_attempts")
+    .select("id, display_name, score_correct, score_total, attempted_at, attempter_user_id")
+    .eq("share_id", shareId)
+    .limit(1);
+
+  if (userId) {
+    query = query.eq("attempter_user_id", userId);
+  } else {
+    const fp = getAttempterFingerprint();
+    query = query.is("attempter_user_id", null).eq("fingerprint", fp);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  return (data as LeaderboardEntry | null) ?? null;
+}
+
 export async function fetchLeaderboardForShare(shareId: string): Promise<LeaderboardEntry[]> {
   const { data, error } = await supabase
     .from("quiz_share_attempts")
@@ -160,6 +211,13 @@ export async function fetchLeaderboardForShare(shareId: string): Promise<Leaderb
   return (data ?? []) as LeaderboardEntry[];
 }
 
+export class AlreadyAttemptedError extends Error {
+  constructor() {
+    super("You've already submitted a score for this challenge.");
+    this.name = "AlreadyAttemptedError";
+  }
+}
+
 export async function submitChallengeAttempt(args: {
   shareId: string;
   displayName: string;
@@ -168,6 +226,8 @@ export async function submitChallengeAttempt(args: {
 }): Promise<LeaderboardEntry> {
   const { data: auth } = await supabase.auth.getUser();
   const attempterId = auth.user?.id ?? null;
+  const fingerprint = attempterId ? null : getAttempterFingerprint();
+
   const { data, error } = await supabase
     .from("quiz_share_attempts")
     .insert({
@@ -176,9 +236,16 @@ export async function submitChallengeAttempt(args: {
       score_correct: args.scoreCorrect,
       score_total: args.scoreTotal,
       attempter_user_id: attempterId,
-    })
+      fingerprint,
+    } as never)
     .select("id, display_name, score_correct, score_total, attempted_at, attempter_user_id")
     .single();
-  if (error) throw error;
+  if (error) {
+    // 23505 = unique_violation — they already submitted under this share
+    if ((error as { code?: string }).code === "23505" || /duplicate|unique/i.test(error.message)) {
+      throw new AlreadyAttemptedError();
+    }
+    throw error;
+  }
   return data as LeaderboardEntry;
 }

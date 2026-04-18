@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trophy, Crown, Medal, User, Loader2, Send, Sparkles } from "lucide-react";
+import { Trophy, Crown, Medal, Loader2, Send, Sparkles } from "lucide-react";
 import {
   fetchLeaderboardForShare,
+  fetchMyAttemptForShare,
   submitChallengeAttempt,
+  AlreadyAttemptedError,
   type LeaderboardEntry,
   type SharedQuizPayload,
   type SharedMCQ,
@@ -35,14 +37,19 @@ export const ChallengeLeaderboard = ({
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<LeaderboardEntry[]>([]);
   const [showChallenge, setShowChallenge] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [myAttempt, setMyAttempt] = useState<LeaderboardEntry | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const entries = await fetchLeaderboardForShare(shareId);
-        if (!cancelled) setRows(entries);
+        const [entries, mine] = await Promise.all([
+          fetchLeaderboardForShare(shareId),
+          fetchMyAttemptForShare(shareId),
+        ]);
+        if (cancelled) return;
+        setRows(entries);
+        setMyAttempt(mine);
       } catch (e) {
         console.error(e);
       } finally {
@@ -74,10 +81,29 @@ export const ChallengeLeaderboard = ({
   }, [rows, ownerName, ownerScoreCorrect, ownerScoreTotal, ownerTakenAt, shareId]);
 
   const onSubmitted = (entry: LeaderboardEntry) => {
-    setRows((prev) => [entry, ...prev]);
+    setRows((prev) => {
+      // Replace any existing row with same id, otherwise prepend
+      const filtered = prev.filter((r) => r.id !== entry.id);
+      return [entry, ...filtered];
+    });
     setShowChallenge(false);
-    setSubmitted(true);
+    setMyAttempt(entry);
     toast.success("Score added to the leaderboard!");
+  };
+
+  const onAlreadyAttempted = async () => {
+    setShowChallenge(false);
+    try {
+      const [entries, mine] = await Promise.all([
+        fetchLeaderboardForShare(shareId),
+        fetchMyAttemptForShare(shareId),
+      ]);
+      setRows(entries);
+      setMyAttempt(mine);
+    } catch (e) {
+      console.error(e);
+    }
+    toast.error("You've already submitted a score for this challenge.");
   };
 
   const defaultName =
@@ -96,7 +122,7 @@ export const ChallengeLeaderboard = ({
             How does your score stack up against {ownerName}?
           </p>
         </div>
-        {!submitted && (
+        {!myAttempt && (
           <Button size="sm" variant="outline" onClick={() => setShowChallenge((v) => !v)}>
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
             {showChallenge ? "Cancel" : "Challenge"}
@@ -104,12 +130,29 @@ export const ChallengeLeaderboard = ({
         )}
       </div>
 
-      {showChallenge && (
+      {myAttempt && (
+        <div className="rounded-xl border border-primary/20 bg-primary-soft/40 px-4 py-3 flex items-center gap-3">
+          <div className="h-8 w-8 rounded-full bg-primary/15 text-primary grid place-items-center shrink-0">
+            <Trophy className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium">
+              You scored {myAttempt.score_correct}/{myAttempt.score_total} on this challenge
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              Only one attempt per person — your score stays on the board.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {showChallenge && !myAttempt && (
         <ChallengeForm
           shareId={shareId}
           payload={payload}
           defaultName={defaultName}
           onSubmitted={onSubmitted}
+          onAlreadyAttempted={onAlreadyAttempted}
         />
       )}
 
@@ -141,11 +184,13 @@ const ChallengeForm = ({
   payload,
   defaultName,
   onSubmitted,
+  onAlreadyAttempted,
 }: {
   shareId: string;
   payload: SharedQuizPayload;
   defaultName: string;
   onSubmitted: (entry: LeaderboardEntry) => void;
+  onAlreadyAttempted: () => void;
 }) => {
   const [name, setName] = useState(defaultName);
   const [step, setStep] = useState<"start" | "quiz" | "submit">("start");
@@ -181,7 +226,11 @@ const ChallengeForm = ({
       onSubmitted(entry);
     } catch (e) {
       console.error(e);
-      toast.error("Couldn't submit your score. Try again.");
+      if (e instanceof AlreadyAttemptedError) {
+        onAlreadyAttempted();
+      } else {
+        toast.error("Couldn't submit your score. Try again.");
+      }
     } finally {
       setSubmitting(false);
     }
