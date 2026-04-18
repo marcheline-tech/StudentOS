@@ -208,17 +208,13 @@ const Dashboard = () => {
           <DueTodayWidget />
           <WeakestNoteWidget />
           <ChallengesWidget />
-          <div className="paper-cell p-0 lg:col-span-3">
-            <div className="grid md:grid-cols-2">
-              <div className="paper-cell border-0 p-0">
-                <PhilosopherQuoteCard />
-              </div>
-              <div className="paper-cell border-0 p-0 border-t md:border-t-0 md:border-l border-border/70">
-                <ReferralCard />
-              </div>
-            </div>
+          {/* Daily wisdom + Invite friends share a row 50/50 */}
+          <div className="lg:col-span-3 paper-grid grid md:grid-cols-2">
+            <PhilosopherQuoteCard />
+            <ReferralCard />
           </div>
-          <div className="paper-cell p-0 lg:col-span-2">
+          {/* Billing takes the long rectangle next to Feedback */}
+          <div className="lg:col-span-2 contents lg:[display:block]">
             <BillingCard />
           </div>
           <FeedbackCard />
