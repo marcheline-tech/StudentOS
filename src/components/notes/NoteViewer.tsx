@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
 import { StudySet } from "./StudySet";
+import { NoteChat } from "./NoteChat";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -156,6 +157,8 @@ export const NoteViewer = ({
       )}
 
       <StudySet noteId={note.id} hasSummary={!!note.summary || !!note.content} />
+
+      <NoteChat noteId={note.id} hasContext={!!note.summary || !!note.content} />
     </div>
   );
 };
