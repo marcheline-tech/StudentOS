@@ -13,6 +13,7 @@ import {
   MIN_ATTEMPTS_FOR_SIGNAL,
   type NoteWeakness,
 } from "@/lib/weakness";
+import { WidgetHeader } from "./WidgetHeader";
 
 type NoteMeta = {
   id: string;
@@ -84,20 +85,21 @@ export const WeakestNoteWidget = () => {
   }, [user]);
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <TrendingDown className="h-4 w-4 text-destructive" /> Weakest note
-        </div>
-        {weakest && (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {Math.round(weakest.accuracy * 100)}% accuracy
-          </span>
-        )}
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={TrendingDown}
+        label="Weakest note"
+        right={
+          weakest ? (
+            <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
+              {Math.round(weakest.accuracy * 100)}% accuracy
+            </span>
+          ) : undefined
+        }
+      />
 
       {loading ? (
-        <div className="mt-6 grid place-items-center py-6">
+        <div className="mt-4 flex-1 grid place-items-center">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : !hasAnyAttempts ? (
@@ -110,7 +112,7 @@ export const WeakestNoteWidget = () => {
         <>
           <div className="mt-4">
             {weakest.note.subject && (
-              <span className={`text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded-md border inline-flex items-center gap-1 ${subjectChip(weakest.note.subject.color)}`}>
+              <span className={`text-[10px] uppercase tracking-[0.14em] font-mono font-medium px-1.5 py-0.5 rounded-md border inline-flex items-center gap-1 ${subjectChip(weakest.note.subject.color)}`}>
                 <span aria-hidden>{weakest.note.subject.emoji}</span>
                 {weakest.note.subject.name}
               </span>
@@ -120,10 +122,10 @@ export const WeakestNoteWidget = () => {
             </p>
           </div>
 
-          {/* Accuracy bar — red→amber→green via raw width on a destructive base. */}
+          {/* Monochrome accuracy bar */}
           <div className="mt-3 h-2 w-full rounded-full bg-secondary overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-destructive to-amber-500 transition-[width] duration-500"
+              className="h-full bg-foreground transition-[width] duration-500"
               style={{ width: `${Math.max(6, Math.round(weakest.accuracy * 100))}%` }}
               aria-label={`${Math.round(weakest.accuracy * 100)}% accuracy`}
             />
@@ -132,16 +134,12 @@ export const WeakestNoteWidget = () => {
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <Stat label="Attempts" value={weakest.attempts.toString()} />
             <Stat label="Correct" value={weakest.correct.toString()} />
-            <Stat
-              label="Weak Qs"
-              value={weakest.weakQuestionCount.toString()}
-              tone={weakest.weakQuestionCount > 0 ? "destructive" : "muted"}
-            />
+            <Stat label="Weak Qs" value={weakest.weakQuestionCount.toString()} />
           </div>
 
           <Link
             to={`/notes?note=${weakest.note.id}`}
-            className="mt-4 inline-flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
+            className="mt-auto pt-4 inline-flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
           >
             Drill this note <ArrowRight className="h-4 w-4" />
           </Link>
@@ -151,18 +149,16 @@ export const WeakestNoteWidget = () => {
   );
 };
 
-const Stat = ({ label, value, tone }: { label: string; value: string; tone?: "destructive" | "muted" }) => (
+const Stat = ({ label, value }: { label: string; value: string }) => (
   <div className="rounded-lg border border-border bg-card/60 py-2">
-    <div className={`text-base font-semibold tabular-nums ${tone === "destructive" ? "text-destructive" : ""}`}>
-      {value}
-    </div>
-    <div className="text-[10px] uppercase tracking-wide text-muted-foreground mt-0.5">{label}</div>
+    <div className="text-base font-semibold tabular-nums">{value}</div>
+    <div className="text-[10px] uppercase tracking-[0.14em] font-mono text-muted-foreground mt-0.5">{label}</div>
   </div>
 );
 
 const EmptyState = ({ text }: { text: string }) => (
-  <div className="mt-4 rounded-xl border border-dashed border-border py-8 grid place-items-center text-center">
-    <Sparkles className="h-4 w-4 text-primary mb-2" />
-    <p className="text-sm text-muted-foreground max-w-xs px-4">{text}</p>
+  <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
+    <Sparkles className="h-4 w-4 text-muted-foreground mb-2" />
+    <p className="text-sm text-muted-foreground max-w-xs">{text}</p>
   </div>
 );

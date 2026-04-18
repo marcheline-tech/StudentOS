@@ -7,6 +7,7 @@ import {
   getMyReferralStats,
   type ReferralStats,
 } from "@/lib/referrals";
+import { WidgetHeader } from "./WidgetHeader";
 
 /**
  * Dashboard card showing the user's invite code, qualified count,
@@ -55,7 +56,7 @@ export const ReferralCard = () => {
 
   if (loading) {
     return (
-      <div className="glass rounded-2xl p-6 flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="glass rounded-2xl p-5 min-h-[220px] flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading invites…
       </div>
     );
@@ -63,11 +64,9 @@ export const ReferralCard = () => {
 
   if (!stats || !stats.ok || !stats.code) {
     return (
-      <div className="glass rounded-2xl p-6">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Gift className="h-4 w-4 text-primary" /> Invite friends
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">
+      <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+        <WidgetHeader icon={Gift} label="Invite friends" />
+        <p className="mt-4 text-xs text-muted-foreground">
           Your invite code will appear here shortly.
         </p>
       </div>
@@ -81,20 +80,21 @@ export const ReferralCard = () => {
     stats.premium_until && new Date(stats.premium_until).getTime() > Date.now();
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Gift className="h-4 w-4 text-primary" /> Invite friends
-        </div>
-        {premiumActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
-            <Crown className="h-3 w-3" /> Premium until{" "}
-            {new Date(stats.premium_until!).toLocaleDateString()}
-          </span>
-        )}
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={Gift}
+        label="Invite friends"
+        right={
+          premiumActive ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground">
+              <Crown className="h-3 w-3" /> Until{" "}
+              {new Date(stats.premium_until!).toLocaleDateString()}
+            </span>
+          ) : undefined
+        }
+      />
 
-      <p className="mt-2 text-xs text-muted-foreground">
+      <p className="mt-4 text-xs text-muted-foreground">
         Get <strong className="text-foreground">1 free day of Premium</strong> for every
         3 friends who sign up and finish setup.
       </p>
@@ -106,7 +106,7 @@ export const ReferralCard = () => {
           className="w-full flex items-center justify-between rounded-xl border border-border bg-card/60 px-3 py-2.5 text-left hover:bg-card transition"
         >
           <div>
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Your code</div>
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">Your code</div>
             <div className="font-mono text-base font-semibold tracking-wider">{stats.code}</div>
           </div>
           <Copy className="h-4 w-4 text-muted-foreground" />
@@ -119,11 +119,9 @@ export const ReferralCard = () => {
 
       {/* Progress to next reward */}
       <div className="mt-5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Progress to next free day</span>
-          <span className="font-medium">
-            {towardNext}/3
-          </span>
+        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em]">
+          <span className="text-muted-foreground">Next free day</span>
+          <span className="font-medium tabular-nums">{towardNext}/3</span>
         </div>
         <div className="mt-2 h-2 rounded-full bg-secondary overflow-hidden">
           <div
@@ -131,7 +129,7 @@ export const ReferralCard = () => {
             style={{ width: `${progressPct}%` }}
           />
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-center">
+        <div className="mt-3 grid grid-cols-2 gap-2 text-center">
           <Stat label="Qualified" value={qualified} />
           <Stat label="Pending" value={stats.pending} />
         </div>
@@ -142,7 +140,7 @@ export const ReferralCard = () => {
 
 const Stat = ({ label, value }: { label: string; value: number }) => (
   <div className="rounded-lg bg-secondary/40 border border-border py-2">
-    <div className="text-lg font-semibold tracking-tight">{value}</div>
-    <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
+    <div className="text-lg font-semibold tracking-tight tabular-nums">{value}</div>
+    <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
   </div>
 );

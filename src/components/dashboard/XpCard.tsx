@@ -5,6 +5,7 @@ import { Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchTotalXp, levelFromXp } from "@/lib/xp";
+import { WidgetHeader } from "./WidgetHeader";
 
 export const XpCard = () => {
   const { user } = useAuth();
@@ -39,33 +40,33 @@ export const XpCard = () => {
   const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
 
   return (
-    <div className="glass rounded-2xl p-5">
-      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-        <span className="h-8 w-8 grid place-items-center rounded-lg bg-primary-soft text-primary">
-          <Sparkles className="h-5 w-5" />
-        </span>
-        XP
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={Sparkles}
+        label="XP"
+        right={
+          <span className="text-[10px] font-mono uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-secondary text-foreground">
+            Lv {level}
+          </span>
+        }
+      />
+
+      <div className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">
+        {xp === null ? "—" : total.toLocaleString()}
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <div className="text-3xl font-semibold tracking-tight tabular-nums">
-          {xp === null ? "—" : total.toLocaleString()}
+      <div className="mt-auto pt-4">
+        <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
+          <div
+            className="h-full bg-foreground transition-[width] duration-500"
+            style={{ width: `${pct}%` }}
+            aria-label={`${pct}% to level ${level + 1}`}
+          />
         </div>
-        <div className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-          Lv {level}
-        </div>
+        <p className="mt-2 text-xs text-muted-foreground tabular-nums font-mono">
+          {xp === null ? "Loading…" : `${into} / ${span} XP · ${nextLevelXp - total} to Lv ${level + 1}`}
+        </p>
       </div>
-
-      <div className="mt-3 h-2 w-full rounded-full bg-secondary overflow-hidden">
-        <div
-          className="h-full bg-foreground transition-[width] duration-500"
-          style={{ width: `${pct}%` }}
-          aria-label={`${pct}% to level ${level + 1}`}
-        />
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground tabular-nums">
-        {xp === null ? "Loading…" : `${into} / ${span} XP to Lv ${level + 1} · ${nextLevelXp - total} to go`}
-      </p>
     </div>
   );
 };

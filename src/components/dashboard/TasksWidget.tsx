@@ -8,6 +8,7 @@ import { awardXp } from "@/lib/xp";
 import { subjectDot } from "@/lib/subjects";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
+import { WidgetHeader } from "./WidgetHeader";
 
 type Task = Database["public"]["Tables"]["tasks"]["Row"] & {
   subjects?: { name: string; color: string; emoji: string } | null;
@@ -15,9 +16,9 @@ type Task = Database["public"]["Tables"]["tasks"]["Row"] & {
 type Priority = Database["public"]["Enums"]["task_priority"];
 
 const PRIORITY_DOT: Record<Priority, string> = {
-  urgent: "bg-destructive",
-  high: "bg-amber-500",
-  medium: "bg-primary",
+  urgent: "bg-foreground",
+  high: "bg-foreground/70",
+  medium: "bg-foreground/40",
   low: "bg-muted-foreground/40",
 };
 
@@ -76,29 +77,30 @@ export const TasksWidget = () => {
   };
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <ListTodo className="h-4 w-4 text-primary" /> Top tasks
-        </div>
-        <Link to="/tasks" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-          View all <ArrowRight className="h-3 w-3" />
-        </Link>
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={ListTodo}
+        label="Top tasks"
+        right={
+          <Link to="/tasks" className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+            View all <ArrowRight className="h-3 w-3" />
+          </Link>
+        }
+      />
 
       {loading ? (
-        <div className="mt-6 grid place-items-center py-8 text-muted-foreground">
+        <div className="mt-4 flex-1 grid place-items-center text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
         </div>
       ) : tasks.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border py-10 grid place-items-center text-center">
-          <Check className="h-6 w-6 text-primary/60" />
-          <p className="mt-2 text-sm text-muted-foreground max-w-xs px-4">No open tasks. Add one to keep momentum.</p>
+        <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
+          <Check className="h-5 w-5 text-muted-foreground" />
+          <p className="mt-2 text-sm text-muted-foreground max-w-xs">No open tasks. Add one to keep momentum.</p>
           <Link
             to="/tasks"
-            className="mt-3 text-xs font-medium text-primary hover:underline"
+            className="mt-2 text-xs font-medium text-foreground hover:opacity-70"
           >
-            Add a task
+            Add a task →
           </Link>
         </div>
       ) : (
@@ -120,9 +122,9 @@ export const TasksWidget = () => {
                       </span>
                     )}
                     <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[t.priority]}`} aria-hidden />
-                    <span className="text-[11px] text-muted-foreground capitalize">{t.priority}</span>
+                    <span className="text-[11px] text-muted-foreground capitalize font-mono">{t.priority}</span>
                     {t.due_at && (
-                      <span className={`text-[11px] flex items-center gap-1 ${overdue ? "text-destructive" : "text-muted-foreground"}`}>
+                      <span className={`text-[11px] flex items-center gap-1 font-mono ${overdue ? "text-foreground" : "text-muted-foreground"}`}>
                         <Clock className="h-3 w-3" /> {formatDue(t.due_at)}
                       </span>
                     )}

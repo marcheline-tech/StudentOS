@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { computeStreak, type StreakInfo } from "@/lib/streak";
+import { WidgetHeader } from "./WidgetHeader";
 
 export const StreakCard = () => {
   const { user } = useAuth();
@@ -43,21 +44,10 @@ export const StreakCard = () => {
   else hint = "Review today before midnight to keep your streak alive ⚠️";
 
   return (
-    <div className="glass rounded-2xl p-5">
-      <div className="flex items-center gap-2 text-muted-foreground text-sm">
-        <span
-          className={`h-8 w-8 grid place-items-center rounded-lg ${
-            info.reviewedToday
-              ? "bg-orange-500/15 text-orange-500"
-              : "bg-primary-soft text-primary"
-          }`}
-        >
-          <Flame className="h-5 w-5" />
-        </span>
-        Study streak
-      </div>
-      <div className="mt-3 text-3xl font-semibold tracking-tight">{value}</div>
-      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader icon={Flame} label="Study streak" />
+      <div className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
+      <p className="mt-1 text-xs text-muted-foreground flex-1">{hint}</p>
     </div>
   );
 };

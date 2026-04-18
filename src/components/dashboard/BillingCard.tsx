@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { openPremiumCheckout } from "@/lib/paddle";
 import { toast } from "sonner";
+import { WidgetHeader } from "./WidgetHeader";
 
 type BillingProfile = {
   is_premium: boolean;
@@ -80,35 +81,35 @@ export function BillingCard() {
   };
 
   return (
-    <div className="glass rounded-2xl p-6">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <CreditCard className="h-4 w-4 text-primary" />
-          Billing
-        </div>
-        {premiumActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary">
-            <Crown className="h-3 w-3" /> Premium
-          </span>
-        )}
-      </div>
+    <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
+      <WidgetHeader
+        icon={CreditCard}
+        label="Billing"
+        right={
+          premiumActive ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground">
+              <Crown className="h-3 w-3" /> Premium
+            </span>
+          ) : undefined
+        }
+      />
 
       {loading ? (
-        <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="mt-4 flex-1 flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading…
         </div>
       ) : premiumActive ? (
         <>
           <div className="mt-4">
             <div className="text-2xl font-semibold tracking-tight">{planLabel}</div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground font-mono">
               {renewsAt ? `Renews ${renewsAt}` : "Active subscription"}
             </p>
           </div>
           <Button
             variant="outline"
             size="sm"
-            className="mt-5 w-full rounded-full"
+            className="mt-auto pt-4 w-full rounded-full"
             onClick={openPortal}
             disabled={opening || !data?.paddle_customer_id}
           >
@@ -137,7 +138,7 @@ export function BillingCard() {
               Upgrade to unlock unlimited AI, exam predictor & more.
             </p>
           </div>
-          <div className="mt-5 flex gap-2">
+          <div className="mt-auto pt-4 flex gap-2">
             <Button
               size="sm"
               className="flex-1 rounded-full"
