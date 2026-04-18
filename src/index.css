@@ -141,8 +141,12 @@
   html, body, #root {
     @apply h-full;
   }
+  html {
+    @apply bg-background;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
+    background: transparent;
     font-feature-settings: "ss01", "ss02", "cv11";
     font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.005em;
@@ -235,7 +239,7 @@
   }
   .bg-gradient-primary { background: var(--gradient-primary); }
   .hero-bg {
-    background: var(--gradient-hero);
+    background: transparent;
     transition: background 280ms ease;
   }
   .hover-lift {
@@ -281,9 +285,7 @@
     /* --mx / --my are set by JellyBackground via pointermove (range ~[-1, 1]) */
     --mx: 0;
     --my: 0;
-    background:
-      radial-gradient(ellipse at 50% 0%, hsl(var(--muted) / 0.5), transparent 60%),
-      hsl(var(--background));
+    background: transparent;
   }
   .jelly-blob {
     position: absolute;

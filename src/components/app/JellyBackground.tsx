@@ -49,7 +49,7 @@ export const JellyBackground = () => {
     <div
       ref={rootRef}
       aria-hidden
-      className="jelly-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      className="jelly-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <div className="jelly-blob jelly-blob--a" />
       <div className="jelly-blob jelly-blob--b" />
