@@ -126,6 +126,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
               <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />PDF</TabsTrigger>
               <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />Image</TabsTrigger>
               <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />Audio</TabsTrigger>
+              <TabsTrigger value="record" className="rounded-full"><Radio className="h-4 w-4 mr-1.5" />Record</TabsTrigger>
             </TabsList>
 
             <TabsContent value="text" className="mt-3">
