@@ -313,6 +313,14 @@ const Flashcards = ({
     setReviewMode(true);
   };
 
+  // Auto-start review when arriving from Dashboard "Start review" link
+  useEffect(() => {
+    if (!autoStartReview || autoStarted || !loaded || reviewMode) return;
+    setAutoStarted(true);
+    startReview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStartReview, autoStarted, loaded, reviewMode]);
+
   const exitReview = () => {
     setReviewMode(false);
     setOrder(cards.map((_, i) => i));
