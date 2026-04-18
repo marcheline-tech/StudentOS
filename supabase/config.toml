@@ -3,6 +3,12 @@ project_id = "nmmunmybbudrfwqddlms"
 [functions.og-quiz]
 verify_jwt = false
 
+[functions.og-redeem]
+verify_jwt = false
+
+[functions.redeem-meta]
+verify_jwt = false
+
 [functions.quiz-share]
 verify_jwt = false
 

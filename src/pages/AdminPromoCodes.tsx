@@ -134,8 +134,12 @@ const AdminPromoCodes = () => {
     );
   };
 
+  // Use the crawler-friendly meta wrapper URL so social previews render with
+  // proper Open Graph + Twitter Card tags. The wrapper instantly redirects
+  // real users to /redeem/<CODE> on the SPA.
   const copyShareLink = (codeText: string) => {
-    const url = `${window.location.origin}/redeem/${encodeURIComponent(codeText)}`;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+    const url = `${supabaseUrl}/functions/v1/redeem-meta/${encodeURIComponent(codeText)}`;
     copy(url, "Share link copied");
   };
 
