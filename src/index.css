@@ -40,18 +40,18 @@
     /* Glass + ambient — neutral, subtle */
     --glass-bg: 0 0% 100%;
     --glass-border: 0 0% 90%;
-    --glass-tint: 0 0% 100%;       /* second-layer tint for liquid feel */
-    --glass-highlight: 0 0% 100%;  /* inner top highlight */
+    --glass-tint: 0 0% 100%;
+    --glass-highlight: 0 0% 100%;
     --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(0 0% 96% / 0.9), transparent 60%),
                      linear-gradient(180deg, hsl(0 0% 100%), hsl(0 0% 98%));
     --gradient-text: linear-gradient(180deg, hsl(0 0% 8%), hsl(0 0% 35%));
+    --gradient-primary: linear-gradient(135deg, hsl(265 60% 55%), hsl(205 75% 55%));
     --shadow-glass:
-      inset 0 1px 0 hsl(var(--glass-highlight) / 0.7),
-      inset 0 0 0 1px hsl(0 0% 100% / 0.04),
-      0 1px 2px hsl(0 0% 0% / 0.04),
-      0 24px 60px -24px hsl(0 0% 0% / 0.18);
-    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.04), 0 8px 24px -12px hsl(0 0% 0% / 0.06);
-    --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.05), 0 24px 48px -16px hsl(0 0% 0% / 0.12);
+      inset 0 1px 0 hsl(var(--glass-highlight) / 0.6),
+      0 1px 2px hsl(0 0% 0% / 0.03),
+      0 12px 32px -16px hsl(0 0% 0% / 0.10);
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.03), 0 6px 18px -10px hsl(0 0% 0% / 0.05);
+    --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.04), 0 18px 36px -14px hsl(0 0% 0% / 0.10);
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 8%;
@@ -94,19 +94,19 @@
     --ring: 0 0% 96%;
 
     --glass-bg: 0 0% 10%;
-    --glass-border: 0 0% 22%;
+    --glass-border: 0 0% 20%;
     --glass-tint: 0 0% 14%;
     --glass-highlight: 0 0% 100%;
     --gradient-hero: radial-gradient(ellipse at 50% 0%, hsl(0 0% 14% / 0.9), transparent 60%),
                      linear-gradient(180deg, hsl(0 0% 6%), hsl(0 0% 4%));
     --gradient-text: linear-gradient(180deg, hsl(0 0% 98%), hsl(0 0% 70%));
+    --gradient-primary: linear-gradient(135deg, hsl(265 70% 70%), hsl(205 80% 65%));
     --shadow-glass:
-      inset 0 1px 0 hsl(var(--glass-highlight) / 0.06),
-      inset 0 0 0 1px hsl(0 0% 100% / 0.02),
-      0 1px 2px hsl(0 0% 0% / 0.4),
-      0 28px 70px -28px hsl(0 0% 0% / 0.7);
-    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -12px hsl(0 0% 0% / 0.5);
-    --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.4), 0 24px 48px -16px hsl(0 0% 0% / 0.6);
+      inset 0 1px 0 hsl(var(--glass-highlight) / 0.05),
+      0 1px 2px hsl(0 0% 0% / 0.35),
+      0 18px 48px -20px hsl(0 0% 0% / 0.55);
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.25), 0 6px 18px -10px hsl(0 0% 0% / 0.4);
+    --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.35), 0 18px 36px -14px hsl(0 0% 0% / 0.5);
 
     --sidebar-background: 0 0% 8%;
     --sidebar-foreground: 0 0% 96%;
@@ -268,17 +268,15 @@
 }
 
 @layer components {
-  /* ---------- Liquid-glass surfaces ---------- */
-  /* Two stacked translucent layers + inner highlight + soft shadow create
-     a smooth "liquid glass" depth without feeling heavy. */
+  /* ---------- Liquid-glass surfaces (soft, low-blur) ---------- */
   .glass {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.55), hsl(var(--glass-bg) / 0.35)),
-      hsl(var(--glass-bg) / 0.45);
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    border: 1px solid hsl(var(--glass-border) / 0.65);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.45), hsl(var(--glass-bg) / 0.25)),
+      hsl(var(--glass-bg) / 0.5);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border: 1px solid hsl(var(--glass-border) / 0.6);
     box-shadow: var(--shadow-glass);
     transition:
       background 240ms ease,
@@ -287,23 +285,23 @@
       transform 240ms ease;
   }
   .glass:hover {
-    border-color: hsl(var(--glass-border) / 0.9);
+    border-color: hsl(var(--glass-border) / 0.85);
   }
   .glass-strong {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.75), hsl(var(--glass-bg) / 0.55)),
-      hsl(var(--glass-bg) / 0.65);
-    backdrop-filter: saturate(190%) blur(32px);
-    -webkit-backdrop-filter: saturate(190%) blur(32px);
-    border: 1px solid hsl(var(--glass-border) / 0.85);
-    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.6);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.65), hsl(var(--glass-bg) / 0.45)),
+      hsl(var(--glass-bg) / 0.7);
+    backdrop-filter: saturate(170%) blur(18px);
+    -webkit-backdrop-filter: saturate(170%) blur(18px);
+    border: 1px solid hsl(var(--glass-border) / 0.8);
+    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.5);
   }
   .glass-soft {
-    background: hsl(var(--glass-tint) / 0.4);
-    backdrop-filter: saturate(160%) blur(16px);
-    -webkit-backdrop-filter: saturate(160%) blur(16px);
-    border: 1px solid hsl(var(--glass-border) / 0.5);
+    background: hsl(var(--glass-tint) / 0.35);
+    backdrop-filter: saturate(150%) blur(10px);
+    -webkit-backdrop-filter: saturate(150%) blur(10px);
+    border: 1px solid hsl(var(--glass-border) / 0.45);
   }
   .text-gradient {
     background: var(--gradient-text);
@@ -311,10 +309,28 @@
     background-clip: text;
     color: transparent;
   }
+  .text-gradient-primary {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-gradient-primary { background: var(--gradient-primary); }
   .hero-bg {
     background: var(--gradient-hero);
     transition: background 320ms ease;
   }
+  /* Subtle hover lift used on cards/buttons */
+  .hover-lift {
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-elevated);
+  }
+  /* Hide scrollbars on horizontal nav rails */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
   /* Typography for legal/policy pages — keeps copy readable without pulling
      in @tailwindcss/typography. Uses semantic tokens only. */
