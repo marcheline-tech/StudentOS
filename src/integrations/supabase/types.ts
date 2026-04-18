@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      flashcard_reviews: {
+        Row: {
+          card_key: string
+          created_at: string
+          due_at: string
+          ease: number
+          id: string
+          interval_days: number
+          lapses: number
+          last_rating: string | null
+          last_reviewed_at: string | null
+          repetitions: number
+          study_set_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          card_key: string
+          created_at?: string
+          due_at?: string
+          ease?: number
+          id?: string
+          interval_days?: number
+          lapses?: number
+          last_rating?: string | null
+          last_reviewed_at?: string | null
+          repetitions?: number
+          study_set_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          card_key?: string
+          created_at?: string
+          due_at?: string
+          ease?: number
+          id?: string
+          interval_days?: number
+          lapses?: number
+          last_rating?: string | null
+          last_reviewed_at?: string | null
+          repetitions?: number
+          study_set_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flashcard_reviews_study_set_id_fkey"
+            columns: ["study_set_id"]
+            isOneToOne: false
+            referencedRelation: "study_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notes: {
         Row: {
           content: string | null

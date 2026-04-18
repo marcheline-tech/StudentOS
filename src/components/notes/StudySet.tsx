@@ -12,8 +12,9 @@ import { toast } from "sonner";
 import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
-  History, Trash2,
+  History, Trash2, Brain, Shuffle,
 } from "lucide-react";
+import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue } from "@/lib/srs";
 
 type Mode = "flashcards" | "mcq" | "open";
 
@@ -202,6 +203,7 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
               <Header m="flashcards" />
               <Flashcards
                 key={active.flashcards.id}
+                studySetId={active.flashcards.id}
                 cards={active.flashcards.payload.cards}
                 onRegen={() => generate("flashcards")}
                 regenerating={loading === "flashcards"}
@@ -243,15 +245,152 @@ export const StudySet = ({ noteId, hasSummary }: { noteId: string; hasSummary: b
 };
 
 /* ---------- Flashcards ---------- */
-const Flashcards = ({ cards, onRegen, regenerating }: { cards: Flashcard[]; onRegen: () => void; regenerating: boolean }) => {
-  const [i, setI] = useState(0);
+const Flashcards = ({
+  studySetId, cards, onRegen, regenerating,
+}: {
+  studySetId: string;
+  cards: Flashcard[];
+  onRegen: () => void;
+  regenerating: boolean;
+}) => {
+  const [states, setStates] = useState<Record<string, ReviewState>>({});
+  const [loaded, setLoaded] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
+  const [order, setOrder] = useState<number[]>(() => cards.map((_, i) => i));
+  const [pos, setPos] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const card = cards[i];
-  const next = () => { setFlipped(false); setI((p) => (p + 1) % cards.length); };
-  const prev = () => { setFlipped(false); setI((p) => (p - 1 + cards.length) % cards.length); };
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("flashcard_reviews")
+        .select("card_key, ease, interval_days, repetitions, lapses, last_rating, last_reviewed_at, due_at")
+        .eq("study_set_id", studySetId);
+      if (cancelled) return;
+      if (error) { console.error(error); setLoaded(true); return; }
+      const map: Record<string, ReviewState> = {};
+      (data ?? []).forEach((r) => {
+        map[r.card_key] = {
+          ease: r.ease,
+          interval_days: r.interval_days,
+          repetitions: r.repetitions,
+          lapses: r.lapses,
+          last_rating: (r.last_rating as Rating | null) ?? null,
+          last_reviewed_at: r.last_reviewed_at,
+          due_at: r.due_at,
+        };
+      });
+      setStates(map);
+      setLoaded(true);
+    })();
+    return () => { cancelled = true; };
+  }, [studySetId]);
+
+  const getState = (idx: number) => {
+    const k = cardKey(cards[idx].front, cards[idx].back);
+    return states[k] ?? NEW_STATE();
+  };
+
+  const dueIndexes = cards
+    .map((_, i) => i)
+    .filter((i) => {
+      const k = cardKey(cards[i].front, cards[i].back);
+      const s = states[k];
+      return !s || isDue(s);
+    });
+
+  const startReview = () => {
+    const queue = dueIndexes.length ? dueIndexes : cards.map((_, i) => i);
+    const shuffled = [...queue].sort(() => Math.random() - 0.5);
+    setOrder(shuffled);
+    setPos(0);
+    setFlipped(false);
+    setReviewMode(true);
+  };
+
+  const exitReview = () => {
+    setReviewMode(false);
+    setOrder(cards.map((_, i) => i));
+    setPos(0);
+    setFlipped(false);
+  };
+
+  const rate = async (rating: Rating) => {
+    const idx = order[pos];
+    const k = cardKey(cards[idx].front, cards[idx].back);
+    const prev = states[k] ?? NEW_STATE();
+    const next = schedule(prev, rating);
+
+    setStates((s) => ({ ...s, [k]: next }));
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not signed in");
+      const { error } = await supabase
+        .from("flashcard_reviews")
+        .upsert(
+          {
+            user_id: user.id,
+            study_set_id: studySetId,
+            card_key: k,
+            ease: next.ease,
+            interval_days: next.interval_days,
+            repetitions: next.repetitions,
+            lapses: next.lapses,
+            last_rating: next.last_rating,
+            last_reviewed_at: next.last_reviewed_at,
+            due_at: next.due_at,
+          },
+          { onConflict: "user_id,study_set_id,card_key" }
+        );
+      if (error) throw error;
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Failed to save review";
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+
+    setFlipped(false);
+    if (pos + 1 >= order.length) {
+      toast.success("Review complete ✨");
+      exitReview();
+    } else {
+      setPos((p) => p + 1);
+    }
+  };
+
+  const idx = order[pos] ?? 0;
+  const card = cards[idx];
+  const state = getState(idx);
+  const nextHint = (rating: Rating) => formatNextDue(schedule(state, rating).interval_days);
+  const dueCount = dueIndexes.length;
 
   return (
     <div>
+      <div className="mb-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="text-[11px] text-muted-foreground">
+          {loaded
+            ? <>Due now: <span className="font-medium text-foreground">{dueCount}</span> / {cards.length}</>
+            : "Loading review state…"}
+        </div>
+        {!reviewMode ? (
+          <Button
+            size="sm"
+            className="rounded-full shadow-soft"
+            onClick={startReview}
+            disabled={!loaded || cards.length === 0}
+          >
+            <Brain className="h-3.5 w-3.5 mr-1.5" />
+            {dueCount > 0 ? `Review ${dueCount} due` : "Review all"}
+          </Button>
+        ) : (
+          <Button size="sm" variant="ghost" onClick={exitReview}>Exit review</Button>
+        )}
+      </div>
+
       <div
         onClick={() => setFlipped((f) => !f)}
         className="group cursor-pointer rounded-2xl border border-border bg-secondary/40 p-8 min-h-[200px] grid place-items-center text-center transition hover:border-foreground/20"
@@ -270,19 +409,76 @@ const Flashcards = ({ cards, onRegen, regenerating }: { cards: Flashcard[]; onRe
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={prev}><ChevronLeft className="h-4 w-4 mr-1" />Prev</Button>
-        <span className="text-xs text-muted-foreground">{i + 1} / {cards.length}</span>
-        <Button variant="ghost" size="sm" onClick={next}>Next<ChevronRight className="h-4 w-4 ml-1" /></Button>
-      </div>
+      {reviewMode ? (
+        flipped ? (
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <RateBtn label="Again" hint={nextHint("again")} tone="destructive" disabled={saving} onClick={() => rate("again")} />
+            <RateBtn label="Hard"  hint={nextHint("hard")}  tone="muted"       disabled={saving} onClick={() => rate("hard")} />
+            <RateBtn label="Good"  hint={nextHint("good")}  tone="default"     disabled={saving} onClick={() => rate("good")} />
+            <RateBtn label="Easy"  hint={nextHint("easy")}  tone="primary"     disabled={saving} onClick={() => rate("easy")} />
+          </div>
+        ) : (
+          <div className="mt-3 text-center text-xs text-muted-foreground">
+            Reveal the answer to rate this card.
+          </div>
+        )
+      ) : (
+        <div className="mt-3 flex items-center justify-between">
+          <Button variant="ghost" size="sm" onClick={() => { setFlipped(false); setPos((p) => (p - 1 + order.length) % order.length); }}>
+            <ChevronLeft className="h-4 w-4 mr-1" />Prev
+          </Button>
+          <span className="text-xs text-muted-foreground">{pos + 1} / {order.length}</span>
+          <Button variant="ghost" size="sm" onClick={() => { setFlipped(false); setPos((p) => (p + 1) % order.length); }}>
+            Next<ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
+        </div>
+      )}
 
-      <div className="mt-2 flex justify-end">
-        <Button variant="ghost" size="sm" onClick={onRegen} disabled={regenerating}>
-          {regenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <RotateCw className="h-3.5 w-3.5 mr-1.5" />}
-          Regenerate
-        </Button>
+      <div className="mt-2 flex items-center justify-between">
+        <div className="text-[11px] text-muted-foreground">
+          {state.repetitions > 0
+            ? <>Reps: {state.repetitions} · Ease: {state.ease.toFixed(2)} · Next: {formatNextDue(state.interval_days)}</>
+            : "New card"}
+        </div>
+        <div className="flex items-center gap-1">
+          {!reviewMode && (
+            <Button variant="ghost" size="sm" onClick={() => setOrder((o) => [...o].sort(() => Math.random() - 0.5))}>
+              <Shuffle className="h-3.5 w-3.5 mr-1.5" />Shuffle
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" onClick={onRegen} disabled={regenerating}>
+            {regenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <RotateCw className="h-3.5 w-3.5 mr-1.5" />}
+            Regenerate
+          </Button>
+        </div>
       </div>
     </div>
+  );
+};
+
+const RateBtn = ({
+  label, hint, tone, onClick, disabled,
+}: {
+  label: string;
+  hint: string;
+  tone: "destructive" | "muted" | "default" | "primary";
+  onClick: () => void;
+  disabled?: boolean;
+}) => {
+  const cls =
+    tone === "destructive" ? "border-destructive/40 hover:bg-destructive/10 text-destructive"
+    : tone === "muted"     ? "border-border hover:bg-secondary text-foreground/80"
+    : tone === "primary"   ? "border-primary/40 hover:bg-primary/10 text-primary"
+    :                        "border-border hover:bg-secondary text-foreground";
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`rounded-xl border ${cls} px-3 py-2.5 text-sm font-medium transition disabled:opacity-50`}
+    >
+      <div>{label}</div>
+      <div className="text-[10px] font-normal opacity-70 mt-0.5">{hint}</div>
+    </button>
   );
 };
 
