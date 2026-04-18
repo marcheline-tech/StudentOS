@@ -162,6 +162,8 @@ export const NoteViewer = ({
 
       <StudySet noteId={note.id} hasSummary={!!note.summary || !!note.content} autoStartReview={autoStartReview} />
 
+      <WeakSpots noteId={note.id} />
+
       <NoteChat noteId={note.id} hasContext={!!note.summary || !!note.content} />
     </div>
   );
