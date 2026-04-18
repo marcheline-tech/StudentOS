@@ -110,7 +110,7 @@ const Notes = () => {
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-1">
             <GlobalSearch />
@@ -122,11 +122,16 @@ const Notes = () => {
         </nav>
       </header>
 
-      <div className="container mt-8 grid gap-5 lg:grid-cols-[260px_1fr_minmax(0,1.4fr)]">
+      <section className="container pt-8 pb-2 animate-fade-up">
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Notes</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Your study material, summarized and searchable.</p>
+      </section>
+
+      <div className="container mt-6 grid gap-4 lg:grid-cols-[260px_1fr_minmax(0,1.4fr)] pb-12">
         {/* Subjects sidebar */}
-        <aside className="glass rounded-2xl p-4 h-fit">
+        <aside className="glass rounded-2xl p-5 h-fit">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold tracking-tight">Subjects</h2>
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono">Subjects</h2>
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setNewSubjectOpen(true)}>
               <Plus className="h-4 w-4" />
             </Button>
@@ -143,9 +148,9 @@ const Notes = () => {
         </aside>
 
         {/* Notes list */}
-        <section className="glass rounded-2xl p-4">
+        <section className="glass rounded-2xl p-5">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-semibold tracking-tight">Notes</h2>
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono">Notes</h2>
             <Button size="sm" className="rounded-full shadow-soft" onClick={() => setNewNoteOpen(true)}>
               <Plus className="h-4 w-4 mr-1" /> New
             </Button>
@@ -159,7 +164,7 @@ const Notes = () => {
             )}
             {!loading && visibleNotes.length === 0 && (
               <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                <BookOpen className="h-5 w-5 mx-auto mb-2 text-primary/70" />
+                <BookOpen className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
                 No notes yet. Create your first one.
               </div>
             )}
@@ -167,7 +172,7 @@ const Notes = () => {
               <button
                 key={n.id}
                 onClick={() => openNote(n.id)}
-                className={`w-full text-left rounded-xl p-3 transition border ${activeNote?.id === n.id ? "border-primary/40 bg-primary-soft/60" : "border-transparent hover:bg-secondary"}`}
+                className={`w-full text-left rounded-xl p-3 transition border ${activeNote?.id === n.id ? "border-foreground/20 bg-accent" : "border-transparent hover:bg-secondary"}`}
               >
                 <div className="flex items-center gap-2">
                   <span className="h-7 w-7 rounded-md bg-secondary text-foreground/70 grid place-items-center shrink-0">
@@ -181,7 +186,7 @@ const Notes = () => {
                   <div className="min-w-0">
                     <div className="text-sm font-medium truncate">{n.title}</div>
                     <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                      {n.summary && <Sparkles className="h-3 w-3 text-primary" />}
+                      {n.summary && <Sparkles className="h-3 w-3" />}
                       {new Date(n.updated_at).toLocaleDateString()}
                     </div>
                   </div>
@@ -195,17 +200,17 @@ const Notes = () => {
         <section className="min-h-[60vh]">
           {loadingNote && (
             <div className="glass rounded-2xl p-12 grid place-items-center">
-              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <Loader2 className="h-6 w-6 animate-spin text-foreground" />
             </div>
           )}
           {!loadingNote && !activeNote && (
             <div className="glass rounded-2xl p-12 text-center">
-              <div className="h-12 w-12 rounded-2xl bg-primary-soft text-primary grid place-items-center mx-auto">
+              <div className="h-12 w-12 rounded-2xl bg-secondary text-foreground grid place-items-center mx-auto">
                 <Sparkles className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-lg font-semibold tracking-tight">Pick a note to read</h3>
               <p className="mt-1 text-sm text-muted-foreground">Or create a new one and let AI summarize it for you.</p>
-              <Button className="mt-5 rounded-full shadow-soft" onClick={() => setNewNoteOpen(true)}>
+              <Button className="mt-6 rounded-full shadow-soft" onClick={() => setNewNoteOpen(true)}>
                 <Plus className="h-4 w-4 mr-1" /> New note
               </Button>
             </div>
@@ -229,7 +234,7 @@ const Notes = () => {
 const SubjectButton = ({ active, onClick, emoji, name }: { active: boolean; onClick: () => void; emoji: string; name: string }) => (
   <button
     onClick={onClick}
-    className={`w-full text-left flex items-center gap-2 rounded-xl px-3 py-2 transition ${active ? "bg-primary text-primary-foreground shadow-glass" : "hover:bg-secondary"}`}
+    className={`w-full text-left flex items-center gap-2 rounded-xl px-3 py-2 transition ${active ? "bg-primary text-primary-foreground shadow-soft" : "hover:bg-secondary text-foreground"}`}
   >
     <span className="text-base">{emoji}</span>
     <span className="text-sm font-medium truncate">{name}</span>

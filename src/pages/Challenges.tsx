@@ -142,7 +142,7 @@ const Challenges = () => {
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-2">
             <GlobalSearch />
@@ -159,24 +159,24 @@ const Challenges = () => {
         </nav>
       </header>
 
-      <section className="container pt-10 pb-6 animate-fade-up">
+      <section className="container pt-8 pb-6 animate-fade-up">
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
-              Your <span className="text-gradient">challenges</span>
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
+              Your challenges
             </h1>
-            <p className="mt-2 text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Every quiz you've shared, with live leaderboards.
             </p>
           </div>
           {!loading && shares.length > 0 && (
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                {shares.length} quiz{shares.length === 1 ? "" : "zes"} shared
+                <Sparkles className="h-3 w-3" />
+                {shares.length} quiz{shares.length === 1 ? "" : "zes"}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
-                <Users className="h-3.5 w-3.5 text-primary" />
+                <Users className="h-3 w-3" />
                 {totals.totalAttempts} attempt{totals.totalAttempts === 1 ? "" : "s"}
               </span>
             </div>
@@ -184,11 +184,11 @@ const Challenges = () => {
         </div>
       </section>
 
-      <section className="container pb-16 animate-fade-up [animation-delay:80ms]">
+      <section className="container pb-12 animate-fade-up [animation-delay:80ms]">
         {loading ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="glass rounded-2xl p-6">
+              <div key={i} className="glass rounded-2xl p-6 min-h-[320px]">
                 <div className="h-5 w-1/2 rounded bg-muted/40 animate-pulse" />
                 <div className="mt-3 h-3 w-1/3 rounded bg-muted/40 animate-pulse" />
                 <div className="mt-6 h-32 rounded-xl bg-muted/30 animate-pulse" />
@@ -198,7 +198,7 @@ const Challenges = () => {
         ) : shares.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr">
             {grouped.map((g) => (
               <ChallengeCard
                 key={g.id}
@@ -262,8 +262,8 @@ const ChallengeCard = ({
 
   return (
     <article
-      className={`glass rounded-2xl p-5 flex flex-col transition-shadow ${
-        pulse ? "ring-2 ring-primary/40 shadow-elevated" : ""
+      className={`glass rounded-2xl p-5 flex flex-col min-h-[320px] transition-shadow ${
+        pulse ? "ring-2 ring-foreground/30 shadow-elevated" : ""
       }`}
     >
       <header className="flex items-start justify-between gap-3">
@@ -271,7 +271,7 @@ const ChallengeCard = ({
           <h2 className="font-semibold tracking-tight truncate">
             {share.title || "Untitled quiz"}
           </h2>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
             Shared {new Date(share.created_at).toLocaleDateString(undefined, {
               month: "short",
               day: "numeric",
@@ -281,7 +281,7 @@ const ChallengeCard = ({
         </div>
         <Link
           to={`/q/${share.public_slug}`}
-          className="shrink-0 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+          className="shrink-0 inline-flex items-center gap-1 text-xs text-foreground hover:opacity-70 transition"
           aria-label="Open shared quiz"
         >
           Open <ExternalLink className="h-3 w-3" />
@@ -290,16 +290,16 @@ const ChallengeCard = ({
 
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <div className="rounded-xl border border-border bg-card/60 p-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Users className="h-3.5 w-3.5" /> Attempts
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
+            <Users className="h-3 w-3" /> Attempts
           </div>
-          <div className="mt-0.5 text-xl font-semibold tabular-nums">{attemptCount}</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums">{attemptCount}</div>
         </div>
         <div className="rounded-xl border border-border bg-card/60 p-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Trophy className="h-3.5 w-3.5" /> Top
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
+            <Trophy className="h-3 w-3" /> Top
           </div>
-          <div className="mt-0.5 text-xl font-semibold tabular-nums">
+          <div className="mt-1 text-2xl font-semibold tabular-nums">
             {share.top
               ? `${share.top.score_correct}/${share.top.score_total}`
               : `${share.score_correct}/${share.score_total}`}
@@ -308,7 +308,7 @@ const ChallengeCard = ({
       </div>
 
       <div className="mt-4 flex-1">
-        <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground mb-2">
+        <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono mb-2">
           Leaderboard
         </div>
         <ul className="rounded-xl border border-border overflow-hidden divide-y divide-border bg-card/40">
@@ -324,7 +324,7 @@ const ChallengeCard = ({
             <li className="px-3 py-2 text-center">
               <Link
                 to={`/q/${share.public_slug}`}
-                className="text-[11px] text-primary hover:underline"
+                className="text-[11px] text-foreground hover:opacity-70 transition"
               >
                 View {hidden} more →
               </Link>
@@ -347,27 +347,25 @@ const BoardRow = ({
   const Icon = rank === 1 ? Crown : rank === 2 || rank === 3 ? Medal : null;
   const tone =
     rank === 1
-      ? "text-amber-500"
-      : rank === 2
-      ? "text-zinc-400"
-      : rank === 3
-      ? "text-orange-500"
+      ? "text-foreground"
+      : rank === 2 || rank === 3
+      ? "text-foreground/70"
       : "text-muted-foreground";
   return (
     <li
       className={`flex items-center gap-2.5 px-3 py-2 ${
-        row.isOwner ? "bg-primary-soft/30" : ""
+        row.isOwner ? "bg-secondary/60" : ""
       }`}
     >
       <div
-        className={`h-6 w-6 rounded-full grid place-items-center text-[11px] font-semibold shrink-0 ${tone} bg-secondary/60`}
+        className={`h-6 w-6 rounded-full grid place-items-center text-[11px] font-semibold shrink-0 ${tone} bg-secondary/60 font-mono tabular-nums`}
       >
         {Icon ? <Icon className="h-3 w-3" /> : rank}
       </div>
       <div className="min-w-0 flex-1 flex items-center gap-1.5">
         <span className="text-xs font-medium truncate">{row.name}</span>
         {row.isOwner && (
-          <span className="text-[9px] uppercase tracking-wide rounded-full bg-primary/15 text-primary px-1.5 py-0.5">
+          <span className="text-[9px] uppercase tracking-[0.14em] rounded-full bg-foreground/10 text-foreground px-1.5 py-0.5 font-mono">
             You
           </span>
         )}
@@ -384,7 +382,7 @@ const BoardRow = ({
 
 const EmptyState = () => (
   <div className="glass rounded-2xl p-10 text-center max-w-xl mx-auto">
-    <div className="h-12 w-12 mx-auto rounded-xl bg-primary-soft text-primary grid place-items-center">
+    <div className="h-12 w-12 mx-auto rounded-xl bg-secondary text-foreground grid place-items-center">
       <Inbox className="h-6 w-6" />
     </div>
     <h2 className="mt-4 text-lg font-semibold">No challenges yet</h2>
@@ -392,7 +390,7 @@ const EmptyState = () => (
       Take a quiz on one of your notes, then tap "Beat my score" on the results
       page to share it with friends.
     </p>
-    <Button asChild className="mt-5 rounded-full">
+    <Button asChild className="mt-6 rounded-full">
       <Link to="/notes">
         <Sparkles className="h-3.5 w-3.5 mr-1.5" />
         Make a quiz

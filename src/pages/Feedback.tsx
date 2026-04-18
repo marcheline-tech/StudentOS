@@ -13,7 +13,7 @@ export default function Feedback() {
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
@@ -26,21 +26,21 @@ export default function Feedback() {
         </nav>
       </header>
 
-      <section className="container max-w-2xl pt-10 pb-16 animate-fade-up">
-        <div className="flex items-center gap-3 mb-2">
-          <span className="h-10 w-10 grid place-items-center rounded-xl bg-primary-soft text-primary">
+      <section className="container max-w-2xl pt-8 pb-12 animate-fade-up">
+        <div className="flex items-center gap-3 mb-3">
+          <span className="h-10 w-10 grid place-items-center rounded-xl bg-secondary text-foreground">
             <MessageSquareHeart className="h-5 w-5" />
           </span>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
-            Send us <span className="text-gradient">feedback</span>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
+            Send us feedback
           </h1>
         </div>
-        <p className="text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Tell us what's working, what's broken, or what you wish existed. Real messages from real users
           shape what we ship next.
         </p>
 
-        <div className="glass rounded-2xl p-6 md:p-8 mt-8">
+        <div className="glass rounded-2xl p-6 md:p-8 mt-6">
           <FeedbackForm onSent={() => setRefreshKey((k) => k + 1)} />
         </div>
 
