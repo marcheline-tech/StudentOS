@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,6 +17,7 @@ import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const Dashboard = () => {
@@ -31,6 +32,59 @@ const Dashboard = () => {
     if (h < 18) return "Good afternoon";
     return "Good evening";
   })();
+
+  // Handle ?paddle=success after checkout: poll until the webhook flips
+  // the profile to premium, then toast and clean the URL.
+  useEffect(() => {
+    if (searchParams.get("paddle") !== "success" || !user) return;
+
+    let cancelled = false;
+    const toastId = toast.loading("Activating your Premium…");
+    const start = Date.now();
+    const TIMEOUT_MS = 15_000;
+    const INTERVAL_MS = 1_500;
+
+    const poll = async () => {
+      while (!cancelled && Date.now() - start < TIMEOUT_MS) {
+        const { data } = await supabase
+          .from("profiles")
+          .select("is_premium, premium_until")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        const active =
+          data?.is_premium ||
+          (data?.premium_until && new Date(data.premium_until).getTime() > Date.now());
+        if (active) {
+          if (cancelled) return;
+          await refreshProfile();
+          window.dispatchEvent(new CustomEvent("studentos:billing-refresh"));
+          toast.success("Welcome to Premium! 🎉", {
+            id: toastId,
+            description: "All features are unlocked.",
+          });
+          return;
+        }
+        await new Promise((r) => setTimeout(r, INTERVAL_MS));
+      }
+      if (cancelled) return;
+      toast.message("Payment received", {
+        id: toastId,
+        description: "Premium will unlock in a moment — refresh if it doesn't appear.",
+      });
+    };
+
+    void poll();
+
+    // Strip ?paddle=success from the URL right away so this effect doesn't re-run.
+    const next = new URLSearchParams(searchParams);
+    next.delete("paddle");
+    setSearchParams(next, { replace: true });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const startPredictedExam = async () => {
     if (predicting) return;
