@@ -1,0 +1,235 @@
+// Create / edit a calendar event. Used from both the month grid (click a day)
+// and the agenda view (click an existing event).
+import { useEffect, useState } from "react";
+import { Loader2, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+import {
+  EVENT_KINDS, KIND_STYLES, defaultTimesForDay, fromLocalInput, toLocalInput,
+  type EventKind, type EventRow,
+} from "@/lib/calendar";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** When editing an existing event. */
+  event?: EventRow | null;
+  /** When creating a new event from a clicked day. */
+  initialDate?: Date | null;
+  onSaved: (e: EventRow) => void;
+  onDeleted?: (id: string) => void;
+};
+
+export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, onDeleted }: Props) => {
+  const { user } = useAuth();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [kind, setKind] = useState<EventKind>("study");
+  const [allDay, setAllDay] = useState(false);
+  const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  // Reset form whenever the dialog opens with a different target.
+  useEffect(() => {
+    if (!open) return;
+    if (event) {
+      setTitle(event.title);
+      setDescription(event.description ?? "");
+      setKind(event.kind);
+      setAllDay(event.all_day);
+      setStartsAt(toLocalInput(event.starts_at));
+      setEndsAt(toLocalInput(event.ends_at));
+    } else {
+      const base = initialDate ?? new Date();
+      const { starts_at, ends_at } = defaultTimesForDay(base);
+      setTitle("");
+      setDescription("");
+      setKind("study");
+      setAllDay(false);
+      setStartsAt(toLocalInput(starts_at));
+      setEndsAt(toLocalInput(ends_at));
+    }
+  }, [open, event, initialDate]);
+
+  const save = async () => {
+    if (!user) return;
+    if (!title.trim()) return toast.error("Add a title");
+    if (!startsAt || !endsAt) return toast.error("Pick a start and end time");
+
+    const startsIso = fromLocalInput(startsAt);
+    const endsIso = fromLocalInput(endsAt);
+    if (new Date(endsIso) < new Date(startsIso)) {
+      return toast.error("End time must be after start time");
+    }
+
+    setSaving(true);
+    try {
+      if (event) {
+        const { data, error } = await supabase
+          .from("calendar_events")
+          .update({
+            title: title.trim(),
+            description: description.trim() || null,
+            kind, all_day: allDay,
+            starts_at: startsIso, ends_at: endsIso,
+          })
+          .eq("id", event.id)
+          .select()
+          .single();
+        if (error) throw error;
+        onSaved(data as EventRow);
+        toast.success("Event updated");
+      } else {
+        const { data, error } = await supabase
+          .from("calendar_events")
+          .insert({
+            user_id: user.id,
+            title: title.trim(),
+            description: description.trim() || null,
+            kind, all_day: allDay,
+            starts_at: startsIso, ends_at: endsIso,
+          })
+          .select()
+          .single();
+        if (error) throw error;
+        onSaved(data as EventRow);
+        toast.success("Event created");
+      }
+      onOpenChange(false);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Couldn't save event";
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!event) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("calendar_events").delete().eq("id", event.id);
+      if (error) throw error;
+      onDeleted?.(event.id);
+      toast.success("Event deleted");
+      onOpenChange(false);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Couldn't delete event";
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[480px] rounded-2xl">
+        <DialogHeader>
+          <DialogTitle>{event ? "Edit event" : "New event"}</DialogTitle>
+          <DialogDescription>
+            {event ? "Update the details below." : "Add an exam, study session, or deadline."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="ev-title">Title</Label>
+            <Input
+              id="ev-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Calculus midterm"
+              autoFocus
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Type</Label>
+              <Select value={kind} onValueChange={(v) => setKind(v as EventKind)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {EVENT_KINDS.map((k) => (
+                    <SelectItem key={k} value={k}>
+                      <span className="inline-flex items-center gap-2">
+                        <span className={`h-2 w-2 rounded-full ${KIND_STYLES[k].dot}`} />
+                        {KIND_STYLES[k].label}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>All day</Label>
+              <div className="h-10 flex items-center px-3 rounded-md border border-input">
+                <Switch checked={allDay} onCheckedChange={setAllDay} />
+                <span className="ml-3 text-sm text-muted-foreground">{allDay ? "Yes" : "No"}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="ev-start">Starts</Label>
+              <Input
+                id="ev-start"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ev-end">Ends</Label>
+              <Input
+                id="ev-end"
+                type="datetime-local"
+                value={endsAt}
+                onChange={(e) => setEndsAt(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ev-desc">Notes (optional)</Label>
+            <Textarea
+              id="ev-desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Topics, location, links…"
+              rows={3}
+            />
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          {event && onDeleted && (
+            <Button variant="ghost" onClick={remove} disabled={saving} className="text-destructive hover:text-destructive">
+              <Trash2 className="h-4 w-4 mr-1.5" /> Delete
+            </Button>
+          )}
+          <div className="flex-1" />
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button onClick={save} disabled={saving}>
+            {saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+            {event ? "Save" : "Create"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
