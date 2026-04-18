@@ -30,6 +30,14 @@ const AdminPromoCodes = () => {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [exporting, setExporting] = useState(false);
 
+  // Derived totals across all loaded codes.
+  const totalRedemptions = codes.reduce((sum, c) => sum + c.redemptions_used, 0);
+  const totalDaysGranted = codes.reduce((sum, c) => sum + c.redemptions_used * c.days_granted, 0);
+  const remainingCapacity = codes.reduce(
+    (sum, c) => sum + Math.max(0, c.max_redemptions - c.redemptions_used),
+    0,
+  );
+
   // Form state.
   const [code, setCode] = useState("");
   const [days, setDays] = useState<number>(30);
@@ -158,6 +166,20 @@ const AdminPromoCodes = () => {
         <p className="text-sm text-muted-foreground mt-1">
           Hand out premium days. Each redemption also credits a referral to your account.
         </p>
+
+        {/* Summary stats — derived from already-loaded codes. */}
+        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <StatCard label="Active codes" value={codes.length} loading={fetching} />
+          <StatCard label="Total redemptions" value={totalRedemptions} loading={fetching} />
+          <StatCard
+            label="Premium days granted"
+            value={totalDaysGranted}
+            loading={fetching}
+            hint={`${totalDaysGranted.toLocaleString()} days across all redeemers`}
+            highlight
+          />
+          <StatCard label="Remaining capacity" value={remainingCapacity} loading={fetching} />
+        </div>
       </section>
 
       <section className="container pb-6 grid lg:grid-cols-[1fr_1.4fr] gap-4 animate-fade-up">
@@ -346,6 +368,31 @@ function humanizeReason(r?: string): string {
     case "not_authorized": return "You're not authorized to do that.";
     default: return r ?? "Couldn't create code";
   }
+}
+
+// Compact stat tile used in the summary row at the top of the page.
+function StatCard({
+  label, value, hint, loading, highlight,
+}: {
+  label: string;
+  value: number;
+  hint?: string;
+  loading?: boolean;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={`glass rounded-xl px-4 py-3 ${
+        highlight ? "ring-1 ring-primary/40 bg-primary/5" : ""
+      }`}
+    >
+      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className={`mt-1 text-2xl font-semibold tabular-nums ${highlight ? "text-primary" : ""}`}>
+        {loading ? "—" : value.toLocaleString()}
+      </div>
+      {hint && <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</div>}
+    </div>
+  );
 }
 
 export default AdminPromoCodes;
