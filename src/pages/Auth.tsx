@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
 import { Gift, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -19,6 +21,7 @@ const schema = z.object({
 });
 
 const Auth = () => {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const initialMode = params.get("mode") === "signup" ? "signup" : "signin";
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
@@ -90,21 +93,24 @@ const Auth = () => {
     <main className="min-h-screen hero-bg flex flex-col">
       <div className="container pt-6 flex items-center justify-between">
         <Logo />
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
       </div>
       <div className="flex-1 grid place-items-center px-4 py-10">
         <div className="w-full max-w-md glass-strong rounded-3xl p-8 animate-fade-up">
           <h1 className="text-2xl font-semibold tracking-tight text-center">
-            {mode === "signup" ? "Create your account" : "Welcome back"}
+            {mode === "signup" ? t("auth.signupTitle") : t("auth.signinTitle")}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground text-center">
-            {mode === "signup" ? "Start studying 3× faster, free." : "Sign in to continue your streak."}
+            {mode === "signup" ? t("auth.signupSubtitle") : t("auth.signinSubtitle")}
           </p>
 
           {refCode && mode === "signup" && (
             <div className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs text-primary">
               <Gift className="h-3.5 w-3.5" />
-              Invited with code <span className="font-mono font-semibold">{refCode}</span>
+              {t("auth.invitedWith")} <span className="font-mono font-semibold">{refCode}</span>
             </div>
           )}
 
@@ -115,38 +121,38 @@ const Auth = () => {
             onClick={handleGoogle}
             disabled={loading}
           >
-            <GoogleIcon /> Continue with Google
+            <GoogleIcon /> {t("auth.google")}
           </Button>
 
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-            <div className="h-px flex-1 bg-border" />or<div className="h-px flex-1 bg-border" />
+            <div className="h-px flex-1 bg-border" />{t("auth.or")}<div className="h-px flex-1 bg-border" />
           </div>
 
           <form onSubmit={handleEmail} className="space-y-3">
             <div>
-              <Label htmlFor="email" className="text-xs text-muted-foreground">Email</Label>
+              <Label htmlFor="email" className="text-xs text-muted-foreground">{t("auth.email")}</Label>
               <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="you@school.edu" />
             </div>
             <div>
-              <Label htmlFor="password" className="text-xs text-muted-foreground">Password</Label>
+              <Label htmlFor="password" className="text-xs text-muted-foreground">{t("auth.password")}</Label>
               <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="••••••••" />
             </div>
             <Button type="submit" className="w-full h-11 rounded-full shadow-soft" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signup" ? "Create account" : "Sign in"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signup" ? t("auth.create") : t("auth.signIn")}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            {mode === "signup" ? "Already have an account? " : "New to StudentOS? "}
+            {mode === "signup" ? t("auth.haveAccount") + " " : t("auth.noAccount") + " "}
             <button
               className="text-primary hover:underline font-medium"
               onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
             >
-              {mode === "signup" ? "Sign in" : "Create one"}
+              {mode === "signup" ? t("auth.signIn") : t("auth.createOne")}
             </button>
           </p>
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">← Back home</Link>
+            <Link to="/" className="hover:text-foreground">{t("auth.backHome")}</Link>
           </p>
         </div>
       </div>
