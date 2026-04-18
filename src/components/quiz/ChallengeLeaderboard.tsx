@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trophy, Crown, Medal, User, Loader2, Send, Sparkles } from "lucide-react";
+import { Trophy, Crown, Medal, Loader2, Send, Sparkles } from "lucide-react";
 import {
   fetchLeaderboardForShare,
   fetchMyAttemptForShare,
@@ -184,11 +184,13 @@ const ChallengeForm = ({
   payload,
   defaultName,
   onSubmitted,
+  onAlreadyAttempted,
 }: {
   shareId: string;
   payload: SharedQuizPayload;
   defaultName: string;
   onSubmitted: (entry: LeaderboardEntry) => void;
+  onAlreadyAttempted: () => void;
 }) => {
   const [name, setName] = useState(defaultName);
   const [step, setStep] = useState<"start" | "quiz" | "submit">("start");
@@ -224,7 +226,11 @@ const ChallengeForm = ({
       onSubmitted(entry);
     } catch (e) {
       console.error(e);
-      toast.error("Couldn't submit your score. Try again.");
+      if (e instanceof AlreadyAttemptedError) {
+        onAlreadyAttempted();
+      } else {
+        toast.error("Couldn't submit your score. Try again.");
+      }
     } finally {
       setSubmitting(false);
     }
