@@ -126,7 +126,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
         </Link>
         <div className="h-6 w-px bg-border/60 mx-1 shrink-0" />
         <nav className="flex items-center gap-0.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-          {FLAT_NAV.map((item) => {
+          {flatNav.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
             return (
