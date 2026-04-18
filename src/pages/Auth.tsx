@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -79,8 +80,9 @@ const Auth = () => {
 
   return (
     <main className="min-h-screen hero-bg flex flex-col">
-      <div className="container pt-6">
+      <div className="container pt-6 flex items-center justify-between">
         <Logo />
+        <ThemeToggle />
       </div>
       <div className="flex-1 grid place-items-center px-4 py-10">
         <div className="w-full max-w-md glass-strong rounded-3xl p-8 animate-fade-up">

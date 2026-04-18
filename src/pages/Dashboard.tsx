@@ -3,6 +3,7 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Flame, BookOpen, Target, Calendar, ListChecks, Sparkles, Plus, LogOut } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
@@ -23,6 +24,7 @@ const Dashboard = () => {
             <span className="hidden sm:inline text-xs text-muted-foreground capitalize">
               {profile?.user_type === "high_school" ? "High School" : profile?.user_type === "college" ? "College" : ""}
             </span>
+            <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={signOut}>
               <LogOut className="h-4 w-4 mr-1.5" /> Sign out
             </Button>
