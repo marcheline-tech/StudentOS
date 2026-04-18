@@ -34,6 +34,16 @@ const CalendarPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<EventRow | null>(null);
   const [initialDate, setInitialDate] = useState<Date | null>(null);
+  const [gcalConnected, setGcalConnected] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchGcalConnection()
+      .then((c) => { if (!cancelled) setGcalConnected(!!c); })
+      .catch(() => { /* badge just stays hidden */ });
+    return () => { cancelled = true; };
+  }, [user]);
 
   // Range covers the visible 6×7 grid plus a little padding so agenda view also has data.
   const range = useMemo(() => {
