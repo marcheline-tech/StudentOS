@@ -3,11 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo, Loader2 } from "lucide-react";
+import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo, Loader2, CalendarDays } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
+import { UpcomingEventsWidget } from "@/components/dashboard/UpcomingEventsWidget";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { toast } from "sonner";
@@ -85,13 +86,13 @@ const Dashboard = () => {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Action icon={<Plus className="h-4 w-4" />} label="New note" to="/notes" />
             <Action icon={<ListTodo className="h-4 w-4" />} label="Tasks" to="/tasks" />
+            <Action icon={<CalendarDays className="h-4 w-4" />} label="Calendar" to="/calendar" />
             <Action
               icon={predicting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
               label={predicting ? "Building exam…" : "Predicted exam"}
               onClick={startPredictedExam}
               disabled={predicting}
             />
-            <Action icon={<Sparkles className="h-4 w-4" />} label="Ask AI" />
           </div>
         </div>
       </section>
@@ -104,6 +105,7 @@ const Dashboard = () => {
           </div>
           <EmptyState text="No notes yet. Your study material will appear here." />
         </div>
+        <UpcomingEventsWidget />
         <TasksWidget />
         <DueTodayWidget />
       </section>
