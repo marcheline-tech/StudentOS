@@ -53,6 +53,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
           subject: subject.trim() || undefined,
           message: trimmed,
           rating,
+          category,
         },
       });
       if (error) throw error;
@@ -63,6 +64,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
       setSubject("");
       setMessage("");
       setRating(null);
+      setCategory("idea");
       onSent?.();
     } catch (err) {
       console.error("send-feedback failed:", err);
