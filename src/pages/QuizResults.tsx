@@ -6,6 +6,7 @@ import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle } from 
 import { fetchPublicShareBySlug, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ChallengeLeaderboard } from "@/components/quiz/ChallengeLeaderboard";
 
 type ShareRow = {
   id: string;
@@ -191,6 +192,16 @@ const ResultsContent = ({
           </Button>
         </div>
       </div>
+
+      {/* Leaderboard / Challenge */}
+      <ChallengeLeaderboard
+        shareId={share.id}
+        ownerName={author}
+        ownerScoreCorrect={correct}
+        ownerScoreTotal={total}
+        ownerTakenAt={share.taken_at}
+        payload={payload}
+      />
 
       {/* Question breakdown */}
       <div className="space-y-3">
