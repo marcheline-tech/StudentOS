@@ -1,5 +1,7 @@
-// Generate quizzes and flashcards from a note using Lovable AI
+// Generate quizzes, flashcards, mind maps and tables from a note using Lovable AI.
+// Honors per-user free-tier daily caps via shared/dailyLimit.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { checkDailyLimit, logUsage } from "../_shared/dailyLimit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +9,20 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-type Mode = "flashcards" | "mcq" | "open";
+type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
+type Technique = "active_recall" | "spaced_repetition" | "blurting" | "feynman" | "default";
+
+const TECHNIQUE_GUIDANCE: Record<Technique, string> = {
+  default: "",
+  active_recall:
+    "Optimize for ACTIVE RECALL: phrase items as direct retrieval prompts. Avoid giving away the answer in the question stem. Force the learner to retrieve the concept from memory.",
+  spaced_repetition:
+    "Optimize for SPACED REPETITION: keep each item atomic (one fact per card), short, and unambiguous so it can be reviewed many times without context.",
+  blurting:
+    "Optimize for BLURTING: questions should be broad recall prompts that ask the learner to brain-dump everything they know about a topic, with the answer being a thorough checklist of key points.",
+  feynman:
+    "Optimize for the FEYNMAN TECHNIQUE: questions should ask the learner to explain a concept in plain, simple language as if teaching a beginner. Model answers should be analogy-rich and jargon-free.",
+};
 
 const toolFor = (mode: Mode, count: number) => {
   if (mode === "flashcards") {
@@ -73,32 +88,117 @@ const toolFor = (mode: Mode, count: number) => {
       },
     };
   }
+  if (mode === "open") {
+    return {
+      type: "function",
+      function: {
+        name: "make_open_questions",
+        description: `Create exactly ${count} open-ended study questions with model answers.`,
+        parameters: {
+          type: "object",
+          properties: {
+            questions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  question: { type: "string" },
+                  answer: { type: "string", description: "A thorough model answer (2-4 sentences)." },
+                },
+                required: ["question", "answer"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["questions"],
+          additionalProperties: false,
+        },
+      },
+    };
+  }
+  if (mode === "mindmap") {
+    return {
+      type: "function",
+      function: {
+        name: "make_mindmap",
+        description: "Create a hierarchical mind map of the note's main concepts (max 3 levels deep).",
+        parameters: {
+          type: "object",
+          properties: {
+            root: { type: "string", description: "Central topic of the mind map." },
+            branches: {
+              type: "array",
+              description: "3-7 main branches off the root.",
+              items: {
+                type: "object",
+                properties: {
+                  label: { type: "string" },
+                  children: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        label: { type: "string" },
+                        children: {
+                          type: "array",
+                          items: { type: "object", properties: { label: { type: "string" } }, required: ["label"], additionalProperties: false },
+                        },
+                      },
+                      required: ["label"],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ["label", "children"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["root", "branches"],
+          additionalProperties: false,
+        },
+      },
+    };
+  }
+  // table
   return {
     type: "function",
     function: {
-      name: "make_open_questions",
-      description: `Create exactly ${count} open-ended study questions with model answers.`,
+      name: "make_table",
+      description: "Create a structured comparison/data table summarizing the note.",
       parameters: {
         type: "object",
         properties: {
-          questions: {
+          title: { type: "string" },
+          columns: {
             type: "array",
+            items: { type: "string" },
+            minItems: 2,
+            maxItems: 5,
+            description: "2-5 column headers.",
+          },
+          rows: {
+            type: "array",
+            description: `Approximately ${count} rows of data, each row aligned to the columns.`,
             items: {
-              type: "object",
-              properties: {
-                question: { type: "string" },
-                answer: { type: "string", description: "A thorough model answer (2-4 sentences)." },
-              },
-              required: ["question", "answer"],
-              additionalProperties: false,
+              type: "array",
+              items: { type: "string" },
             },
           },
         },
-        required: ["questions"],
+        required: ["title", "columns", "rows"],
         additionalProperties: false,
       },
     },
   };
+};
+
+const FREE_LIMITS: Record<Mode, number> = {
+  flashcards: 3,
+  mcq: 3,
+  open: 3,
+  mindmap: 2,
+  table: 2,
 };
 
 Deno.serve(async (req) => {
@@ -125,13 +225,22 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const noteId: string | undefined = body.noteId;
     const mode: Mode = (body.mode ?? "flashcards") as Mode;
+    const technique: Technique = (body.technique ?? "default") as Technique;
     const count: number = Math.min(Math.max(Number(body.count) || 6, 3), 12);
-    if (!noteId || !["flashcards", "mcq", "open"].includes(mode)) {
+    if (!noteId || !["flashcards", "mcq", "open", "mindmap", "table"].includes(mode)) {
       return new Response(JSON.stringify({ error: "noteId and valid mode required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Free-tier daily cap
+    const limit = await checkDailyLimit(supabase, userData.user.id, {
+      reason: `study_set_${mode}`,
+      freeMax: FREE_LIMITS[mode],
+      featureLabel: `${mode === "mcq" ? "quizzes" : mode === "open" ? "open-ended sets" : mode + "s"}`,
+    });
+    if (!limit.allowed) return limit.response;
 
     const { data: note, error: noteErr } = await supabase
       .from("notes")
@@ -155,12 +264,34 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Adapt to the user's level
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("user_type")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+    const levelHint = profile?.user_type === "college"
+      ? "Reader is a college student — use precise terminology and acknowledge nuance."
+      : "Reader is a high school student — keep wording clear and concrete; minimize jargon.";
+
+    const techniqueHint = TECHNIQUE_GUIDANCE[technique] ?? "";
+
     const systemPrompt =
       "You are a study coach. Create high-quality study materials grounded ONLY in the provided note. " +
-      "Do not invent facts. Keep wording concise and student-friendly.";
+      "Do not invent facts. Keep wording concise and student-friendly. " +
+      levelHint +
+      (techniqueHint ? ` ${techniqueHint}` : "");
+
+    const modeLabel =
+      mode === "flashcards" ? "flashcards"
+      : mode === "mcq" ? "multiple-choice questions"
+      : mode === "open" ? "open-ended questions"
+      : mode === "mindmap" ? "a mind map"
+      : "a comparison/data table";
+
     const userPrompt =
       `Note title: ${note.title}\n\nNote content:\n${source.slice(0, 8000)}\n\n` +
-      `Generate ${count} ${mode === "flashcards" ? "flashcards" : mode === "mcq" ? "multiple-choice questions" : "open-ended questions"} that cover the most important ideas.`;
+      `Generate ${mode === "mindmap" || mode === "table" ? "" : count + " "}${modeLabel} that cover the most important ideas.`;
 
     const tool = toolFor(mode, count);
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -204,7 +335,10 @@ Deno.serve(async (req) => {
     let parsed: unknown = {};
     try { parsed = JSON.parse(argsStr); } catch { parsed = {}; }
 
-    return new Response(JSON.stringify({ mode, data: parsed }), {
+    // Track usage (no XP, just for daily cap counting)
+    logUsage(supabase, userData.user.id, `study_set_${mode}`, 0).catch(() => {});
+
+    return new Response(JSON.stringify({ mode, technique, data: parsed }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
