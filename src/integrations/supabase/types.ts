@@ -106,6 +106,45 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback: {
+        Row: {
+          created_at: string
+          email: string | null
+          email_error: string | null
+          email_status: string
+          id: string
+          message: string
+          rating: number | null
+          subject: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          email_error?: string | null
+          email_status?: string
+          id?: string
+          message: string
+          rating?: number | null
+          subject?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          email_error?: string | null
+          email_status?: string
+          id?: string
+          message?: string
+          rating?: number | null
+          subject?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       flashcard_reviews: {
         Row: {
           card_key: string
