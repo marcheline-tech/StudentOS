@@ -14,7 +14,7 @@ import {
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
 } from "lucide-react";
-import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue } from "@/lib/srs";
+import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
   exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
 } from "@/lib/exportStudySet";
@@ -475,7 +475,7 @@ const Flashcards = ({
         onClick={() => setFlipped((f) => !f)}
         className="group cursor-pointer rounded-2xl border border-border bg-secondary/40 p-8 min-h-[200px] grid place-items-center text-center transition hover:border-foreground/20"
       >
-        <div>
+        <div className="w-full">
           <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
             {flipped ? "Answer" : "Question"}
           </div>
@@ -486,6 +486,7 @@ const Flashcards = ({
             {flipped ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
             Tap to {flipped ? "hide" : "reveal"}
           </div>
+          {flipped && <CardHistory state={state} />}
         </div>
       </div>
 
