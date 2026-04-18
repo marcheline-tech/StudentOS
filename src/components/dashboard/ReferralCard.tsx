@@ -112,7 +112,7 @@ export const ReferralCard = () => {
           <Copy className="h-4 w-4 text-muted-foreground" />
         </button>
 
-        <Button onClick={share} className="w-full rounded-full shadow-soft" size="sm">
+        <Button onClick={share} variant="premium" className="w-full rounded-full" size="sm">
           <Share2 className="h-3.5 w-3.5 mr-1.5" /> Share invite link
         </Button>
       </div>
