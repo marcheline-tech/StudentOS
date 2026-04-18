@@ -83,6 +83,7 @@ export function BillingCard() {
   return (
     <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
       <WidgetHeader
+        accent="peach"
         icon={CreditCard}
         label="Billing"
         right={

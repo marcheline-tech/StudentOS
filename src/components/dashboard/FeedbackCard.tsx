@@ -18,7 +18,7 @@ export function FeedbackCard() {
 
   return (
     <div className="glass rounded-2xl p-5 min-h-[220px] flex flex-col">
-      <WidgetHeader icon={MessageSquareHeart} label="Feedback" />
+      <WidgetHeader icon={MessageSquareHeart} label="Feedback" accent="peach" />
       <p className="mt-4 text-sm text-muted-foreground flex-1">
         Found a bug or have an idea? Tell us — every note helps shape what we build next.
       </p>
