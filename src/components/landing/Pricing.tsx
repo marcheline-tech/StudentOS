@@ -128,7 +128,7 @@ export const Pricing = () => {
             </ul>
             <Button
               variant="secondary"
-              className="mt-7 w-full rounded-full bg-white text-primary ring-1 ring-transparent transition-all duration-200 hover:bg-white hover:ring-white/40 hover:shadow-[0_0_0_4px_hsl(var(--primary-foreground)/0.12)]"
+              className="mt-7 w-full rounded-full bg-white text-neutral-900 hover:bg-white hover:text-neutral-900 ring-1 ring-transparent transition-all duration-200 hover:ring-white/40 hover:shadow-[0_0_0_4px_hsl(var(--primary-foreground)/0.12)]"
               onClick={() => void openPremiumCheckout(isYearly ? "yearly" : "monthly")}
             >
               Get Premium {isYearly ? "yearly" : "monthly"}
