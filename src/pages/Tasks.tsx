@@ -30,9 +30,9 @@ type Task = Database["public"]["Tables"]["tasks"]["Row"];
 const PRIORITY_ORDER: Record<Priority, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
 
 const PRIORITY_STYLES: Record<Priority, string> = {
-  urgent: "bg-destructive/10 text-destructive border-destructive/30",
-  high: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
-  medium: "bg-primary/10 text-primary border-primary/30",
+  urgent: "bg-foreground/10 text-foreground border-foreground/30",
+  high: "bg-foreground/8 text-foreground border-foreground/20",
+  medium: "bg-secondary text-foreground border-border",
   low: "bg-muted text-muted-foreground border-border",
 };
 
@@ -284,7 +284,7 @@ const TasksPage = () => {
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition" aria-label="Back to dashboard">
               <ArrowLeft className="h-4 w-4" />
@@ -298,13 +298,13 @@ const TasksPage = () => {
         </nav>
       </header>
 
-      <section className="container pt-10 pb-4 animate-fade-up">
+      <section className="container pt-8 pb-4 animate-fade-up">
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight flex items-center gap-3">
-              <ListTodo className="h-8 w-8 text-primary" /> Tasks
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight flex items-center gap-3">
+              <ListTodo className="h-7 w-7 text-foreground" /> Tasks
             </h1>
-            <p className="mt-2 text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {openCount === 0 ? "Inbox zero. Nice." : `${openCount} open ${openCount === 1 ? "task" : "tasks"}.`}
             </p>
           </div>
@@ -322,7 +322,7 @@ const TasksPage = () => {
 
       {/* Quick add */}
       <section className="container animate-fade-up [animation-delay:80ms]">
-        <div className="glass rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2">
+        <div className="glass rounded-2xl p-4 flex flex-col sm:flex-row gap-2">
           <Input
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
@@ -411,8 +411,8 @@ const Group = ({ title, tasks, tone, dim, accentColor, ...row }: GroupProps) => 
         {accentColor !== undefined && accentColor !== null && (
           <span className={`h-2 w-2 rounded-full ${subjectDot(accentColor)}`} aria-hidden />
         )}
-        <h2 className={`text-sm font-medium ${tone === "destructive" ? "text-destructive" : "text-muted-foreground"}`}>{title}</h2>
-        <span className="text-xs text-muted-foreground">{tasks.length}</span>
+        <h2 className={`text-[10px] font-medium uppercase tracking-[0.14em] font-mono ${tone === "destructive" ? "text-foreground" : "text-muted-foreground"}`}>{title}</h2>
+        <span className="text-[10px] text-muted-foreground tabular-nums font-mono">{tasks.length}</span>
       </div>
       <div className="glass rounded-2xl divide-y divide-border/60">
         {tasks.map((t) => (

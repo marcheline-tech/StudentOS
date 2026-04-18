@@ -130,7 +130,7 @@ const Solver = () => {
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}>
@@ -142,22 +142,22 @@ const Solver = () => {
         </nav>
       </header>
 
-      <section className="container pt-10 pb-4 max-w-3xl animate-fade-up">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5 text-primary" /> AI tutor
+      <section className="container pt-8 pb-4 max-w-3xl animate-fade-up">
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+          <Sparkles className="h-3.5 w-3.5" /> AI tutor
         </div>
-        <h1 className="mt-1 text-3xl md:text-4xl font-semibold tracking-tight">
-          Smart <span className="text-gradient">Question Solver</span>
+        <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight">
+          Smart Question Solver
         </h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           Paste a question or snap a photo. Get a clear, step-by-step explanation — and re-explain it like you're 10.
         </p>
       </section>
 
       {/* Composer */}
       <section className="container max-w-3xl animate-fade-up [animation-delay:80ms]">
-        <div className="glass rounded-2xl p-5 md:p-6">
-          <Label htmlFor="solver-prompt" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="glass rounded-2xl p-6">
+          <Label htmlFor="solver-prompt" className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono">
             Your question
           </Label>
           <Textarea
@@ -170,7 +170,7 @@ const Solver = () => {
             disabled={solving}
           />
           <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>{prompt.length} / 4000</span>
+            <span className="tabular-nums font-mono">{prompt.length} / 4000</span>
             <span>Tip: include any constraints or what you've tried.</span>
           </div>
 
@@ -213,7 +213,7 @@ const Solver = () => {
             )}
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-2 flex-wrap">
+          <div className="mt-6 flex items-center justify-between gap-2 flex-wrap">
             <Button variant="ghost" size="sm" onClick={reset} disabled={solving || (!prompt && !file && !answer)}>
               Clear
             </Button>
@@ -233,13 +233,13 @@ const Solver = () => {
       )}
 
       {/* History */}
-      <section className="container max-w-3xl mt-8 pb-16 animate-fade-up [animation-delay:120ms]">
+      <section className="container max-w-3xl mt-8 pb-12 animate-fade-up [animation-delay:120ms]">
         <div className="flex items-center justify-between mb-3 px-1">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
-            <History className="h-3.5 w-3.5" /> Recent questions
+          <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
+            <History className="h-3 w-3" /> Recent questions
           </h2>
           {history.length > 0 && (
-            <span className="text-[11px] text-muted-foreground">{history.length} saved</span>
+            <span className="text-[10px] text-muted-foreground tabular-nums font-mono">{history.length} saved</span>
           )}
         </div>
 
@@ -249,7 +249,7 @@ const Solver = () => {
           </div>
         ) : history.length === 0 ? (
           <div className="glass rounded-2xl p-8 text-center">
-            <div className="h-10 w-10 mx-auto rounded-xl bg-primary-soft text-primary grid place-items-center">
+            <div className="h-10 w-10 mx-auto rounded-xl bg-secondary text-foreground grid place-items-center">
               <FileQuestion className="h-5 w-5" />
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
@@ -279,20 +279,20 @@ const AnswerCard = ({
 }: { answer: SolverAnswer; eli10: boolean; setEli10: (v: boolean) => void }) => {
   const view = eli10 ? answer.eli10 : answer.standard;
   return (
-    <div className="glass rounded-2xl p-6 md:p-7">
+    <div className="glass rounded-2xl p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
-            <Wand2 className="h-3.5 w-3.5 text-primary" /> Solution
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
+            <Wand2 className="h-3 w-3" /> Solution
           </div>
           {answer.question_summary && (
-            <p className="mt-1 text-sm text-muted-foreground italic line-clamp-3">
+            <p className="mt-2 text-sm text-muted-foreground italic line-clamp-3">
               "{answer.question_summary}"
             </p>
           )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Brain className={`h-4 w-4 transition ${eli10 ? "text-primary" : "text-muted-foreground"}`} />
+          <Brain className={`h-4 w-4 transition ${eli10 ? "text-foreground" : "text-muted-foreground"}`} />
           <Label htmlFor="eli10" className="text-xs whitespace-nowrap cursor-pointer">
             Explain like I'm 10
           </Label>
@@ -301,22 +301,22 @@ const AnswerCard = ({
       </div>
 
       {answer.final_answer && (
-        <div className="mt-4 rounded-xl border border-primary/30 bg-primary-soft px-4 py-3">
-          <div className="text-[11px] uppercase tracking-wide text-primary/80 font-medium">Final answer</div>
-          <div className="mt-0.5 text-base font-semibold text-foreground">
+        <div className="mt-4 rounded-xl border border-border bg-secondary px-4 py-3">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono font-medium">Final answer</div>
+          <div className="mt-1 text-base font-semibold text-foreground">
             <Markdown>{answer.final_answer}</Markdown>
           </div>
         </div>
       )}
 
-      <div className="mt-5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
+      <div className="mt-6">
+        <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono mb-3">
           Step-by-step{eli10 ? " (kid-friendly)" : ""}
         </h3>
         <ol className="space-y-3">
           {view.steps.map((step, i) => (
             <li key={i} className="flex gap-3">
-              <span className="shrink-0 h-6 w-6 rounded-full bg-secondary text-foreground text-xs font-semibold grid place-items-center">
+              <span className="shrink-0 h-6 w-6 rounded-full bg-secondary text-foreground text-xs font-semibold grid place-items-center font-mono tabular-nums">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1 -mt-0.5">
@@ -331,8 +331,8 @@ const AnswerCard = ({
       </div>
 
       {view.summary && (
-        <div className="mt-5 border-t border-border pt-4">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1">Summary</div>
+        <div className="mt-6 border-t border-border pt-4">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono mb-2">Summary</div>
           <div className="text-sm leading-relaxed">
             <Markdown>{view.summary}</Markdown>
           </div>
@@ -362,12 +362,12 @@ const HistoryRow = ({
   });
 
   return (
-    <div className="glass rounded-2xl p-3 md:p-4 flex items-center gap-3">
+    <div className="glass rounded-2xl p-4 flex items-center gap-3">
       <button onClick={onOpen} className="flex items-center gap-3 flex-1 min-w-0 text-left">
         {thumb ? (
           <img src={thumb} alt="" className="h-12 w-12 rounded-lg object-cover border border-border shrink-0" />
         ) : (
-          <div className="h-12 w-12 rounded-lg bg-primary-soft text-primary grid place-items-center shrink-0">
+          <div className="h-12 w-12 rounded-lg bg-secondary text-foreground grid place-items-center shrink-0">
             {session.input_kind === "image" || session.input_kind === "mixed"
               ? <ImageIcon className="h-5 w-5" />
               : <FileQuestion className="h-5 w-5" />}

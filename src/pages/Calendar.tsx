@@ -99,7 +99,7 @@ const CalendarPage = () => {
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
@@ -126,7 +126,7 @@ const CalendarPage = () => {
         </div>
       </section>
 
-      <section className="container pb-16 animate-fade-up [animation-delay:80ms]">
+      <section className="container pb-12 animate-fade-up [animation-delay:80ms]">
         <Tabs defaultValue="month">
           <TabsList>
             <TabsTrigger value="month"><CalendarDays className="h-4 w-4 mr-1.5" /> Month</TabsTrigger>
@@ -134,8 +134,8 @@ const CalendarPage = () => {
           </TabsList>
 
           <TabsContent value="month" className="mt-4">
-            <div className="glass rounded-2xl p-3 md:p-4">
-              <div className="grid grid-cols-7 text-[11px] uppercase tracking-wide text-muted-foreground px-1 pb-2">
+            <div className="glass rounded-2xl p-4">
+              <div className="grid grid-cols-7 text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono px-1 pb-3">
                 {WEEKDAYS.map((w) => <div key={w} className="text-center">{w}</div>)}
               </div>
               <div className="grid grid-cols-7 gap-1">
@@ -186,7 +186,7 @@ const CalendarPage = () => {
           </TabsContent>
 
           <TabsContent value="agenda" className="mt-4">
-            <div className="glass rounded-2xl p-5 md:p-6">
+            <div className="glass rounded-2xl p-6">
               {loading ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
               ) : agendaDays.length === 0 ? (
@@ -200,7 +200,7 @@ const CalendarPage = () => {
                 <ul className="space-y-6">
                   {agendaDays.map((day) => (
                     <li key={day.key}>
-                      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
+                      <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono mb-2">
                         {formatDayLabel(day.date)}
                       </div>
                       <ul className="space-y-2">
