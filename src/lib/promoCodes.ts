@@ -147,3 +147,56 @@ export async function adminListPromoRedemptions(promoCodeId: string): Promise<Ad
   if (error) throw new Error((error as { message?: string }).message ?? "list_failed");
   return (data as AdminPromoRedemption[]) ?? [];
 }
+
+// ====== CSV export ======
+
+const csvEscape = (v: unknown): string => {
+  if (v === null || v === undefined) return "";
+  const s = String(v);
+  // Quote if contains comma, quote, newline, or leading/trailing whitespace.
+  if (/[",\n\r]/.test(s) || s !== s.trim()) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+};
+
+const toCsvRow = (cells: unknown[]): string => cells.map(csvEscape).join(",");
+
+/**
+ * Builds a CSV of every code and its redeemers. Codes with zero redemptions
+ * still appear as a single row so you can see them in the export.
+ */
+export async function adminExportPromoCodesCsv(): Promise<string> {
+  const codes = await adminListPromoCodes();
+  const header = [
+    "code", "days_granted", "max_redemptions", "redemptions_used",
+    "expires_at", "code_created_at", "notes",
+    "redeemer_email", "redeemer_display_name", "redeemed_at", "premium_days_granted",
+  ];
+  const rows: string[] = [toCsvRow(header)];
+
+  // Fetch redeemers for codes that have any. Sequential to keep it simple.
+  for (const c of codes) {
+    const base = [
+      c.code, c.days_granted, c.max_redemptions, c.redemptions_used,
+      c.expires_at ?? "", c.created_at, c.notes ?? "",
+    ];
+    if (c.redemptions_used === 0) {
+      rows.push(toCsvRow([...base, "", "", "", ""]));
+      continue;
+    }
+    let redeemers: AdminPromoRedemption[] = [];
+    try {
+      redeemers = await adminListPromoRedemptions(c.id);
+    } catch {
+      // Skip silently — the code itself is still in the export.
+    }
+    if (redeemers.length === 0) {
+      rows.push(toCsvRow([...base, "", "", "", ""]));
+      continue;
+    }
+    for (const r of redeemers) {
+      rows.push(toCsvRow([...base, r.email ?? "", r.display_name ?? "", r.redeemed_at, r.days_granted]));
+    }
+  }
+
+  return rows.join("\r\n");
+}

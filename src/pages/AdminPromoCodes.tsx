@@ -2,7 +2,7 @@
 // Access is gated both client-side (by email) and server-side (RPCs check email).
 import { Fragment, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, Loader2, Plus, Trash2, Ticket } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, Download, Loader2, Plus, Trash2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,8 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
-  adminCreatePromoCode, adminDeletePromoCode, adminListPromoCodes, type AdminPromoCode,
+  adminCreatePromoCode, adminDeletePromoCode, adminExportPromoCodesCsv,
+  adminListPromoCodes, type AdminPromoCode,
 } from "@/lib/promoCodes";
 import { PromoRedeemersList } from "@/components/admin/PromoRedeemersList";
 
@@ -27,6 +28,7 @@ const AdminPromoCodes = () => {
   const [fetching, setFetching] = useState(true);
   const [creating, setCreating] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [exporting, setExporting] = useState(false);
 
   // Form state.
   const [code, setCode] = useState("");
@@ -89,6 +91,29 @@ const AdminPromoCodes = () => {
       setCodes((prev) => prev.filter((c) => c.id !== id));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't delete");
+    }
+  };
+
+  const onExportCsv = async () => {
+    setExporting(true);
+    try {
+      const csv = await adminExportPromoCodesCsv();
+      // Prepend BOM so Excel detects UTF-8 correctly.
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const ts = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `promo-codes-${ts}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("CSV downloaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't export CSV");
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -202,8 +227,21 @@ const AdminPromoCodes = () => {
         </Card>
 
         <Card className="glass">
-          <CardHeader>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base">Active codes</CardTitle>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onExportCsv}
+              disabled={exporting || codes.length === 0}
+            >
+              {exporting ? (
+                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5 mr-1.5" />
+              )}
+              Export CSV
+            </Button>
           </CardHeader>
           <CardContent>
             {fetching ? (
