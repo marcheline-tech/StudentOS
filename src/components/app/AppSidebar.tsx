@@ -28,6 +28,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { AccountMenu } from "./AccountMenu";
 import type { DockPosition } from "./AppShell";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
@@ -154,6 +155,7 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
           <DockMenu dock={dock} setDock={setDock} t={t} />
           <LanguageSwitcher />
           <ThemeToggle />
+          <AccountMenu compact />
         </div>
       </aside>
     );
@@ -241,13 +243,20 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
 
       <div
         className={cn(
-          "mt-3 pt-3 border-t border-border/60 flex items-center gap-1",
-          collapsed ? "flex-col" : "flex-wrap justify-between",
+          "mt-3 pt-3 border-t border-border/60 flex flex-col gap-2",
         )}
       >
-        <DockMenu dock={dock} setDock={setDock} t={t} />
-        <LanguageSwitcher />
-        <ThemeToggle />
+        <div
+          className={cn(
+            "flex items-center gap-1",
+            collapsed ? "flex-col" : "flex-wrap justify-between",
+          )}
+        >
+          <DockMenu dock={dock} setDock={setDock} t={t} />
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
+        <AccountMenu compact={collapsed} />
       </div>
     </aside>
   );
