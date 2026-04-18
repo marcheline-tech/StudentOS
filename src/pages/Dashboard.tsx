@@ -1,16 +1,21 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo } from "lucide-react";
+import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo, Loader2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { generatePredictedExam } from "@/lib/predictedExam";
+import { toast } from "sonner";
 
 const Dashboard = () => {
   const { profile, user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [predicting, setPredicting] = useState(false);
   const name = profile?.display_name || user?.email?.split("@")[0] || "there";
   const greet = (() => {
     const h = new Date().getHours();
@@ -18,6 +23,25 @@ const Dashboard = () => {
     if (h < 18) return "Good afternoon";
     return "Good evening";
   })();
+
+  const startPredictedExam = async () => {
+    if (predicting) return;
+    setPredicting(true);
+    try {
+      const result = await generatePredictedExam(10);
+      if (!result) {
+        toast.error("Take a few MCQ quizzes first — we need attempts to predict from.");
+        return;
+      }
+      toast.success(`Predicted exam ready · ${result.questions.length} question${result.questions.length === 1 ? "" : "s"}`);
+      navigate(`/notes?note=${result.noteId}`);
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't build the predicted exam.");
+    } finally {
+      setPredicting(false);
+    }
+  };
 
   return (
     <main className="min-h-screen hero-bg">
@@ -61,7 +85,12 @@ const Dashboard = () => {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Action icon={<Plus className="h-4 w-4" />} label="New note" to="/notes" />
             <Action icon={<ListTodo className="h-4 w-4" />} label="Tasks" to="/tasks" />
-            <Action icon={<BookOpen className="h-4 w-4" />} label="Open notes hub" to="/notes" />
+            <Action
+              icon={predicting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
+              label={predicting ? "Building exam…" : "Predicted exam"}
+              onClick={startPredictedExam}
+              disabled={predicting}
+            />
             <Action icon={<Sparkles className="h-4 w-4" />} label="Ask AI" />
           </div>
         </div>
@@ -93,15 +122,18 @@ const StatCard = ({ icon, label, value, hint }: { icon: React.ReactNode; label: 
   </div>
 );
 
-const Action = ({ icon, label, to }: { icon: React.ReactNode; label: string; to?: string }) => {
+const Action = ({ icon, label, to, onClick, disabled }: { icon: React.ReactNode; label: string; to?: string; onClick?: () => void; disabled?: boolean }) => {
   const inner = (
     <>
       <div className="h-7 w-7 rounded-md bg-primary-soft text-primary grid place-items-center">{icon}</div>
       <div className="mt-3 font-medium">{label}</div>
     </>
   );
-  const cls = "rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card hover:shadow-soft transition block";
+  const cls = "rounded-xl border border-border bg-card/60 p-4 text-left text-sm hover:bg-card hover:shadow-soft transition block w-full";
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
+  if (onClick) return (
+    <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed" : ""}`}>{inner}</button>
+  );
   return (
     <button disabled className={`${cls} opacity-70 cursor-not-allowed`}>{inner}</button>
   );
