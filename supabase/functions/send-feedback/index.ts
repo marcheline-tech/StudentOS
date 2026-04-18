@@ -95,17 +95,21 @@ Deno.serve(async (req) => {
 
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
     if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
-    if (!FEEDBACK_TO_EMAIL) throw new Error("FEEDBACK_TO_EMAIL is not configured");
+
     const fallbackSenderEmail = "onboarding@resend.dev";
-    const normalizedFrom = FEEDBACK_FROM_EMAIL ? normalizeFromAddress(FEEDBACK_FROM_EMAIL) : null;
+    const normalizedFrom = FEEDBACK_FROM_EMAIL ? normalizeEmailAddress(FEEDBACK_FROM_EMAIL) : null;
     const fromAddress = normalizedFrom
       ? normalizedFrom
       : FEEDBACK_FROM_EMAIL && FEEDBACK_FROM_EMAIL.trim()
         ? `${FEEDBACK_FROM_EMAIL.trim().replace(/[<>"']/g, "")} <${fallbackSenderEmail}>`
         : `Student OS <${fallbackSenderEmail}>`;
-    if (!normalizedFrom && FEEDBACK_FROM_EMAIL?.trim()) {
-      console.warn(`Invalid FEEDBACK_FROM_EMAIL format (\"${FEEDBACK_FROM_EMAIL}\"); using fallback sender ${fromAddress}`);
+
+    const fallbackToAddress = "setiawanmarcheline@gmail.com";
+    const toAddress = FEEDBACK_TO_EMAIL ? normalizeEmailAddress(FEEDBACK_TO_EMAIL) : null;
+    if (!toAddress && FEEDBACK_TO_EMAIL?.trim()) {
+      console.warn(`Invalid FEEDBACK_TO_EMAIL format (\"${FEEDBACK_TO_EMAIL}\"); using fallback recipient ${fallbackToAddress}`);
     }
+
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
       throw new Error("Supabase env not configured");
     }
