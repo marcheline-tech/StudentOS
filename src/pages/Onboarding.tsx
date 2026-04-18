@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { GraduationCap, School, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -34,7 +35,10 @@ const Onboarding = () => {
 
   return (
     <main className="min-h-screen hero-bg flex flex-col">
-      <div className="container pt-6"><Logo /></div>
+      <div className="container pt-6 flex items-center justify-between">
+        <Logo />
+        <ThemeToggle />
+      </div>
       <div className="flex-1 grid place-items-center px-4 py-10">
         <div className="w-full max-w-2xl text-center animate-fade-up">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight">
