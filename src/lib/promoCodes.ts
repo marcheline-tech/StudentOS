@@ -148,6 +148,41 @@ export async function adminListPromoRedemptions(promoCodeId: string): Promise<Ad
   return (data as AdminPromoRedemption[]) ?? [];
 }
 
+/**
+ * Aggregates redemption counts per day for the last `days` days across every
+ * promo code. Returns an array of length `days`, oldest first, with zero-filled
+ * gaps so charts render evenly.
+ */
+export async function adminRedemptionsPerDay(days = 30): Promise<{ date: string; count: number }[]> {
+  const codes = await adminListPromoCodes();
+
+  // Build empty buckets for the last N days (UTC dates, oldest first).
+  const buckets = new Map<string, number>();
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setUTCDate(d.getUTCDate() - i);
+    buckets.set(d.toISOString().slice(0, 10), 0);
+  }
+
+  // Fetch redeemers in parallel (skip codes with zero usage).
+  const lists = await Promise.all(
+    codes
+      .filter((c) => c.redemptions_used > 0)
+      .map((c) => adminListPromoRedemptions(c.id).catch(() => [] as AdminPromoRedemption[])),
+  );
+
+  for (const list of lists) {
+    for (const r of list) {
+      const day = r.redeemed_at.slice(0, 10); // YYYY-MM-DD (UTC from Postgres)
+      if (buckets.has(day)) buckets.set(day, (buckets.get(day) ?? 0) + 1);
+    }
+  }
+
+  return Array.from(buckets.entries()).map(([date, count]) => ({ date, count }));
+}
+
 // ====== CSV export ======
 
 const csvEscape = (v: unknown): string => {
