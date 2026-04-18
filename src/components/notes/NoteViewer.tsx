@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Markdown } from "./Markdown";
 import { StudySet } from "./StudySet";
 import { NoteChat } from "./NoteChat";
+import { WeakSpots } from "./WeakSpots";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -160,6 +161,8 @@ export const NoteViewer = ({
       )}
 
       <StudySet noteId={note.id} hasSummary={!!note.summary || !!note.content} autoStartReview={autoStartReview} />
+
+      <WeakSpots noteId={note.id} />
 
       <NoteChat noteId={note.id} hasContext={!!note.summary || !!note.content} />
     </div>
