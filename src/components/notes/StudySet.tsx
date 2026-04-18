@@ -14,7 +14,7 @@ import {
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
 } from "lucide-react";
-import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue } from "@/lib/srs";
+import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
   exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
 } from "@/lib/exportStudySet";
@@ -475,7 +475,7 @@ const Flashcards = ({
         onClick={() => setFlipped((f) => !f)}
         className="group cursor-pointer rounded-2xl border border-border bg-secondary/40 p-8 min-h-[200px] grid place-items-center text-center transition hover:border-foreground/20"
       >
-        <div>
+        <div className="w-full">
           <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
             {flipped ? "Answer" : "Question"}
           </div>
@@ -486,6 +486,7 @@ const Flashcards = ({
             {flipped ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
             Tap to {flipped ? "hide" : "reveal"}
           </div>
+          {flipped && <CardHistory state={state} />}
         </div>
       </div>
 
@@ -532,6 +533,58 @@ const Flashcards = ({
           </Button>
         </div>
       </div>
+    </div>
+  );
+};
+
+/* ---------- Per-card review history strip (shown on the back) ---------- */
+const CardHistory = ({ state }: { state: ReviewState }) => {
+  const isNew = state.repetitions === 0 && !state.last_rating;
+
+  if (isNew) {
+    return (
+      <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-dashed border-border bg-background/60 px-3 py-1 text-[11px] text-muted-foreground">
+        New card · no reviews yet
+      </div>
+    );
+  }
+
+  const ratingTone =
+    state.last_rating === "again" ? "bg-destructive/15 text-destructive border-destructive/30"
+    : state.last_rating === "hard" ? "bg-secondary text-foreground/80 border-border"
+    : state.last_rating === "easy" ? "bg-primary/15 text-primary border-primary/30"
+    : "bg-primary-soft text-primary border-primary/20"; // good (default)
+
+  const overdue = isDue(state);
+  const dueTone = overdue
+    ? "bg-destructive/15 text-destructive border-destructive/30"
+    : "bg-secondary text-foreground/80 border-border";
+
+  return (
+    <div className="mt-5 mx-auto flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+      {state.last_rating && (
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 capitalize ${ratingTone}`}>
+          Last: {state.last_rating}
+        </span>
+      )}
+      {state.last_reviewed_at && (
+        <span
+          className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 px-2.5 py-1 text-muted-foreground"
+          title={formatAbsolute(state.last_reviewed_at)}
+        >
+          Reviewed {formatRelative(state.last_reviewed_at)}
+        </span>
+      )}
+      <span
+        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 ${dueTone}`}
+        title={formatAbsolute(state.due_at)}
+      >
+        {overdue ? "Due now" : `Next ${formatRelative(state.due_at)}`}
+      </span>
+      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/60 px-2.5 py-1 text-muted-foreground">
+        Reps {state.repetitions}
+        {state.lapses > 0 && <> · Lapses {state.lapses}</>}
+      </span>
     </div>
   );
 };

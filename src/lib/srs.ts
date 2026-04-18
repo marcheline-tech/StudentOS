@@ -83,3 +83,31 @@ export const formatNextDue = (days: number): string => {
 
 export const isDue = (s: ReviewState): boolean =>
   new Date(s.due_at).getTime() <= Date.now();
+
+/** Human-friendly "2h ago" / "in 3d" formatter relative to now. */
+export const formatRelative = (iso: string | null): string => {
+  if (!iso) return "—";
+  const diffMs = new Date(iso).getTime() - Date.now();
+  const past = diffMs < 0;
+  const abs = Math.abs(diffMs);
+  const min = Math.round(abs / 60000);
+  if (min < 1) return past ? "just now" : "in <1 min";
+  if (min < 60) return past ? `${min} min ago` : `in ${min} min`;
+  const hr = Math.round(min / 60);
+  if (hr < 24) return past ? `${hr} hr ago` : `in ${hr} hr`;
+  const day = Math.round(hr / 24);
+  if (day < 30) return past ? `${day} d ago` : `in ${day} d`;
+  const mo = Math.round(day / 30);
+  if (mo < 12) return past ? `${mo} mo ago` : `in ${mo} mo`;
+  const yr = (day / 365).toFixed(1);
+  return past ? `${yr} yr ago` : `in ${yr} yr`;
+};
+
+/** Absolute calendar date for tooltips, e.g. "Apr 18, 2026, 4:32 PM". */
+export const formatAbsolute = (iso: string | null): string => {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+};
