@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo, Loader2, CalendarDays } from "lucide-react";
+import { Flame, BookOpen, Target, Sparkles, Plus, LogOut, ListTodo, Loader2, CalendarDays, Wand2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
@@ -89,6 +89,7 @@ const Dashboard = () => {
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Action icon={<Plus className="h-4 w-4" />} label="New note" to="/notes" />
+            <Action icon={<Wand2 className="h-4 w-4" />} label="Solve a question" to="/solver" />
             <Action icon={<ListTodo className="h-4 w-4" />} label="Tasks" to="/tasks" />
             <Action icon={<CalendarDays className="h-4 w-4" />} label="Calendar" to="/calendar" />
             <Action
