@@ -108,6 +108,7 @@ export type Database = {
       }
       feedback: {
         Row: {
+          category: string
           created_at: string
           email: string | null
           email_error: string | null
@@ -120,6 +121,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          category?: string
           created_at?: string
           email?: string | null
           email_error?: string | null
@@ -132,6 +134,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          category?: string
           created_at?: string
           email?: string | null
           email_error?: string | null

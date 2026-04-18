@@ -9,10 +9,22 @@ const corsHeaders = {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 
+type FeedbackCategory = "bug" | "idea" | "question" | "praise" | "other";
+const ALLOWED_CATEGORIES: FeedbackCategory[] = ["bug", "idea", "question", "praise", "other"];
+
+const CATEGORY_LABELS: Record<FeedbackCategory, string> = {
+  bug: "Bug",
+  idea: "Idea",
+  question: "Question",
+  praise: "Praise",
+  other: "Other",
+};
+
 interface FeedbackBody {
   subject?: string;
   message: string;
   rating?: number | null;
+  category: FeedbackCategory;
 }
 
 function escapeHtml(s: string) {
@@ -39,7 +51,14 @@ function validate(body: any): { ok: true; data: FeedbackBody } | { ok: false; er
     if (!Number.isInteger(n) || n < 1 || n > 5) return { ok: false, error: "Rating must be 1-5" };
     rating = n;
   }
-  return { ok: true, data: { subject, message, rating: rating ?? null } };
+  let category: FeedbackCategory = "other";
+  if (body.category !== undefined && body.category !== null && body.category !== "") {
+    if (typeof body.category !== "string" || !ALLOWED_CATEGORIES.includes(body.category as FeedbackCategory)) {
+      return { ok: false, error: "Category must be one of: " + ALLOWED_CATEGORIES.join(", ") };
+    }
+    category = body.category as FeedbackCategory;
+  }
+  return { ok: true, data: { subject, message, rating: rating ?? null, category } };
 }
 
 Deno.serve(async (req) => {
@@ -110,7 +129,8 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const { subject, message, rating } = v.data;
+    const { subject, message, rating, category } = v.data;
+    const categoryLabel = CATEGORY_LABELS[category];
 
     const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -148,6 +168,7 @@ Deno.serve(async (req) => {
         subject: subject ?? null,
         message,
         rating: rating ?? null,
+        category,
         email_status: "pending",
       })
       .select("id")
@@ -167,8 +188,8 @@ Deno.serve(async (req) => {
       "A user";
     const ratingText = rating ? `${rating}/5` : "—";
     const emailSubject = subject
-      ? `[Feedback] ${subject}`
-      : `[Feedback] from ${senderName}`;
+      ? `[Feedback][${categoryLabel}] ${subject}`
+      : `[Feedback][${categoryLabel}] from ${senderName}`;
 
     const html = `
 <!doctype html>
@@ -183,6 +204,10 @@ Deno.serve(async (req) => {
         <tr>
           <td style="padding:8px 0; color:#666; width:120px;">Rating</td>
           <td style="padding:8px 0;"><strong>${escapeHtml(ratingText)}</strong></td>
+        </tr>
+        <tr>
+          <td style="padding:8px 0; color:#666;">Category</td>
+          <td style="padding:8px 0;"><strong>${escapeHtml(categoryLabel)}</strong></td>
         </tr>
         <tr>
           <td style="padding:8px 0; color:#666;">Subject</td>
@@ -205,6 +230,7 @@ ${escapeHtml(message)}
 
 From: ${senderName}${user.email ? ` <${user.email}>` : ""}
 Rating: ${ratingText}
+Category: ${categoryLabel}
 Subject: ${subject ?? "(none)"}
 User ID: ${user.id}
 

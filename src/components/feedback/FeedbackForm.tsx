@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Loader2, Send, Star } from "lucide-react";
+import { Loader2, Send, Star, Bug, Lightbulb, HelpCircle, Heart, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,16 @@ interface FeedbackFormProps {
   onSent?: () => void;
   compact?: boolean;
 }
+
+type FeedbackCategory = "bug" | "idea" | "question" | "praise" | "other";
+
+const CATEGORIES: { value: FeedbackCategory; label: string; icon: typeof Bug }[] = [
+  { value: "bug", label: "Bug", icon: Bug },
+  { value: "idea", label: "Idea", icon: Lightbulb },
+  { value: "question", label: "Question", icon: HelpCircle },
+  { value: "praise", label: "Praise", icon: Heart },
+  { value: "other", label: "Other", icon: MessageSquare },
+];
 
 const MAX_MESSAGE = 5000;
 const MAX_SUBJECT = 200;
@@ -21,6 +32,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const [category, setCategory] = useState<FeedbackCategory>("idea");
   const [sending, setSending] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -41,6 +53,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
           subject: subject.trim() || undefined,
           message: trimmed,
           rating,
+          category,
         },
       });
       if (error) throw error;
@@ -51,6 +64,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
       setSubject("");
       setMessage("");
       setRating(null);
+      setCategory("idea");
       onSent?.();
     } catch (err) {
       console.error("send-feedback failed:", err);
@@ -63,6 +77,27 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
 
   return (
     <form onSubmit={submit} className={cn("space-y-4", compact && "space-y-3")}>
+      <div className="space-y-1.5">
+        <Label htmlFor="feedback-category" className="text-xs text-muted-foreground">
+          What kind of feedback is this?
+        </Label>
+        <Select value={category} onValueChange={(v) => setCategory(v as FeedbackCategory)}>
+          <SelectTrigger id="feedback-category">
+            <SelectValue placeholder="Select a category" />
+          </SelectTrigger>
+          <SelectContent>
+            {CATEGORIES.map(({ value, label, icon: Icon }) => (
+              <SelectItem key={value} value={value}>
+                <span className="flex items-center gap-2">
+                  <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+                  {label}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">How would you rate your experience?</Label>
         <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
