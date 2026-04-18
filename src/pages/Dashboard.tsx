@@ -9,6 +9,7 @@ import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
 import { UpcomingEventsWidget } from "@/components/dashboard/UpcomingEventsWidget";
+import { WeakestNoteWidget } from "@/components/dashboard/WeakestNoteWidget";
 import { XpCard } from "@/components/dashboard/XpCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
