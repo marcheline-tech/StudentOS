@@ -207,6 +207,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
                 cards={active.flashcards.payload.cards}
                 onRegen={() => generate("flashcards")}
                 regenerating={loading === "flashcards"}
+                autoStartReview={autoStartReview}
               />
             </>
           ) : <Empty m="flashcards" label="flashcards" />}
@@ -246,12 +247,13 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { note
 
 /* ---------- Flashcards ---------- */
 const Flashcards = ({
-  studySetId, cards, onRegen, regenerating,
+  studySetId, cards, onRegen, regenerating, autoStartReview = false,
 }: {
   studySetId: string;
   cards: Flashcard[];
   onRegen: () => void;
   regenerating: boolean;
+  autoStartReview?: boolean;
 }) => {
   const [states, setStates] = useState<Record<string, ReviewState>>({});
   const [loaded, setLoaded] = useState(false);
@@ -260,6 +262,7 @@ const Flashcards = ({
   const [pos, setPos] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autoStarted, setAutoStarted] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
