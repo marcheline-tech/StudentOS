@@ -46,7 +46,7 @@ export const TasksWidget = () => {
     (async () => {
       const { data, error } = await supabase
         .from("tasks")
-        .select("*")
+        .select("*, subjects(name, color, emoji)")
         .neq("status", "done")
         .order("due_at", { ascending: true, nullsFirst: false })
         .limit(20);
