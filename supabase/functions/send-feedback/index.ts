@@ -27,16 +27,14 @@ interface FeedbackBody {
   category: FeedbackCategory;
 }
 
-function normalizeFromAddress(raw: string): string | null {
-  const trimmed = raw.trim().replace(/^["']|["']$/g, "");
+function normalizeEmailAddress(raw: string): string | null {
+  const trimmed = raw.trim().replace(/^['"]|['"]$/g, "");
   if (!trimmed) return null;
-  // Already in "Name <email@example.com>" format
   const named = trimmed.match(/^(.+?)\s*<\s*([^>\s@]+@[^>\s@]+\.[^>\s@]+)\s*>$/);
   if (named) {
-    const name = named[1].trim().replace(/^["']|["']$/g, "");
+    const name = named[1].trim().replace(/^['"]|['"]$/g, "");
     return name ? `${name} <${named[2]}>` : named[2];
   }
-  // Plain email
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return trimmed;
   return null;
 }
