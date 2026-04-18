@@ -218,7 +218,7 @@ const Solver = () => {
             <Button variant="ghost" size="sm" onClick={reset} disabled={solving || (!prompt && !file && !answer)}>
               Clear
             </Button>
-            <Button onClick={onSolve} disabled={solving} className="rounded-full">
+            <Button onClick={onSolve} disabled={solving} variant="premium" className="rounded-full">
               {solving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Send className="h-4 w-4 mr-1.5" />}
               {solving ? "Solving…" : "Solve it"}
             </Button>

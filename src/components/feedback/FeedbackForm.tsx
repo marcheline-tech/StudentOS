@@ -140,6 +140,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
           onChange={(e) => setSubject(e.target.value.slice(0, MAX_SUBJECT))}
           placeholder="A short headline"
           maxLength={MAX_SUBJECT}
+          variant="glow"
         />
       </div>
 
@@ -162,7 +163,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
         </div>
       </div>
 
-      <Button type="submit" disabled={sending || !message.trim()} className="w-full">
+      <Button type="submit" disabled={sending || !message.trim()} variant="premium" className="w-full">
         {sending ? (
           <>
             <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Sending…
