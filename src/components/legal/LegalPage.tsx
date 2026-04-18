@@ -47,6 +47,9 @@ export function LegalPage({ title, updated, description, children }: Props) {
           </header>
 
           <article className="glass rounded-2xl p-8 md:p-10 prose-legal">
+            <p className="!mt-0 text-xs text-muted-foreground italic">
+              This page is available in English only.
+            </p>
             {children}
           </article>
         </div>

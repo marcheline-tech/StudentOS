@@ -35,6 +35,7 @@ const fireUpgradeConfetti = () => {
 };
 
 const Dashboard = () => {
+  const { t } = useTranslation();
   const { profile, user, signOut, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,9 +43,9 @@ const Dashboard = () => {
   const name = profile?.display_name || user?.email?.split("@")[0] || "there";
   const greet = (() => {
     const h = new Date().getHours();
-    if (h < 12) return "Good morning";
-    if (h < 18) return "Good afternoon";
-    return "Good evening";
+    if (h < 12) return t("dashboard.greetingMorning");
+    if (h < 18) return t("dashboard.greetingAfternoon");
+    return t("dashboard.greetingEvening");
   })();
 
   // Handle ?paddle=cancelled
@@ -139,12 +140,17 @@ const Dashboard = () => {
           <Logo />
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline text-xs text-muted-foreground capitalize">
-              {profile?.user_type === "high_school" ? "High School" : profile?.user_type === "college" ? "College" : ""}
+              {profile?.user_type === "high_school"
+                ? t("dashboard.highSchool")
+                : profile?.user_type === "college"
+                  ? t("dashboard.college")
+                  : ""}
             </span>
             <GlobalSearch />
+            <LanguageSwitcher />
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="h-4 w-4 mr-1.5" /> Sign out
+              <LogOut className="h-4 w-4 mr-1.5" /> {t("common.signOut")}
             </Button>
           </div>
         </nav>
@@ -154,28 +160,28 @@ const Dashboard = () => {
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
           {greet}, <span className="text-gradient">{name}</span>.
         </h1>
-        <p className="mt-2 text-muted-foreground">Here's your study at a glance.</p>
+        <p className="mt-2 text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
 
       {/* Stats row */}
       <section className="container grid gap-4 md:grid-cols-3 animate-fade-up [animation-delay:80ms]">
         <StreakCard />
         <XpCard />
-        <StatCard icon={<Target className="h-5 w-5" />} label="Mastery" value="—" hint="Take quizzes to track mastery" />
+        <StatCard icon={<Target className="h-5 w-5" />} label={t("dashboard.stats.mastery")} value="—" hint={t("dashboard.stats.masteryHint")} />
       </section>
 
       {/* Quick actions */}
       <section className="container mt-6 animate-fade-up [animation-delay:160ms]">
         <div className="glass rounded-2xl p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold tracking-tight">Quick actions</h2>
-            <span className="text-xs text-muted-foreground">Coming soon</span>
+            <h2 className="font-semibold tracking-tight">{t("dashboard.actions.title")}</h2>
+            <span className="text-xs text-muted-foreground">{t("common.comingSoon")}</span>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Action icon={<Plus className="h-4 w-4" />} label="New note" to="/notes" />
-            <Action icon={<Wand2 className="h-4 w-4" />} label="Solve a question" to="/solver" />
-            <Action icon={<ListTodo className="h-4 w-4" />} label="Tasks" to="/tasks" />
-            <Action icon={<CalendarDays className="h-4 w-4" />} label="Calendar" to="/calendar" />
+            <Action icon={<Plus className="h-4 w-4" />} label={t("dashboard.actions.newNote")} to="/notes" />
+            <Action icon={<Wand2 className="h-4 w-4" />} label={t("dashboard.actions.solve")} to="/solver" />
+            <Action icon={<ListTodo className="h-4 w-4" />} label={t("dashboard.actions.tasks")} to="/tasks" />
+            <Action icon={<CalendarDays className="h-4 w-4" />} label={t("dashboard.actions.calendar")} to="/calendar" />
             <Action
               icon={predicting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
               label={predicting ? "Building exam…" : "Predicted exam"}
