@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Markdown } from "./Markdown";
 import { StudySet } from "./StudySet";
 import { NoteChat } from "./NoteChat";
+import { WeakSpots } from "./WeakSpots";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
