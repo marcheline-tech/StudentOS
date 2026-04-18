@@ -9,10 +9,22 @@ const corsHeaders = {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 
+type FeedbackCategory = "bug" | "idea" | "question" | "praise" | "other";
+const ALLOWED_CATEGORIES: FeedbackCategory[] = ["bug", "idea", "question", "praise", "other"];
+
+const CATEGORY_LABELS: Record<FeedbackCategory, string> = {
+  bug: "Bug",
+  idea: "Idea",
+  question: "Question",
+  praise: "Praise",
+  other: "Other",
+};
+
 interface FeedbackBody {
   subject?: string;
   message: string;
   rating?: number | null;
+  category: FeedbackCategory;
 }
 
 function escapeHtml(s: string) {
