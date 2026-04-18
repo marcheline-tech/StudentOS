@@ -24,6 +24,7 @@ import Privacy from "./pages/Privacy.tsx";
 import Refund from "./pages/Refund.tsx";
 import BillingCancelled from "./pages/BillingCancelled.tsx";
 import AdminPromoCodes from "./pages/AdminPromoCodes.tsx";
+import Redeem from "./pages/Redeem.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
