@@ -1,1 +1,7 @@
 project_id = "nmmunmybbudrfwqddlms"
+
+[functions.og-quiz]
+verify_jwt = false
+
+[functions.quiz-share]
+verify_jwt = false

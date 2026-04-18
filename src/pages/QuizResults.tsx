@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle } from "lucide-react";
-import { fetchPublicShareBySlug, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
+import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle, Swords } from "lucide-react";
+import { fetchPublicShareBySlug, buildChallengeShareUrl, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChallengeLeaderboard } from "@/components/quiz/ChallengeLeaderboard";
+import { useAuth } from "@/hooks/useAuth";
 
 type ShareRow = {
   id: string;
@@ -18,10 +19,12 @@ type ShareRow = {
   is_premium_at_share: boolean;
   taken_at: string;
   created_at: string;
+  user_id?: string | null;
 };
 
 const QuizResults = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [share, setShare] = useState<ShareRow | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +68,7 @@ const QuizResults = () => {
   }, [share]);
 
   const showWatermark = !!share && !share.is_premium_at_share;
+  const isOwner = !!user && !!share?.user_id && user.id === share.user_id;
 
   const copyLink = async () => {
     try {
@@ -72,6 +76,41 @@ const QuizResults = () => {
       toast.success("Link copied");
     } catch {
       toast.error("Couldn't copy. Long-press the URL bar to copy.");
+    }
+  };
+
+  const copyChallengeLink = async () => {
+    if (!share) return;
+    const challengeUrl = buildChallengeShareUrl(share.public_slug);
+    const author = (payload?.authorName as string | undefined) || "I";
+    const total = share.score_total || payload?.questions.length || 0;
+    const correct = share.score_correct;
+    const text = `${author} scored ${correct}/${total} on "${share.title || "this quiz"}". Can you beat it? ${challengeUrl}`;
+
+    // Prefer native share sheet on mobile; fallback to clipboard
+    const nav = navigator as Navigator & {
+      share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>;
+    };
+    if (nav.share) {
+      try {
+        await nav.share({
+          title: "Beat my score on StudentOS",
+          text: `Scored ${correct}/${total} — can you beat it?`,
+          url: challengeUrl,
+        });
+        return;
+      } catch (err) {
+        // User cancelled or share failed — fall through to clipboard
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Challenge link copied — paste it anywhere!", {
+        description: "Includes a preview image of your score.",
+      });
+    } catch {
+      toast.error("Couldn't copy. Long-press to copy manually.");
     }
   };
 
@@ -107,7 +146,14 @@ const QuizResults = () => {
             </Button>
           </div>
         ) : share && payload ? (
-          <ResultsContent share={share} payload={payload} showWatermark={showWatermark} onCopy={copyLink} />
+          <ResultsContent
+            share={share}
+            payload={payload}
+            showWatermark={showWatermark}
+            isOwner={isOwner}
+            onCopy={copyLink}
+            onChallenge={copyChallengeLink}
+          />
         ) : null}
       </section>
     </main>
@@ -115,12 +161,14 @@ const QuizResults = () => {
 };
 
 const ResultsContent = ({
-  share, payload, showWatermark, onCopy,
+  share, payload, showWatermark, isOwner, onCopy, onChallenge,
 }: {
   share: ShareRow;
   payload: SharedQuizPayload;
   showWatermark: boolean;
+  isOwner: boolean;
   onCopy: () => void;
+  onChallenge: () => void;
 }) => {
   const total = share.score_total || payload.questions.length;
   const correct = share.score_correct;
@@ -181,16 +229,31 @@ const ResultsContent = ({
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
+          {isOwner && (
+            <Button
+              size="sm"
+              onClick={onChallenge}
+              className="rounded-full bg-gradient-to-r from-primary to-[hsl(265_80%_55%)] text-primary-foreground shadow-soft hover:opacity-95"
+            >
+              <Swords className="h-3.5 w-3.5 mr-1.5" />
+              Beat my score
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={onCopy}>
             <Share2 className="h-3.5 w-3.5 mr-1.5" /> Copy link
           </Button>
-          <Button asChild size="sm" className="rounded-full">
+          <Button asChild size="sm" variant="ghost" className="rounded-full">
             <Link to="/">
               <Sparkles className="h-3.5 w-3.5 mr-1.5" />
               Make your own quiz
             </Link>
           </Button>
         </div>
+        {isOwner && (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            Shares with a preview image of your score · friends can take it without signing up.
+          </p>
+        )}
       </div>
 
       {/* Leaderboard / Challenge */}
