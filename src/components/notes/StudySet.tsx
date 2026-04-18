@@ -13,12 +13,14 @@ import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
+  Share2, Copy,
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
   exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
 } from "@/lib/exportStudySet";
 import { logReviewToday } from "@/lib/streak";
+import { createOrGetQuizShare, type SharedMCQ } from "@/lib/quizShare";
 
 type Mode = "flashcards" | "mcq" | "open";
 
