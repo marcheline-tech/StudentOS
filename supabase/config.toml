@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.paddle-webhook]
 verify_jwt = false
+
+[functions.gcal-oauth-callback]
+verify_jwt = false
