@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Loader2, Target } from "lucide-react";
+import { AlertTriangle, Loader2, Target, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { getWeaknessSummaryForNote, type ExamPrediction } from "@/lib/weakness";
+import { generateDrillSet } from "@/lib/drillSet";
 
 /**
  * "Weak spots" panel — shown inside NoteViewer.
  * Surfaces the top 5 predicted-risk questions for this note so the user
- * knows exactly what to drill before an exam.
+ * knows exactly what to drill before an exam, and lets them spin up a focused
+ * MCQ study set ("Drill these") from just those questions.
  */
 export const WeakSpots = ({ noteId }: { noteId: string }) => {
   const [loading, setLoading] = useState(true);
   const [predictions, setPredictions] = useState<ExamPrediction[]>([]);
   const [totalAttempts, setTotalAttempts] = useState(0);
+  const [drilling, setDrilling] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,6 +29,33 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
   }, [noteId]);
+
+  const drillThese = async () => {
+    if (drilling || predictions.length === 0) return;
+    setDrilling(true);
+    try {
+      const result = await generateDrillSet(
+        noteId,
+        predictions.map((p) => p.questionHash),
+      );
+      if (!result) {
+        toast.error("Couldn't rebuild these questions — the source quiz may have been deleted.");
+        return;
+      }
+      const skippedNote =
+        result.skipped > 0 ? ` (${result.skipped} couldn't be rebuilt)` : "";
+      toast.success(`Drill set ready · ${result.questions.length} question${result.questions.length === 1 ? "" : "s"}${skippedNote}`);
+      // StudySet auto-selects the newest MCQ set for the note, so a soft reload
+      // surfaces the drill set in the existing MCQ tab.
+      // Use a short delay so the user sees the toast before the page swaps.
+      setTimeout(() => window.location.reload(), 450);
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't build the drill set.");
+    } finally {
+      setDrilling(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -44,12 +76,30 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
 
   return (
     <div className="mt-8 rounded-xl border border-border bg-card p-5">
-      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-amber-600 dark:text-amber-500">
-        <AlertTriangle className="h-3.5 w-3.5" /> Weak spots — top {predictions.length}
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-amber-600 dark:text-amber-500">
+            <AlertTriangle className="h-3.5 w-3.5" /> Weak spots — top {predictions.length}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Predicted highest-risk questions based on your accuracy and recency.
+          </p>
+        </div>
+        <Button
+          onClick={drillThese}
+          disabled={drilling}
+          size="sm"
+          className="rounded-full shadow-soft shrink-0"
+        >
+          {drilling ? (
+            <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+          ) : (
+            <Zap className="h-3.5 w-3.5 mr-1.5" />
+          )}
+          {drilling ? "Building…" : "Drill these"}
+        </Button>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Predicted highest-risk questions based on your accuracy and recency.
-      </p>
+
       <ul className="mt-4 space-y-3">
         {predictions.map((p) => (
           <li key={p.questionHash} className="rounded-lg bg-secondary/40 border border-border p-3">
