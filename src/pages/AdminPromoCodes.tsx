@@ -230,7 +230,7 @@ const AdminPromoCodes = () => {
                       const isOpen = !!expanded[c.id];
                       const hasRedemptions = c.redemptions_used > 0;
                       return (
-                        <>
+                        <Fragment key={c.id}>
                           <TableRow key={c.id}>
                             <TableCell className="pr-0">
                               <Button
