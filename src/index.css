@@ -164,15 +164,15 @@
 }
 
 @layer components {
-  /* ---------- Glass surfaces — subtle, low-blur, monochrome ---------- */
+  /* ---------- Glass surfaces — translucent so the jelly background bleeds through ---------- */
   .glass {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.5), hsl(var(--glass-bg) / 0.3)),
-      hsl(var(--glass-bg) / 0.55);
-    backdrop-filter: saturate(120%) blur(10px);
-    -webkit-backdrop-filter: saturate(120%) blur(10px);
-    border: 1px solid hsl(var(--glass-border) / 0.7);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.22), hsl(var(--glass-bg) / 0.12)),
+      hsl(var(--glass-bg) / 0.18);
+    backdrop-filter: saturate(140%) blur(22px);
+    -webkit-backdrop-filter: saturate(140%) blur(22px);
+    border: 1px solid hsl(var(--glass-border) / 0.45);
     box-shadow: var(--shadow-glass);
     transition:
       background 240ms ease,
@@ -181,23 +181,29 @@
       transform 240ms ease;
   }
   .glass:hover {
-    border-color: hsl(var(--glass-border));
+    border-color: hsl(var(--glass-border) / 0.7);
   }
   .glass-strong {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.7), hsl(var(--glass-bg) / 0.5)),
-      hsl(var(--glass-bg) / 0.75);
-    backdrop-filter: saturate(130%) blur(14px);
-    -webkit-backdrop-filter: saturate(130%) blur(14px);
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.4);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.32), hsl(var(--glass-bg) / 0.18)),
+      hsl(var(--glass-bg) / 0.28);
+    backdrop-filter: saturate(150%) blur(28px);
+    -webkit-backdrop-filter: saturate(150%) blur(28px);
+    border: 1px solid hsl(var(--glass-border) / 0.55);
+    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.25);
   }
   .glass-soft {
-    background: hsl(var(--glass-tint) / 0.4);
-    backdrop-filter: saturate(115%) blur(8px);
-    -webkit-backdrop-filter: saturate(115%) blur(8px);
-    border: 1px solid hsl(var(--glass-border) / 0.55);
+    background: hsl(var(--glass-tint) / 0.16);
+    backdrop-filter: saturate(135%) blur(18px);
+    -webkit-backdrop-filter: saturate(135%) blur(18px);
+    border: 1px solid hsl(var(--glass-border) / 0.4);
+  }
+
+  /* Card defaults — transparent so background shines through everywhere. */
+  .bg-card,
+  [class*="bg-card"] {
+    /* keep utility, but cards rendered via shadcn use a translucent fill + blur */
   }
 
   /* ---------- Paper grid — one continuous sheet divided by hairlines ----------
@@ -205,22 +211,22 @@
      The 1px gap exposes the parent's border-color, producing crisp divider
      lines without per-cell borders. The outer wrapper rounds the whole sheet. */
   .paper-grid {
-    background-color: hsl(var(--border) / 0.6);
-    border: 1px solid hsl(var(--border) / 0.6);
+    background-color: hsl(var(--border) / 0.35);
+    border: 1px solid hsl(var(--border) / 0.45);
     border-radius: var(--radius);
     overflow: hidden;
     gap: 1px !important;
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
   }
   .paper-cell {
-    background-color: hsl(var(--background) / 0.72);
+    background-color: hsl(var(--background) / 0.38);
     /* Reserve space for the hover accent so cell content never shifts. */
     box-shadow: inset 2px 0 0 0 transparent;
     transition: background-color 200ms ease, box-shadow 200ms ease;
   }
   .paper-cell:hover {
-    background-color: hsl(var(--card) / 0.85);
+    background-color: hsl(var(--card) / 0.55);
   }
   /* Category accent — only visible on hover, only on the left edge. */
   .paper-cell[data-accent="mint"]:hover     { box-shadow: inset 2px 0 0 0 hsl(var(--brand-mint)); }
@@ -287,46 +293,70 @@
   /* Each palette overrides per-blob radial gradients in light + dark mode.       */
   .jelly-bg {
     /* --mx / --my are set by JellyBackground via pointermove (range ~[-1, 1]) */
+    /* --pulse is a 0..1 value driven by pointer activity (idle → 0)             */
     --mx: 0;
     --my: 0;
+    --pulse: 0;
     background: transparent;
   }
   .jelly-blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(90px) saturate(115%);
+    filter: blur(140px) saturate(125%);
     opacity: 1;
-    will-change: transform;
-    transition: opacity 400ms ease;
+    will-change: transform, filter;
+    transition: opacity 400ms ease, filter 600ms ease;
     mix-blend-mode: screen;
   }
   .jelly-blob--a {
-    width: 70vw;
-    height: 70vw;
-    left: -18vw;
-    top: -22vw;
-    transform: translate3d(calc(var(--mx) * 55px), calc(var(--my) * 55px), 0);
+    width: 78vw;
+    height: 78vw;
+    left: -22vw;
+    top: -28vw;
+    transform:
+      translate3d(calc(var(--mx) * 90px), calc(var(--my) * 90px), 0)
+      scale(calc(1 + var(--pulse) * 0.06));
     animation: jelly-drift-a 22s ease-in-out infinite alternate;
   }
   .jelly-blob--b {
-    width: 65vw;
-    height: 65vw;
-    right: -18vw;
-    top: 12vh;
-    transform: translate3d(calc(var(--mx) * -70px), calc(var(--my) * -50px), 0);
+    width: 72vw;
+    height: 72vw;
+    right: -22vw;
+    top: 8vh;
+    transform:
+      translate3d(calc(var(--mx) * -110px), calc(var(--my) * -80px), 0)
+      scale(calc(1 + var(--pulse) * 0.05));
     animation: jelly-drift-b 28s ease-in-out infinite alternate;
   }
   .jelly-blob--c {
-    width: 78vw;
-    height: 78vw;
-    left: 8vw;
-    bottom: -34vw;
-    transform: translate3d(calc(var(--mx) * 38px), calc(var(--my) * -34px), 0);
+    width: 86vw;
+    height: 86vw;
+    left: 6vw;
+    bottom: -38vw;
+    transform:
+      translate3d(calc(var(--mx) * 60px), calc(var(--my) * -55px), 0)
+      scale(calc(1 + var(--pulse) * 0.04));
     animation: jelly-drift-c 34s ease-in-out infinite alternate;
+  }
+  /* 4th smaller "depth" blob — high-contrast accent that tracks the cursor more aggressively */
+  .jelly-blob--d {
+    width: 42vw;
+    height: 42vw;
+    left: calc(50% - 21vw + var(--mx) * 18vw);
+    top: calc(50% - 21vw + var(--my) * 14vw);
+    filter: blur(120px) saturate(135%);
+    transform: scale(calc(0.95 + var(--pulse) * 0.12));
+    animation: jelly-drift-d 18s ease-in-out infinite alternate;
+    transition: left 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                top 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 600ms ease;
   }
   .dark .jelly-blob {
     mix-blend-mode: screen;
-    filter: blur(95px) saturate(120%);
+    filter: blur(150px) saturate(130%);
+  }
+  .dark .jelly-blob--d {
+    filter: blur(130px) saturate(140%);
   }
 
   /* --- Palette: silk (default) — periwinkle + dusty rose + slate gray --- */
@@ -555,6 +585,76 @@
     background: radial-gradient(circle, hsl(220 18% 12% / 0.55), hsl(220 18% 12% / 0) 62%);
   }
 
+  /* --- 4th cursor-tracking blob: a saturated highlight per palette --- */
+  .jelly-bg[data-palette="silk"] .jelly-blob--d,
+  .jelly-bg:not([data-palette]) .jelly-blob--d {
+    background: radial-gradient(circle, hsl(280 50% 78% / 0.55), hsl(280 50% 78% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="silk"] .jelly-blob--d,
+  .dark .jelly-bg:not([data-palette]) .jelly-blob--d {
+    background: radial-gradient(circle, hsl(260 60% 60% / 0.42), hsl(260 60% 60% / 0) 60%);
+  }
+  .jelly-bg[data-palette="aurora"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(170 75% 70% / 0.6), hsl(170 75% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="aurora"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(170 80% 50% / 0.5), hsl(170 80% 50% / 0) 60%);
+  }
+  .jelly-bg[data-palette="monochrome"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.5), hsl(0 0% 100% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="monochrome"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.28), hsl(0 0% 100% / 0) 60%);
+  }
+  .jelly-bg[data-palette="nocturne"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(255 60% 75% / 0.55), hsl(255 60% 75% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="nocturne"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(255 65% 55% / 0.45), hsl(255 65% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="ember"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 85% 70% / 0.6), hsl(20 85% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="ember"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 85% 55% / 0.5), hsl(20 85% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="sandstone"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(30 60% 75% / 0.55), hsl(30 60% 75% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="sandstone"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(30 55% 55% / 0.45), hsl(30 55% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="oceanic"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(200 70% 70% / 0.6), hsl(200 70% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="oceanic"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(200 75% 50% / 0.5), hsl(200 75% 50% / 0) 60%);
+  }
+  .jelly-bg[data-palette="plum"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(310 50% 72% / 0.55), hsl(310 50% 72% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="plum"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(310 55% 50% / 0.45), hsl(310 55% 50% / 0) 60%);
+  }
+  .jelly-bg[data-palette="forest"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(120 40% 70% / 0.55), hsl(120 40% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="forest"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(120 45% 45% / 0.45), hsl(120 45% 45% / 0) 60%);
+  }
+  .jelly-bg[data-palette="rose-gold"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 65% 78% / 0.6), hsl(20 65% 78% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="rose-gold"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 60% 55% / 0.45), hsl(20 60% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="graphite"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(220 20% 72% / 0.5), hsl(220 20% 72% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="graphite"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(220 18% 50% / 0.4), hsl(220 18% 50% / 0) 60%);
+  }
+
   /* Heavier film grain for the misty/silk texture */
   .jelly-grain {
     position: absolute;
@@ -622,4 +722,9 @@
   0%   { border-radius: 50% 50% 55% 45% / 50% 55% 45% 50%; }
   50%  { border-radius: 55% 45% 40% 60% / 60% 40% 55% 45%; }
   100% { border-radius: 45% 55% 50% 50% / 45% 50% 55% 50%; }
+}
+@keyframes jelly-drift-d {
+  0%   { border-radius: 48% 52% 55% 45% / 52% 48% 55% 45%; }
+  50%  { border-radius: 58% 42% 48% 52% / 45% 58% 42% 55%; }
+  100% { border-radius: 50% 50% 52% 48% / 55% 45% 50% 50%; }
 }
