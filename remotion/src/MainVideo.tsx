@@ -1,7 +1,11 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
-import { TransitionSeries, springTiming } from "@remotion/transitions";
-import { fade } from "@remotion/transitions/fade";
+import {
+  TransitionSeries,
+  linearTiming,
+  type TransitionPresentation,
+  type TransitionPresentationComponentProps,
+} from "@remotion/transitions";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadInstrument } from "@remotion/google-fonts/InstrumentSerif";
 
@@ -20,22 +24,68 @@ loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] 
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 60;
-// 8 scenes with 7 fade overlaps. Frame counts are doubled vs the 30fps version so the
-// visual timing (~22s total) stays identical — just rendered at 60fps for smoother motion.
-const TRANSITION_FRAMES = 56;
+
+// ~2-second dreamy transitions at 60fps. Scenes are lengthened to keep the overall
+// pacing roughly the same (~22s) once the long crossfade overlaps are accounted for.
+const TRANSITION_FRAMES = 120;
+const MAX_BLUR = 24;
+
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
-  { Comp: Scene1Hook, dur: 176, drift: "in", intensity: 0.9 },
-  { Comp: Scene2Notes, dur: 216, drift: "tl-br", intensity: 1 },
-  { Comp: Scene3StudySets, dur: 236, drift: "r-l", intensity: 1 },
-  { Comp: Scene4Solver, dur: 226, drift: "bl-tr", intensity: 1 },
-  { Comp: Scene5Calendar, dur: 226, drift: "tr-bl", intensity: 0.9 },
-  { Comp: Scene6Challenges, dur: 226, drift: "l-r", intensity: 1 },
-  { Comp: Scene7Ecosystem, dur: 226, drift: "br-tl", intensity: 1 },
-  { Comp: Scene8Outro, dur: 186, drift: "out", intensity: 1 },
+  { Comp: Scene1Hook, dur: 240, drift: "in", intensity: 0.9 },
+  { Comp: Scene2Notes, dur: 280, drift: "tl-br", intensity: 1 },
+  { Comp: Scene3StudySets, dur: 300, drift: "r-l", intensity: 1 },
+  { Comp: Scene4Solver, dur: 290, drift: "bl-tr", intensity: 1 },
+  { Comp: Scene5Calendar, dur: 290, drift: "tr-bl", intensity: 0.9 },
+  { Comp: Scene6Challenges, dur: 290, drift: "l-r", intensity: 1 },
+  { Comp: Scene7Ecosystem, dur: 290, drift: "br-tl", intensity: 1 },
+  { Comp: Scene8Outro, dur: 250, drift: "out", intensity: 1 },
 ];
 
 export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
+
+// Custom dreamy blur+fade transition. The outgoing scene defocuses and slightly scales
+// up while the incoming scene refocuses from a soft blur — both fade through smoothstep
+// easing so the crossover point feels glassy rather than abrupt.
+const BlurFadePresentationComponent: React.FC<TransitionPresentationComponentProps<Record<string, never>>> = ({
+  children,
+  presentationDirection,
+  presentationProgress,
+}) => {
+  const p = presentationProgress;
+  const isExiting = presentationDirection === "exiting";
+
+  // Smoothstep easing on opacity for a soft glassy crossfade
+  const eased = p * p * (3 - 2 * p);
+  const opacity = isExiting ? 1 - eased : eased;
+
+  // Square-root blur curve: ramps up quickly and lingers near the peak for that
+  // "out of focus" feel before snapping back into clarity.
+  const blurT = isExiting ? p : 1 - p;
+  const softBlur = Math.sqrt(Math.max(0, Math.min(1, blurT))) * MAX_BLUR;
+
+  // Gentle focus-pull scale drift
+  const scale = isExiting ? 1 + p * 0.06 : 1 + (1 - p) * 0.06;
+
+  return (
+    <AbsoluteFill
+      style={{
+        opacity,
+        filter: `blur(${softBlur}px)`,
+        transform: `scale(${scale})`,
+        transformOrigin: "center center",
+        willChange: "opacity, filter, transform",
+      }}
+    >
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+const blurFade = (): TransitionPresentation<Record<string, never>> => ({
+  component: BlurFadePresentationComponent,
+  props: {},
+});
 
 const PersistentBg: React.FC = () => {
   const frame = useCurrentFrame();
@@ -73,20 +123,11 @@ const Vignette: React.FC = () => (
   />
 );
 
-// Loop-back tail: an empty scene that just shows the persistent background. The outro
-// crossfades INTO this so the very last frame of the video matches the very first frame
-// (which is also just background — Scene1Hook's text hasn't started sliding in yet).
-// When the browser <video loop> restarts at frame 0, there is no visible seam.
-const LoopTail: React.FC = () => <AbsoluteFill />;
-
-// Sleek progress bar pinned to the bottom of the frame. Width is driven directly by
-// the current frame so it fills linearly across the entire loop.
 const ProgressBar: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const progress = Math.min(1, Math.max(0, frame / Math.max(1, durationInFrames - 1)));
   const pct = progress * 100;
-  // Fade the bar in over the first ~14 frames so it doesn't pop on loop restart.
   const introOpacity = interpolate(frame, [0, 14], [0, 1], { extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end" }}>
@@ -99,7 +140,6 @@ const ProgressBar: React.FC = () => {
           opacity: introOpacity,
         }}
       >
-        {/* Filled portion */}
         <div
           style={{
             position: "absolute",
@@ -109,7 +149,6 @@ const ProgressBar: React.FC = () => {
             boxShadow: `0 0 12px ${COLORS.accent}88, 0 0 24px ${COLORS.accent}44`,
           }}
         />
-        {/* Leading-edge highlight dot */}
         <div
           style={{
             position: "absolute",
@@ -142,11 +181,8 @@ export const MainVideo: React.FC = () => {
             </TransitionSeries.Sequence>
             {i < SCENES.length - 1 && (
               <TransitionSeries.Transition
-                presentation={fade()}
-                timing={springTiming({
-                  config: { damping: 200, stiffness: 60, mass: 1.2 },
-                  durationInFrames: TRANSITION_FRAMES,
-                })}
+                presentation={blurFade()}
+                timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
               />
             )}
           </React.Fragment>
