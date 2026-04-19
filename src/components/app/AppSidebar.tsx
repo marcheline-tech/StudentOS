@@ -256,8 +256,9 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
           <DockMenu dock={dock} setDock={setDock} t={t} />
           <LanguageSwitcher />
           <ThemeToggle />
+          <AccountMenu compact />
         </div>
-        <AccountMenu compact={collapsed} />
+        <ProfileCard compact={collapsed} />
       </div>
     </aside>
   );
