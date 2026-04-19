@@ -79,10 +79,12 @@ export const MainVideo: React.FC = () => {
     <AbsoluteFill style={{ background: COLORS.bg, fontFamily: "Inter, sans-serif", color: COLORS.text }}>
       <PersistentBg />
       <TransitionSeries>
-        {SCENES.map(({ Comp, dur }, i) => (
+        {SCENES.map(({ Comp, dur, drift, intensity }, i) => (
           <React.Fragment key={i}>
             <TransitionSeries.Sequence durationInFrames={dur}>
-              <Comp />
+              <ParallaxDrift variant={drift} intensity={intensity ?? 1}>
+                <Comp />
+              </ParallaxDrift>
             </TransitionSeries.Sequence>
             {i < SCENES.length - 1 && (
               <TransitionSeries.Transition
