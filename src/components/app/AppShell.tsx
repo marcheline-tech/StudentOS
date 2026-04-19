@@ -23,6 +23,7 @@ const readDock = (): DockPosition => {
  */
 export const AppShell = ({ children }: { children: ReactNode }) => {
   const isMobile = useIsMobile();
+  const { enabled: bgEnabled } = useAnimatedBackground();
   const [dock, setDockState] = useState<DockPosition>(readDock);
   const [collapsed, setCollapsedState] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -52,7 +53,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   if (effectiveDock === "bottom") {
     return (
       <div className="min-h-screen flex flex-col">
-        <JellyBackground />
+        {bgEnabled && <JellyBackground />}
         <div className="flex-1 pb-24 md:pb-28">{children}</div>
         <div
           className={cn(
@@ -84,7 +85,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="min-h-screen relative">
-      <JellyBackground />
+      {bgEnabled && <JellyBackground />}
       <aside
         className={cn(
           "hidden md:block fixed top-3 bottom-3 z-40 transition-[left,right] duration-300",
