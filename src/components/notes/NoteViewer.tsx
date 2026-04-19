@@ -118,6 +118,19 @@ export const NoteViewer = ({
     setRevealNote(false);
   }, [note.id]);
 
+  // Listen for global "request summarize" events (keyboard shortcut)
+  useEffect(() => {
+    if (view !== "center") return;
+    const handler = (e: Event) => {
+      const ce = e as CustomEvent<{ noteId?: string }>;
+      if (ce.detail?.noteId && ce.detail.noteId !== note.id) return;
+      summarize();
+    };
+    window.addEventListener("notes:summarize", handler);
+    return () => window.removeEventListener("notes:summarize", handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [note.id, view]);
+
   // Generate a short-lived signed URL for image/audio/video previews
   useEffect(() => {
     let cancelled = false;
