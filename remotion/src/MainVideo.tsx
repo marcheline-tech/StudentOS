@@ -19,19 +19,21 @@ loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] 
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 60;
-// 8 scenes with 7 fade overlaps. Frame counts are doubled vs the 30fps version so the
-// visual timing (~22s total) stays identical — just rendered at 60fps for smoother motion.
-const TRANSITION_FRAMES = 56;
+// 8 scenes connected by blur+fade transitions. Each transition is ~1.33s so each
+// feature gets a clear "settle" before the next one defocuses in.
+const TRANSITION_FRAMES = 80;
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
+// Scene durations bumped by ~24 frames each (vs the previous fade-only version) to
+// absorb the longer transition overlap and preserve overall ~22s pacing.
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
-  { Comp: Scene1Hook, dur: 176, drift: "in", intensity: 0.9 },
-  { Comp: Scene2Notes, dur: 216, drift: "tl-br", intensity: 1 },
-  { Comp: Scene3StudySets, dur: 236, drift: "r-l", intensity: 1 },
-  { Comp: Scene4Solver, dur: 226, drift: "bl-tr", intensity: 1 },
-  { Comp: Scene5Calendar, dur: 226, drift: "tr-bl", intensity: 0.9 },
-  { Comp: Scene6Challenges, dur: 226, drift: "l-r", intensity: 1 },
-  { Comp: Scene7Ecosystem, dur: 226, drift: "br-tl", intensity: 1 },
-  { Comp: Scene8Outro, dur: 186, drift: "out", intensity: 1 },
+  { Comp: Scene1Hook, dur: 196, drift: "in", intensity: 0.9 },
+  { Comp: Scene2Notes, dur: 240, drift: "tl-br", intensity: 1 },
+  { Comp: Scene3StudySets, dur: 260, drift: "r-l", intensity: 1 },
+  { Comp: Scene4Solver, dur: 250, drift: "bl-tr", intensity: 1 },
+  { Comp: Scene5Calendar, dur: 250, drift: "tr-bl", intensity: 0.9 },
+  { Comp: Scene6Challenges, dur: 250, drift: "l-r", intensity: 1 },
+  { Comp: Scene7Ecosystem, dur: 250, drift: "br-tl", intensity: 1 },
+  { Comp: Scene8Outro, dur: 206, drift: "out", intensity: 1 },
 ];
 
 export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
