@@ -3,7 +3,9 @@
 //   CENTER — day cards (Today highlighted)
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
+  AlertTriangle,
   CalendarPlus,
   Check,
   CheckCircle2,
@@ -15,6 +17,7 @@ import {
   RefreshCw,
   Sparkles,
   SkipForward,
+  Target,
   Trash2,
   Trophy,
 } from "lucide-react";
@@ -37,6 +40,8 @@ import {
   FREE_WEEKLY_GENERATIONS,
   INTENSITY_LABEL,
   markDayComplete,
+  planStreakStatus,
+  rebalancePlan,
   setSessionDone,
   setSessionSkipped,
   TECHNIQUE_LABEL,
