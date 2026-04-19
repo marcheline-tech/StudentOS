@@ -18,6 +18,7 @@ import Feedback from "./pages/Feedback.tsx";
 import QuizResults from "./pages/QuizResults.tsx";
 import Solver from "./pages/Solver.tsx";
 import Challenges from "./pages/Challenges.tsx";
+import StudyPlan from "./pages/StudyPlan.tsx";
 import PricingPage from "./pages/PricingPage.tsx";
 import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
@@ -64,6 +65,7 @@ const App = () => (
               <Route path="/feedback" element={<AuthedShell><Feedback /></AuthedShell>} />
               <Route path="/solver" element={<AuthedShell><Solver /></AuthedShell>} />
               <Route path="/challenges" element={<AuthedShell><Challenges /></AuthedShell>} />
+              <Route path="/study-plan" element={<AuthedShell><StudyPlan /></AuthedShell>} />
               <Route path="/q/:slug" element={<QuizResults />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/terms" element={<Terms />} />

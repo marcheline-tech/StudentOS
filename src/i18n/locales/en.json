@@ -22,7 +22,8 @@
     "calendar": "Calendar",
     "solver": "Solver",
     "challenges": "Challenges",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "studyPlan": "Study plan"
   },
   "footer": {
     "pricing": "Pricing",

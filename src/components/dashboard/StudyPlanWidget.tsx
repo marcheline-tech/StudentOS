@@ -82,7 +82,7 @@ export function StudyPlanWidget() {
   if (!loaded) {
     return (
       <div className="paper-cell p-5">
-        <WidgetHeader icon={<Sparkles className="h-4 w-4" />} label="Today's focus" />
+        <WidgetHeader icon={Sparkles} label="Today's focus" />
         <div className="mt-4 h-16 rounded-xl bg-muted/40 animate-pulse" />
       </div>
     );
@@ -91,7 +91,7 @@ export function StudyPlanWidget() {
   if (!data) {
     return (
       <div className="paper-cell p-5">
-        <WidgetHeader icon={<Sparkles className="h-4 w-4" />} label="Today's focus" />
+        <WidgetHeader icon={Sparkles} label="Today's focus" />
         <div className="mt-3 text-sm text-muted-foreground">
           No active study plan yet.
         </div>
@@ -109,7 +109,7 @@ export function StudyPlanWidget() {
 
   return (
     <Link to="/study-plan" className="paper-cell p-5 block hover:bg-card/60 transition-colors">
-      <WidgetHeader icon={<Sparkles className="h-4 w-4" />} label="Today's focus" />
+      <WidgetHeader icon={Sparkles} label="Today's focus" />
       <div className="mt-3">
         <div className="text-sm font-medium truncate">{data.plan.title}</div>
         <div className="mt-1 text-xs text-muted-foreground">

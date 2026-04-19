@@ -16,6 +16,7 @@ import { XpCard } from "@/components/dashboard/XpCard";
 import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { FeedbackCard } from "@/components/dashboard/FeedbackCard";
 import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
+import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { GlobalSearch } from "@/components/GlobalSearch";
@@ -202,6 +203,9 @@ const Dashboard = () => {
               <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
             </div>
             <EmptyState text={t("dashboard.recentNotesEmpty")} />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <StudyPlanWidget />
           </div>
           <div className="lg:col-span-2 contents lg:block">
             <UpcomingEventsWidget />
