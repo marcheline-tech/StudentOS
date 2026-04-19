@@ -83,16 +83,11 @@ const Vignette: React.FC = () => (
   />
 );
 
-// Loop-back tail: a tiny copy of the hook so we can crossfade INTO it at the very end of
-// the video. Because <video loop> restarts at frame 0 (which IS the hook), the visible
-// image at the end of the tail matches the visible image at the start of playback → no seam.
-const LoopHookTail: React.FC = () => (
-  <Sequence from={0} durationInFrames={LOOP_TAIL_FRAMES}>
-    <ParallaxDrift variant="in" intensity={0.9}>
-      <Scene1Hook />
-    </ParallaxDrift>
-  </Sequence>
-);
+// Loop-back tail: an empty scene that just shows the persistent background. The outro
+// crossfades INTO this so the very last frame of the video matches the very first frame
+// (which is also just background — Scene1Hook's text hasn't started sliding in yet).
+// When the browser <video loop> restarts at frame 0, there is no visible seam.
+const LoopTail: React.FC = () => <AbsoluteFill />;
 
 export const MainVideo: React.FC = () => {
   return (
