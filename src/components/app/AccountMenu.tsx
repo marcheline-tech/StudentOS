@@ -1,7 +1,7 @@
 // Compact account menu shown in the sidebar footer / bottom dock.
 // Triggers the avatar -> opens a dropdown with the user's email and a
 // proper Sign out action that uses the AuthProvider's signOut().
-import { LogOut, Sparkles, User as UserIcon } from "lucide-react";
+import { LogOut, Palette, Sparkles, User as UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -10,14 +10,29 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
-import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
+import {
+  useAnimatedBackground,
+  type BackgroundPalette,
+} from "@/hooks/useAnimatedBackground";
 import { toast } from "sonner";
+
+const PALETTE_OPTIONS: { value: BackgroundPalette; label: string; swatch: string }[] = [
+  { value: "silk", label: "Silk", swatch: "bg-gradient-to-br from-indigo-200 via-rose-200 to-slate-400" },
+  { value: "aurora", label: "Aurora", swatch: "bg-gradient-to-br from-emerald-300 via-cyan-300 to-violet-400" },
+  { value: "monochrome", label: "Monochrome", swatch: "bg-gradient-to-br from-white via-neutral-400 to-black" },
+];
 
 interface Props {
   /** When true, renders just the avatar trigger (no inline name) — for the bottom dock. */
@@ -27,7 +42,7 @@ interface Props {
 export const AccountMenu = ({ compact = false }: Props) => {
   const { t } = useTranslation();
   const { user, profile, signOut } = useAuth();
-  const { enabled: bgEnabled, setEnabled: setBgEnabled } = useAnimatedBackground();
+  const { enabled: bgEnabled, setEnabled: setBgEnabled, palette, setPalette } = useAnimatedBackground();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -94,6 +109,39 @@ export const AccountMenu = ({ compact = false }: Props) => {
             onClick={(e) => e.stopPropagation()}
           />
         </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger
+            disabled={!bgEnabled}
+            className="gap-2 data-[disabled]:opacity-50"
+          >
+            <Palette className="h-3.5 w-3.5" />
+            <span className="flex-1">Background palette</span>
+            <span
+              aria-hidden
+              className={`h-3.5 w-3.5 rounded-full border border-border ${
+                PALETTE_OPTIONS.find((p) => p.value === palette)?.swatch ?? ""
+              }`}
+            />
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-44">
+              <DropdownMenuRadioGroup
+                value={palette}
+                onValueChange={(v) => setPalette(v as BackgroundPalette)}
+              >
+                {PALETTE_OPTIONS.map((opt) => (
+                  <DropdownMenuRadioItem key={opt.value} value={opt.value} className="gap-2">
+                    <span
+                      aria-hidden
+                      className={`h-3.5 w-3.5 rounded-full border border-border ${opt.swatch}`}
+                    />
+                    {opt.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(e) => { e.preventDefault(); void handleSignOut(); }}

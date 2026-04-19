@@ -1,13 +1,17 @@
 import { useEffect, useRef } from "react";
+import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 
 /**
- * Ambient monochrome "jelly" background.
- * - Three soft blobs (white / gray / black) drift with a slow base animation.
+ * Ambient "jelly" background.
+ * - Three soft blobs drift with a slow base animation.
  * - On pointer move (desktop) they parallax toward the cursor for a tactile feel.
+ * - Color scheme is driven by the user's selected `palette` via a data-attribute
+ *   that maps to CSS rules in index.css.
  * - Pure CSS transforms; no canvas, no layout cost. Pointer-events disabled.
  * - Respects `prefers-reduced-motion`: disables cursor parallax + slows drift.
  */
 export const JellyBackground = () => {
+  const { palette } = useAnimatedBackground();
   const rootRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const targetRef = useRef({ x: 0, y: 0 });
@@ -49,6 +53,7 @@ export const JellyBackground = () => {
     <div
       ref={rootRef}
       aria-hidden
+      data-palette={palette}
       className="jelly-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <div className="jelly-blob jelly-blob--a" />
