@@ -3,6 +3,7 @@
 // orchestrates persistence + integration with calendar / tasks / streak.
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
+import { fetchGcalConnection, pushEventToGoogle } from "@/lib/gcal";
 import type { Database } from "@/integrations/supabase/types";
 
 export type StudyPlanRow = Database["public"]["Tables"]["study_plans"]["Row"];
@@ -199,7 +200,11 @@ export async function addSessionToTasks(
   return data.id;
 }
 
-/** Add this session to the calendar as a study event at a default time. */
+/**
+ * Add this session to the calendar as a study event at a default time.
+ * If the user has a Google Calendar connection, the event is also pushed
+ * to Google in the background (best-effort — failures don't surface).
+ */
 export async function addSessionToCalendar(
   session: StudyPlanSessionRow,
   dayDate: string,
@@ -234,6 +239,17 @@ export async function addSessionToCalendar(
     .from("study_plan_sessions")
     .update({ calendar_event_id: data.id })
     .eq("id", session.id);
+
+  // Best-effort Google push — only if user has connected Google Calendar.
+  void (async () => {
+    try {
+      const conn = await fetchGcalConnection();
+      if (conn) await pushEventToGoogle(data.id, "upsert");
+    } catch (e) {
+      console.warn("gcal push (plan session) failed", e);
+    }
+  })();
+
   return data.id;
 }
 
@@ -249,6 +265,44 @@ export async function addDayToCalendar(
     n++;
   }
   return n;
+}
+
+/**
+ * Premium-only: ask the AI to redistribute the workload of all incomplete
+ * future days. Replaces those days' sessions in place.
+ */
+export async function rebalancePlan(planId: string): Promise<{
+  ok: boolean;
+  days_replaced?: number;
+  days_inserted?: number;
+}> {
+  return invokeAI("rebalance-study-plan", { body: { plan_id: planId } });
+}
+
+/**
+ * Returns a streak-warning state based on the user's plan_streak_last_day.
+ *   - "ok"          → completed today (or has no streak yet)
+ *   - "at_risk"     → has a streak, completed yesterday, today not yet done
+ *   - "will_reset"  → has a streak, missed yesterday too — completing today
+ *                     resets to 1 (still better than nothing)
+ */
+export type PlanStreakStatus = "ok" | "at_risk" | "will_reset";
+export function planStreakStatus(
+  current: number,
+  lastDay: string | null | undefined,
+): PlanStreakStatus {
+  if (!current || current <= 0 || !lastDay) return "ok";
+  const today = todayKey();
+  if (lastDay === today) return "ok";
+  // Compute yesterday in local time
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  const yesterday = `${y}-${m}-${day}`;
+  if (lastDay === yesterday) return "at_risk";
+  return "will_reset";
 }
 
 export async function deletePlan(planId: string): Promise<void> {

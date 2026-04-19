@@ -3,7 +3,9 @@
 //   CENTER — day cards (Today highlighted)
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
+  AlertTriangle,
   CalendarPlus,
   Check,
   CheckCircle2,
@@ -15,6 +17,7 @@ import {
   RefreshCw,
   Sparkles,
   SkipForward,
+  Target,
   Trash2,
   Trophy,
 } from "lucide-react";
@@ -37,6 +40,8 @@ import {
   FREE_WEEKLY_GENERATIONS,
   INTENSITY_LABEL,
   markDayComplete,
+  planStreakStatus,
+  rebalancePlan,
   setSessionDone,
   setSessionSkipped,
   TECHNIQUE_LABEL,
@@ -65,6 +70,8 @@ const StudyPlan = () => {
   const [busyDayId, setBusyDayId] = useState<string | null>(null);
   const [allPlans, setAllPlans] = useState<StudyPlanRow[]>([]);
   const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
+  const [rebalancing, setRebalancing] = useState(false);
+  const [weakNoteCount, setWeakNoteCount] = useState(0);
 
   const isPremium =
     !!profile?.is_premium ||
@@ -123,6 +130,9 @@ const StudyPlan = () => {
     : [];
   const planStreakCurrent = (profile as unknown as { plan_streak_current?: number })?.plan_streak_current ?? 0;
   const planStreakBest = (profile as unknown as { plan_streak_best?: number })?.plan_streak_best ?? 0;
+  const planStreakLastDay = (profile as unknown as { plan_streak_last_day?: string | null })?.plan_streak_last_day ?? null;
+  const streakStatus = planStreakStatus(planStreakCurrent, planStreakLastDay);
+  const overdueDays = days.filter((d) => !d.completed && d.day_date < today).length;
 
   const sessionsByDay = useMemo(() => {
     const map = new Map<string, StudyPlanSessionRow[]>();
@@ -133,6 +143,32 @@ const StudyPlan = () => {
     }
     return map;
   }, [sessions]);
+
+  // ----- Weak areas (link to Weakness Detector) -----
+  useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const since = new Date();
+      since.setDate(since.getDate() - 30);
+      const { data } = await supabase
+        .from("mcq_attempts")
+        .select("note_id, is_correct")
+        .gte("attempted_at", since.toISOString());
+      if (!data) return;
+      const byNote = new Map<string, { c: number; t: number }>();
+      for (const a of data) {
+        const cur = byNote.get(a.note_id) ?? { c: 0, t: 0 };
+        cur.t += 1;
+        if (a.is_correct) cur.c += 1;
+        byNote.set(a.note_id, cur);
+      }
+      let weak = 0;
+      for (const v of byNote.values()) {
+        if (v.t >= 2 && v.c / v.t < 0.5) weak++;
+      }
+      setWeakNoteCount(weak);
+    })();
+  }, [user?.id]);
 
   // ----- Actions -----
   const handleNewPlan = () => {
@@ -271,7 +307,35 @@ const StudyPlan = () => {
     }
   };
 
-  // ----- Render -----
+  const handleSmartReschedule = async () => {
+    if (!plan) return;
+    if (!isPremium) {
+      showUpgradePrompt({
+        feature: "smart rescheduling",
+        message:
+          "Smart rescheduling uses AI to redistribute your remaining workload across the days you have left. Available on Premium.",
+      });
+      return;
+    }
+    setRebalancing(true);
+    try {
+      const res = await rebalancePlan(plan.id);
+      if (res.ok) {
+        toast.success(`Plan rebalanced · ${res.days_inserted} days updated`);
+        await loadPlans();
+      } else {
+        toast.error("Rebalance failed");
+      }
+    } catch (e) {
+      // AILimitError already opens the upgrade modal.
+      if (e instanceof Error && e.name !== "AILimitError") {
+        toast.error(e.message);
+      }
+    } finally {
+      setRebalancing(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="container py-12 grid place-items-center text-muted-foreground">
@@ -352,6 +416,48 @@ const StudyPlan = () => {
           </p>
         </div>
       </div>
+
+      {/* Streak warning banner */}
+      {(streakStatus !== "ok" || overdueDays > 0) && (
+        <div
+          className={cn(
+            "mb-4 paper-cell p-4 flex items-start gap-3 border-l-2",
+            streakStatus === "will_reset" || overdueDays >= 2
+              ? "border-l-foreground"
+              : "border-l-foreground/40",
+          )}
+        >
+          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium">
+              {streakStatus === "will_reset"
+                ? `Your ${planStreakCurrent}-day streak will reset if you skip today.`
+                : streakStatus === "at_risk"
+                  ? `Streak at risk — complete today to keep your ${planStreakCurrent}-day streak alive 🔥`
+                  : `You're ${overdueDays} day${overdueDays === 1 ? "" : "s"} behind.`}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {isPremium
+                ? "Smart reschedule will redistribute the remaining workload across your future study days."
+                : "Upgrade to Premium for AI-powered smart rescheduling."}
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant={isPremium ? "default" : "outline"}
+            className="h-8 text-xs gap-1 shrink-0"
+            onClick={handleSmartReschedule}
+            disabled={rebalancing}
+          >
+            {rebalancing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5" />
+            )}
+            {isPremium ? "Smart reschedule" : "Upgrade"}
+          </Button>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-12 gap-4">
         {/* LEFT — overview */}
@@ -582,19 +688,18 @@ const StudyPlan = () => {
               <Button
                 variant="outline"
                 className="w-full justify-start h-9 text-sm"
-                onClick={() => {
-                  if (!isPremium) {
-                    showUpgradePrompt({
-                      feature: "smart rescheduling",
-                      message: "Upgrade to Premium for AI-powered rebalancing when you fall behind.",
-                    });
-                    return;
-                  }
-                  toast.message("Smart rescheduling coming soon");
-                }}
+                onClick={handleSmartReschedule}
+                disabled={rebalancing}
               >
-                <Sparkles className="h-3.5 w-3.5 mr-2" /> Smart reschedule
-                {!isPremium && <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>}
+                {rebalancing ? (
+                  <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 mr-2" />
+                )}
+                Smart reschedule
+                {!isPremium && (
+                  <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>
+                )}
               </Button>
               <Button
                 variant="ghost"
@@ -617,6 +722,30 @@ const StudyPlan = () => {
                 </Badge>
               ))}
             </div>
+          </div>
+
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
+              <Target className="h-3 w-3" /> Weak areas
+            </div>
+            {weakNoteCount > 0 ? (
+              <>
+                <p className="mt-2 text-sm">
+                  <span className="font-semibold">{weakNoteCount}</span>{" "}
+                  note{weakNoteCount === 1 ? "" : "s"} you've struggled with recently.
+                </p>
+                <Link
+                  to="/notes"
+                  className="mt-2 inline-flex text-xs underline underline-offset-2 hover:no-underline"
+                >
+                  Review weak notes →
+                </Link>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Take a few quizzes and we'll surface your weakest topics here.
+              </p>
+            )}
           </div>
 
           {!isPremium && (
