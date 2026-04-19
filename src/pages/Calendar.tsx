@@ -109,34 +109,19 @@ const CalendarPage = () => {
     return keys.map((k) => ({ key: k, date: parseKey(k), items: byDay.get(k)! }));
   }, [byDay]);
 
-  return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard</Link>
-            </Button>
-            <GlobalSearch />
-            <ThemeToggle />
-          </div>
-        </nav>
-      </header>
+  usePageHeader(
+    `${MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}`,
+    "Plan exams, study sessions, and deadlines.",
+    [cursor],
+  );
 
-      <section className="container pt-8 pb-4 flex items-center justify-between gap-3 flex-wrap animate-fade-up">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-            {MONTHS[cursor.getMonth()]} {cursor.getFullYear()}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">Plan exams, study sessions, and deadlines.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={goPrev} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
-          <Button variant="outline" size="sm" onClick={goToday}>Today</Button>
-          <Button variant="outline" size="sm" onClick={goNext} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
-          <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> New event</Button>
-        </div>
+  return (
+    <main>
+      <section className="container pt-2 pb-4 flex items-center justify-end gap-2 flex-wrap animate-fade-up">
+        <Button variant="outline" size="sm" onClick={goPrev} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
+        <Button variant="outline" size="sm" onClick={goToday}>Today</Button>
+        <Button variant="outline" size="sm" onClick={goNext} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
+        <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> New event</Button>
       </section>
 
       <section className="container pt-4 pb-2 animate-fade-up">

@@ -125,12 +125,10 @@ const Notes = () => {
     setNotes((prev) => prev.filter((p) => p.id !== id));
   };
 
+  usePageHeader("Notes", "Your study material, summarized and searchable.");
+
   return (
     <div className="container max-w-7xl px-0 animate-fade-up">
-      <div className="px-1 pb-4">
-        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Notes</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Your study material, summarized and searchable.</p>
-      </div>
 
       <div className="grid gap-4 lg:grid-cols-[200px_280px_minmax(0,1fr)] h-[calc(100vh-220px)] min-h-[560px]">
         {/* LEFT — Subjects */}
