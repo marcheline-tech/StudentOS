@@ -571,4 +571,20 @@ const RailEmpty = ({
   </div>
 );
 
+const ShortcutRow = ({ label, keys }: { label: string; keys: string[] }) => (
+  <div className="flex items-center justify-between gap-3">
+    <span className="text-foreground/80">{label}</span>
+    <div className="flex items-center gap-1">
+      {keys.map((k) => (
+        <kbd
+          key={k}
+          className="rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 text-[10px] font-mono text-foreground/80 min-w-[20px] text-center"
+        >
+          {k}
+        </kbd>
+      ))}
+    </div>
+  </div>
+);
+
 export default Notes;
