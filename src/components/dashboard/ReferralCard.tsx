@@ -58,7 +58,7 @@ export const ReferralCard = () => {
 
   if (loading) {
     return (
-      <div data-accent="lavender" className="paper-cell p-5 min-h-[220px] flex items-center gap-2 text-sm text-muted-foreground">
+      <div data-accent="lavender" className="paper-cell p-5 h-full min-h-[220px] flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading invites…
       </div>
     );
