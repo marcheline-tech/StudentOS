@@ -53,8 +53,14 @@ type SavedSet =
   | { id: string; mode: "mindmap"; payload: Payloads["mindmap"]; created_at: string }
   | { id: string; mode: "table"; payload: Payloads["table"]; created_at: string };
 
-export const StudySet = ({ noteId, hasSummary, autoStartReview = false }: { noteId: string; hasSummary: boolean; autoStartReview?: boolean }) => {
-  const [mode, setMode] = useState<Mode>("flashcards");
+export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialMode = "flashcards" }: { noteId: string; hasSummary: boolean; autoStartReview?: boolean; initialMode?: Mode }) => {
+  const [mode, setMode] = useState<Mode>(initialMode);
+
+  // Allow parent to switch the active output mode (e.g. when study technique changes)
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
   const [technique, setTechnique] = useState<StudyTechnique>("default");
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [], mindmap: [], table: [] });

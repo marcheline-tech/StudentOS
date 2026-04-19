@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { Markdown } from "@/components/notes/Markdown";
-import { usePageHeader } from "@/components/app/TopBarContext";
 import {
-  Brain, ImagePlus, Loader2, X, Trash2, ArrowLeft,
+  Brain, ImagePlus, Loader2, Sparkles, X, Trash2, ArrowLeft,
   ImageIcon, FileQuestion, Wand2, Send, History,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -126,13 +127,32 @@ const Solver = () => {
     }
   };
 
-  usePageHeader(
-    "Smart Question Solver",
-    "Paste a question or snap a photo — get a clear, step-by-step explanation.",
-  );
-
   return (
-    <main>
+    <main className="min-h-screen hero-bg">
+      <header className="container pt-6">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}>
+              <ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard
+            </Button>
+            <ThemeToggle />
+            <Button variant="ghost" size="sm" onClick={signOut}>Sign out</Button>
+          </div>
+        </nav>
+      </header>
+
+      <section className="container pt-8 pb-4 max-w-3xl animate-fade-up">
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+          <Sparkles className="h-3.5 w-3.5" /> AI tutor
+        </div>
+        <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight">
+          Smart Question Solver
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Paste a question or snap a photo. Get a clear, step-by-step explanation — and re-explain it like you're 10.
+        </p>
+      </section>
 
       {/* Composer */}
       <section className="container max-w-3xl animate-fade-up [animation-delay:80ms]">

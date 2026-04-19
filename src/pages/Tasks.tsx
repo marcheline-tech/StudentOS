@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { usePageHeader } from "@/components/app/TopBarContext";
+import { Link } from "react-router-dom";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,6 +10,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { GlobalSearch } from "@/components/GlobalSearch";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { awardXp } from "@/lib/xp";
@@ -278,21 +281,42 @@ const TasksPage = () => {
     editingId, editTitle, setEditTitle, startEdit, saveEdit,
   };
 
-  usePageHeader(
-    "Tasks",
-    openCount === 0 ? "Inbox zero. Nice." : `${openCount} open ${openCount === 1 ? "task" : "tasks"}.`,
-  );
-
   return (
-    <main>
-      <section className="container pt-2 pb-4 animate-fade-up">
-        <div className="flex items-center justify-end gap-2 flex-wrap">
-          <SubjectFilterMenu
-            subjects={subjects}
-            value={subjectFilter}
-            onChange={setSubjectFilter}
-          />
-          <GroupModeToggle value={groupMode} onChange={setGroupMode} />
+    <main className="min-h-screen hero-bg">
+      <header className="container pt-6">
+        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition" aria-label="Back to dashboard">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <Logo />
+          </div>
+          <div className="flex items-center gap-2">
+            <GlobalSearch />
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+
+      <section className="container pt-8 pb-4 animate-fade-up">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight flex items-center gap-3">
+              <ListTodo className="h-7 w-7 text-foreground" /> Tasks
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {openCount === 0 ? "Inbox zero. Nice." : `${openCount} open ${openCount === 1 ? "task" : "tasks"}.`}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <SubjectFilterMenu
+              subjects={subjects}
+              value={subjectFilter}
+              onChange={setSubjectFilter}
+            />
+            <GroupModeToggle value={groupMode} onChange={setGroupMode} />
+          </div>
         </div>
       </section>
 
