@@ -1,6 +1,7 @@
 // Per-user preferences for the animated "jelly" background.
 // - `enabled`: whether to render the background at all.
-// - `palette`: which color scheme to use ("silk" | "aurora" | "monochrome").
+// - `palette`: which color scheme to use ("silk" | "aurora" | ...).
+// - `intensity`: 0.2 .. 1.6 multiplier for blob opacity (default 1).
 // Stored in localStorage keyed by user id so each account keeps its own choice.
 // Components subscribe via a custom event so changes apply instantly app-wide.
 import { useEffect, useState, useCallback } from "react";
@@ -32,11 +33,22 @@ export const BACKGROUND_PALETTES: BackgroundPalette[] = [
   "graphite",
 ];
 
+export const INTENSITY_MIN = 0.2;
+export const INTENSITY_MAX = 1.6;
+export const INTENSITY_DEFAULT = 1;
+
 const EVENT_NAME = "studentos:animated-bg-changed";
 const enabledKeyFor = (userId: string | null | undefined) =>
   `studentos.animatedBg.${userId ?? "anon"}`;
 const paletteKeyFor = (userId: string | null | undefined) =>
   `studentos.animatedBg.palette.${userId ?? "anon"}`;
+const intensityKeyFor = (userId: string | null | undefined) =>
+  `studentos.animatedBg.intensity.${userId ?? "anon"}`;
+
+const clampIntensity = (n: number): number => {
+  if (!Number.isFinite(n)) return INTENSITY_DEFAULT;
+  return Math.min(INTENSITY_MAX, Math.max(INTENSITY_MIN, n));
+};
 
 const readEnabled = (userId: string | null | undefined): boolean => {
   if (typeof window === "undefined") return true;
@@ -52,10 +64,18 @@ const readPalette = (userId: string | null | undefined): BackgroundPalette => {
     : "silk";
 };
 
+const readIntensity = (userId: string | null | undefined): number => {
+  if (typeof window === "undefined") return INTENSITY_DEFAULT;
+  const v = localStorage.getItem(intensityKeyFor(userId));
+  if (v === null) return INTENSITY_DEFAULT;
+  return clampIntensity(parseFloat(v));
+};
+
 type Detail = {
   userId: string | null;
   enabled: boolean;
   palette: BackgroundPalette;
+  intensity: number;
 };
 
 export const useAnimatedBackground = () => {
@@ -63,11 +83,13 @@ export const useAnimatedBackground = () => {
   const userId = user?.id ?? null;
   const [enabled, setEnabledState] = useState<boolean>(() => readEnabled(userId));
   const [palette, setPaletteState] = useState<BackgroundPalette>(() => readPalette(userId));
+  const [intensity, setIntensityState] = useState<number>(() => readIntensity(userId));
 
   // Re-read whenever the user changes (login / logout / account switch).
   useEffect(() => {
     setEnabledState(readEnabled(userId));
     setPaletteState(readPalette(userId));
+    setIntensityState(readIntensity(userId));
   }, [userId]);
 
   // Listen for cross-component updates so any change reflects everywhere.
@@ -77,16 +99,17 @@ export const useAnimatedBackground = () => {
       if (detail?.userId !== userId) return;
       setEnabledState(detail.enabled);
       setPaletteState(detail.palette);
+      setIntensityState(detail.intensity);
     };
     window.addEventListener(EVENT_NAME, onChange);
     return () => window.removeEventListener(EVENT_NAME, onChange);
   }, [userId]);
 
   const broadcast = useCallback(
-    (nextEnabled: boolean, nextPalette: BackgroundPalette) => {
+    (nextEnabled: boolean, nextPalette: BackgroundPalette, nextIntensity: number) => {
       window.dispatchEvent(
         new CustomEvent<Detail>(EVENT_NAME, {
-          detail: { userId, enabled: nextEnabled, palette: nextPalette },
+          detail: { userId, enabled: nextEnabled, palette: nextPalette, intensity: nextIntensity },
         }),
       );
     },
@@ -101,9 +124,9 @@ export const useAnimatedBackground = () => {
         /* ignore quota errors */
       }
       setEnabledState(next);
-      broadcast(next, palette);
+      broadcast(next, palette, intensity);
     },
-    [userId, palette, broadcast],
+    [userId, palette, intensity, broadcast],
   );
 
   const setPalette = useCallback(
@@ -114,10 +137,24 @@ export const useAnimatedBackground = () => {
         /* ignore quota errors */
       }
       setPaletteState(next);
-      broadcast(enabled, next);
+      broadcast(enabled, next, intensity);
     },
-    [userId, enabled, broadcast],
+    [userId, enabled, intensity, broadcast],
   );
 
-  return { enabled, setEnabled, palette, setPalette };
+  const setIntensity = useCallback(
+    (next: number) => {
+      const clamped = clampIntensity(next);
+      try {
+        localStorage.setItem(intensityKeyFor(userId), String(clamped));
+      } catch {
+        /* ignore quota errors */
+      }
+      setIntensityState(clamped);
+      broadcast(enabled, palette, clamped);
+    },
+    [userId, enabled, palette, broadcast],
+  );
+
+  return { enabled, setEnabled, palette, setPalette, intensity, setIntensity };
 };
