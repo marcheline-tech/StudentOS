@@ -57,21 +57,33 @@ const Grain: React.FC = () => (
   <AbsoluteFill
     style={{
       pointerEvents: "none",
-      opacity: 0.06,
+      opacity: 0.09,
       mixBlendMode: "overlay",
       backgroundImage:
-        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.7'/></svg>\")",
+        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.85'/></svg>\")",
     }}
   />
 );
 
+// Two-layer vignette: a soft inner falloff + a stronger corner darkening for depth.
 const Vignette: React.FC = () => (
-  <AbsoluteFill
-    style={{
-      pointerEvents: "none",
-      background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)",
-    }}
-  />
+  <>
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background:
+          "radial-gradient(ellipse 90% 80% at 50% 50%, transparent 45%, rgba(0,0,0,0.45) 90%, rgba(0,0,0,0.7) 100%)",
+      }}
+    />
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background:
+          "radial-gradient(ellipse 130% 100% at 50% 55%, transparent 60%, rgba(10,6,20,0.35) 100%)",
+        mixBlendMode: "multiply",
+      }}
+    />
+  </>
 );
 
 export const MainVideo: React.FC = () => {
