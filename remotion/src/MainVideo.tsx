@@ -20,9 +20,9 @@ loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] 
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 30;
-// 8 scenes, 7 fade overlaps of 28 frames each (smoother, more cinematic crossfades).
-// Scene durations bumped to keep per-scene visible time roughly the same after wider overlaps.
-// Sum: 88+108+118+113+113+113+113+93 = 859, minus 7*28 = 196 → 663 frames (~22.1s)
+// 8 scenes with 7 fade overlaps of 28 frames each. After rendering, ffmpeg adds a tail
+// fade-out so the final frame visually matches frame 0 (near-black background) — this
+// makes the browser <video loop> restart seamlessly with no visible seam.
 const TRANSITION_FRAMES = 28;
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
@@ -73,6 +73,12 @@ const Vignette: React.FC = () => (
     }}
   />
 );
+
+// Loop-back tail: an empty scene that just shows the persistent background. The outro
+// crossfades INTO this so the very last frame of the video matches the very first frame
+// (which is also just background — Scene1Hook's text hasn't started sliding in yet).
+// When the browser <video loop> restarts at frame 0, there is no visible seam.
+const LoopTail: React.FC = () => <AbsoluteFill />;
 
 export const MainVideo: React.FC = () => {
   return (
