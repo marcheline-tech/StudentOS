@@ -154,6 +154,7 @@ export const MainVideo: React.FC = () => {
       </TransitionSeries>
       <Vignette />
       <Grain />
+      <ProgressBar />
     </AbsoluteFill>
   );
 };
