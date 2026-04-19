@@ -439,8 +439,10 @@ export type Database = {
           created_at: string
           display_name: string | null
           email: string | null
+          first_name: string | null
           id: string
           is_premium: boolean
+          last_name: string | null
           onboarded: boolean
           paddle_customer_id: string | null
           paddle_subscription_id: string | null
@@ -455,8 +457,10 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           email?: string | null
+          first_name?: string | null
           id?: string
           is_premium?: boolean
+          last_name?: string | null
           onboarded?: boolean
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
@@ -471,8 +475,10 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           email?: string | null
+          first_name?: string | null
           id?: string
           is_premium?: boolean
+          last_name?: string | null
           onboarded?: boolean
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
