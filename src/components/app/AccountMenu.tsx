@@ -132,7 +132,7 @@ export const AccountMenu = ({ compact = false }: Props) => {
             />
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-44">
+            <DropdownMenuSubContent className="w-44 max-h-80 overflow-y-auto">
               <DropdownMenuRadioGroup
                 value={palette}
                 onValueChange={(v) => setPalette(v as BackgroundPalette)}
