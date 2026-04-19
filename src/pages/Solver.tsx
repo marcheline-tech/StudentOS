@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { Markdown } from "@/components/notes/Markdown";
+import { usePageHeader } from "@/components/app/TopBarContext";
 import {
-  Brain, ImagePlus, Loader2, Sparkles, X, Trash2, ArrowLeft,
+  Brain, ImagePlus, Loader2, X, Trash2,
   ImageIcon, FileQuestion, Wand2, Send, History,
 } from "lucide-react";
 import { toast } from "sonner";

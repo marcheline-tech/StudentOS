@@ -1,12 +1,9 @@
 // Calendar page — month grid + agenda view backed by public.calendar_events.
 // Click any day to add an event; click an existing event to edit/delete it.
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Plus, ArrowLeft, CalendarDays, List as ListIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, CalendarDays, List as ListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { usePageHeader } from "@/components/app/TopBarContext";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";

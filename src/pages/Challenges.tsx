@@ -2,10 +2,8 @@
 // per-quiz attempt count, top score, and a compact leaderboard side-by-side.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { usePageHeader } from "@/components/app/TopBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import {

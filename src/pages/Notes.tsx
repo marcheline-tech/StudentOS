@@ -19,6 +19,7 @@ import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note } from "@/components/notes/NoteViewer";
 import { cn } from "@/lib/utils";
+import { usePageHeader } from "@/components/app/TopBarContext";
 
 type Subject = { id: string; name: string; emoji: string };
 type NoteListItem = {

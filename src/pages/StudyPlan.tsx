@@ -4,6 +4,7 @@
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { usePageHeader } from "@/components/app/TopBarContext";
 import {
   AlertTriangle,
   CalendarPlus,
