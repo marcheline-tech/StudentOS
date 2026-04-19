@@ -129,6 +129,39 @@ const ProgressBar: React.FC = () => {
   );
 };
 
+// Custom blur+fade transition: outgoing scene defocuses and fades out, incoming
+// scene focuses and fades in. Eases the visual jump between feature scenes.
+const BlurFadePresentation: React.FC<TransitionPresentationComponentProps<Record<string, unknown>>> = ({
+  children,
+  presentationDirection,
+  presentationProgress,
+}) => {
+  const p = presentationProgress; // 0 -> 1 across the transition
+  const isExiting = presentationDirection === "exiting";
+  // Outgoing: blur/fade out as p goes 0->1. Incoming: blur/fade in as p goes 0->1.
+  const opacity = isExiting ? 1 - p : p;
+  const blurPx = isExiting ? p * 14 : (1 - p) * 14;
+  const scale = isExiting ? 1 + p * 0.04 : 1 + (1 - p) * 0.04;
+  return (
+    <AbsoluteFill
+      style={{
+        opacity,
+        filter: `blur(${blurPx.toFixed(2)}px)`,
+        transform: `scale(${scale.toFixed(4)})`,
+        transformOrigin: "center center",
+        willChange: "opacity, filter, transform",
+      }}
+    >
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+const blurFade = (): TransitionPresentation<Record<string, unknown>> => ({
+  component: BlurFadePresentation,
+  props: {},
+});
+
 export const MainVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: COLORS.bg, fontFamily: "Inter, sans-serif", color: COLORS.text }}>
@@ -143,11 +176,8 @@ export const MainVideo: React.FC = () => {
             </TransitionSeries.Sequence>
             {i < SCENES.length - 1 && (
               <TransitionSeries.Transition
-                presentation={fade()}
-                timing={springTiming({
-                  config: { damping: 200, stiffness: 60, mass: 1.2 },
-                  durationInFrames: TRANSITION_FRAMES,
-                })}
+                presentation={blurFade()}
+                timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
               />
             )}
           </React.Fragment>
