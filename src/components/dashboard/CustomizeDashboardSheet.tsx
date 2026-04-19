@@ -59,15 +59,16 @@ const SortableRow = ({
       style={style}
       className="flex items-center gap-2 rounded-xl border border-border/60 bg-background p-3"
     >
-      <button
-        type="button"
-        className="text-muted-foreground hover:text-foreground touch-none cursor-grab active:cursor-grabbing"
+      <span
+        role="button"
+        tabIndex={0}
+        className="text-muted-foreground hover:text-foreground touch-none cursor-grab active:cursor-grabbing select-none p-1 -m-1"
         aria-label={`Drag ${meta.label}`}
         {...attributes}
         {...listeners}
       >
-        <GripVertical className="h-4 w-4" />
-      </button>
+        <GripVertical className="h-4 w-4 pointer-events-none" />
+      </span>
       <div className="min-w-0 flex-1">
         <div className="text-sm font-medium truncate">{meta.label}</div>
         <div className="text-xs text-muted-foreground truncate">{meta.description}</div>
