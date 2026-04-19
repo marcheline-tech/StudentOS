@@ -42,7 +42,7 @@ interface Props {
 export const AccountMenu = ({ compact = false }: Props) => {
   const { t } = useTranslation();
   const { user, profile, signOut } = useAuth();
-  const { enabled: bgEnabled, setEnabled: setBgEnabled } = useAnimatedBackground();
+  const { enabled: bgEnabled, setEnabled: setBgEnabled, palette, setPalette } = useAnimatedBackground();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -109,6 +109,39 @@ export const AccountMenu = ({ compact = false }: Props) => {
             onClick={(e) => e.stopPropagation()}
           />
         </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger
+            disabled={!bgEnabled}
+            className="gap-2 data-[disabled]:opacity-50"
+          >
+            <Palette className="h-3.5 w-3.5" />
+            <span className="flex-1">Background palette</span>
+            <span
+              aria-hidden
+              className={`h-3.5 w-3.5 rounded-full border border-border ${
+                PALETTE_OPTIONS.find((p) => p.value === palette)?.swatch ?? ""
+              }`}
+            />
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-44">
+              <DropdownMenuRadioGroup
+                value={palette}
+                onValueChange={(v) => setPalette(v as BackgroundPalette)}
+              >
+                {PALETTE_OPTIONS.map((opt) => (
+                  <DropdownMenuRadioItem key={opt.value} value={opt.value} className="gap-2">
+                    <span
+                      aria-hidden
+                      className={`h-3.5 w-3.5 rounded-full border border-border ${opt.swatch}`}
+                    />
+                    {opt.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(e) => { e.preventDefault(); void handleSignOut(); }}
