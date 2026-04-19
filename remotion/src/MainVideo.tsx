@@ -8,32 +8,26 @@ import { loadFont as loadInstrument } from "@remotion/google-fonts/InstrumentSer
 
 import { COLORS } from "./theme";
 import { Scene1Hook } from "./scenes/Scene1Hook";
-import { Scene2Notes } from "./scenes/Scene2Notes";
-import { Scene3StudySets } from "./scenes/Scene3StudySets";
-import { Scene4Solver } from "./scenes/Scene4Solver";
-import { Scene5Calendar } from "./scenes/Scene5Calendar";
-import { Scene6Challenges } from "./scenes/Scene6Challenges";
-import { Scene7Ecosystem } from "./scenes/Scene7Ecosystem";
-import { Scene8Outro } from "./scenes/Scene8Outro";
+import { Scene2Upload } from "./scenes/Scene2Upload";
+import { Scene3Parse } from "./scenes/Scene3Parse";
+import { Scene4Summary } from "./scenes/Scene4Summary";
+import { Scene5Flashcards } from "./scenes/Scene5Flashcards";
+import { Scene6Outro } from "./scenes/Scene6Outro";
 
 loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] });
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 30;
-// Scenes: 75 + 110 + 120 + 130 + 130 + 120 + 110 + 90 = 885
-// Minus 7 transitions × 15-frame overlap = 105
-// Total: 780 frames = 26 seconds
-export const DURATION = 780;
+// Scenes: 60 + 90 + 90 + 105 + 105 + 75 = 525, minus 5 transitions × 15 overlap = 450
+export const DURATION = 450;
 
 const SCENES = [
-  { Comp: Scene1Hook, dur: 75 },
-  { Comp: Scene2Notes, dur: 110 },
-  { Comp: Scene3StudySets, dur: 120 },
-  { Comp: Scene4Solver, dur: 130 },
-  { Comp: Scene5Calendar, dur: 130 },
-  { Comp: Scene6Challenges, dur: 120 },
-  { Comp: Scene7Ecosystem, dur: 110 },
-  { Comp: Scene8Outro, dur: 90 },
+  { Comp: Scene1Hook, dur: 60 },
+  { Comp: Scene2Upload, dur: 90 },
+  { Comp: Scene3Parse, dur: 90 },
+  { Comp: Scene4Summary, dur: 105 },
+  { Comp: Scene5Flashcards, dur: 105 },
+  { Comp: Scene6Outro, dur: 75 },
 ] as const;
 
 const PersistentBg: React.FC = () => {
@@ -41,8 +35,8 @@ const PersistentBg: React.FC = () => {
   const { durationInFrames } = useVideoConfig();
   const t = frame / durationInFrames;
   // Slow drifting radial — almost imperceptible warmth
-  const x = interpolate(t, [0, 0.5, 1], [25, 55, 75]);
-  const y = interpolate(t, [0, 0.5, 1], [20, 50, 65]);
+  const x = interpolate(t, [0, 1], [30, 70]);
+  const y = interpolate(t, [0, 1], [20, 60]);
   return (
     <AbsoluteFill
       style={{

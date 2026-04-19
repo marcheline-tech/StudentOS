@@ -294,18 +294,16 @@
   .jelly-bg {
     /* --mx / --my are set by JellyBackground via pointermove (range ~[-1, 1]) */
     /* --pulse is a 0..1 value driven by pointer activity (idle → 0)             */
-    /* --bg-intensity is a 0.2..1.6 multiplier set by JellyBackground            */
     --mx: 0;
     --my: 0;
     --pulse: 0;
-    --bg-intensity: 1;
     background: transparent;
   }
   .jelly-blob {
     position: absolute;
     border-radius: 50%;
     filter: blur(140px) saturate(125%);
-    opacity: var(--bg-intensity);
+    opacity: 1;
     will-change: transform, filter;
     transition: opacity 400ms ease, filter 600ms ease;
     mix-blend-mode: screen;
@@ -587,6 +585,86 @@
     background: radial-gradient(circle, hsl(220 18% 12% / 0.55), hsl(220 18% 12% / 0) 62%);
   }
 
+  /* --- Palette: haze — moody black + soft blue + pink + peach --- */
+  .jelly-bg[data-palette="haze"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(210 75% 72% / 0.7), hsl(210 75% 72% / 0) 62%);
+  }
+  .jelly-bg[data-palette="haze"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(340 70% 78% / 0.65), hsl(340 70% 78% / 0) 62%);
+  }
+  .jelly-bg[data-palette="haze"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(25 80% 78% / 0.55), hsl(25 80% 78% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="haze"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(210 80% 60% / 0.55), hsl(210 80% 60% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="haze"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(335 75% 60% / 0.5), hsl(335 75% 60% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="haze"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(20 80% 60% / 0.42), hsl(20 80% 60% / 0) 62%);
+  }
+
+  /* --- Palette: smoke — charcoal + dusty teal + smoky lilac --- */
+  .jelly-bg[data-palette="smoke"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(195 35% 70% / 0.6), hsl(195 35% 70% / 0) 62%);
+  }
+  .jelly-bg[data-palette="smoke"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(270 25% 72% / 0.55), hsl(270 25% 72% / 0) 62%);
+  }
+  .jelly-bg[data-palette="smoke"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(220 12% 35% / 0.5), hsl(220 12% 35% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="smoke"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(195 40% 50% / 0.5), hsl(195 40% 50% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="smoke"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(270 30% 50% / 0.42), hsl(270 30% 50% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="smoke"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(220 15% 18% / 0.6), hsl(220 15% 18% / 0) 62%);
+  }
+
+  /* --- Palette: midnight — deep cobalt + electric blue + cool magenta --- */
+  .jelly-bg[data-palette="midnight"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(225 75% 68% / 0.7), hsl(225 75% 68% / 0) 62%);
+  }
+  .jelly-bg[data-palette="midnight"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(245 70% 72% / 0.6), hsl(245 70% 72% / 0) 62%);
+  }
+  .jelly-bg[data-palette="midnight"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(300 55% 70% / 0.5), hsl(300 55% 70% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="midnight"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(225 85% 55% / 0.55), hsl(225 85% 55% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="midnight"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(245 80% 55% / 0.48), hsl(245 80% 55% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="midnight"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(300 65% 50% / 0.4), hsl(300 65% 50% / 0) 62%);
+  }
+
+  /* --- Palette: twilight — dusk violet + warm pink + amber glow --- */
+  .jelly-bg[data-palette="twilight"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(280 55% 72% / 0.7), hsl(280 55% 72% / 0) 62%);
+  }
+  .jelly-bg[data-palette="twilight"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(335 70% 76% / 0.6), hsl(335 70% 76% / 0) 62%);
+  }
+  .jelly-bg[data-palette="twilight"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(35 80% 72% / 0.5), hsl(35 80% 72% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="twilight"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(280 60% 55% / 0.55), hsl(280 60% 55% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="twilight"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(335 70% 55% / 0.48), hsl(335 70% 55% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="twilight"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(35 85% 55% / 0.4), hsl(35 85% 55% / 0) 62%);
+  }
+
   /* --- 4th cursor-tracking blob: a saturated highlight per palette --- */
   .jelly-bg[data-palette="silk"] .jelly-blob--d,
   .jelly-bg:not([data-palette]) .jelly-blob--d {
@@ -656,31 +734,29 @@
   .dark .jelly-bg[data-palette="graphite"] .jelly-blob--d {
     background: radial-gradient(circle, hsl(220 18% 50% / 0.4), hsl(220 18% 50% / 0) 60%);
   }
-
-  /* --- Palette: haze — moody black with soft blue, pink, peach gradient blobs --- */
-  .jelly-bg[data-palette="haze"] .jelly-blob--a {
-    background: radial-gradient(circle, hsl(210 75% 72% / 0.85), hsl(210 75% 72% / 0) 62%);
-  }
-  .jelly-bg[data-palette="haze"] .jelly-blob--b {
-    background: radial-gradient(circle, hsl(340 70% 78% / 0.8), hsl(340 70% 78% / 0) 62%);
-  }
-  .jelly-bg[data-palette="haze"] .jelly-blob--c {
-    background: radial-gradient(circle, hsl(20 80% 75% / 0.75), hsl(20 80% 75% / 0) 62%);
-  }
   .jelly-bg[data-palette="haze"] .jelly-blob--d {
-    background: radial-gradient(circle, hsl(280 60% 70% / 0.7), hsl(280 60% 70% / 0) 60%);
-  }
-  .dark .jelly-bg[data-palette="haze"] .jelly-blob--a {
-    background: radial-gradient(circle, hsl(210 80% 55% / 0.55), hsl(210 80% 55% / 0) 60%);
-  }
-  .dark .jelly-bg[data-palette="haze"] .jelly-blob--b {
-    background: radial-gradient(circle, hsl(340 75% 62% / 0.5), hsl(340 75% 62% / 0) 62%);
-  }
-  .dark .jelly-bg[data-palette="haze"] .jelly-blob--c {
-    background: radial-gradient(circle, hsl(20 85% 60% / 0.48), hsl(20 85% 60% / 0) 62%);
+    background: radial-gradient(circle, hsl(340 75% 75% / 0.6), hsl(340 75% 75% / 0) 60%);
   }
   .dark .jelly-bg[data-palette="haze"] .jelly-blob--d {
-    background: radial-gradient(circle, hsl(280 65% 55% / 0.5), hsl(280 65% 55% / 0) 60%);
+    background: radial-gradient(circle, hsl(340 80% 60% / 0.5), hsl(340 80% 60% / 0) 60%);
+  }
+  .jelly-bg[data-palette="smoke"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(195 45% 70% / 0.5), hsl(195 45% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="smoke"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(195 50% 55% / 0.42), hsl(195 50% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="midnight"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(245 80% 72% / 0.6), hsl(245 80% 72% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="midnight"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(245 85% 60% / 0.5), hsl(245 85% 60% / 0) 60%);
+  }
+  .jelly-bg[data-palette="twilight"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(335 75% 75% / 0.6), hsl(335 75% 75% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="twilight"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(335 80% 60% / 0.5), hsl(335 80% 60% / 0) 60%);
   }
 
   /* Heavier film grain for the misty/silk texture */

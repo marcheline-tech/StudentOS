@@ -14,7 +14,7 @@ import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
  * - Respects `prefers-reduced-motion`: disables cursor parallax + pulse.
  */
 export const JellyBackground = () => {
-  const { palette, intensity } = useAnimatedBackground();
+  const { palette } = useAnimatedBackground();
   const rootRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const targetRef = useRef({ x: 0, y: 0 });
@@ -65,7 +65,6 @@ export const JellyBackground = () => {
       ref={rootRef}
       aria-hidden
       data-palette={palette}
-      style={{ ["--bg-intensity" as string]: intensity.toFixed(3) }}
       className="jelly-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <div className="jelly-blob jelly-blob--a" />

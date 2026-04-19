@@ -20,14 +20,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useAnimatedBackground,
   type BackgroundPalette,
-  INTENSITY_MIN,
-  INTENSITY_MAX,
 } from "@/hooks/useAnimatedBackground";
 import { toast } from "sonner";
 
@@ -43,6 +40,10 @@ const PALETTE_OPTIONS: { value: BackgroundPalette; label: string; swatch: string
   { value: "forest", label: "Forest", swatch: "bg-gradient-to-br from-emerald-200 via-lime-300 to-emerald-900" },
   { value: "rose-gold", label: "Rose gold", swatch: "bg-gradient-to-br from-amber-100 via-rose-200 to-stone-500" },
   { value: "graphite", label: "Graphite", swatch: "bg-gradient-to-br from-slate-200 via-slate-400 to-slate-900" },
+  { value: "haze", label: "Haze", swatch: "bg-gradient-to-br from-sky-300 via-pink-300 to-orange-200" },
+  { value: "smoke", label: "Smoke", swatch: "bg-gradient-to-br from-cyan-200 via-violet-300 to-slate-800" },
+  { value: "midnight", label: "Midnight", swatch: "bg-gradient-to-br from-blue-400 via-indigo-500 to-fuchsia-600" },
+  { value: "twilight", label: "Twilight", swatch: "bg-gradient-to-br from-violet-400 via-pink-400 to-amber-300" },
 ];
 
 interface Props {
@@ -53,14 +54,7 @@ interface Props {
 export const AccountMenu = ({ compact = false }: Props) => {
   const { t } = useTranslation();
   const { user, profile, signOut } = useAuth();
-  const {
-    enabled: bgEnabled,
-    setEnabled: setBgEnabled,
-    palette,
-    setPalette,
-    intensity,
-    setIntensity,
-  } = useAnimatedBackground();
+  const { enabled: bgEnabled, setEnabled: setBgEnabled, palette, setPalette } = useAnimatedBackground();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -160,25 +154,6 @@ export const AccountMenu = ({ compact = false }: Props) => {
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <div
-          className={`px-2 pt-2 pb-1.5 ${!bgEnabled ? "opacity-50 pointer-events-none" : ""}`}
-          onClick={(e) => e.stopPropagation()}
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1.5">
-            <span>Intensity</span>
-            <span className="font-mono tabular-nums">{Math.round(intensity * 100)}%</span>
-          </div>
-          <Slider
-            value={[intensity]}
-            onValueChange={(v) => setIntensity(v[0] ?? intensity)}
-            min={INTENSITY_MIN}
-            max={INTENSITY_MAX}
-            step={0.05}
-            disabled={!bgEnabled}
-            aria-label="Background intensity"
-          />
-        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(e) => { e.preventDefault(); void handleSignOut(); }}
