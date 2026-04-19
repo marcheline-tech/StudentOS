@@ -17,12 +17,14 @@ import {
   PanelLeft,
   MessageSquare,
   Wand2,
+  Keyboard,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
@@ -147,6 +149,68 @@ const Notes = () => {
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
   };
 
+  // Keyboard shortcuts — only when a note is open and user isn't typing in a field.
+  useEffect(() => {
+    if (!activeNote) return;
+    const isTypingTarget = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        el.isContentEditable
+      );
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // "/" focuses the AI tutor input — works even from page background
+      if (e.key === "/") {
+        const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
+        if (input) {
+          e.preventDefault();
+          input.focus();
+        }
+        return;
+      }
+      if (isTypingTarget(e.target)) return;
+
+      const modeByKey: Record<string, StudyMode> = {
+        "1": "standard",
+        "2": "active_recall",
+        "3": "spaced_repetition",
+        "4": "feynman",
+        "5": "blurting",
+      };
+      if (modeByKey[e.key]) {
+        e.preventDefault();
+        setStudyMode(modeByKey[e.key]);
+        return;
+      }
+
+      const k = e.key.toLowerCase();
+      if (k === "q") {
+        e.preventDefault();
+        handleRequestOutput("mcq");
+      } else if (k === "f") {
+        e.preventDefault();
+        handleRequestOutput("flashcards");
+      } else if (k === "m") {
+        e.preventDefault();
+        handleRequestOutput("mindmap");
+      } else if (k === "s") {
+        e.preventDefault();
+        window.dispatchEvent(
+          new CustomEvent("notes:summarize", { detail: { noteId: activeNote.id } }),
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeNote?.id]);
+
   // ----- Subject + Notes column (used in both desktop sidebar and mobile drawer) -----
   const SubjectsList = (
     <aside className="glass rounded-2xl p-4 flex flex-col min-h-0 h-full">
@@ -268,24 +332,60 @@ const Notes = () => {
             Your study desk — AI is always here to help.
           </p>
         </div>
-        <Sheet open={navOpen} onOpenChange={setNavOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="lg:hidden rounded-full gap-1.5"
-            >
-              <PanelLeft className="h-3.5 w-3.5" />
-              Browse
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="p-3 w-[88vw] max-w-[460px] flex flex-col gap-3">
-            <div className="grid gap-3 flex-1 min-h-0 grid-rows-[auto_1fr]">
-              <div className="h-auto">{SubjectsList}</div>
-              <div className="min-h-0">{NotesList}</div>
-            </div>
-          </SheetContent>
-        </Sheet>
+        <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full gap-1.5"
+                aria-label="Keyboard shortcuts"
+              >
+                <Keyboard className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Shortcuts</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72 p-3">
+              <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
+                Keyboard shortcuts
+              </div>
+              <div className="space-y-1.5 text-xs">
+                <ShortcutRow label="Standard mode" keys={["1"]} />
+                <ShortcutRow label="Active recall" keys={["2"]} />
+                <ShortcutRow label="Spaced rep" keys={["3"]} />
+                <ShortcutRow label="Feynman" keys={["4"]} />
+                <ShortcutRow label="Blurting" keys={["5"]} />
+                <div className="my-2 h-px bg-border" />
+                <ShortcutRow label="Generate quiz" keys={["Q"]} />
+                <ShortcutRow label="Flashcards" keys={["F"]} />
+                <ShortcutRow label="Mind map" keys={["M"]} />
+                <ShortcutRow label="Summarize" keys={["S"]} />
+                <ShortcutRow label="Focus AI tutor" keys={["/"]} />
+              </div>
+              <p className="mt-3 text-[10px] text-muted-foreground">
+                Open a note first. Shortcuts pause while typing.
+              </p>
+            </PopoverContent>
+          </Popover>
+          <Sheet open={navOpen} onOpenChange={setNavOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="lg:hidden rounded-full gap-1.5"
+              >
+                <PanelLeft className="h-3.5 w-3.5" />
+                Browse
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="p-3 w-[88vw] max-w-[460px] flex flex-col gap-3">
+              <div className="grid gap-3 flex-1 min-h-0 grid-rows-[auto_1fr]">
+                <div className="h-auto">{SubjectsList}</div>
+                <div className="min-h-0">{NotesList}</div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
 
       {/* 4-column workspace (desktop). Below lg, hidden columns live in the drawer. */}
@@ -467,6 +567,22 @@ const RailEmpty = ({
       <p className="mt-3 text-xs text-muted-foreground max-w-[220px] mx-auto leading-relaxed">
         {text}
       </p>
+    </div>
+  </div>
+);
+
+const ShortcutRow = ({ label, keys }: { label: string; keys: string[] }) => (
+  <div className="flex items-center justify-between gap-3">
+    <span className="text-foreground/80">{label}</span>
+    <div className="flex items-center gap-1">
+      {keys.map((k) => (
+        <kbd
+          key={k}
+          className="rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 text-[10px] font-mono text-foreground/80 min-w-[20px] text-center"
+        >
+          {k}
+        </kbd>
+      ))}
     </div>
   </div>
 );

@@ -440,6 +440,7 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
 
         <div className="border-t border-border bg-background p-2 flex items-end gap-2">
           <Textarea
+            data-note-chat-input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
