@@ -16,13 +16,13 @@ export const Footer = () => {
             <Link to="/pricing" className="hover:text-foreground transition">
               {t("footer.pricing")}
             </Link>
-            <Link to="/terms-and-conditions" className="hover:text-foreground transition">
+            <Link to="/terms" className="hover:text-foreground transition">
               {t("footer.terms")}
             </Link>
-            <Link to="/privacy-policy" className="hover:text-foreground transition">
+            <Link to="/privacy" className="hover:text-foreground transition">
               {t("footer.privacy")}
             </Link>
-            <Link to="/refund-policy" className="hover:text-foreground transition">
+            <Link to="/refund" className="hover:text-foreground transition">
               {t("footer.refund")}
             </Link>
             <a

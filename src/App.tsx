@@ -22,6 +22,7 @@ import PricingPage from "./pages/PricingPage.tsx";
 import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Refund from "./pages/Refund.tsx";
+import { Navigate } from "react-router-dom";
 import BillingCancelled from "./pages/BillingCancelled.tsx";
 import AdminPromoCodes from "./pages/AdminPromoCodes.tsx";
 import Redeem from "./pages/Redeem.tsx";
@@ -65,9 +66,13 @@ const App = () => (
               <Route path="/challenges" element={<AuthedShell><Challenges /></AuthedShell>} />
               <Route path="/q/:slug" element={<QuizResults />} />
               <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/terms-and-conditions" element={<Terms />} />
-              <Route path="/privacy-policy" element={<Privacy />} />
-              <Route path="/refund-policy" element={<Refund />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/refund" element={<Refund />} />
+              {/* Legacy redirects so old links keep working */}
+              <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
+              <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
+              <Route path="/refund-policy" element={<Navigate to="/refund" replace />} />
               <Route path="/billing/cancelled" element={<BillingCancelled />} />
               <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
               <Route path="/redeem/:code" element={<Redeem />} />
