@@ -329,6 +329,150 @@
     --brand-peach: 0 0% 80%;
   }
 
+  /* Nocturne — deep navy + indigo + ink */
+  [data-bg-palette="nocturne"] {
+    --brand-mint: 220 55% 70%;
+    --brand-lavender: 245 45% 65%;
+    --brand-peach: 225 35% 55%;
+  }
+  .dark[data-bg-palette="nocturne"] {
+    --brand-mint: 220 60% 60%;
+    --brand-lavender: 245 50% 55%;
+    --brand-peach: 210 45% 50%;
+  }
+
+  /* Ember — warm amber + terracotta + dark plum */
+  [data-bg-palette="ember"] {
+    --brand-mint: 35 75% 65%;
+    --brand-lavender: 345 35% 55%;
+    --brand-peach: 15 65% 65%;
+  }
+  .dark[data-bg-palette="ember"] {
+    --brand-mint: 35 80% 55%;
+    --brand-lavender: 345 40% 50%;
+    --brand-peach: 15 70% 55%;
+  }
+
+  /* Sandstone — warm beige + clay + bronze */
+  [data-bg-palette="sandstone"] {
+    --brand-mint: 40 50% 65%;
+    --brand-lavender: 30 25% 50%;
+    --brand-peach: 25 45% 60%;
+  }
+  .dark[data-bg-palette="sandstone"] {
+    --brand-mint: 38 55% 55%;
+    --brand-lavender: 28 30% 45%;
+    --brand-peach: 22 50% 50%;
+  }
+
+  /* Oceanic — deep teal + cerulean + slate */
+  [data-bg-palette="oceanic"] {
+    --brand-mint: 190 60% 60%;
+    --brand-lavender: 210 55% 55%;
+    --brand-peach: 195 35% 45%;
+  }
+  .dark[data-bg-palette="oceanic"] {
+    --brand-mint: 190 65% 50%;
+    --brand-lavender: 210 60% 50%;
+    --brand-peach: 195 45% 40%;
+  }
+
+  /* Plum — burgundy + mauve + charcoal */
+  [data-bg-palette="plum"] {
+    --brand-mint: 320 45% 65%;
+    --brand-lavender: 295 40% 55%;
+    --brand-peach: 340 30% 50%;
+  }
+  .dark[data-bg-palette="plum"] {
+    --brand-mint: 320 50% 55%;
+    --brand-lavender: 285 45% 50%;
+    --brand-peach: 340 35% 45%;
+  }
+
+  /* Forest — moss + sage + deep evergreen */
+  [data-bg-palette="forest"] {
+    --brand-mint: 140 40% 55%;
+    --brand-lavender: 95 35% 50%;
+    --brand-peach: 155 35% 40%;
+  }
+  .dark[data-bg-palette="forest"] {
+    --brand-mint: 140 45% 50%;
+    --brand-lavender: 95 40% 45%;
+    --brand-peach: 155 40% 38%;
+  }
+
+  /* Rose-gold — champagne + blush + warm taupe */
+  [data-bg-palette="rose-gold"] {
+    --brand-mint: 35 60% 70%;
+    --brand-lavender: 25 25% 55%;
+    --brand-peach: 15 55% 65%;
+  }
+  .dark[data-bg-palette="rose-gold"] {
+    --brand-mint: 35 55% 60%;
+    --brand-lavender: 25 30% 45%;
+    --brand-peach: 15 50% 55%;
+  }
+
+  /* Graphite — cool gray + steel + onyx */
+  [data-bg-palette="graphite"] {
+    --brand-mint: 220 15% 60%;
+    --brand-lavender: 215 12% 45%;
+    --brand-peach: 220 18% 35%;
+  }
+  .dark[data-bg-palette="graphite"] {
+    --brand-mint: 220 18% 65%;
+    --brand-lavender: 215 15% 50%;
+    --brand-peach: 220 20% 40%;
+  }
+
+  /* Haze — moody black + soft blue + pink + peach */
+  [data-bg-palette="haze"] {
+    --brand-mint: 210 75% 65%;
+    --brand-lavender: 340 70% 70%;
+    --brand-peach: 25 80% 70%;
+  }
+  .dark[data-bg-palette="haze"] {
+    --brand-mint: 210 80% 60%;
+    --brand-lavender: 335 75% 60%;
+    --brand-peach: 20 80% 60%;
+  }
+
+  /* Smoke — charcoal + dusty teal + smoky lilac */
+  [data-bg-palette="smoke"] {
+    --brand-mint: 195 40% 60%;
+    --brand-lavender: 270 30% 60%;
+    --brand-peach: 220 15% 40%;
+  }
+  .dark[data-bg-palette="smoke"] {
+    --brand-mint: 195 45% 55%;
+    --brand-lavender: 270 35% 55%;
+    --brand-peach: 220 18% 35%;
+  }
+
+  /* Midnight — deep cobalt + electric blue + cool magenta */
+  [data-bg-palette="midnight"] {
+    --brand-mint: 225 75% 65%;
+    --brand-lavender: 245 70% 65%;
+    --brand-peach: 300 55% 65%;
+  }
+  .dark[data-bg-palette="midnight"] {
+    --brand-mint: 225 85% 60%;
+    --brand-lavender: 245 80% 60%;
+    --brand-peach: 300 65% 55%;
+  }
+
+  /* Twilight — dusk violet + warm pink + amber glow */
+  [data-bg-palette="twilight"] {
+    --brand-mint: 280 55% 65%;
+    --brand-lavender: 335 70% 70%;
+    --brand-peach: 35 80% 65%;
+  }
+  .dark[data-bg-palette="twilight"] {
+    --brand-mint: 280 60% 60%;
+    --brand-lavender: 335 70% 60%;
+    --brand-peach: 35 85% 60%;
+  }
+
   /* ---------- Jelly background — animated blobs that follow cursor ---------- */
   /* Three palettes: silk (default), aurora, monochrome.                          */
   /* Each palette overrides per-blob radial gradients in light + dark mode.       */
