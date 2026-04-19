@@ -17,7 +17,11 @@ export type BackgroundPalette =
   | "plum"
   | "forest"
   | "rose-gold"
-  | "graphite";
+  | "graphite"
+  | "haze"
+  | "smoke"
+  | "midnight"
+  | "twilight";
 export const BACKGROUND_PALETTES: BackgroundPalette[] = [
   "silk",
   "aurora",
@@ -30,6 +34,10 @@ export const BACKGROUND_PALETTES: BackgroundPalette[] = [
   "forest",
   "rose-gold",
   "graphite",
+  "haze",
+  "smoke",
+  "midnight",
+  "twilight",
 ];
 
 const EVENT_NAME = "studentos:animated-bg-changed";
