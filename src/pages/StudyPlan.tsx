@@ -130,6 +130,9 @@ const StudyPlan = () => {
     : [];
   const planStreakCurrent = (profile as unknown as { plan_streak_current?: number })?.plan_streak_current ?? 0;
   const planStreakBest = (profile as unknown as { plan_streak_best?: number })?.plan_streak_best ?? 0;
+  const planStreakLastDay = (profile as unknown as { plan_streak_last_day?: string | null })?.plan_streak_last_day ?? null;
+  const streakStatus = planStreakStatus(planStreakCurrent, planStreakLastDay);
+  const overdueDays = days.filter((d) => !d.completed && d.day_date < today).length;
 
   const sessionsByDay = useMemo(() => {
     const map = new Map<string, StudyPlanSessionRow[]>();
@@ -140,6 +143,32 @@ const StudyPlan = () => {
     }
     return map;
   }, [sessions]);
+
+  // ----- Weak areas (link to Weakness Detector) -----
+  useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const since = new Date();
+      since.setDate(since.getDate() - 30);
+      const { data } = await supabase
+        .from("mcq_attempts")
+        .select("note_id, is_correct")
+        .gte("attempted_at", since.toISOString());
+      if (!data) return;
+      const byNote = new Map<string, { c: number; t: number }>();
+      for (const a of data) {
+        const cur = byNote.get(a.note_id) ?? { c: 0, t: 0 };
+        cur.t += 1;
+        if (a.is_correct) cur.c += 1;
+        byNote.set(a.note_id, cur);
+      }
+      let weak = 0;
+      for (const v of byNote.values()) {
+        if (v.t >= 2 && v.c / v.t < 0.5) weak++;
+      }
+      setWeakNoteCount(weak);
+    })();
+  }, [user?.id]);
 
   // ----- Actions -----
   const handleNewPlan = () => {
