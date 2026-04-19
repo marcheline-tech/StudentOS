@@ -14,6 +14,7 @@ import { Scene5Calendar } from "./scenes/Scene5Calendar";
 import { Scene6Challenges } from "./scenes/Scene6Challenges";
 import { Scene7Ecosystem } from "./scenes/Scene7Ecosystem";
 import { Scene8Outro } from "./scenes/Scene8Outro";
+import { ParallaxDrift } from "./components/ParallaxDrift";
 
 loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] });
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
@@ -23,16 +24,17 @@ export const FPS = 30;
 // Scene durations bumped to keep per-scene visible time roughly the same after wider overlaps.
 // Sum: 88+108+118+113+113+113+113+93 = 859, minus 7*28 = 196 → 663 frames (~22.1s)
 const TRANSITION_FRAMES = 28;
-const SCENES = [
-  { Comp: Scene1Hook, dur: 88 },
-  { Comp: Scene2Notes, dur: 108 },
-  { Comp: Scene3StudySets, dur: 118 },
-  { Comp: Scene4Solver, dur: 113 },
-  { Comp: Scene5Calendar, dur: 113 },
-  { Comp: Scene6Challenges, dur: 113 },
-  { Comp: Scene7Ecosystem, dur: 113 },
-  { Comp: Scene8Outro, dur: 93 },
-] as const;
+type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
+const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
+  { Comp: Scene1Hook, dur: 88, drift: "in", intensity: 0.9 },
+  { Comp: Scene2Notes, dur: 108, drift: "tl-br", intensity: 1 },
+  { Comp: Scene3StudySets, dur: 118, drift: "r-l", intensity: 1 },
+  { Comp: Scene4Solver, dur: 113, drift: "bl-tr", intensity: 1 },
+  { Comp: Scene5Calendar, dur: 113, drift: "tr-bl", intensity: 0.9 },
+  { Comp: Scene6Challenges, dur: 113, drift: "l-r", intensity: 1 },
+  { Comp: Scene7Ecosystem, dur: 113, drift: "br-tl", intensity: 1 },
+  { Comp: Scene8Outro, dur: 93, drift: "out", intensity: 1 },
+];
 
 export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
 
