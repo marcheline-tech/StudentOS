@@ -450,6 +450,9 @@ export type Database = {
           paddle_customer_id: string | null
           paddle_subscription_id: string | null
           plan: string | null
+          plan_streak_best: number
+          plan_streak_current: number
+          plan_streak_last_day: string | null
           premium_until: string | null
           updated_at: string
           user_id: string
@@ -471,6 +474,9 @@ export type Database = {
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
           plan?: string | null
+          plan_streak_best?: number
+          plan_streak_current?: number
+          plan_streak_last_day?: string | null
           premium_until?: string | null
           updated_at?: string
           user_id: string
@@ -492,6 +498,9 @@ export type Database = {
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
           plan?: string | null
+          plan_streak_best?: number
+          plan_streak_current?: number
+          plan_streak_last_day?: string | null
           premium_until?: string | null
           updated_at?: string
           user_id?: string
@@ -773,6 +782,228 @@ export type Database = {
         }
         Relationships: []
       }
+      study_plan_days: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          day_date: string
+          id: string
+          notes: string | null
+          plan_id: string
+          total_minutes: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_date: string
+          id?: string
+          notes?: string | null
+          plan_id: string
+          total_minutes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_date?: string
+          id?: string
+          notes?: string | null
+          plan_id?: string
+          total_minutes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_plan_days_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "study_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_plan_generations: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          model: string | null
+          plan_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          model?: string | null
+          plan_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          model?: string | null
+          plan_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_plan_generations_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "study_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_plan_sessions: {
+        Row: {
+          calendar_event_id: string | null
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          day_id: string
+          description: string | null
+          id: string
+          minutes: number
+          plan_id: string
+          position: number
+          skipped: boolean
+          subject: string
+          task_id: string | null
+          technique: Database["public"]["Enums"]["study_technique"]
+          topic: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          calendar_event_id?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_id: string
+          description?: string | null
+          id?: string
+          minutes?: number
+          plan_id: string
+          position?: number
+          skipped?: boolean
+          subject: string
+          task_id?: string | null
+          technique?: Database["public"]["Enums"]["study_technique"]
+          topic?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          calendar_event_id?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_id?: string
+          description?: string | null
+          id?: string
+          minutes?: number
+          plan_id?: string
+          position?: number
+          skipped?: boolean
+          subject?: string
+          task_id?: string | null
+          technique?: Database["public"]["Enums"]["study_technique"]
+          topic?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_plan_sessions_calendar_event_id_fkey"
+            columns: ["calendar_event_id"]
+            isOneToOne: false
+            referencedRelation: "calendar_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_plan_sessions_day_id_fkey"
+            columns: ["day_id"]
+            isOneToOne: false
+            referencedRelation: "study_plan_days"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_plan_sessions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "study_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_plan_sessions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_plans: {
+        Row: {
+          completion_pct: number
+          created_at: string
+          daily_minutes: number
+          exam_date: string
+          generation_meta: Json
+          id: string
+          intensity: Database["public"]["Enums"]["study_plan_intensity"]
+          status: Database["public"]["Enums"]["study_plan_status"]
+          study_days: number[]
+          subjects: string[]
+          title: string
+          topics: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completion_pct?: number
+          created_at?: string
+          daily_minutes?: number
+          exam_date: string
+          generation_meta?: Json
+          id?: string
+          intensity?: Database["public"]["Enums"]["study_plan_intensity"]
+          status?: Database["public"]["Enums"]["study_plan_status"]
+          study_days?: number[]
+          subjects?: string[]
+          title: string
+          topics?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completion_pct?: number
+          created_at?: string
+          daily_minutes?: number
+          exam_date?: string
+          generation_meta?: Json
+          id?: string
+          intensity?: Database["public"]["Enums"]["study_plan_intensity"]
+          status?: Database["public"]["Enums"]["study_plan_status"]
+          study_days?: number[]
+          subjects?: string[]
+          title?: string
+          topics?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       study_sets: {
         Row: {
           created_at: string
@@ -967,6 +1198,7 @@ export type Database = {
       generate_referral_code: { Args: never; Returns: string }
       get_my_referral_stats: { Args: never; Returns: Json }
       is_owner_user: { Args: never; Returns: boolean }
+      mark_plan_day_complete: { Args: { _day_id: string }; Returns: Json }
       qualify_referral: { Args: never; Returns: Json }
       redeem_promo_code: { Args: { _code: string }; Returns: Json }
       search_chat_messages_ranked: {
@@ -992,11 +1224,20 @@ export type Database = {
           updated_at: string
         }[]
       }
+      study_plan_generations_last_7d: { Args: never; Returns: number }
     }
     Enums: {
       calendar_event_kind: "exam" | "study" | "deadline" | "other"
       referral_status: "pending" | "qualified" | "rewarded"
       solver_input_kind: "text" | "image" | "voice" | "mixed"
+      study_plan_intensity: "light" | "balanced" | "intensive"
+      study_plan_status: "active" | "archived" | "completed"
+      study_technique:
+        | "active_recall"
+        | "spaced_repetition"
+        | "practice_questions"
+        | "review"
+        | "feynman"
       sync_status: "local" | "synced" | "pending" | "error"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "done"
@@ -1130,6 +1371,15 @@ export const Constants = {
       calendar_event_kind: ["exam", "study", "deadline", "other"],
       referral_status: ["pending", "qualified", "rewarded"],
       solver_input_kind: ["text", "image", "voice", "mixed"],
+      study_plan_intensity: ["light", "balanced", "intensive"],
+      study_plan_status: ["active", "archived", "completed"],
+      study_technique: [
+        "active_recall",
+        "spaced_repetition",
+        "practice_questions",
+        "review",
+        "feynman",
+      ],
       sync_status: ["local", "synced", "pending", "error"],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "done"],
