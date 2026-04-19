@@ -65,6 +65,7 @@ export const JellyBackground = () => {
       ref={rootRef}
       aria-hidden
       data-palette={palette}
+      style={{ ["--bg-intensity" as string]: intensity.toFixed(3) }}
       className="jelly-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <div className="jelly-blob jelly-blob--a" />
