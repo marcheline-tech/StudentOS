@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { CalendarDays, ListTodo, Sparkles, Target, X } from "lucide-react";
+import { CalendarDays, Flame, ListTodo, Sparkles, Target, X } from "lucide-react";
 
 const DISMISS_KEY = "studentos:today-summary-dismissed";
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -14,6 +14,8 @@ type Summary = {
   openTasks: number;
   overdueTasks: number;
   nextEvent: { title: string; startsAt: string } | null;
+  dueCards: number;
+  topDueNoteId: string | null;
 };
 
 const EMPTY: Summary = {
@@ -23,6 +25,8 @@ const EMPTY: Summary = {
   openTasks: 0,
   overdueTasks: 0,
   nextEvent: null,
+  dueCards: 0,
+  topDueNoteId: null,
 };
 
 const formatEventTime = (iso: string) => {
