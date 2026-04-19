@@ -108,7 +108,7 @@ export function StudyPlanWidget() {
   const pct = data.totalDays === 0 ? 0 : Math.round((data.doneDays / data.totalDays) * 100);
 
   return (
-    <Link to="/study-plan" className="paper-cell p-5 block hover:bg-card/60 transition-colors">
+    <Link to="/study-plan" className="paper-cell p-5 h-full min-h-[220px] flex flex-col hover:bg-card/60 transition-colors">
       <WidgetHeader icon={Sparkles} label="Today's focus" />
       <div className="mt-3">
         <div className="text-sm font-medium truncate">{data.plan.title}</div>
@@ -118,10 +118,12 @@ export function StudyPlanWidget() {
             : "Rest day"}
         </div>
       </div>
-      <Progress value={pct} className="mt-3 h-1.5" />
-      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>{pct}% complete</span>
-        <span>{data.doneDays}/{data.totalDays} days</span>
+      <div className="mt-auto">
+        <Progress value={pct} className="h-1.5" />
+        <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+          <span>{pct}% complete</span>
+          <span>{data.doneDays}/{data.totalDays} days</span>
+        </div>
       </div>
     </Link>
   );
