@@ -53,7 +53,7 @@ export const Scene5Calendar: React.FC = () => {
             </div>
           ))}
         </div>
-        <div style={{ position: "relative", height: 320, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 12 }}>
+        <div style={{ position: "relative", height: 400, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 12 }}>
           {days.map((_, i) => (
             <div key={i} style={{ background: "rgba(255,255,255,0.02)", borderRadius: 10, position: "relative", border: `1px solid ${COLORS.border}` }} />
           ))}
