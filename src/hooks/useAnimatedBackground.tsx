@@ -18,7 +18,8 @@ export type BackgroundPalette =
   | "plum"
   | "forest"
   | "rose-gold"
-  | "graphite";
+  | "graphite"
+  | "haze";
 export const BACKGROUND_PALETTES: BackgroundPalette[] = [
   "silk",
   "aurora",
@@ -31,6 +32,7 @@ export const BACKGROUND_PALETTES: BackgroundPalette[] = [
   "forest",
   "rose-gold",
   "graphite",
+  "haze",
 ];
 
 export const INTENSITY_MIN = 0.2;
