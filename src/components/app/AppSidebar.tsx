@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ListTodo,
   MessageSquare,
+  Sparkles,
   Trophy,
   Wand2,
   PanelLeft,
@@ -63,6 +64,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     i18n: "sidebar.groupTools",
     items: [
+      { to: "/study-plan", i18n: "nav.studyPlan", icon: Sparkles, accent: "mint" },
       { to: "/tasks", i18n: "nav.tasks", icon: ListTodo, accent: "peach" },
       { to: "/calendar", i18n: "nav.calendar", icon: CalendarDays, accent: "lavender" },
       { to: "/solver", i18n: "nav.solver", icon: Wand2, accent: "peach" },

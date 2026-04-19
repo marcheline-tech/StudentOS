@@ -1,0 +1,652 @@
+// Main AI Study Plan page. Three-panel layout:
+//   LEFT — overview (progress, days remaining, plan streak, today's focus)
+//   CENTER — day cards (Today highlighted)
+//   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
+import { useEffect, useMemo, useState } from "react";
+import {
+  CalendarPlus,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Flame,
+  ListPlus,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  SkipForward,
+  Trash2,
+  Trophy,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { showUpgradePrompt } from "@/components/UpgradeModal";
+import { PlanWizard } from "@/components/studyplan/PlanWizard";
+import {
+  addDayToCalendar,
+  addSessionToCalendar,
+  addSessionToTasks,
+  archivePlan,
+  daysBetween,
+  deletePlan,
+  FREE_WEEKLY_GENERATIONS,
+  INTENSITY_LABEL,
+  markDayComplete,
+  setSessionDone,
+  setSessionSkipped,
+  TECHNIQUE_LABEL,
+  todayKey,
+  type StudyPlanDayRow,
+  type StudyPlanRow,
+  type StudyPlanSessionRow,
+  type Technique,
+} from "@/lib/studyPlan";
+
+const TECH_BADGE: Record<Technique, string> = {
+  active_recall: "border-foreground/30",
+  spaced_repetition: "border-foreground/30",
+  practice_questions: "border-foreground/30",
+  review: "border-foreground/30",
+  feynman: "border-foreground/30",
+};
+
+const StudyPlan = () => {
+  const { user, profile } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [plan, setPlan] = useState<StudyPlanRow | null>(null);
+  const [days, setDays] = useState<StudyPlanDayRow[]>([]);
+  const [sessions, setSessions] = useState<StudyPlanSessionRow[]>([]);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [busyDayId, setBusyDayId] = useState<string | null>(null);
+  const [allPlans, setAllPlans] = useState<StudyPlanRow[]>([]);
+  const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
+
+  const isPremium =
+    !!profile?.is_premium ||
+    (!!profile?.premium_until &&
+      new Date(profile.premium_until).getTime() > Date.now());
+
+  // ----- Loading -----
+  const loadPlans = async () => {
+    if (!user) return;
+    setLoading(true);
+    const { data: plans } = await supabase
+      .from("study_plans")
+      .select("*")
+      .eq("user_id", user.id)
+      .neq("status", "archived")
+      .order("created_at", { ascending: false });
+    setAllPlans(plans ?? []);
+    const active = plans?.[0] ?? null;
+    setPlan(active);
+    if (active) {
+      const [{ data: ds }, { data: ss }] = await Promise.all([
+        supabase
+          .from("study_plan_days")
+          .select("*")
+          .eq("plan_id", active.id)
+          .order("day_date", { ascending: true }),
+        supabase
+          .from("study_plan_sessions")
+          .select("*")
+          .eq("plan_id", active.id)
+          .order("position", { ascending: true }),
+      ]);
+      setDays(ds ?? []);
+      setSessions(ss ?? []);
+    } else {
+      setDays([]);
+      setSessions([]);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    void loadPlans();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // ----- Derived -----
+  const today = todayKey();
+  const totalDays = days.length;
+  const completedDays = days.filter((d) => d.completed).length;
+  const completionPct = totalDays === 0 ? 0 : Math.round((completedDays / totalDays) * 100);
+  const daysRemaining = plan ? Math.max(0, daysBetween(today, plan.exam_date)) : 0;
+  const todayDay = days.find((d) => d.day_date === today) ?? null;
+  const todaySessions = todayDay
+    ? sessions.filter((s) => s.day_id === todayDay.id)
+    : [];
+  const planStreakCurrent = (profile as unknown as { plan_streak_current?: number })?.plan_streak_current ?? 0;
+  const planStreakBest = (profile as unknown as { plan_streak_best?: number })?.plan_streak_best ?? 0;
+
+  const sessionsByDay = useMemo(() => {
+    const map = new Map<string, StudyPlanSessionRow[]>();
+    for (const s of sessions) {
+      const arr = map.get(s.day_id) ?? [];
+      arr.push(s);
+      map.set(s.day_id, arr);
+    }
+    return map;
+  }, [sessions]);
+
+  // ----- Actions -----
+  const handleNewPlan = () => {
+    if (allPlans.length >= 1 && !isPremium) {
+      showUpgradePrompt({
+        feature: "study plans",
+        message: "Free plan supports 1 active study plan. Upgrade for unlimited plans.",
+      });
+      return;
+    }
+    setWizardOpen(true);
+  };
+
+  const handleRegenerate = async () => {
+    if (!isPremium) {
+      // Free still allowed but counts toward weekly cap (edge fn enforces)
+      // Block visually if they've already used their 3/week.
+    }
+    if (!plan) return;
+    if (!confirm("Regenerate this plan? Your existing days and sessions will be replaced.")) return;
+    try {
+      // Delete existing plan, then open wizard pre-loaded? Simpler: archive & open wizard.
+      await archivePlan(plan.id);
+      toast.success("Old plan archived. Set up your new one.");
+      setPlan(null);
+      setDays([]);
+      setSessions([]);
+      setAllPlans((p) => p.filter((x) => x.id !== plan.id));
+      setWizardOpen(true);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!plan) return;
+    if (!confirm("Delete this study plan? This cannot be undone.")) return;
+    await deletePlan(plan.id);
+    toast.success("Plan deleted");
+    void loadPlans();
+  };
+
+  const handleSwitchPlan = async (id: string) => {
+    setShowPlanSwitcher(false);
+    const target = allPlans.find((p) => p.id === id);
+    if (!target) return;
+    setPlan(target);
+    const [{ data: ds }, { data: ss }] = await Promise.all([
+      supabase.from("study_plan_days").select("*").eq("plan_id", id).order("day_date"),
+      supabase.from("study_plan_sessions").select("*").eq("plan_id", id).order("position"),
+    ]);
+    setDays(ds ?? []);
+    setSessions(ss ?? []);
+  };
+
+  const toggleSession = async (s: StudyPlanSessionRow) => {
+    const next = !s.completed;
+    setSessions((arr) =>
+      arr.map((x) => (x.id === s.id ? { ...x, completed: next } : x)),
+    );
+    try {
+      await setSessionDone(s.id, next);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+      void loadPlans();
+    }
+  };
+
+  const skipSession = async (s: StudyPlanSessionRow) => {
+    const next = !s.skipped;
+    setSessions((arr) => arr.map((x) => (x.id === s.id ? { ...x, skipped: next } : x)));
+    try {
+      await setSessionSkipped(s.id, next);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+      void loadPlans();
+    }
+  };
+
+  const completeDay = async (day: StudyPlanDayRow) => {
+    setBusyDayId(day.id);
+    try {
+      const res = await markDayComplete(day.id);
+      if (res.ok) {
+        toast.success(res.plan_completed ? "Plan complete! 🎉" : "Day complete · streak +1");
+        await loadPlans();
+      } else {
+        toast.error(res.reason ?? "Failed");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusyDayId(null);
+    }
+  };
+
+  const addSessionTask = async (s: StudyPlanSessionRow, dayDate: string) => {
+    if (s.task_id) {
+      toast.message("Already added to Tasks");
+      return;
+    }
+    try {
+      await addSessionToTasks(s, dayDate);
+      toast.success("Added to Tasks");
+      void loadPlans();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
+
+  const addSessionEvent = async (s: StudyPlanSessionRow, dayDate: string) => {
+    if (s.calendar_event_id) {
+      toast.message("Already on calendar");
+      return;
+    }
+    try {
+      await addSessionToCalendar(s, dayDate);
+      toast.success("Added to Calendar");
+      void loadPlans();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
+
+  const addWholeDayToCalendar = async (day: StudyPlanDayRow) => {
+    setBusyDayId(day.id);
+    try {
+      const list = sessionsByDay.get(day.id) ?? [];
+      const n = await addDayToCalendar(list, day.day_date);
+      toast.success(n > 0 ? `Added ${n} session${n === 1 ? "" : "s"} to calendar` : "All sessions already on calendar");
+      void loadPlans();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusyDayId(null);
+    }
+  };
+
+  // ----- Render -----
+  if (loading) {
+    return (
+      <div className="container py-12 grid place-items-center text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!plan) {
+    return (
+      <main className="container max-w-3xl py-12 animate-fade-up">
+        <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-8 md:p-10 text-center">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-foreground text-background grid place-items-center mb-4">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">AI Study Plan</h1>
+          <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
+            Tell us about your exam and we'll build a daily study plan that tells
+            you exactly what to study, every day, until you're ready.
+          </p>
+          <Button className="mt-6 rounded-full" onClick={handleNewPlan}>
+            <Plus className="h-4 w-4 mr-1.5" /> Create my study plan
+          </Button>
+          {!isPremium && (
+            <p className="mt-4 text-[11px] text-muted-foreground">
+              Free: 1 active plan, {FREE_WEEKLY_GENERATIONS} generations / week
+            </p>
+          )}
+        </div>
+        <PlanWizard
+          open={wizardOpen}
+          onOpenChange={setWizardOpen}
+          onCreated={() => loadPlans()}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main className="container py-6 md:py-10 animate-fade-up">
+      <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight truncate">
+              {plan.title}
+            </h1>
+            {allPlans.length > 1 && (
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowPlanSwitcher((v) => !v)}
+                  className="h-7 gap-1 text-xs"
+                >
+                  Switch <ChevronDown className="h-3 w-3" />
+                </Button>
+                {showPlanSwitcher && (
+                  <div className="absolute z-10 mt-1 left-0 min-w-[220px] rounded-xl border border-border/70 bg-background shadow-soft p-1">
+                    {allPlans.map((p) => (
+                      <button
+                        key={p.id}
+                        onClick={() => handleSwitchPlan(p.id)}
+                        className={cn(
+                          "w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-secondary",
+                          p.id === plan.id && "bg-secondary",
+                        )}
+                      >
+                        {p.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Exam: {plan.exam_date} · {INTENSITY_LABEL[plan.intensity]} · {plan.daily_minutes} min/day
+          </p>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-4">
+        {/* LEFT — overview */}
+        <aside className="lg:col-span-3 order-1 lg:order-1 space-y-3">
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+              Progress
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <div className="text-3xl font-semibold tabular-nums">{completionPct}%</div>
+              <div className="text-xs text-muted-foreground">{completedDays}/{totalDays} days</div>
+            </div>
+            <Progress value={completionPct} className="mt-3 h-1.5" />
+          </div>
+
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+              Days until exam
+            </div>
+            <div className="mt-2 text-3xl font-semibold tabular-nums">{daysRemaining}</div>
+          </div>
+
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
+              <Flame className="h-3 w-3" /> Plan streak
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <div className="text-3xl font-semibold tabular-nums">{planStreakCurrent}</div>
+              <div className="text-xs text-muted-foreground">days</div>
+            </div>
+            {planStreakBest > 0 && (
+              <div className="mt-1 text-[11px] text-muted-foreground">
+                Best: {planStreakBest} <Trophy className="h-3 w-3 inline" />
+              </div>
+            )}
+          </div>
+
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+              Today's focus
+            </div>
+            {todayDay ? (
+              <>
+                <div className="mt-2 text-sm font-medium">
+                  {todaySessions.length} session{todaySessions.length === 1 ? "" : "s"} ·{" "}
+                  {todaySessions.reduce((a, s) => a + s.minutes, 0)} min
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {Array.from(new Set(todaySessions.map((s) => s.subject))).join(", ") || "—"}
+                </div>
+              </>
+            ) : (
+              <div className="mt-2 text-xs text-muted-foreground">Rest day. 🌿</div>
+            )}
+          </div>
+        </aside>
+
+        {/* CENTER — daily plan */}
+        <section className="lg:col-span-6 order-3 lg:order-2 space-y-3">
+          {days.map((day) => {
+            const isToday = day.day_date === today;
+            const isPast = day.day_date < today;
+            const list = sessionsByDay.get(day.id) ?? [];
+            const dayMinutes = list.reduce((a, s) => a + s.minutes, 0);
+            const dayDate = new Date(day.day_date + "T00:00:00");
+            const label = dayDate.toLocaleDateString(undefined, {
+              weekday: "long",
+              month: "short",
+              day: "numeric",
+            });
+
+            return (
+              <article
+                key={day.id}
+                className={cn(
+                  "paper-cell p-5 transition-all",
+                  isToday && "ring-1 ring-foreground shadow-soft",
+                  day.completed && "opacity-70",
+                  isPast && !day.completed && "opacity-90",
+                )}
+              >
+                <header className="flex items-start justify-between gap-3 flex-wrap">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-base font-semibold tracking-tight">
+                        {isToday ? "Today" : label}
+                      </h2>
+                      {isToday && (
+                        <span className="text-[10px] uppercase tracking-[0.14em] font-mono px-1.5 py-0.5 rounded bg-foreground text-background">
+                          Now
+                        </span>
+                      )}
+                      {day.completed && (
+                        <CheckCircle2 className="h-4 w-4 text-foreground" />
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {isToday ? label : ""} {isToday && "·"} {dayMinutes} min
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs gap-1"
+                      onClick={() => addWholeDayToCalendar(day)}
+                      disabled={busyDayId === day.id}
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" /> Calendar
+                    </Button>
+                    {!day.completed && (
+                      <Button
+                        size="sm"
+                        className="h-8 text-xs gap-1"
+                        onClick={() => completeDay(day)}
+                        disabled={busyDayId === day.id}
+                      >
+                        {busyDayId === day.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" />
+                        )}
+                        Mark complete
+                      </Button>
+                    )}
+                  </div>
+                </header>
+
+                <ul className="mt-3 space-y-2">
+                  {list.map((s) => (
+                    <li
+                      key={s.id}
+                      className={cn(
+                        "rounded-xl border border-border/60 p-3 transition-all",
+                        s.completed && "bg-muted/40 opacity-70 line-through",
+                        s.skipped && !s.completed && "opacity-50",
+                      )}
+                    >
+                      <div className="flex items-start gap-3">
+                        <button
+                          onClick={() => toggleSession(s)}
+                          className={cn(
+                            "h-5 w-5 mt-0.5 shrink-0 rounded-md border grid place-items-center transition-colors",
+                            s.completed
+                              ? "bg-foreground text-background border-foreground"
+                              : "border-border hover:border-foreground",
+                          )}
+                          aria-label={s.completed ? "Mark incomplete" : "Mark complete"}
+                        >
+                          {s.completed && <Check className="h-3 w-3" />}
+                        </button>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-medium">{s.subject}</span>
+                            {s.topic && (
+                              <span className="text-xs text-muted-foreground">· {s.topic}</span>
+                            )}
+                            <Badge
+                              variant="outline"
+                              className={cn("text-[10px] font-mono uppercase tracking-wider", TECH_BADGE[s.technique])}
+                            >
+                              {TECHNIQUE_LABEL[s.technique]}
+                            </Badge>
+                            <span className="text-xs text-muted-foreground tabular-nums ml-auto">
+                              {s.minutes}m
+                            </span>
+                          </div>
+                          {s.description && (
+                            <p className="mt-1 text-xs text-muted-foreground">{s.description}</p>
+                          )}
+                          <div className="mt-2 flex items-center gap-1 flex-wrap">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 text-[11px] gap-1"
+                              onClick={() => addSessionTask(s, day.day_date)}
+                            >
+                              <ListPlus className="h-3 w-3" /> {s.task_id ? "Added to Tasks" : "Add to Tasks"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 text-[11px] gap-1"
+                              onClick={() => addSessionEvent(s, day.day_date)}
+                            >
+                              <CalendarPlus className="h-3 w-3" /> {s.calendar_event_id ? "On calendar" : "Add to Calendar"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 text-[11px] gap-1 text-muted-foreground"
+                              onClick={() => skipSession(s)}
+                            >
+                              <SkipForward className="h-3 w-3" /> {s.skipped ? "Unskip" : "Skip"}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
+        </section>
+
+        {/* RIGHT — quick actions */}
+        <aside className="lg:col-span-3 order-2 lg:order-3 space-y-3">
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+              Quick actions
+            </div>
+            <div className="mt-3 space-y-2">
+              <Button
+                variant="outline"
+                className="w-full justify-start h-9 text-sm"
+                onClick={handleRegenerate}
+              >
+                <RefreshCw className="h-3.5 w-3.5 mr-2" /> Regenerate plan
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start h-9 text-sm"
+                onClick={handleNewPlan}
+              >
+                <Plus className="h-3.5 w-3.5 mr-2" /> New plan
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start h-9 text-sm"
+                onClick={() => {
+                  if (!isPremium) {
+                    showUpgradePrompt({
+                      feature: "smart rescheduling",
+                      message: "Upgrade to Premium for AI-powered rebalancing when you fall behind.",
+                    });
+                    return;
+                  }
+                  toast.message("Smart rescheduling coming soon");
+                }}
+              >
+                <Sparkles className="h-3.5 w-3.5 mr-2" /> Smart reschedule
+                {!isPremium && <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>}
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full justify-start h-9 text-sm text-destructive hover:text-destructive"
+                onClick={handleDelete}
+              >
+                <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete plan
+              </Button>
+            </div>
+          </div>
+
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+              Subjects
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {plan.subjects.map((s) => (
+                <Badge key={s} variant="secondary" className="text-xs">
+                  {s}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {!isPremium && (
+            <div className="paper-cell p-5">
+              <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+                Free plan
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {FREE_WEEKLY_GENERATIONS} plan generations / week. Upgrade for unlimited
+                plans, smart rescheduling, and Google Calendar sync.
+              </p>
+              <Button
+                size="sm"
+                className="mt-3 w-full rounded-full h-8 text-xs"
+                onClick={() => showUpgradePrompt({ feature: "study plans" })}
+              >
+                Upgrade
+              </Button>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <PlanWizard
+        open={wizardOpen}
+        onOpenChange={setWizardOpen}
+        onCreated={() => loadPlans()}
+      />
+    </main>
+  );
+};
+
+export default StudyPlan;
