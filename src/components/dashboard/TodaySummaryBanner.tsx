@@ -42,9 +42,26 @@ export const TodaySummaryBanner = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<Summary>(EMPTY);
+  const [dismissed, setDismissed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem(DISMISS_KEY) === todayKey();
+    } catch {
+      return false;
+    }
+  });
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(DISMISS_KEY, todayKey());
+    } catch {
+      /* ignore */
+    }
+    setDismissed(true);
+  };
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || dismissed) return;
     let cancelled = false;
     (async () => {
       setLoading(true);
