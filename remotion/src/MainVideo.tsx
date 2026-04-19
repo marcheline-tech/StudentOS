@@ -19,20 +19,22 @@ loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] 
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 30;
-// 8 scenes, 7 fade overlaps of 15 frames each.
-// Sum: 75+95+105+100+100+100+100+80 = 755, minus 7*15 = 105 → 650 frames (~21.7s)
+// 8 scenes, 7 fade overlaps of 28 frames each (smoother, more cinematic crossfades).
+// Scene durations bumped to keep per-scene visible time roughly the same after wider overlaps.
+// Sum: 88+108+118+113+113+113+113+93 = 859, minus 7*28 = 196 → 663 frames (~22.1s)
+const TRANSITION_FRAMES = 28;
 const SCENES = [
-  { Comp: Scene1Hook, dur: 75 },
-  { Comp: Scene2Notes, dur: 95 },
-  { Comp: Scene3StudySets, dur: 105 },
-  { Comp: Scene4Solver, dur: 100 },
-  { Comp: Scene5Calendar, dur: 100 },
-  { Comp: Scene6Challenges, dur: 100 },
-  { Comp: Scene7Ecosystem, dur: 100 },
-  { Comp: Scene8Outro, dur: 80 },
+  { Comp: Scene1Hook, dur: 88 },
+  { Comp: Scene2Notes, dur: 108 },
+  { Comp: Scene3StudySets, dur: 118 },
+  { Comp: Scene4Solver, dur: 113 },
+  { Comp: Scene5Calendar, dur: 113 },
+  { Comp: Scene6Challenges, dur: 113 },
+  { Comp: Scene7Ecosystem, dur: 113 },
+  { Comp: Scene8Outro, dur: 93 },
 ] as const;
 
-export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * 15;
+export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
 
 const PersistentBg: React.FC = () => {
   const frame = useCurrentFrame();
@@ -83,7 +85,10 @@ export const MainVideo: React.FC = () => {
             {i < SCENES.length - 1 && (
               <TransitionSeries.Transition
                 presentation={fade()}
-                timing={springTiming({ config: { damping: 200 }, durationInFrames: 15 })}
+                timing={springTiming({
+                  config: { damping: 200, stiffness: 60, mass: 1.2 },
+                  durationInFrames: TRANSITION_FRAMES,
+                })}
               />
             )}
           </React.Fragment>
