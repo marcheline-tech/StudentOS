@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
@@ -20,17 +20,22 @@ import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
+import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
+import {
+  resolveLayout,
+  widgetMeta,
+  type DashboardLayout,
+  type WidgetId,
+} from "@/components/dashboard/widgetRegistry";
 
 const fireUpgradeConfetti = () => {
   const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
-  // Center burst
   confetti({ ...defaults, particleCount: 80, origin: { x: 0.5, y: 0.3 } });
-  // Side bursts shortly after
   setTimeout(() => {
     confetti({ ...defaults, particleCount: 50, angle: 60, origin: { x: 0, y: 0.6 } });
     confetti({ ...defaults, particleCount: 50, angle: 120, origin: { x: 1, y: 0.6 } });
@@ -43,6 +48,16 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [predicting, setPredicting] = useState(false);
+  const [layout, setLayout] = useState<DashboardLayout>(
+    (profile as unknown as { dashboard_layout?: DashboardLayout })?.dashboard_layout ?? {},
+  );
+
+  // Keep local layout in sync with the profile (e.g. after refreshProfile)
+  useEffect(() => {
+    const next = (profile as unknown as { dashboard_layout?: DashboardLayout })?.dashboard_layout;
+    if (next) setLayout(next);
+  }, [profile]);
+
   const name = profile?.display_name || user?.email?.split("@")[0] || "there";
   const greet = (() => {
     const h = new Date().getHours();
@@ -51,7 +66,7 @@ const Dashboard = () => {
     return t("dashboard.greetingEvening");
   })();
 
-  // Handle ?paddle=cancelled
+  // ?paddle=cancelled
   useEffect(() => {
     if (searchParams.get("paddle") !== "cancelled") return;
     toast.message("No charge made", {
@@ -63,8 +78,7 @@ const Dashboard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Handle ?paddle=success after checkout: poll until the webhook flips
-  // the profile to premium, then toast and clean the URL.
+  // ?paddle=success polling
   useEffect(() => {
     if (searchParams.get("paddle") !== "success" || !user) return;
 
@@ -106,7 +120,6 @@ const Dashboard = () => {
 
     void poll();
 
-    // Strip ?paddle=success from the URL right away so this effect doesn't re-run.
     const next = new URLSearchParams(searchParams);
     next.delete("paddle");
     setSearchParams(next, { replace: true });
@@ -136,6 +149,114 @@ const Dashboard = () => {
     }
   };
 
+  // ----- Render registry -----
+  const renderWidget = (id: WidgetId): React.ReactNode => {
+    switch (id) {
+      case "today_summary":
+        return <TodaySummaryBanner />;
+      case "stats":
+        return (
+          <div className="paper-grid grid md:grid-cols-3">
+            <StreakCard />
+            <XpCard />
+            <StatCard icon={<Target className="h-5 w-5" />} label={t("dashboard.stats.mastery")} value="—" hint={t("dashboard.stats.masteryHint")} />
+          </div>
+        );
+      case "actions":
+        return (
+          <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-6">
+            <h2 className="text-sm font-semibold tracking-tight uppercase font-mono text-muted-foreground/80 [letter-spacing:0.14em]">
+              {t("dashboard.actions.title")}
+            </h2>
+            <div className="paper-grid mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+              <Action icon={<Plus className="h-4 w-4" />} label={t("dashboard.actions.newNote")} to="/notes" />
+              <Action icon={<Wand2 className="h-4 w-4" />} label={t("dashboard.actions.solve")} to="/solver" />
+              <Action icon={<ListTodo className="h-4 w-4" />} label={t("dashboard.actions.tasks")} to="/tasks" />
+              <Action icon={<CalendarDays className="h-4 w-4" />} label={t("dashboard.actions.calendar")} to="/calendar" />
+              <Action
+                icon={predicting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
+                label={predicting ? "Building exam…" : "Predicted exam"}
+                onClick={startPredictedExam}
+                disabled={predicting}
+              />
+            </div>
+          </div>
+        );
+      case "recent_notes":
+        return (
+          <div className="paper-cell p-6 h-full min-h-[260px] flex flex-col">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
+            </div>
+            <EmptyState text={t("dashboard.recentNotesEmpty")} />
+          </div>
+        );
+      case "study_plan":
+        return <StudyPlanWidget />;
+      case "upcoming_events":
+        return <UpcomingEventsWidget />;
+      case "tasks":
+        return <TasksWidget />;
+      case "due_today":
+        return <DueTodayWidget />;
+      case "weakest_note":
+        return <WeakestNoteWidget />;
+      case "challenges":
+        return <ChallengesWidget />;
+      case "philosopher_quote":
+        return <PhilosopherQuoteCard />;
+      case "referral":
+        return <ReferralCard />;
+      case "billing":
+        return <BillingCard />;
+      case "feedback":
+        return <FeedbackCard />;
+      default:
+        return null;
+    }
+  };
+
+  // Group consecutive grid-cell widgets together so they share a paper-grid
+  // wrapper and the right column spans. Full-width sections (today_summary,
+  // stats, actions, challenges) render outside the grid.
+  const sections = useMemo(() => {
+    const { order, hidden } = resolveLayout(layout);
+    const visible = order.filter((id) => !hidden.has(id));
+    const FULL_WIDTH: WidgetId[] = ["today_summary", "stats", "actions", "challenges"];
+    const result: Array<
+      | { kind: "full"; id: WidgetId }
+      | { kind: "grid"; ids: WidgetId[] }
+    > = [];
+    let buffer: WidgetId[] = [];
+    const flush = () => {
+      if (buffer.length) {
+        result.push({ kind: "grid", ids: buffer });
+        buffer = [];
+      }
+    };
+    for (const id of visible) {
+      if (FULL_WIDTH.includes(id)) {
+        flush();
+        result.push({ kind: "full", id });
+      } else {
+        buffer.push(id);
+      }
+    }
+    flush();
+    return result;
+  }, [layout]);
+
+  const spanClass = (id: WidgetId) => {
+    const span = widgetMeta(id).span;
+    return span === 4
+      ? "lg:col-span-4 contents lg:block"
+      : span === 3
+        ? "lg:col-span-3 contents lg:block"
+        : span === 6
+          ? "lg:col-span-6 contents lg:block"
+          : "lg:col-span-2 contents lg:block";
+  };
+
   return (
     <main className="min-h-screen hero-bg">
       <header className="container pt-6">
@@ -150,6 +271,13 @@ const Dashboard = () => {
                   : ""}
             </span>
             <GlobalSearch />
+            <CustomizeDashboardSheet
+              layout={layout}
+              onChange={(next) => {
+                setLayout(next);
+                void refreshProfile();
+              }}
+            />
             <LanguageSwitcher />
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={signOut}>
@@ -166,86 +294,45 @@ const Dashboard = () => {
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
 
-      {/* Today summary — single-glance banner */}
-      <section className="container animate-fade-up [animation-delay:40ms]">
-        <TodaySummaryBanner />
-      </section>
-
-      {/* Stats row — equal-size cells in one paper sheet */}
-      <section className="container mt-6 animate-fade-up [animation-delay:80ms]">
-        <div className="paper-grid grid md:grid-cols-3">
-          <StreakCard />
-          <XpCard />
-          <StatCard icon={<Target className="h-5 w-5" />} label={t("dashboard.stats.mastery")} value="—" hint={t("dashboard.stats.masteryHint")} />
-        </div>
-      </section>
-
-      {/* Quick actions — single sheet, action cells inside */}
-      <section className="container mt-6 animate-fade-up [animation-delay:160ms]">
-        <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-6">
-          <h2 className="text-sm font-semibold tracking-tight uppercase font-mono text-muted-foreground/80 [letter-spacing:0.14em]">
-            {t("dashboard.actions.title")}
-          </h2>
-          <div className="paper-grid mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-            <Action icon={<Plus className="h-4 w-4" />} label={t("dashboard.actions.newNote")} to="/notes" />
-            <Action icon={<Wand2 className="h-4 w-4" />} label={t("dashboard.actions.solve")} to="/solver" />
-            <Action icon={<ListTodo className="h-4 w-4" />} label={t("dashboard.actions.tasks")} to="/tasks" />
-            <Action icon={<CalendarDays className="h-4 w-4" />} label={t("dashboard.actions.calendar")} to="/calendar" />
-            <Action
-              icon={predicting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
-              label={predicting ? "Building exam…" : "Predicted exam"}
-              onClick={startPredictedExam}
-              disabled={predicting}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Widgets — one continuous sheet of paper, divided into cells */}
-      <section className="container mt-6 pb-16 animate-fade-up [animation-delay:240ms]">
-        <div className="paper-grid grid lg:grid-cols-6">
-          {/* Top priority row — what the user needs to act on today */}
-          <div className="lg:col-span-2 contents lg:block">
-            <StudyPlanWidget />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <DueTodayWidget />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <TasksWidget />
-          </div>
-          {/* Secondary row — context & planning */}
-          <div className="paper-cell p-6 lg:col-span-4 h-full min-h-[260px] flex flex-col">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
+      {sections.map((section, idx) => {
+        const delay = `[animation-delay:${Math.min(idx * 60, 240)}ms]`;
+        const wrapperBase = `container animate-fade-up ${delay}`;
+        if (section.kind === "full") {
+          // Bottom-padding only on the last section
+          const isLast = idx === sections.length - 1;
+          return (
+            <section
+              key={`full-${section.id}-${idx}`}
+              className={`${wrapperBase} ${idx === 0 ? "" : "mt-6"} ${isLast ? "pb-16" : ""}`}
+            >
+              {renderWidget(section.id)}
+            </section>
+          );
+        }
+        const isLast = idx === sections.length - 1;
+        return (
+          <section
+            key={`grid-${idx}`}
+            className={`${wrapperBase} ${idx === 0 ? "" : "mt-6"} ${isLast ? "pb-16" : ""}`}
+          >
+            <div className="paper-grid grid lg:grid-cols-6">
+              {section.ids.map((id) => (
+                <div key={id} className={spanClass(id)}>
+                  {renderWidget(id)}
+                </div>
+              ))}
             </div>
-            <EmptyState text={t("dashboard.recentNotesEmpty")} />
+          </section>
+        );
+      })}
+
+      {sections.length === 0 && (
+        <section className="container pb-16">
+          <div className="paper-cell p-10 text-center text-sm text-muted-foreground">
+            All widgets are hidden. Use Customize to bring some back.
           </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <UpcomingEventsWidget />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <WeakestNoteWidget />
-          </div>
-          <div className="lg:col-span-6 contents lg:block">
-            <ChallengesWidget />
-          </div>
-          {/* Daily wisdom + Invite friends share a row 50/50 */}
-          <div className="lg:col-span-3 contents lg:block">
-            <PhilosopherQuoteCard />
-          </div>
-          <div className="lg:col-span-3 contents lg:block">
-            <ReferralCard />
-          </div>
-          {/* Billing takes the long rectangle next to Feedback */}
-          <div className="lg:col-span-4 contents lg:block">
-            <BillingCard />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <FeedbackCard />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </main>
   );
 };
