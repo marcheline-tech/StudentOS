@@ -160,6 +160,25 @@ export const AccountMenu = ({ compact = false }: Props) => {
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
+        <div
+          className={`px-2 pt-2 pb-1.5 ${!bgEnabled ? "opacity-50 pointer-events-none" : ""}`}
+          onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1.5">
+            <span>Intensity</span>
+            <span className="font-mono tabular-nums">{Math.round(intensity * 100)}%</span>
+          </div>
+          <Slider
+            value={[intensity]}
+            onValueChange={(v) => setIntensity(v[0] ?? intensity)}
+            min={INTENSITY_MIN}
+            max={INTENSITY_MAX}
+            step={0.05}
+            disabled={!bgEnabled}
+            aria-label="Background intensity"
+          />
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(e) => { e.preventDefault(); void handleSignOut(); }}
