@@ -36,13 +36,15 @@ const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: nu
   { Comp: Scene8Outro, dur: 93, drift: "out", intensity: 1 },
 ];
 
-// Total runtime: scenes minus their crossfades, plus loop-tail length minus its overlap.
-// 859 - 7*28 = 663 frames for scenes; loop tail adds LOOP_TAIL_FRAMES then a transition of
-// the same length subtracts LOOP_TAIL_FRAMES → net 0 added. The seam is hidden because the
-// tail re-shows the hook crossfaded over the outro.
+// TransitionSeries total = sum(sequences) - sum(transitions).
+// Sequences: 8 scenes (sum=859) + loop tail (LOOP_TAIL_FRAMES) = 859 + 40 = 899.
+// Transitions: 7 * TRANSITION_FRAMES + 1 * LOOP_TAIL_FRAMES = 196 + 40 = 236.
+// Total = 663 frames (~22.1s) — unchanged. The loop tail is fully consumed by its own
+// crossfade, so it adds no runtime but hides the loop seam.
 export const DURATION =
-  SCENES.reduce((a, s) => a + s.dur, 0) -
-  SCENES.length * TRANSITION_FRAMES + // includes the outro→hook transition overlap
+  SCENES.reduce((a, s) => a + s.dur, 0) +
+  LOOP_TAIL_FRAMES -
+  (SCENES.length - 1) * TRANSITION_FRAMES -
   LOOP_TAIL_FRAMES;
 
 const PersistentBg: React.FC = () => {
