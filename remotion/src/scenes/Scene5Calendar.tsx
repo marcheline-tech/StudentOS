@@ -6,9 +6,10 @@ import { COLORS } from "../theme";
 export const Scene5Calendar: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const S = fps / 30;
 
-  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
-  const calIn = spring({ frame: frame - 8, fps, config: { damping: 200 }, durationInFrames: 30 });
+  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
+  const calIn = spring({ frame: frame - 8 * S, fps, config: { damping: 200 }, durationInFrames: 30 * S });
   const calY = interpolate(calIn, [0, 1], [40, 0]);
 
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -57,7 +58,7 @@ export const Scene5Calendar: React.FC = () => {
             <div key={i} style={{ background: "rgba(255,255,255,0.02)", borderRadius: 10, position: "relative", border: `1px solid ${COLORS.border}` }} />
           ))}
           {events.map((ev, i) => {
-            const evIn = spring({ frame: frame - (40 + i * 6), fps, config: { damping: 220 }, durationInFrames: 22 });
+            const evIn = spring({ frame: frame - (40 + i * 6) * S, fps, config: { damping: 220 }, durationInFrames: 22 * S });
             const colW = `calc((100% - 72px) / 7)`;
             return (
               <div
