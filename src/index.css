@@ -294,16 +294,18 @@
   .jelly-bg {
     /* --mx / --my are set by JellyBackground via pointermove (range ~[-1, 1]) */
     /* --pulse is a 0..1 value driven by pointer activity (idle → 0)             */
+    /* --bg-intensity is a 0.2..1.6 multiplier set by JellyBackground            */
     --mx: 0;
     --my: 0;
     --pulse: 0;
+    --bg-intensity: 1;
     background: transparent;
   }
   .jelly-blob {
     position: absolute;
     border-radius: 50%;
     filter: blur(140px) saturate(125%);
-    opacity: 1;
+    opacity: var(--bg-intensity);
     will-change: transform, filter;
     transition: opacity 400ms ease, filter 600ms ease;
     mix-blend-mode: screen;
