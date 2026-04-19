@@ -70,6 +70,8 @@ const StudyPlan = () => {
   const [busyDayId, setBusyDayId] = useState<string | null>(null);
   const [allPlans, setAllPlans] = useState<StudyPlanRow[]>([]);
   const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
+  const [rebalancing, setRebalancing] = useState(false);
+  const [weakNoteCount, setWeakNoteCount] = useState(0);
 
   const isPremium =
     !!profile?.is_premium ||
