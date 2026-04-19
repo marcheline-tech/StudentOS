@@ -20,11 +20,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useAnimatedBackground,
   type BackgroundPalette,
+  INTENSITY_MIN,
+  INTENSITY_MAX,
 } from "@/hooks/useAnimatedBackground";
 import { toast } from "sonner";
 
