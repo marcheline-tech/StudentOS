@@ -40,6 +40,10 @@ const PALETTE_OPTIONS: { value: BackgroundPalette; label: string; swatch: string
   { value: "forest", label: "Forest", swatch: "bg-gradient-to-br from-emerald-200 via-lime-300 to-emerald-900" },
   { value: "rose-gold", label: "Rose gold", swatch: "bg-gradient-to-br from-amber-100 via-rose-200 to-stone-500" },
   { value: "graphite", label: "Graphite", swatch: "bg-gradient-to-br from-slate-200 via-slate-400 to-slate-900" },
+  { value: "haze", label: "Haze", swatch: "bg-gradient-to-br from-sky-300 via-pink-300 to-orange-200" },
+  { value: "smoke", label: "Smoke", swatch: "bg-gradient-to-br from-cyan-200 via-violet-300 to-slate-800" },
+  { value: "midnight", label: "Midnight", swatch: "bg-gradient-to-br from-blue-400 via-indigo-500 to-fuchsia-600" },
+  { value: "twilight", label: "Twilight", swatch: "bg-gradient-to-br from-violet-400 via-pink-400 to-amber-300" },
 ];
 
 interface Props {
