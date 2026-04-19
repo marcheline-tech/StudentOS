@@ -112,16 +112,6 @@ export const MainVideo: React.FC = () => {
             )}
           </React.Fragment>
         ))}
-        {/* Loop-back crossfade: outro → empty background matching frame 0 of the video.
-            Linear timing guarantees the fade reaches 0 opacity by the final frame, so
-            when the browser <video loop> restarts there is no visible seam. */}
-        <TransitionSeries.Transition
-          presentation={fade()}
-          timing={linearTiming({ durationInFrames: LOOP_TAIL_FRAMES })}
-        />
-        <TransitionSeries.Sequence durationInFrames={LOOP_TAIL_FRAMES}>
-          <LoopTail />
-        </TransitionSeries.Sequence>
       </TransitionSeries>
       <Vignette />
       <Grain />
