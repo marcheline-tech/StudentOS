@@ -55,7 +55,7 @@ const Terms = () => (
       Subscriptions automatically renew at the end of each billing period unless
       you cancel before the renewal date. You can cancel anytime from the
       billing portal. Refunds are governed by our{" "}
-      <a href="/refund-policy">Refund Policy</a>.
+      <a href="/refund">Refund Policy</a>.
     </p>
 
     <h2>6. Your content</h2>
