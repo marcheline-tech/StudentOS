@@ -288,6 +288,47 @@
     box-shadow: inset 2px 0 0 0 hsl(var(--brand-peach));
   }
 
+  /* ---------- Palette-aware accents ----------
+     When a background palette is active, the brand-mint/lavender/peach
+     tokens are remapped to colors pulled from that palette so the
+     sidebar/dashboard accent edges blend with the animated background. */
+
+  /* Aurora — emerald + teal + violet */
+  [data-bg-palette="aurora"] {
+    --brand-mint: 160 60% 70%;
+    --brand-lavender: 275 45% 70%;
+    --brand-peach: 195 70% 70%;
+  }
+  .dark[data-bg-palette="aurora"] {
+    --brand-mint: 155 55% 55%;
+    --brand-lavender: 275 45% 60%;
+    --brand-peach: 195 65% 55%;
+  }
+
+  /* Silk — periwinkle + dusty rose + slate */
+  [data-bg-palette="silk"] {
+    --brand-mint: 225 45% 75%;
+    --brand-lavender: 220 18% 60%;
+    --brand-peach: 340 35% 78%;
+  }
+  .dark[data-bg-palette="silk"] {
+    --brand-mint: 220 25% 70%;
+    --brand-lavender: 230 30% 55%;
+    --brand-peach: 330 22% 55%;
+  }
+
+  /* Monochrome — neutral grays */
+  [data-bg-palette="monochrome"] {
+    --brand-mint: 0 0% 60%;
+    --brand-lavender: 0 0% 50%;
+    --brand-peach: 0 0% 70%;
+  }
+  .dark[data-bg-palette="monochrome"] {
+    --brand-mint: 0 0% 70%;
+    --brand-lavender: 0 0% 55%;
+    --brand-peach: 0 0% 80%;
+  }
+
   /* ---------- Jelly background — animated blobs that follow cursor ---------- */
   /* Three palettes: silk (default), aurora, monochrome.                          */
   /* Each palette overrides per-blob radial gradients in light + dark mode.       */
