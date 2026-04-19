@@ -144,7 +144,7 @@ export function ProfileDialog({ open, onOpenChange }: Props) {
   const handleUpgrade = async (period: "monthly" | "yearly") => {
     setOpening(period);
     try {
-      await openPremiumCheckout(period, user?.email ?? undefined);
+      await openPremiumCheckout(period);
     } catch {
       toast.error("Couldn't open checkout");
     } finally {
