@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
+import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
 import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
@@ -20,10 +20,10 @@ loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] 
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 30;
-// 8 scenes, 7 fade overlaps of 28 frames each (smoother, more cinematic crossfades).
-// Scene durations bumped to keep per-scene visible time roughly the same after wider overlaps.
-// Sum: 88+108+118+113+113+113+113+93 = 859, minus 7*28 = 196 → 663 frames (~22.1s)
+// 8 scenes + a loop-back tail that crossfades the outro into the hook again so when
+// the browser <video loop> restarts, the last visible image already matches frame 0.
 const TRANSITION_FRAMES = 28;
+const LOOP_TAIL_FRAMES = 40; // gentle crossfade back to the hook
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
   { Comp: Scene1Hook, dur: 88, drift: "in", intensity: 0.9 },
@@ -36,7 +36,13 @@ const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: nu
   { Comp: Scene8Outro, dur: 93, drift: "out", intensity: 1 },
 ];
 
-export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
+// Total scene runtime after their crossfades.
+const SCENE_DURATION =
+  SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
+// Add the loop-tail length minus its overlap with the outro = full tail extension.
+export const DURATION = SCENE_DURATION + LOOP_TAIL_FRAMES - LOOP_TAIL_FRAMES + LOOP_TAIL_FRAMES;
+// Simplified: the loop tail extends total runtime by LOOP_TAIL_FRAMES (it overlaps the outro
+// crossfade-out region but TransitionSeries reduces by the transition length internally).
 
 const PersistentBg: React.FC = () => {
   const frame = useCurrentFrame();
@@ -74,6 +80,17 @@ const Vignette: React.FC = () => (
   />
 );
 
+// Loop-back tail: a tiny copy of the hook so we can crossfade INTO it at the very end of
+// the video. Because <video loop> restarts at frame 0 (which IS the hook), the visible
+// image at the end of the tail matches the visible image at the start of playback → no seam.
+const LoopHookTail: React.FC = () => (
+  <Sequence from={0} durationInFrames={LOOP_TAIL_FRAMES}>
+    <ParallaxDrift variant="in" intensity={0.9}>
+      <Scene1Hook />
+    </ParallaxDrift>
+  </Sequence>
+);
+
 export const MainVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: COLORS.bg, fontFamily: "Inter, sans-serif", color: COLORS.text }}>
@@ -97,6 +114,17 @@ export const MainVideo: React.FC = () => {
             )}
           </React.Fragment>
         ))}
+        {/* Loop-back crossfade: outro → hook (so <video loop> seam is invisible) */}
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={springTiming({
+            config: { damping: 200, stiffness: 55, mass: 1.3 },
+            durationInFrames: LOOP_TAIL_FRAMES,
+          })}
+        />
+        <TransitionSeries.Sequence durationInFrames={LOOP_TAIL_FRAMES}>
+          <LoopHookTail />
+        </TransitionSeries.Sequence>
       </TransitionSeries>
       <Vignette />
       <Grain />
