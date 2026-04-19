@@ -79,6 +79,55 @@ const Vignette: React.FC = () => (
 // When the browser <video loop> restarts at frame 0, there is no visible seam.
 const LoopTail: React.FC = () => <AbsoluteFill />;
 
+// Sleek progress bar pinned to the bottom of the frame. Width is driven directly by
+// the current frame so it fills linearly across the entire loop.
+const ProgressBar: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const progress = Math.min(1, Math.max(0, frame / Math.max(1, durationInFrames - 1)));
+  const pct = progress * 100;
+  // Fade the bar in over the first ~14 frames so it doesn't pop on loop restart.
+  const introOpacity = interpolate(frame, [0, 14], [0, 1], { extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end" }}>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: 3,
+          background: "rgba(255,255,255,0.08)",
+          opacity: introOpacity,
+        }}
+      >
+        {/* Filled portion */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: `${pct}%`,
+            background: `linear-gradient(90deg, ${COLORS.accent} 0%, #FFFFFF 100%)`,
+            boxShadow: `0 0 12px ${COLORS.accent}88, 0 0 24px ${COLORS.accent}44`,
+          }}
+        />
+        {/* Leading-edge highlight dot */}
+        <div
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: `${pct}%`,
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            background: "#FFFFFF",
+            transform: "translate(-50%, -50%)",
+            boxShadow: `0 0 10px ${COLORS.accent}, 0 0 20px ${COLORS.accent}aa`,
+          }}
+        />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const MainVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: COLORS.bg, fontFamily: "Inter, sans-serif", color: COLORS.text }}>
