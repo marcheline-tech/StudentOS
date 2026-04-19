@@ -307,7 +307,35 @@ const StudyPlan = () => {
     }
   };
 
-  // ----- Render -----
+  const handleSmartReschedule = async () => {
+    if (!plan) return;
+    if (!isPremium) {
+      showUpgradePrompt({
+        feature: "smart rescheduling",
+        message:
+          "Smart rescheduling uses AI to redistribute your remaining workload across the days you have left. Available on Premium.",
+      });
+      return;
+    }
+    setRebalancing(true);
+    try {
+      const res = await rebalancePlan(plan.id);
+      if (res.ok) {
+        toast.success(`Plan rebalanced · ${res.days_inserted} days updated`);
+        await loadPlans();
+      } else {
+        toast.error("Rebalance failed");
+      }
+    } catch (e) {
+      // AILimitError already opens the upgrade modal.
+      if (e instanceof Error && e.name !== "AILimitError") {
+        toast.error(e.message);
+      }
+    } finally {
+      setRebalancing(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="container py-12 grid place-items-center text-muted-foreground">
