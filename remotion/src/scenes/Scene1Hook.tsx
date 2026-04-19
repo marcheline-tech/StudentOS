@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } from "remotion";
 import { COLORS } from "../theme";
 
-// HOOK — massive editorial typography
+// HOOK — editorial three-line statement that frames the whole product
 export const Scene1Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -24,18 +24,18 @@ export const Scene1Hook: React.FC = () => {
       <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: labelOp, marginBottom: 48 }}>
         <div style={{ width: lineW, height: 1, background: COLORS.accent }} />
         <span style={{ fontSize: 18, letterSpacing: 6, textTransform: "uppercase", color: COLORS.textMuted, fontWeight: 500 }}>
-          StudentOS · Notes
+          StudentOS · Study smarter
         </span>
       </div>
 
       <div style={{ overflow: "hidden" }}>
         <div style={{ transform: `translateY(${y}px)`, opacity: slide, fontSize: 180, lineHeight: 0.95, fontWeight: 600, letterSpacing: -6 }}>
-          Drop a file.
+          Less chaos.
         </div>
       </div>
       <div style={{ overflow: "hidden", marginTop: 8 }}>
         <div style={{ transform: `translateY(${y2}px)`, opacity: slide2, fontSize: 180, lineHeight: 0.95, fontWeight: 600, letterSpacing: -6, color: COLORS.textMuted }}>
-          Get a study set.
+          Better grades.
         </div>
       </div>
       <div style={{ overflow: "hidden", marginTop: 8 }}>
@@ -51,7 +51,7 @@ export const Scene1Hook: React.FC = () => {
             color: COLORS.accent,
           }}
         >
-          in seconds.
+          one app.
         </div>
       </div>
     </AbsoluteFill>
