@@ -72,6 +72,9 @@ const StudyPlan = () => {
   const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
   const [rebalancing, setRebalancing] = useState(false);
   const [weakNoteCount, setWeakNoteCount] = useState(0);
+  // Set of calendar_event_ids that have been pushed to Google Calendar.
+  // Used to render a small "Google" badge on synced plan sessions.
+  const [googleSyncedEventIds, setGoogleSyncedEventIds] = useState<Set<string>>(new Set());
 
   const isPremium =
     !!profile?.is_premium ||
@@ -169,6 +172,31 @@ const StudyPlan = () => {
       setWeakNoteCount(weak);
     })();
   }, [user?.id]);
+
+  // ----- Google Calendar sync state for plan sessions -----
+  // Looks up which of the linked calendar events have a Google Calendar id,
+  // so we can render a small "Google" badge next to them.
+  useEffect(() => {
+    const eventIds = sessions
+      .map((s) => s.calendar_event_id)
+      .filter((id): id is string => !!id);
+    if (eventIds.length === 0) {
+      setGoogleSyncedEventIds(new Set());
+      return;
+    }
+    void (async () => {
+      const { data } = await supabase
+        .from("calendar_events")
+        .select("id, google_event_id")
+        .in("id", eventIds);
+      const synced = new Set<string>(
+        (data ?? [])
+          .filter((e) => !!e.google_event_id)
+          .map((e) => e.id),
+      );
+      setGoogleSyncedEventIds(synced);
+    })();
+  }, [sessions]);
 
   // ----- Actions -----
   const handleNewPlan = () => {
@@ -621,6 +649,15 @@ const StudyPlan = () => {
                             >
                               {TECHNIQUE_LABEL[s.technique]}
                             </Badge>
+                            {s.calendar_event_id && googleSyncedEventIds.has(s.calendar_event_id) && (
+                              <span
+                                title="Synced to Google Calendar"
+                                className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              >
+                                <Check className="h-2.5 w-2.5" />
+                                Google
+                              </span>
+                            )}
                             <span className="text-xs text-muted-foreground tabular-nums ml-auto">
                               {s.minutes}m
                             </span>
