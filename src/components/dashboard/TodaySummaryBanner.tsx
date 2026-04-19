@@ -282,6 +282,29 @@ export const TodaySummaryBanner = () => {
             )}
           </div>
         </Link>
+
+        {/* Flashcards due today */}
+        <Link
+          to={summary.topDueNoteId ? `/notes?note=${summary.topDueNoteId}&review=1` : "/notes"}
+          className="group flex items-center gap-3 rounded-xl border border-border/60 bg-background p-3 hover:bg-card/60 transition-colors"
+        >
+          <div className="h-9 w-9 rounded-lg bg-primary-soft text-primary grid place-items-center shrink-0">
+            <Flame className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              Cards due
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-lg font-semibold tabular-nums">{summary.dueCards}</span>
+              <span className="text-xs text-muted-foreground truncate">
+                {summary.dueCards === 0
+                  ? "All caught up"
+                  : `card${summary.dueCards === 1 ? "" : "s"} to review`}
+              </span>
+            </div>
+          </div>
+        </Link>
       </div>
     </div>
   );
