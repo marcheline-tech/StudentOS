@@ -129,7 +129,9 @@ export const TodaySummaryBanner = () => {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, dismissed]);
+
+  if (dismissed) return null;
 
   if (loading) {
     return (
@@ -138,7 +140,15 @@ export const TodaySummaryBanner = () => {
   }
 
   return (
-    <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-4 sm:p-5">
+    <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-4 sm:p-5 relative">
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss today summary"
+        className="absolute top-2 right-2 h-7 w-7 grid place-items-center rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted/60 transition-colors"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="h-3.5 w-3.5 text-primary" />
         <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
