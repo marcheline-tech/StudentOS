@@ -81,7 +81,7 @@ export function StudyPlanWidget() {
 
   if (!loaded) {
     return (
-      <div className="paper-cell p-5">
+      <div className="paper-cell p-5 h-full min-h-[220px] flex flex-col">
         <WidgetHeader icon={Sparkles} label="Today's focus" />
         <div className="mt-4 h-16 rounded-xl bg-muted/40 animate-pulse" />
       </div>
