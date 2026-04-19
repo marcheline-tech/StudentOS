@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { CalendarDays, ListTodo, Sparkles, Target } from "lucide-react";
+import { CalendarDays, ListTodo, Sparkles, Target, X } from "lucide-react";
+
+const DISMISS_KEY = "studentos:today-summary-dismissed";
+const todayKey = () => new Date().toISOString().slice(0, 10);
 
 type Summary = {
   planPct: number | null;
