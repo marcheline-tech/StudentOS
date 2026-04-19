@@ -6,21 +6,20 @@ import { COLORS } from "../theme";
 export const Scene2Notes: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
 
-  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
-  const cardSpring = spring({ frame: frame - 6 * S, fps, config: { damping: 200 }, durationInFrames: 35 * S });
+  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const cardSpring = spring({ frame: frame - 6, fps, config: { damping: 200 }, durationInFrames: 35 });
   const cardY = interpolate(cardSpring, [0, 1], [40, 0]);
 
   // Drop indicator pulse
-  const pulse = (Math.sin(frame / (8 * S)) + 1) / 2;
+  const pulse = (Math.sin(frame / 8) + 1) / 2;
 
   // File row appears
-  const fileSpring = spring({ frame: frame - 36 * S, fps, config: { damping: 220 }, durationInFrames: 30 * S });
+  const fileSpring = spring({ frame: frame - 36, fps, config: { damping: 220 }, durationInFrames: 30 });
   const fileY = interpolate(fileSpring, [0, 1], [20, 0]);
 
   // Progress bar
-  const progress = interpolate(frame, [40 * S, 70 * S], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const progress = interpolate(frame, [40, 70], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ padding: "100px 140px", justifyContent: "center" }}>

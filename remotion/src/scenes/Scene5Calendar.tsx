@@ -6,20 +6,19 @@ import { COLORS } from "../theme";
 export const Scene5Calendar: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
 
-  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
-  const calIn = spring({ frame: frame - 8 * S, fps, config: { damping: 200 }, durationInFrames: 30 * S });
+  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const calIn = spring({ frame: frame - 8, fps, config: { damping: 200 }, durationInFrames: 30 });
   const calY = interpolate(calIn, [0, 1], [40, 0]);
 
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const events = [
-    { day: 0, top: 70, h: 90, label: "Bio review", color: COLORS.mint },
-    { day: 1, top: 150, h: 70, label: "Essay draft", color: COLORS.peach },
-    { day: 2, top: 50, h: 110, label: "Study set", color: COLORS.accent },
-    { day: 3, top: 210, h: 70, label: "Practice MCQs", color: COLORS.mint },
-    { day: 4, top: 110, h: 170, label: "BIO 201 EXAM", color: COLORS.peach, bold: true },
-    { day: 5, top: 90, h: 80, label: "Flashcards", color: COLORS.accent },
+    { day: 0, top: 80, h: 80, label: "Bio review", color: COLORS.mint },
+    { day: 1, top: 140, h: 60, label: "Essay draft", color: COLORS.peach },
+    { day: 2, top: 60, h: 100, label: "Study set", color: COLORS.accent },
+    { day: 3, top: 200, h: 60, label: "Practice MCQs", color: COLORS.mint },
+    { day: 4, top: 110, h: 140, label: "BIO 201 EXAM", color: COLORS.peach, bold: true },
+    { day: 5, top: 90, h: 70, label: "Flashcards", color: COLORS.accent },
   ];
 
   return (
@@ -53,12 +52,12 @@ export const Scene5Calendar: React.FC = () => {
             </div>
           ))}
         </div>
-        <div style={{ position: "relative", height: 400, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 12 }}>
+        <div style={{ position: "relative", height: 320, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 12 }}>
           {days.map((_, i) => (
             <div key={i} style={{ background: "rgba(255,255,255,0.02)", borderRadius: 10, position: "relative", border: `1px solid ${COLORS.border}` }} />
           ))}
           {events.map((ev, i) => {
-            const evIn = spring({ frame: frame - (40 + i * 6) * S, fps, config: { damping: 220 }, durationInFrames: 22 * S });
+            const evIn = spring({ frame: frame - (40 + i * 6), fps, config: { damping: 220 }, durationInFrames: 22 });
             const colW = `calc((100% - 72px) / 7)`;
             return (
               <div

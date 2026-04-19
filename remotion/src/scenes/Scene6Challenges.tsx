@@ -6,14 +6,13 @@ import { COLORS } from "../theme";
 export const Scene6Challenges: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
-  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
+  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
 
-  const xp = Math.round(interpolate(frame, [10 * S, 60 * S], [0, 1240], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
-  const streak = Math.round(interpolate(frame, [20 * S, 55 * S], [0, 14], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
-  const ringP = interpolate(frame, [10 * S, 70 * S], [0, 0.78], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const xp = Math.round(interpolate(frame, [10, 60], [0, 1240], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const streak = Math.round(interpolate(frame, [20, 55], [0, 14], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const ringP = interpolate(frame, [10, 70], [0, 0.78], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  const card = (i: number) => spring({ frame: frame - (8 + i * 6) * S, fps, config: { damping: 200 }, durationInFrames: 28 * S });
+  const card = (i: number) => spring({ frame: frame - (8 + i * 6), fps, config: { damping: 200 }, durationInFrames: 28 });
 
   const leaders = [
     { name: "You", xp: 1240, you: true },

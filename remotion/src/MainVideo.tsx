@@ -19,20 +19,21 @@ import { ParallaxDrift } from "./components/ParallaxDrift";
 loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] });
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
-export const FPS = 60;
-// 8 scenes with 7 fade overlaps. Frame counts are doubled vs the 30fps version so the
-// visual timing (~22s total) stays identical — just rendered at 60fps for smoother motion.
-const TRANSITION_FRAMES = 56;
+export const FPS = 30;
+// 8 scenes, 7 fade overlaps of 28 frames each (smoother, more cinematic crossfades).
+// Scene durations bumped to keep per-scene visible time roughly the same after wider overlaps.
+// Sum: 88+108+118+113+113+113+113+93 = 859, minus 7*28 = 196 → 663 frames (~22.1s)
+const TRANSITION_FRAMES = 28;
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
-  { Comp: Scene1Hook, dur: 176, drift: "in", intensity: 0.9 },
-  { Comp: Scene2Notes, dur: 216, drift: "tl-br", intensity: 1 },
-  { Comp: Scene3StudySets, dur: 236, drift: "r-l", intensity: 1 },
-  { Comp: Scene4Solver, dur: 226, drift: "bl-tr", intensity: 1 },
-  { Comp: Scene5Calendar, dur: 226, drift: "tr-bl", intensity: 0.9 },
-  { Comp: Scene6Challenges, dur: 226, drift: "l-r", intensity: 1 },
-  { Comp: Scene7Ecosystem, dur: 226, drift: "br-tl", intensity: 1 },
-  { Comp: Scene8Outro, dur: 186, drift: "out", intensity: 1 },
+  { Comp: Scene1Hook, dur: 88, drift: "in", intensity: 0.9 },
+  { Comp: Scene2Notes, dur: 108, drift: "tl-br", intensity: 1 },
+  { Comp: Scene3StudySets, dur: 118, drift: "r-l", intensity: 1 },
+  { Comp: Scene4Solver, dur: 113, drift: "bl-tr", intensity: 1 },
+  { Comp: Scene5Calendar, dur: 113, drift: "tr-bl", intensity: 0.9 },
+  { Comp: Scene6Challenges, dur: 113, drift: "l-r", intensity: 1 },
+  { Comp: Scene7Ecosystem, dur: 113, drift: "br-tl", intensity: 1 },
+  { Comp: Scene8Outro, dur: 93, drift: "out", intensity: 1 },
 ];
 
 export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
@@ -56,28 +57,34 @@ const Grain: React.FC = () => (
   <AbsoluteFill
     style={{
       pointerEvents: "none",
-      opacity: 0.06,
+      opacity: 0.09,
       mixBlendMode: "overlay",
       backgroundImage:
-        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.7'/></svg>\")",
+        "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.85'/></svg>\")",
     }}
   />
 );
 
+// Two-layer vignette: a soft inner falloff + a stronger corner darkening for depth.
 const Vignette: React.FC = () => (
-  <AbsoluteFill
-    style={{
-      pointerEvents: "none",
-      background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)",
-    }}
-  />
+  <>
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background:
+          "radial-gradient(ellipse 90% 80% at 50% 50%, transparent 45%, rgba(0,0,0,0.45) 90%, rgba(0,0,0,0.7) 100%)",
+      }}
+    />
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background:
+          "radial-gradient(ellipse 130% 100% at 50% 55%, transparent 60%, rgba(10,6,20,0.35) 100%)",
+        mixBlendMode: "multiply",
+      }}
+    />
+  </>
 );
-
-// Loop-back tail: an empty scene that just shows the persistent background. The outro
-// crossfades INTO this so the very last frame of the video matches the very first frame
-// (which is also just background — Scene1Hook's text hasn't started sliding in yet).
-// When the browser <video loop> restarts at frame 0, there is no visible seam.
-const LoopTail: React.FC = () => <AbsoluteFill />;
 
 export const MainVideo: React.FC = () => {
   return (

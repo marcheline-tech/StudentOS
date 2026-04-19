@@ -6,13 +6,12 @@ import { COLORS } from "../theme";
 export const Scene8Outro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
 
-  const a = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 35 * S });
-  const b = spring({ frame: frame - 14 * S, fps, config: { damping: 200 }, durationInFrames: 35 * S });
-  const c = spring({ frame: frame - 26 * S, fps, config: { damping: 200 }, durationInFrames: 35 * S });
+  const a = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 35 });
+  const b = spring({ frame: frame - 14, fps, config: { damping: 200 }, durationInFrames: 35 });
+  const c = spring({ frame: frame - 26, fps, config: { damping: 200 }, durationInFrames: 35 });
 
-  const dot = (Math.sin(frame / (6 * S)) + 1) / 2;
+  const dot = (Math.sin(frame / 6) + 1) / 2;
 
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 100px" }}>

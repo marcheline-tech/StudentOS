@@ -6,11 +6,10 @@ import { COLORS } from "../theme";
 export const Scene4Solver: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
 
-  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
+  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
 
-  const promptIn = spring({ frame: frame - 6 * S, fps, config: { damping: 200 }, durationInFrames: 25 * S });
+  const promptIn = spring({ frame: frame - 6, fps, config: { damping: 200 }, durationInFrames: 25 });
   const promptY = interpolate(promptIn, [0, 1], [30, 0]);
 
   const steps = [
@@ -62,7 +61,7 @@ export const Scene4Solver: React.FC = () => {
         }}
       >
         {steps.map((s, i) => {
-          const stepIn = spring({ frame: frame - (35 + i * 14) * S, fps, config: { damping: 200 }, durationInFrames: 22 * S });
+          const stepIn = spring({ frame: frame - (35 + i * 14), fps, config: { damping: 200 }, durationInFrames: 22 });
           const sy = interpolate(stepIn, [0, 1], [16, 0]);
           return (
             <div

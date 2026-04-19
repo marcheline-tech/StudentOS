@@ -6,8 +6,7 @@ import { COLORS } from "../theme";
 export const Scene7Ecosystem: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
-  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
+  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
 
   const items = [
     { t: "Notes", s: "Drop in anything." },
@@ -36,7 +35,7 @@ export const Scene7Ecosystem: React.FC = () => {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 18 }}>
         {items.map((it, i) => {
-          const inSpring = spring({ frame: frame - (10 + i * 4) * S, fps, config: { damping: 220 }, durationInFrames: 25 * S });
+          const inSpring = spring({ frame: frame - (10 + i * 4), fps, config: { damping: 220 }, durationInFrames: 25 });
           const y = interpolate(inSpring, [0, 1], [22, 0]);
           return (
             <div

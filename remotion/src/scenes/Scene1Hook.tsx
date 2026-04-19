@@ -6,19 +6,18 @@ import { COLORS } from "../theme";
 export const Scene1Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const S = fps / 30;
 
-  const slide = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 35 * S });
+  const slide = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 35 });
   const y = interpolate(slide, [0, 1], [60, 0]);
 
-  const slide2 = spring({ frame: frame - 8 * S, fps, config: { damping: 200 }, durationInFrames: 35 * S });
+  const slide2 = spring({ frame: frame - 8, fps, config: { damping: 200 }, durationInFrames: 35 });
   const y2 = interpolate(slide2, [0, 1], [60, 0]);
 
-  const slide3 = spring({ frame: frame - 16 * S, fps, config: { damping: 200 }, durationInFrames: 35 * S });
+  const slide3 = spring({ frame: frame - 16, fps, config: { damping: 200 }, durationInFrames: 35 });
   const y3 = interpolate(slide3, [0, 1], [60, 0]);
 
-  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
-  const lineW = interpolate(spring({ frame: frame - 20 * S, fps, config: { damping: 200 } }), [0, 1], [0, 220]);
+  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const lineW = interpolate(spring({ frame: frame - 20, fps, config: { damping: 200 } }), [0, 1], [0, 220]);
 
   return (
     <AbsoluteFill style={{ padding: "120px 140px", justifyContent: "center" }}>
