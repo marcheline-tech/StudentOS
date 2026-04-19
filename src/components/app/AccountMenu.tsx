@@ -1,7 +1,7 @@
 // Compact account menu shown in the sidebar footer / bottom dock.
 // Triggers the avatar -> opens a dropdown with the user's email and a
 // proper Sign out action that uses the AuthProvider's signOut().
-import { LogOut, User as UserIcon } from "lucide-react";
+import { LogOut, Sparkles, User as UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
+import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 import { toast } from "sonner";
 
 interface Props {
@@ -25,6 +27,7 @@ interface Props {
 export const AccountMenu = ({ compact = false }: Props) => {
   const { t } = useTranslation();
   const { user, profile, signOut } = useAuth();
+  const { enabled: bgEnabled, setEnabled: setBgEnabled } = useAnimatedBackground();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -72,6 +75,24 @@ export const AccountMenu = ({ compact = false }: Props) => {
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate("/dashboard")} className="gap-2">
           <UserIcon className="h-3.5 w-3.5" /> Dashboard
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            setBgEnabled(!bgEnabled);
+          }}
+          className="gap-2 justify-between"
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5" /> Animated background
+          </span>
+          <Switch
+            checked={bgEnabled}
+            onCheckedChange={setBgEnabled}
+            aria-label="Toggle animated background"
+            onClick={(e) => e.stopPropagation()}
+          />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
