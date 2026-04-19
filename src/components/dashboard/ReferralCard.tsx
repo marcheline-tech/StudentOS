@@ -82,7 +82,7 @@ export const ReferralCard = () => {
     stats.premium_until && new Date(stats.premium_until).getTime() > Date.now();
 
   return (
-    <div data-accent="lavender" className="paper-cell p-5 min-h-[220px] flex flex-col">
+    <div data-accent="lavender" className="paper-cell p-5 h-full min-h-[220px] flex flex-col">
       <WidgetHeader
         icon={Gift}
         label="Invite friends"
