@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AppSidebar } from "./AppSidebar";
 import { JellyBackground } from "./JellyBackground";
+import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 import { cn } from "@/lib/utils";
 
 export type DockPosition = "left" | "right" | "bottom";
