@@ -32,6 +32,14 @@ const PALETTE_OPTIONS: { value: BackgroundPalette; label: string; swatch: string
   { value: "silk", label: "Silk", swatch: "bg-gradient-to-br from-indigo-200 via-rose-200 to-slate-400" },
   { value: "aurora", label: "Aurora", swatch: "bg-gradient-to-br from-emerald-300 via-cyan-300 to-violet-400" },
   { value: "monochrome", label: "Monochrome", swatch: "bg-gradient-to-br from-white via-neutral-400 to-black" },
+  { value: "nocturne", label: "Nocturne", swatch: "bg-gradient-to-br from-blue-300 via-indigo-400 to-slate-700" },
+  { value: "ember", label: "Ember", swatch: "bg-gradient-to-br from-amber-200 via-orange-300 to-rose-800" },
+  { value: "sandstone", label: "Sandstone", swatch: "bg-gradient-to-br from-amber-100 via-orange-200 to-stone-600" },
+  { value: "oceanic", label: "Oceanic", swatch: "bg-gradient-to-br from-cyan-200 via-sky-300 to-slate-700" },
+  { value: "plum", label: "Plum", swatch: "bg-gradient-to-br from-pink-200 via-fuchsia-300 to-zinc-700" },
+  { value: "forest", label: "Forest", swatch: "bg-gradient-to-br from-emerald-200 via-lime-300 to-emerald-900" },
+  { value: "rose-gold", label: "Rose gold", swatch: "bg-gradient-to-br from-amber-100 via-rose-200 to-stone-500" },
+  { value: "graphite", label: "Graphite", swatch: "bg-gradient-to-br from-slate-200 via-slate-400 to-slate-900" },
 ];
 
 interface Props {

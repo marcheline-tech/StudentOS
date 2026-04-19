@@ -6,8 +6,31 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
-export type BackgroundPalette = "silk" | "aurora" | "monochrome";
-export const BACKGROUND_PALETTES: BackgroundPalette[] = ["silk", "aurora", "monochrome"];
+export type BackgroundPalette =
+  | "silk"
+  | "aurora"
+  | "monochrome"
+  | "nocturne"
+  | "ember"
+  | "sandstone"
+  | "oceanic"
+  | "plum"
+  | "forest"
+  | "rose-gold"
+  | "graphite";
+export const BACKGROUND_PALETTES: BackgroundPalette[] = [
+  "silk",
+  "aurora",
+  "monochrome",
+  "nocturne",
+  "ember",
+  "sandstone",
+  "oceanic",
+  "plum",
+  "forest",
+  "rose-gold",
+  "graphite",
+];
 
 const EVENT_NAME = "studentos:animated-bg-changed";
 const enabledKeyFor = (userId: string | null | undefined) =>
@@ -24,7 +47,9 @@ const readEnabled = (userId: string | null | undefined): boolean => {
 const readPalette = (userId: string | null | undefined): BackgroundPalette => {
   if (typeof window === "undefined") return "silk";
   const v = localStorage.getItem(paletteKeyFor(userId));
-  return v === "silk" || v === "aurora" || v === "monochrome" ? v : "silk";
+  return (BACKGROUND_PALETTES as string[]).includes(v ?? "")
+    ? (v as BackgroundPalette)
+    : "silk";
 };
 
 type Detail = {
