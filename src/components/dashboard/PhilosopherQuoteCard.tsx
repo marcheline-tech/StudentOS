@@ -80,7 +80,7 @@ export function PhilosopherQuoteCard() {
   const quote = useMemo(() => QUOTES[pickIndex()] ?? QUOTES[0]!, [tick]);
 
   return (
-    <div className="paper-cell p-6 h-full min-h-[220px] flex flex-col gap-4">
+    <div className="paper-cell p-6 h-full min-h-[260px] flex flex-col gap-4">
       <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] font-mono text-muted-foreground">
         <Quote className="h-4 w-4 text-primary" /> Daily wisdom
       </div>
