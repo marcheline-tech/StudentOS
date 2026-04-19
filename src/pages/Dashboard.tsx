@@ -269,9 +269,16 @@ const Dashboard = () => {
 
   return (
     <main className="min-h-screen">
-      <section className="container pt-2 pb-8 animate-fade-up">
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
-          {greet}, <span className="text-foreground">{name}</span>.
+      <section className="container pt-6 md:pt-10 pb-8 animate-fade-up">
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span>
+            {greet}, <span className="text-foreground">{name}</span>.
+          </span>
+          {profile?.user_type && (
+            <span className="inline-flex items-center rounded-full border border-border/60 bg-foreground/5 px-2.5 py-0.5 text-xs font-medium text-muted-foreground capitalize">
+              {profile.user_type.replace(/_/g, " ")}
+            </span>
+          )}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
