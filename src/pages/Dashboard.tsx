@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { BookOpen, Target, Plus, LogOut, ListTodo, Loader2, CalendarDays, Wand2 } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { BookOpen, Target, Plus, ListTodo, Loader2, CalendarDays, Wand2 } from "lucide-react";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
@@ -21,7 +18,7 @@ import { BillingCard } from "@/components/dashboard/BillingCard";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { useTopBarActions } from "@/components/app/TopBarContext";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -32,6 +29,7 @@ import {
   type DashboardLayout,
   type WidgetId,
 } from "@/components/dashboard/widgetRegistry";
+
 
 const fireUpgradeConfetti = () => {
   const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
