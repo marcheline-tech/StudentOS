@@ -389,6 +389,48 @@ const StudyPlan = () => {
         </div>
       </div>
 
+      {/* Streak warning banner */}
+      {(streakStatus !== "ok" || overdueDays > 0) && (
+        <div
+          className={cn(
+            "mb-4 paper-cell p-4 flex items-start gap-3 border-l-2",
+            streakStatus === "will_reset" || overdueDays >= 2
+              ? "border-l-foreground"
+              : "border-l-foreground/40",
+          )}
+        >
+          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium">
+              {streakStatus === "will_reset"
+                ? `Your ${planStreakCurrent}-day streak will reset if you skip today.`
+                : streakStatus === "at_risk"
+                  ? `Streak at risk — complete today to keep your ${planStreakCurrent}-day streak alive 🔥`
+                  : `You're ${overdueDays} day${overdueDays === 1 ? "" : "s"} behind.`}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {isPremium
+                ? "Smart reschedule will redistribute the remaining workload across your future study days."
+                : "Upgrade to Premium for AI-powered smart rescheduling."}
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant={isPremium ? "default" : "outline"}
+            className="h-8 text-xs gap-1 shrink-0"
+            onClick={handleSmartReschedule}
+            disabled={rebalancing}
+          >
+            {rebalancing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5" />
+            )}
+            {isPremium ? "Smart reschedule" : "Upgrade"}
+          </Button>
+        </div>
+      )}
+
       <div className="grid lg:grid-cols-12 gap-4">
         {/* LEFT — overview */}
         <aside className="lg:col-span-3 order-1 lg:order-1 space-y-3">
