@@ -173,6 +173,31 @@ const StudyPlan = () => {
     })();
   }, [user?.id]);
 
+  // ----- Google Calendar sync state for plan sessions -----
+  // Looks up which of the linked calendar events have a Google Calendar id,
+  // so we can render a small "Google" badge next to them.
+  useEffect(() => {
+    const eventIds = sessions
+      .map((s) => s.calendar_event_id)
+      .filter((id): id is string => !!id);
+    if (eventIds.length === 0) {
+      setGoogleSyncedEventIds(new Set());
+      return;
+    }
+    void (async () => {
+      const { data } = await supabase
+        .from("calendar_events")
+        .select("id, google_event_id")
+        .in("id", eventIds);
+      const synced = new Set<string>(
+        (data ?? [])
+          .filter((e) => !!e.google_event_id)
+          .map((e) => e.id),
+      );
+      setGoogleSyncedEventIds(synced);
+    })();
+  }, [sessions]);
+
   // ----- Actions -----
   const handleNewPlan = () => {
     if (allPlans.length >= 1 && !isPremium) {
