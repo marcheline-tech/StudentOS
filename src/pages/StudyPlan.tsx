@@ -748,6 +748,7 @@ const StudyPlan = () => {
             )}
           </div>
 
+          {!isPremium && (
             <div className="paper-cell p-5">
               <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
                 Free plan
