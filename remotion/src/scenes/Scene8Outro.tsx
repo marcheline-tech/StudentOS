@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate } fr
 import { COLORS } from "../theme";
 
 // OUTRO — wordmark assembles, tagline below
-export const Scene6Outro: React.FC = () => {
+export const Scene8Outro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -49,12 +49,13 @@ export const Scene6Outro: React.FC = () => {
           marginTop: 28,
           fontFamily: "Instrument Serif, serif",
           fontStyle: "italic",
-          fontSize: 36,
+          fontSize: 40,
           color: COLORS.textMuted,
           letterSpacing: -0.5,
+          textAlign: "center",
         }}
       >
-        Your notes, intelligent.
+        Study smarter. Stress less.
       </div>
     </AbsoluteFill>
   );
