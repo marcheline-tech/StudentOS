@@ -724,7 +724,30 @@ const StudyPlan = () => {
             </div>
           </div>
 
-          {!isPremium && (
+          <div className="paper-cell p-5">
+            <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
+              <Target className="h-3 w-3" /> Weak areas
+            </div>
+            {weakNoteCount > 0 ? (
+              <>
+                <p className="mt-2 text-sm">
+                  <span className="font-semibold">{weakNoteCount}</span>{" "}
+                  note{weakNoteCount === 1 ? "" : "s"} you've struggled with recently.
+                </p>
+                <Link
+                  to="/notes"
+                  className="mt-2 inline-flex text-xs underline underline-offset-2 hover:no-underline"
+                >
+                  Review weak notes →
+                </Link>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Take a few quizzes and we'll surface your weakest topics here.
+              </p>
+            )}
+          </div>
+
             <div className="paper-cell p-5">
               <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
                 Free plan
