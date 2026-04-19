@@ -72,6 +72,9 @@ const StudyPlan = () => {
   const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
   const [rebalancing, setRebalancing] = useState(false);
   const [weakNoteCount, setWeakNoteCount] = useState(0);
+  // Set of calendar_event_ids that have been pushed to Google Calendar.
+  // Used to render a small "Google" badge on synced plan sessions.
+  const [googleSyncedEventIds, setGoogleSyncedEventIds] = useState<Set<string>>(new Set());
 
   const isPremium =
     !!profile?.is_premium ||
