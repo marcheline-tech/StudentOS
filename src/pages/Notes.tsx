@@ -320,71 +320,82 @@ const Notes = () => {
         </section>
 
         {/* COL 4 — Right rail: AI Chat (top) + AI Outputs (bottom) */}
-        <section className="min-h-0 grid gap-3 lg:gap-4 grid-rows-[minmax(280px,1fr)_minmax(320px,1.1fr)]">
-          {/* TOP — Persistent AI chat */}
-          <div className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
-            <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
-              <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
-                <MessageSquare className="h-3.5 w-3.5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold tracking-tight">AI Tutor</div>
-                <div className="text-[10px] text-muted-foreground truncate">
-                  {activeNote ? `Context: ${activeNote.title}` : "Pick a note to start"}
+        <section className="min-h-0">
+          <ResizablePanelGroup direction="vertical" className="gap-3 lg:gap-4">
+            {/* TOP — Persistent AI chat */}
+            <ResizablePanel defaultSize={45} minSize={20} className="!overflow-visible">
+              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
+                <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
+                  <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
+                    <MessageSquare className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold tracking-tight">AI Tutor</div>
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      {activeNote ? `Context: ${activeNote.title}` : "Pick a note to start"}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-3">
+                  {activeNote ? (
+                    <NoteViewer
+                      key={`chat-${activeNote.id}`}
+                      note={activeNote}
+                      onUpdated={onNoteUpdated}
+                      onDeleted={onNoteDeleted}
+                      view="chat"
+                    />
+                  ) : (
+                    <RailEmpty
+                      icon={MessageSquare}
+                      text="Open a note to chat with it. The tutor only answers from this note."
+                    />
+                  )}
                 </div>
               </div>
-            </div>
-            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-3">
-              {activeNote ? (
-                <NoteViewer
-                  key={`chat-${activeNote.id}`}
-                  note={activeNote}
-                  onUpdated={onNoteUpdated}
-                  onDeleted={onNoteDeleted}
-                  view="chat"
-                />
-              ) : (
-                <RailEmpty
-                  icon={MessageSquare}
-                  text="Open a note to chat with it. The tutor only answers from this note."
-                />
-              )}
-            </div>
-          </div>
+            </ResizablePanel>
 
-          {/* BOTTOM — AI outputs (study set + weak spots) */}
-          <div className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
-            <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
-              <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
-                <Wand2 className="h-3.5 w-3.5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold tracking-tight">AI Outputs</div>
-                <div className="text-[10px] text-muted-foreground truncate">
-                  Quizzes · Flashcards · Mind maps · Tables
+            <ResizableHandle
+              withHandle
+              className="!h-1.5 !bg-transparent hover:!bg-foreground/10 rounded-full transition-colors data-[resize-handle-state=drag]:!bg-foreground/20"
+            />
+
+            {/* BOTTOM — AI outputs (study set + weak spots) */}
+            <ResizablePanel defaultSize={55} minSize={20} className="!overflow-visible">
+              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
+                <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
+                  <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
+                    <Wand2 className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold tracking-tight">AI Outputs</div>
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      Quizzes · Flashcards · Mind maps · Tables
+                    </div>
+                  </div>
+                </div>
+                <div className="flex-1 min-h-0 flex flex-col">
+                  {activeNote ? (
+                    <NoteViewer
+                      key={`outputs-${activeNote.id}-${outputsNonce}`}
+                      note={activeNote}
+                      onUpdated={onNoteUpdated}
+                      onDeleted={onNoteDeleted}
+                      view="outputs"
+                      studyMode={studyMode}
+                    />
+                  ) : (
+                    <div className="flex-1 grid place-items-center px-4 pb-4">
+                      <RailEmpty
+                        icon={Wand2}
+                        text="Open a note to generate flashcards, mind maps and more."
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
-            <div className="flex-1 min-h-0 flex flex-col">
-              {activeNote ? (
-                <NoteViewer
-                  key={`outputs-${activeNote.id}-${outputsNonce}`}
-                  note={activeNote}
-                  onUpdated={onNoteUpdated}
-                  onDeleted={onNoteDeleted}
-                  view="outputs"
-                  studyMode={studyMode}
-                />
-              ) : (
-                <div className="flex-1 grid place-items-center px-4 pb-4">
-                  <RailEmpty
-                    icon={Wand2}
-                    text="Open a note to generate flashcards, quizzes, mind maps and more."
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
         </section>
       </div>
 
