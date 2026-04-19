@@ -29,6 +29,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { AccountMenu } from "./AccountMenu";
+import { ProfileCard } from "./ProfileCard";
 import type { DockPosition } from "./AppShell";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
