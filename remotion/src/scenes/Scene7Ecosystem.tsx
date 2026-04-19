@@ -36,7 +36,7 @@ export const Scene7Ecosystem: React.FC = () => {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 18 }}>
         {items.map((it, i) => {
-          const inSpring = spring({ frame: frame - (10 + i * 4), fps, config: { damping: 220 }, durationInFrames: 25 });
+          const inSpring = spring({ frame: frame - (10 + i * 4) * S, fps, config: { damping: 220 }, durationInFrames: 25 * S });
           const y = interpolate(inSpring, [0, 1], [22, 0]);
           return (
             <div
