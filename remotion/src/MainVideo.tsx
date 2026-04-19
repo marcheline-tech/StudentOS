@@ -112,7 +112,8 @@ export const MainVideo: React.FC = () => {
             )}
           </React.Fragment>
         ))}
-        {/* Loop-back crossfade: outro → hook (so <video loop> seam is invisible) */}
+        {/* Loop-back crossfade: outro → empty background that matches frame 0 of the
+            video. When the browser <video loop> restarts, there is no visible seam. */}
         <TransitionSeries.Transition
           presentation={fade()}
           timing={springTiming({
@@ -121,7 +122,7 @@ export const MainVideo: React.FC = () => {
           })}
         />
         <TransitionSeries.Sequence durationInFrames={LOOP_TAIL_FRAMES}>
-          <LoopHookTail />
+          <LoopTail />
         </TransitionSeries.Sequence>
       </TransitionSeries>
       <Vignette />
