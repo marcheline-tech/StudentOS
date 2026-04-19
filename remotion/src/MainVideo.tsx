@@ -2,39 +2,42 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
 import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { wipe } from "@remotion/transitions/wipe";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadInstrument } from "@remotion/google-fonts/InstrumentSerif";
 
 import { COLORS } from "./theme";
 import { Scene1Hook } from "./scenes/Scene1Hook";
-import { Scene2Upload } from "./scenes/Scene2Upload";
-import { Scene3Parse } from "./scenes/Scene3Parse";
-import { Scene4Summary } from "./scenes/Scene4Summary";
-import { Scene5Flashcards } from "./scenes/Scene5Flashcards";
-import { Scene6Outro } from "./scenes/Scene6Outro";
+import { Scene2Notes } from "./scenes/Scene2Notes";
+import { Scene3StudySets } from "./scenes/Scene3StudySets";
+import { Scene4Solver } from "./scenes/Scene4Solver";
+import { Scene5Calendar } from "./scenes/Scene5Calendar";
+import { Scene6Challenges } from "./scenes/Scene6Challenges";
+import { Scene7Ecosystem } from "./scenes/Scene7Ecosystem";
+import { Scene8Outro } from "./scenes/Scene8Outro";
 
 loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] });
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 30;
-// Scenes: 60 + 90 + 90 + 105 + 105 + 75 = 525, minus 5 transitions × 15 overlap = 450
-export const DURATION = 450;
-
+// 8 scenes, 7 fade overlaps of 15 frames each.
+// Sum: 75+95+105+100+100+100+100+80 = 755, minus 7*15 = 105 → 650 frames (~21.7s)
 const SCENES = [
-  { Comp: Scene1Hook, dur: 60 },
-  { Comp: Scene2Upload, dur: 90 },
-  { Comp: Scene3Parse, dur: 90 },
-  { Comp: Scene4Summary, dur: 105 },
-  { Comp: Scene5Flashcards, dur: 105 },
-  { Comp: Scene6Outro, dur: 75 },
+  { Comp: Scene1Hook, dur: 75 },
+  { Comp: Scene2Notes, dur: 95 },
+  { Comp: Scene3StudySets, dur: 105 },
+  { Comp: Scene4Solver, dur: 100 },
+  { Comp: Scene5Calendar, dur: 100 },
+  { Comp: Scene6Challenges, dur: 100 },
+  { Comp: Scene7Ecosystem, dur: 100 },
+  { Comp: Scene8Outro, dur: 80 },
 ] as const;
+
+export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * 15;
 
 const PersistentBg: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const t = frame / durationInFrames;
-  // Slow drifting radial — almost imperceptible warmth
   const x = interpolate(t, [0, 1], [30, 70]);
   const y = interpolate(t, [0, 1], [20, 60]);
   return (
@@ -79,7 +82,7 @@ export const MainVideo: React.FC = () => {
             </TransitionSeries.Sequence>
             {i < SCENES.length - 1 && (
               <TransitionSeries.Transition
-                presentation={i % 2 === 0 ? wipe({ direction: "from-right" }) : fade()}
+                presentation={fade()}
                 timing={springTiming({ config: { damping: 200 }, durationInFrames: 15 })}
               />
             )}
