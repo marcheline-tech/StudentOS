@@ -649,6 +649,15 @@ const StudyPlan = () => {
                             >
                               {TECHNIQUE_LABEL[s.technique]}
                             </Badge>
+                            {s.calendar_event_id && googleSyncedEventIds.has(s.calendar_event_id) && (
+                              <span
+                                title="Synced to Google Calendar"
+                                className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              >
+                                <Check className="h-2.5 w-2.5" />
+                                Google
+                              </span>
+                            )}
                             <span className="text-xs text-muted-foreground tabular-nums ml-auto">
                               {s.minutes}m
                             </span>
