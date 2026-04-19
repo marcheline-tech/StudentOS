@@ -6,21 +6,22 @@ import { COLORS } from "../theme";
 export const Scene3StudySets: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const S = fps / 30;
 
-  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
 
   // Card 1: flashcard flip
-  const card1 = spring({ frame: frame - 6, fps, config: { damping: 200 }, durationInFrames: 30 });
-  const flip = spring({ frame: frame - 35, fps, config: { damping: 200 }, durationInFrames: 28 });
+  const card1 = spring({ frame: frame - 6 * S, fps, config: { damping: 200 }, durationInFrames: 30 * S });
+  const flip = spring({ frame: frame - 35 * S, fps, config: { damping: 200 }, durationInFrames: 28 * S });
   const flipDeg = interpolate(flip, [0, 1], [0, 180]);
   const showBack = flipDeg > 90;
 
   // Card 2: MCQ
-  const card2 = spring({ frame: frame - 18, fps, config: { damping: 200 }, durationInFrames: 30 });
-  const correct = frame > 70;
+  const card2 = spring({ frame: frame - 18 * S, fps, config: { damping: 200 }, durationInFrames: 30 * S });
+  const correct = frame > 70 * S;
 
   // Card 3: summary lines
-  const card3 = spring({ frame: frame - 28, fps, config: { damping: 200 }, durationInFrames: 30 });
+  const card3 = spring({ frame: frame - 28 * S, fps, config: { damping: 200 }, durationInFrames: 30 * S });
 
   const Card: React.FC<{ x: number; y: number; rot: number; op: number; children: React.ReactNode }> = ({ x, y, rot, op, children }) => (
     <div
