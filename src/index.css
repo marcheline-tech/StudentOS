@@ -395,6 +395,166 @@
     background: radial-gradient(circle, hsl(0 0% 0% / 0.7), hsl(0 0% 0% / 0) 62%);
   }
 
+  /* --- Palette: nocturne — deep navy + indigo + ink --- */
+  .jelly-bg[data-palette="nocturne"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(220 55% 82% / 0.85), hsl(220 55% 82% / 0) 62%);
+  }
+  .jelly-bg[data-palette="nocturne"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(245 40% 70% / 0.7), hsl(245 40% 70% / 0) 62%);
+  }
+  .jelly-bg[data-palette="nocturne"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(225 30% 35% / 0.45), hsl(225 30% 35% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="nocturne"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(220 60% 55% / 0.45), hsl(220 60% 55% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="nocturne"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(245 50% 45% / 0.4), hsl(245 50% 45% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="nocturne"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(210 40% 25% / 0.55), hsl(210 40% 25% / 0) 62%);
+  }
+
+  /* --- Palette: ember — warm amber + terracotta + dark plum --- */
+  .jelly-bg[data-palette="ember"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(35 75% 82% / 0.9), hsl(35 75% 82% / 0) 62%);
+  }
+  .jelly-bg[data-palette="ember"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(15 65% 75% / 0.78), hsl(15 65% 75% / 0) 62%);
+  }
+  .jelly-bg[data-palette="ember"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(345 30% 45% / 0.45), hsl(345 30% 45% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="ember"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(35 80% 55% / 0.45), hsl(35 80% 55% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="ember"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(15 70% 50% / 0.4), hsl(15 70% 50% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="ember"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(345 35% 35% / 0.4), hsl(345 35% 35% / 0) 62%);
+  }
+
+  /* --- Palette: sandstone — warm beige + clay + bronze --- */
+  .jelly-bg[data-palette="sandstone"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(40 50% 86% / 0.9), hsl(40 50% 86% / 0) 62%);
+  }
+  .jelly-bg[data-palette="sandstone"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(25 40% 78% / 0.75), hsl(25 40% 78% / 0) 62%);
+  }
+  .jelly-bg[data-palette="sandstone"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(30 25% 50% / 0.45), hsl(30 25% 50% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="sandstone"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(38 45% 60% / 0.42), hsl(38 45% 60% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="sandstone"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(22 38% 45% / 0.4), hsl(22 38% 45% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="sandstone"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(28 25% 28% / 0.5), hsl(28 25% 28% / 0) 62%);
+  }
+
+  /* --- Palette: oceanic — deep teal + cerulean + slate --- */
+  .jelly-bg[data-palette="oceanic"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(190 55% 82% / 0.88), hsl(190 55% 82% / 0) 62%);
+  }
+  .jelly-bg[data-palette="oceanic"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(210 50% 75% / 0.72), hsl(210 50% 75% / 0) 62%);
+  }
+  .jelly-bg[data-palette="oceanic"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(195 30% 40% / 0.45), hsl(195 30% 40% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="oceanic"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(190 60% 50% / 0.45), hsl(190 60% 50% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="oceanic"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(210 55% 42% / 0.42), hsl(210 55% 42% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="oceanic"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(195 35% 22% / 0.55), hsl(195 35% 22% / 0) 62%);
+  }
+
+  /* --- Palette: plum — burgundy + mauve + charcoal --- */
+  .jelly-bg[data-palette="plum"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(320 35% 84% / 0.88), hsl(320 35% 84% / 0) 62%);
+  }
+  .jelly-bg[data-palette="plum"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(295 30% 72% / 0.7), hsl(295 30% 72% / 0) 62%);
+  }
+  .jelly-bg[data-palette="plum"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(340 25% 40% / 0.45), hsl(340 25% 40% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="plum"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(320 45% 55% / 0.45), hsl(320 45% 55% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="plum"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(285 40% 45% / 0.4), hsl(285 40% 45% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="plum"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(340 30% 25% / 0.5), hsl(340 30% 25% / 0) 62%);
+  }
+
+  /* --- Palette: forest — moss + sage + deep evergreen --- */
+  .jelly-bg[data-palette="forest"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(140 30% 80% / 0.88), hsl(140 30% 80% / 0) 62%);
+  }
+  .jelly-bg[data-palette="forest"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(95 28% 72% / 0.7), hsl(95 28% 72% / 0) 62%);
+  }
+  .jelly-bg[data-palette="forest"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(155 30% 35% / 0.45), hsl(155 30% 35% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="forest"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(140 40% 45% / 0.42), hsl(140 40% 45% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="forest"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(95 35% 38% / 0.4), hsl(95 35% 38% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="forest"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(155 35% 20% / 0.55), hsl(155 35% 20% / 0) 62%);
+  }
+
+  /* --- Palette: rose-gold — champagne + blush + warm taupe --- */
+  .jelly-bg[data-palette="rose-gold"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(35 55% 88% / 0.92), hsl(35 55% 88% / 0) 62%);
+  }
+  .jelly-bg[data-palette="rose-gold"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(15 50% 82% / 0.78), hsl(15 50% 82% / 0) 62%);
+  }
+  .jelly-bg[data-palette="rose-gold"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(25 22% 50% / 0.42), hsl(25 22% 50% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="rose-gold"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(35 50% 65% / 0.42), hsl(35 50% 65% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="rose-gold"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(15 45% 55% / 0.4), hsl(15 45% 55% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="rose-gold"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(25 20% 30% / 0.5), hsl(25 20% 30% / 0) 62%);
+  }
+
+  /* --- Palette: graphite — cool gray + steel + onyx --- */
+  .jelly-bg[data-palette="graphite"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(220 12% 82% / 0.9), hsl(220 12% 82% / 0) 62%);
+  }
+  .jelly-bg[data-palette="graphite"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(215 10% 65% / 0.65), hsl(215 10% 65% / 0) 62%);
+  }
+  .jelly-bg[data-palette="graphite"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(220 15% 25% / 0.5), hsl(220 15% 25% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="graphite"] .jelly-blob--a {
+    background: radial-gradient(circle, hsl(220 15% 60% / 0.38), hsl(220 15% 60% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="graphite"] .jelly-blob--b {
+    background: radial-gradient(circle, hsl(215 12% 42% / 0.35), hsl(215 12% 42% / 0) 62%);
+  }
+  .dark .jelly-bg[data-palette="graphite"] .jelly-blob--c {
+    background: radial-gradient(circle, hsl(220 18% 12% / 0.55), hsl(220 18% 12% / 0) 62%);
+  }
+
   /* Heavier film grain for the misty/silk texture */
   .jelly-grain {
     position: absolute;
