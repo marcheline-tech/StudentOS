@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
-import { TransitionSeries, springTiming } from "@remotion/transitions";
+import { TransitionSeries, springTiming, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadInstrument } from "@remotion/google-fonts/InstrumentSerif";
