@@ -16,6 +16,16 @@ import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 export const JellyBackground = () => {
   const { palette } = useAnimatedBackground();
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Mirror the active palette onto <html> so accent/hover tokens can tint
+  // themselves to match the background (see palette accent overrides in index.css).
+  useEffect(() => {
+    const el = document.documentElement;
+    el.setAttribute("data-bg-palette", palette);
+    return () => {
+      el.removeAttribute("data-bg-palette");
+    };
+  }, [palette]);
   const rafRef = useRef<number | null>(null);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });

@@ -759,6 +759,164 @@
     background: radial-gradient(circle, hsl(335 80% 60% / 0.5), hsl(335 80% 60% / 0) 60%);
   }
 
+  /* ---------------------------------------------------------------------------
+   * Palette-tinted accent tokens.
+   * When the user picks a background palette, mirror a soft hint of that
+   * palette into --accent (used by sidebar active states, hover surfaces,
+   * dashboard buttons) and --ring so interactive UI blends with the bg.
+   * Light mode: very pale tint. Dark mode: deeper, slightly desaturated tint.
+   * ------------------------------------------------------------------------- */
+  :root[data-bg-palette="silk"] {
+    --accent: 225 45% 95%;
+    --sidebar-accent: 225 45% 95%;
+    --ring: 225 35% 55%;
+  }
+  .dark[data-bg-palette="silk"] {
+    --accent: 225 25% 18%;
+    --sidebar-accent: 225 25% 18%;
+    --ring: 225 35% 70%;
+  }
+  :root[data-bg-palette="aurora"] {
+    --accent: 170 50% 93%;
+    --sidebar-accent: 170 50% 93%;
+    --ring: 170 50% 45%;
+  }
+  .dark[data-bg-palette="aurora"] {
+    --accent: 170 35% 16%;
+    --sidebar-accent: 170 35% 16%;
+    --ring: 170 50% 55%;
+  }
+  :root[data-bg-palette="monochrome"] {
+    --accent: 0 0% 94%;
+    --sidebar-accent: 0 0% 94%;
+    --ring: 0 0% 30%;
+  }
+  .dark[data-bg-palette="monochrome"] {
+    --accent: 0 0% 16%;
+    --sidebar-accent: 0 0% 16%;
+    --ring: 0 0% 75%;
+  }
+  :root[data-bg-palette="nocturne"] {
+    --accent: 230 50% 94%;
+    --sidebar-accent: 230 50% 94%;
+    --ring: 230 50% 50%;
+  }
+  .dark[data-bg-palette="nocturne"] {
+    --accent: 230 35% 18%;
+    --sidebar-accent: 230 35% 18%;
+    --ring: 230 55% 65%;
+  }
+  :root[data-bg-palette="ember"] {
+    --accent: 18 75% 93%;
+    --sidebar-accent: 18 75% 93%;
+    --ring: 18 65% 50%;
+  }
+  .dark[data-bg-palette="ember"] {
+    --accent: 18 40% 18%;
+    --sidebar-accent: 18 40% 18%;
+    --ring: 18 70% 60%;
+  }
+  :root[data-bg-palette="sandstone"] {
+    --accent: 32 60% 92%;
+    --sidebar-accent: 32 60% 92%;
+    --ring: 32 50% 45%;
+  }
+  .dark[data-bg-palette="sandstone"] {
+    --accent: 32 30% 18%;
+    --sidebar-accent: 32 30% 18%;
+    --ring: 32 55% 60%;
+  }
+  :root[data-bg-palette="oceanic"] {
+    --accent: 200 70% 93%;
+    --sidebar-accent: 200 70% 93%;
+    --ring: 200 65% 45%;
+  }
+  .dark[data-bg-palette="oceanic"] {
+    --accent: 200 45% 18%;
+    --sidebar-accent: 200 45% 18%;
+    --ring: 200 70% 60%;
+  }
+  :root[data-bg-palette="plum"] {
+    --accent: 310 50% 94%;
+    --sidebar-accent: 310 50% 94%;
+    --ring: 310 50% 50%;
+  }
+  .dark[data-bg-palette="plum"] {
+    --accent: 310 30% 18%;
+    --sidebar-accent: 310 30% 18%;
+    --ring: 310 55% 60%;
+  }
+  :root[data-bg-palette="forest"] {
+    --accent: 130 40% 92%;
+    --sidebar-accent: 130 40% 92%;
+    --ring: 130 40% 40%;
+  }
+  .dark[data-bg-palette="forest"] {
+    --accent: 130 25% 16%;
+    --sidebar-accent: 130 25% 16%;
+    --ring: 130 45% 55%;
+  }
+  :root[data-bg-palette="rose-gold"] {
+    --accent: 18 70% 93%;
+    --sidebar-accent: 18 70% 93%;
+    --ring: 18 60% 55%;
+  }
+  .dark[data-bg-palette="rose-gold"] {
+    --accent: 18 35% 18%;
+    --sidebar-accent: 18 35% 18%;
+    --ring: 18 65% 65%;
+  }
+  :root[data-bg-palette="graphite"] {
+    --accent: 220 15% 93%;
+    --sidebar-accent: 220 15% 93%;
+    --ring: 220 18% 40%;
+  }
+  .dark[data-bg-palette="graphite"] {
+    --accent: 220 12% 17%;
+    --sidebar-accent: 220 12% 17%;
+    --ring: 220 18% 65%;
+  }
+  :root[data-bg-palette="haze"] {
+    --accent: 340 75% 94%;
+    --sidebar-accent: 340 75% 94%;
+    --ring: 340 65% 55%;
+  }
+  .dark[data-bg-palette="haze"] {
+    --accent: 340 40% 18%;
+    --sidebar-accent: 340 40% 18%;
+    --ring: 340 70% 65%;
+  }
+  :root[data-bg-palette="smoke"] {
+    --accent: 195 35% 93%;
+    --sidebar-accent: 195 35% 93%;
+    --ring: 195 35% 45%;
+  }
+  .dark[data-bg-palette="smoke"] {
+    --accent: 195 22% 17%;
+    --sidebar-accent: 195 22% 17%;
+    --ring: 195 40% 60%;
+  }
+  :root[data-bg-palette="midnight"] {
+    --accent: 245 70% 94%;
+    --sidebar-accent: 245 70% 94%;
+    --ring: 245 70% 55%;
+  }
+  .dark[data-bg-palette="midnight"] {
+    --accent: 245 40% 18%;
+    --sidebar-accent: 245 40% 18%;
+    --ring: 245 75% 65%;
+  }
+  :root[data-bg-palette="twilight"] {
+    --accent: 335 70% 94%;
+    --sidebar-accent: 335 70% 94%;
+    --ring: 335 65% 55%;
+  }
+  .dark[data-bg-palette="twilight"] {
+    --accent: 335 40% 18%;
+    --sidebar-accent: 335 40% 18%;
+    --ring: 335 70% 65%;
+  }
+
   /* Heavier film grain for the misty/silk texture */
   .jelly-grain {
     position: absolute;
