@@ -88,11 +88,53 @@ export const useAnimatedBackground = () => {
   const [palette, setPaletteState] = useState<BackgroundPalette>(() => readPalette(userId));
   const [intensity, setIntensityState] = useState<number>(() => readIntensity(userId));
 
+  // Track latest values for the debounced remote sync.
+  const latestRef = useRef({ enabled, palette, intensity });
+  latestRef.current = { enabled, palette, intensity };
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Re-read whenever the user changes (login / logout / account switch).
   useEffect(() => {
     setEnabledState(readEnabled(userId));
     setPaletteState(readPalette(userId));
     setIntensityState(readIntensity(userId));
+  }, [userId]);
+
+  // On login, hydrate from the user's profile so prefs follow them across devices.
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("bg_enabled, bg_palette, bg_intensity")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (cancelled || error || !data) return;
+      const remoteEnabled = data.bg_enabled ?? true;
+      const remotePalette = (BACKGROUND_PALETTES as string[]).includes(data.bg_palette ?? "")
+        ? (data.bg_palette as BackgroundPalette)
+        : "aurora";
+      const remoteIntensity = clampIntensity(Number(data.bg_intensity ?? INTENSITY_DEFAULT));
+      try {
+        localStorage.setItem(enabledKeyFor(userId), remoteEnabled ? "1" : "0");
+        localStorage.setItem(paletteKeyFor(userId), remotePalette);
+        localStorage.setItem(intensityKeyFor(userId), String(remoteIntensity));
+      } catch {
+        /* ignore */
+      }
+      setEnabledState(remoteEnabled);
+      setPaletteState(remotePalette);
+      setIntensityState(remoteIntensity);
+      window.dispatchEvent(
+        new CustomEvent<Detail>(EVENT_NAME, {
+          detail: { userId, enabled: remoteEnabled, palette: remotePalette, intensity: remoteIntensity },
+        }),
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 
   // Listen for cross-component updates so any change reflects everywhere.
@@ -119,6 +161,19 @@ export const useAnimatedBackground = () => {
     [userId],
   );
 
+  // Debounced remote sync to the user's profile (avoids spamming on slider drag).
+  const queueRemoteSync = useCallback(() => {
+    if (!userId) return;
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => {
+      const { enabled: e, palette: p, intensity: i } = latestRef.current;
+      void supabase
+        .from("profiles")
+        .update({ bg_enabled: e, bg_palette: p, bg_intensity: i })
+        .eq("user_id", userId);
+    }, 500);
+  }, [userId]);
+
   const setEnabled = useCallback(
     (next: boolean) => {
       try {
@@ -128,8 +183,9 @@ export const useAnimatedBackground = () => {
       }
       setEnabledState(next);
       broadcast(next, palette, intensity);
+      queueRemoteSync();
     },
-    [userId, palette, intensity, broadcast],
+    [userId, palette, intensity, broadcast, queueRemoteSync],
   );
 
   const setPalette = useCallback(
@@ -141,8 +197,9 @@ export const useAnimatedBackground = () => {
       }
       setPaletteState(next);
       broadcast(enabled, next, intensity);
+      queueRemoteSync();
     },
-    [userId, enabled, intensity, broadcast],
+    [userId, enabled, intensity, broadcast, queueRemoteSync],
   );
 
   const setIntensity = useCallback(
@@ -155,8 +212,9 @@ export const useAnimatedBackground = () => {
       }
       setIntensityState(clamped);
       broadcast(enabled, palette, clamped);
+      queueRemoteSync();
     },
-    [userId, enabled, palette, broadcast],
+    [userId, enabled, palette, broadcast, queueRemoteSync],
   );
 
   return { enabled, setEnabled, palette, setPalette, intensity, setIntensity };
