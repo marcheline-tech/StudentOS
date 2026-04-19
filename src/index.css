@@ -293,46 +293,70 @@
   /* Each palette overrides per-blob radial gradients in light + dark mode.       */
   .jelly-bg {
     /* --mx / --my are set by JellyBackground via pointermove (range ~[-1, 1]) */
+    /* --pulse is a 0..1 value driven by pointer activity (idle → 0)             */
     --mx: 0;
     --my: 0;
+    --pulse: 0;
     background: transparent;
   }
   .jelly-blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(90px) saturate(115%);
+    filter: blur(140px) saturate(125%);
     opacity: 1;
-    will-change: transform;
-    transition: opacity 400ms ease;
+    will-change: transform, filter;
+    transition: opacity 400ms ease, filter 600ms ease;
     mix-blend-mode: screen;
   }
   .jelly-blob--a {
-    width: 70vw;
-    height: 70vw;
-    left: -18vw;
-    top: -22vw;
-    transform: translate3d(calc(var(--mx) * 55px), calc(var(--my) * 55px), 0);
+    width: 78vw;
+    height: 78vw;
+    left: -22vw;
+    top: -28vw;
+    transform:
+      translate3d(calc(var(--mx) * 90px), calc(var(--my) * 90px), 0)
+      scale(calc(1 + var(--pulse) * 0.06));
     animation: jelly-drift-a 22s ease-in-out infinite alternate;
   }
   .jelly-blob--b {
-    width: 65vw;
-    height: 65vw;
-    right: -18vw;
-    top: 12vh;
-    transform: translate3d(calc(var(--mx) * -70px), calc(var(--my) * -50px), 0);
+    width: 72vw;
+    height: 72vw;
+    right: -22vw;
+    top: 8vh;
+    transform:
+      translate3d(calc(var(--mx) * -110px), calc(var(--my) * -80px), 0)
+      scale(calc(1 + var(--pulse) * 0.05));
     animation: jelly-drift-b 28s ease-in-out infinite alternate;
   }
   .jelly-blob--c {
-    width: 78vw;
-    height: 78vw;
-    left: 8vw;
-    bottom: -34vw;
-    transform: translate3d(calc(var(--mx) * 38px), calc(var(--my) * -34px), 0);
+    width: 86vw;
+    height: 86vw;
+    left: 6vw;
+    bottom: -38vw;
+    transform:
+      translate3d(calc(var(--mx) * 60px), calc(var(--my) * -55px), 0)
+      scale(calc(1 + var(--pulse) * 0.04));
     animation: jelly-drift-c 34s ease-in-out infinite alternate;
+  }
+  /* 4th smaller "depth" blob — high-contrast accent that tracks the cursor more aggressively */
+  .jelly-blob--d {
+    width: 42vw;
+    height: 42vw;
+    left: calc(50% - 21vw + var(--mx) * 18vw);
+    top: calc(50% - 21vw + var(--my) * 14vw);
+    filter: blur(120px) saturate(135%);
+    transform: scale(calc(0.95 + var(--pulse) * 0.12));
+    animation: jelly-drift-d 18s ease-in-out infinite alternate;
+    transition: left 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                top 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 600ms ease;
   }
   .dark .jelly-blob {
     mix-blend-mode: screen;
-    filter: blur(95px) saturate(120%);
+    filter: blur(150px) saturate(130%);
+  }
+  .dark .jelly-blob--d {
+    filter: blur(130px) saturate(140%);
   }
 
   /* --- Palette: silk (default) — periwinkle + dusty rose + slate gray --- */
