@@ -1,19 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Logo } from "@/components/Logo";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, BookOpen, ArrowLeft, FileText, Sparkles, Loader2, Image as ImageIcon, Mic, Link as LinkIcon, Video as VideoIcon } from "lucide-react";
+import {
+  Plus,
+  BookOpen,
+  FileText,
+  Sparkles,
+  Loader2,
+  Image as ImageIcon,
+  Mic,
+  Link as LinkIcon,
+  Video as VideoIcon,
+} from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note } from "@/components/notes/NoteViewer";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
-type NoteListItem = { id: string; title: string; source_type: Note["source_type"]; updated_at: string; summary: string | null };
+type NoteListItem = {
+  id: string;
+  title: string;
+  source_type: Note["source_type"];
+  updated_at: string;
+  summary: string | null;
+};
 
 const Notes = () => {
   const { user } = useAuth();
@@ -28,14 +42,17 @@ const Notes = () => {
   const [newSubjectOpen, setNewSubjectOpen] = useState(false);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
 
-  // load subjects + notes
+  // Initial load — subjects + notes
   useEffect(() => {
     if (!user) return;
     (async () => {
       setLoading(true);
       const [{ data: s }, { data: n }] = await Promise.all([
         supabase.from("subjects").select("id, name, emoji").order("created_at", { ascending: true }),
-        supabase.from("notes").select("id, title, source_type, updated_at, summary").order("updated_at", { ascending: false }),
+        supabase
+          .from("notes")
+          .select("id, title, source_type, updated_at, summary")
+          .order("updated_at", { ascending: false }),
       ]);
       setSubjects((s as Subject[]) ?? []);
       setNotes((n as NoteListItem[]) ?? []);
@@ -43,17 +60,16 @@ const Notes = () => {
     })();
   }, [user]);
 
-  const visibleNotes = useMemo(() => {
-    if (activeSubject === "all") return notes;
-    // we need subject filter — refetch when subject changes; for simplicity filter client-side using a separate query
-    return notes;
-  }, [notes, activeSubject]);
+  // Filtered notes (server-side filter when a subject is active)
+  const visibleNotes = useMemo(() => notes, [notes]);
 
-  // when activeSubject changes, refetch notes for it
   useEffect(() => {
     if (!user) return;
     (async () => {
-      let q = supabase.from("notes").select("id, title, source_type, updated_at, summary").order("updated_at", { ascending: false });
+      let q = supabase
+        .from("notes")
+        .select("id, title, source_type, updated_at, summary")
+        .order("updated_at", { ascending: false });
       if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
       const { data } = await q;
       setNotes((data as NoteListItem[]) ?? []);
@@ -73,7 +89,7 @@ const Notes = () => {
     setActiveNote(data as Note);
   };
 
-  // Auto-open note from ?note=<id> query param (e.g. from Dashboard "Start review")
+  // Auto-open note from ?note=<id> query param
   useEffect(() => {
     const noteId = searchParams.get("note");
     if (noteId && user && (!activeNote || activeNote.id !== noteId)) {
@@ -83,7 +99,6 @@ const Notes = () => {
   }, [searchParams, user]);
 
   const handleNoteCreated = async (id: string) => {
-    // refresh list and open it
     const { data } = await supabase
       .from("notes")
       .select("id, title, source_type, updated_at, summary")
@@ -93,7 +108,10 @@ const Notes = () => {
   };
 
   const handleSubjectCreated = (id: string) => {
-    supabase.from("subjects").select("id, name, emoji").order("created_at", { ascending: true })
+    supabase
+      .from("subjects")
+      .select("id, name, emoji")
+      .order("created_at", { ascending: true })
       .then(({ data }) => setSubjects((data as Subject[]) ?? []));
     setActiveSubject(id);
   };
@@ -108,63 +126,78 @@ const Notes = () => {
   };
 
   return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-1">
-            <GlobalSearch />
-            <ThemeToggle />
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard</Link>
-            </Button>
-          </div>
-        </nav>
-      </header>
-
-      <section className="container pt-8 pb-2 animate-fade-up">
+    <div className="container max-w-7xl px-0 animate-fade-up">
+      <div className="px-1 pb-4">
         <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Notes</h1>
         <p className="mt-1 text-sm text-muted-foreground">Your study material, summarized and searchable.</p>
-      </section>
+      </div>
 
-      <div className="container mt-6 grid gap-4 lg:grid-cols-[260px_1fr_minmax(0,1.4fr)] pb-12">
-        {/* Subjects sidebar */}
-        <aside className="glass rounded-2xl p-5 h-fit">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono">Subjects</h2>
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setNewSubjectOpen(true)}>
+      <div className="grid gap-4 lg:grid-cols-[240px_320px_minmax(0,1fr)] h-[calc(100vh-220px)] min-h-[560px]">
+        {/* LEFT — Subjects */}
+        <aside className="glass rounded-2xl p-4 flex flex-col min-h-0">
+          <div className="flex items-center justify-between px-1 pb-3">
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+              Subjects
+            </h2>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-7 w-7 rounded-full hover:bg-foreground/5"
+              onClick={() => setNewSubjectOpen(true)}
+              aria-label="New subject"
+            >
               <Plus className="h-4 w-4" />
             </Button>
           </div>
-          <div className="mt-3 space-y-1">
-            <SubjectButton active={activeSubject === "all"} onClick={() => setActiveSubject("all")} emoji="🗂️" name="All notes" />
+          <div className="space-y-1 overflow-y-auto no-scrollbar flex-1 min-h-0 pr-0.5">
+            <SubjectButton
+              active={activeSubject === "all"}
+              onClick={() => setActiveSubject("all")}
+              emoji="🗂️"
+              name="All notes"
+            />
             {subjects.map((s) => (
-              <SubjectButton key={s.id} active={activeSubject === s.id} onClick={() => setActiveSubject(s.id)} emoji={s.emoji} name={s.name} />
+              <SubjectButton
+                key={s.id}
+                active={activeSubject === s.id}
+                onClick={() => setActiveSubject(s.id)}
+                emoji={s.emoji}
+                name={s.name}
+              />
             ))}
             {!loading && subjects.length === 0 && (
-              <p className="text-xs text-muted-foreground px-2 pt-2">No subjects yet. Create one to organize.</p>
+              <p className="text-xs text-muted-foreground px-2 pt-2">
+                No subjects yet. Create one to organize.
+              </p>
             )}
           </div>
         </aside>
 
-        {/* Notes list */}
-        <section className="glass rounded-2xl p-5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono">Notes</h2>
-            <Button size="sm" className="rounded-full shadow-soft" onClick={() => setNewNoteOpen(true)}>
-              <Plus className="h-4 w-4 mr-1" /> New
+        {/* CENTER — Notes list */}
+        <section className="glass rounded-2xl p-4 flex flex-col min-h-0">
+          <div className="flex items-center justify-between px-1 pb-3">
+            <h2 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+              Notes
+            </h2>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 rounded-full text-xs gap-1 hover:bg-foreground/5"
+              onClick={() => setNewNoteOpen(true)}
+            >
+              <Plus className="h-3.5 w-3.5" /> New note
             </Button>
           </div>
 
-          <div className="mt-3 space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+          <div className="space-y-1.5 overflow-y-auto no-scrollbar flex-1 min-h-0 pr-0.5">
             {loading && (
-              <div className="py-10 grid place-items-center text-muted-foreground">
+              <div className="py-12 grid place-items-center text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             )}
             {!loading && visibleNotes.length === 0 && (
-              <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                <BookOpen className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
+              <div className="rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+                <BookOpen className="h-5 w-5 mx-auto mb-2 opacity-60" />
                 No notes yet. Create your first one.
               </div>
             )}
@@ -172,18 +205,30 @@ const Notes = () => {
               <button
                 key={n.id}
                 onClick={() => openNote(n.id)}
-                className={`w-full text-left rounded-xl p-3 transition border ${activeNote?.id === n.id ? "border-foreground/20 bg-accent" : "border-transparent hover:bg-secondary"}`}
+                className={cn(
+                  "w-full text-left rounded-xl p-3 transition-all border",
+                  activeNote?.id === n.id
+                    ? "border-foreground/15 bg-foreground/5"
+                    : "border-transparent hover:bg-foreground/5 hover:border-foreground/10",
+                )}
               >
-                <div className="flex items-center gap-2">
-                  <span className="h-7 w-7 rounded-md bg-secondary text-foreground/70 grid place-items-center shrink-0">
-                    {n.source_type === "pdf" ? <FileText className="h-3.5 w-3.5" /> :
-                     n.source_type === "image" ? <ImageIcon className="h-3.5 w-3.5" /> :
-                     n.source_type === "audio" ? <Mic className="h-3.5 w-3.5" /> :
-                     n.source_type === "video" ? <VideoIcon className="h-3.5 w-3.5" /> :
-                     n.source_type === "link" ? <LinkIcon className="h-3.5 w-3.5" /> :
-                     <BookOpen className="h-3.5 w-3.5" />}
+                <div className="flex items-center gap-2.5">
+                  <span className="h-8 w-8 rounded-lg bg-foreground/5 text-foreground/70 grid place-items-center shrink-0">
+                    {n.source_type === "pdf" ? (
+                      <FileText className="h-3.5 w-3.5" />
+                    ) : n.source_type === "image" ? (
+                      <ImageIcon className="h-3.5 w-3.5" />
+                    ) : n.source_type === "audio" ? (
+                      <Mic className="h-3.5 w-3.5" />
+                    ) : n.source_type === "video" ? (
+                      <VideoIcon className="h-3.5 w-3.5" />
+                    ) : n.source_type === "link" ? (
+                      <LinkIcon className="h-3.5 w-3.5" />
+                    ) : (
+                      <BookOpen className="h-3.5 w-3.5" />
+                    )}
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium truncate">{n.title}</div>
                     <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                       {n.summary && <Sparkles className="h-3 w-3" />}
@@ -196,26 +241,37 @@ const Notes = () => {
           </div>
         </section>
 
-        {/* Viewer */}
-        <section className="min-h-[60vh]">
+        {/* RIGHT — Viewer */}
+        <section className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
           {loadingNote && (
-            <div className="glass rounded-2xl p-12 grid place-items-center">
+            <div className="flex-1 grid place-items-center">
               <Loader2 className="h-6 w-6 animate-spin text-foreground" />
             </div>
           )}
           {!loadingNote && !activeNote && (
-            <div className="glass rounded-2xl p-12 text-center">
-              <div className="h-12 w-12 rounded-2xl bg-secondary text-foreground grid place-items-center mx-auto">
-                <Sparkles className="h-5 w-5" />
+            <div className="flex-1 grid place-items-center p-8">
+              <div className="max-w-sm text-center">
+                <div className="h-14 w-14 rounded-2xl bg-foreground/5 text-foreground/70 grid place-items-center mx-auto">
+                  <Sparkles className="h-6 w-6" />
+                </div>
+                <h3 className="mt-5 text-lg font-semibold tracking-tight">Pick a note to read</h3>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Or create a new one and let AI summarize it for you.
+                </p>
+                <Button
+                  className="mt-6 rounded-full"
+                  onClick={() => setNewNoteOpen(true)}
+                >
+                  <Plus className="h-4 w-4 mr-1.5" /> Create new note
+                </Button>
               </div>
-              <h3 className="mt-4 text-lg font-semibold tracking-tight">Pick a note to read</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Or create a new one and let AI summarize it for you.</p>
-              <Button className="mt-6 rounded-full shadow-soft" onClick={() => setNewNoteOpen(true)}>
-                <Plus className="h-4 w-4 mr-1" /> New note
-              </Button>
             </div>
           )}
-          {activeNote && <NoteViewer note={activeNote} onUpdated={onNoteUpdated} onDeleted={onNoteDeleted} />}
+          {activeNote && (
+            <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+              <NoteViewer note={activeNote} onUpdated={onNoteUpdated} onDeleted={onNoteDeleted} />
+            </div>
+          )}
         </section>
       </div>
 
@@ -226,19 +282,34 @@ const Notes = () => {
         subjectId={activeSubject === "all" ? null : activeSubject}
         onCreated={handleNoteCreated}
       />
-      <div className="h-16" />
-    </main>
+    </div>
   );
 };
 
-const SubjectButton = ({ active, onClick, emoji, name }: { active: boolean; onClick: () => void; emoji: string; name: string }) => (
+const SubjectButton = ({
+  active,
+  onClick,
+  emoji,
+  name,
+}: {
+  active: boolean;
+  onClick: () => void;
+  emoji: string;
+  name: string;
+}) => (
   <button
     onClick={onClick}
-    className={`w-full text-left flex items-center gap-2 rounded-xl px-3 py-2 transition ${active ? "bg-primary text-primary-foreground shadow-soft" : "hover:bg-secondary text-foreground"}`}
+    className={cn(
+      "w-full text-left flex items-center gap-2.5 rounded-xl px-3 py-2 transition-all",
+      active
+        ? "bg-foreground/10 text-foreground"
+        : "hover:bg-foreground/5 text-muted-foreground hover:text-foreground",
+    )}
   >
-    <span className="text-base">{emoji}</span>
+    <span className="text-base leading-none">{emoji}</span>
     <span className="text-sm font-medium truncate">{name}</span>
   </button>
 );
 
 export default Notes;
+
