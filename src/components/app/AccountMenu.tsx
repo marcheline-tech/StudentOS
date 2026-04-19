@@ -53,7 +53,14 @@ interface Props {
 export const AccountMenu = ({ compact = false }: Props) => {
   const { t } = useTranslation();
   const { user, profile, signOut } = useAuth();
-  const { enabled: bgEnabled, setEnabled: setBgEnabled, palette, setPalette } = useAnimatedBackground();
+  const {
+    enabled: bgEnabled,
+    setEnabled: setBgEnabled,
+    palette,
+    setPalette,
+    intensity,
+    setIntensity,
+  } = useAnimatedBackground();
   const navigate = useNavigate();
 
   if (!user) return null;
