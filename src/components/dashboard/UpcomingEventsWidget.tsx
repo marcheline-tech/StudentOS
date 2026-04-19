@@ -30,7 +30,7 @@ export const UpcomingEventsWidget = () => {
   }, [user]);
 
   return (
-    <div data-accent="lavender" className="paper-cell p-5 h-full min-h-[220px] flex flex-col">
+    <div data-accent="lavender" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={CalendarDays}
         label="Next up"

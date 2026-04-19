@@ -136,7 +136,7 @@ export const DueTodayWidget = () => {
   }, [user]);
 
   return (
-    <div data-accent="peach" className="paper-cell p-5 h-full min-h-[220px] flex flex-col">
+    <div data-accent="peach" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={Flame}
         label="Due today"

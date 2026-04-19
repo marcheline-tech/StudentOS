@@ -110,7 +110,7 @@ export function ChallengesWidget() {
   if (!loading && shares.length === 0) return null;
 
   return (
-    <div data-accent="mint" className="paper-cell p-5 h-full min-h-[220px] flex flex-col">
+    <div data-accent="mint" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={Trophy}
         label="Challenges"
