@@ -164,15 +164,15 @@
 }
 
 @layer components {
-  /* ---------- Glass surfaces — subtle, low-blur, monochrome ---------- */
+  /* ---------- Glass surfaces — translucent so the jelly background bleeds through ---------- */
   .glass {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.5), hsl(var(--glass-bg) / 0.3)),
-      hsl(var(--glass-bg) / 0.55);
-    backdrop-filter: saturate(120%) blur(10px);
-    -webkit-backdrop-filter: saturate(120%) blur(10px);
-    border: 1px solid hsl(var(--glass-border) / 0.7);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.22), hsl(var(--glass-bg) / 0.12)),
+      hsl(var(--glass-bg) / 0.18);
+    backdrop-filter: saturate(140%) blur(22px);
+    -webkit-backdrop-filter: saturate(140%) blur(22px);
+    border: 1px solid hsl(var(--glass-border) / 0.45);
     box-shadow: var(--shadow-glass);
     transition:
       background 240ms ease,
@@ -181,23 +181,29 @@
       transform 240ms ease;
   }
   .glass:hover {
-    border-color: hsl(var(--glass-border));
+    border-color: hsl(var(--glass-border) / 0.7);
   }
   .glass-strong {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.7), hsl(var(--glass-bg) / 0.5)),
-      hsl(var(--glass-bg) / 0.75);
-    backdrop-filter: saturate(130%) blur(14px);
-    -webkit-backdrop-filter: saturate(130%) blur(14px);
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.4);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.32), hsl(var(--glass-bg) / 0.18)),
+      hsl(var(--glass-bg) / 0.28);
+    backdrop-filter: saturate(150%) blur(28px);
+    -webkit-backdrop-filter: saturate(150%) blur(28px);
+    border: 1px solid hsl(var(--glass-border) / 0.55);
+    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.25);
   }
   .glass-soft {
-    background: hsl(var(--glass-tint) / 0.4);
-    backdrop-filter: saturate(115%) blur(8px);
-    -webkit-backdrop-filter: saturate(115%) blur(8px);
-    border: 1px solid hsl(var(--glass-border) / 0.55);
+    background: hsl(var(--glass-tint) / 0.16);
+    backdrop-filter: saturate(135%) blur(18px);
+    -webkit-backdrop-filter: saturate(135%) blur(18px);
+    border: 1px solid hsl(var(--glass-border) / 0.4);
+  }
+
+  /* Card defaults — transparent so background shines through everywhere. */
+  .bg-card,
+  [class*="bg-card"] {
+    /* keep utility, but cards rendered via shadcn use a translucent fill + blur */
   }
 
   /* ---------- Paper grid — one continuous sheet divided by hairlines ----------
