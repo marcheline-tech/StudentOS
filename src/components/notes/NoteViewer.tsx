@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Sparkles,
   Loader2,
@@ -10,6 +11,17 @@ import {
   Mic,
   Link as LinkIcon,
   Video as VideoIcon,
+  ChevronDown,
+  ChevronUp,
+  Layers,
+  ListChecks,
+  Network,
+  Brain,
+  Repeat,
+  Lightbulb,
+  Eye,
+  EyeOff,
+  Send,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -29,6 +41,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
 
 export type Note = {
   id: string;
@@ -40,24 +53,70 @@ export type Note = {
   summary: string | null;
 };
 
+export type StudyMode =
+  | "standard"
+  | "active_recall"
+  | "spaced_repetition"
+  | "feynman"
+  | "blurting";
+
 type Props = {
   note: Note;
   onUpdated: (n: Note) => void;
   onDeleted: (id: string) => void;
   /**
-   * Which half of the split viewer to render.
-   * - "source": original note (header, media preview, raw content) + summarize / delete actions.
-   * - "ai":      tabbed AI surface — Summary, Study set, Weak spots, Chat.
-   * - undefined: legacy single-column layout (everything stacked).
+   * Which slice of the workspace to render.
+   * - "center":  hero — summary (sticky/collapsible) + quick actions + study mode + content.
+   * - "chat":    persistent AI chat panel only.
+   * - "outputs": AI outputs (study sets, weak spots) only.
+   * - "source":  legacy — original note card.
+   * - "ai":      legacy — tabbed AI surface.
+   * - undefined: legacy stacked layout.
    */
-  view?: "source" | "ai";
+  view?: "center" | "chat" | "outputs" | "source" | "ai";
+  /** Study mode lifted to the page so center + outputs stay in sync. */
+  studyMode?: StudyMode;
+  onStudyModeChange?: (m: StudyMode) => void;
+  /** Open Outputs panel on a specific output (e.g. "Generate quiz" CTA). */
+  onRequestOutput?: (mode: "flashcards" | "mcq" | "open" | "mindmap" | "table") => void;
 };
 
-export const NoteViewer = ({ note, onUpdated, onDeleted, view }: Props) => {
+const STUDY_MODES: {
+  value: StudyMode;
+  label: string;
+  blurb: string;
+  icon: typeof Brain;
+}[] = [
+  { value: "standard", label: "Standard", blurb: "Read freely", icon: Sparkles },
+  { value: "active_recall", label: "Active recall", blurb: "Hides summary — quiz first", icon: Brain },
+  { value: "spaced_repetition", label: "Spaced rep", blurb: "Prioritize flashcards", icon: Repeat },
+  { value: "feynman", label: "Feynman", blurb: "Explain it in your own words", icon: Lightbulb },
+  { value: "blurting", label: "Blurting", blurb: "Hide note — recall everything", icon: EyeOff },
+];
+
+export const NoteViewer = ({
+  note,
+  onUpdated,
+  onDeleted,
+  view,
+  studyMode = "standard",
+  onStudyModeChange,
+  onRequestOutput,
+}: Props) => {
   const [summarizing, setSummarizing] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const autoStartReview = searchParams.get("review") === "1";
+
+  // Per-mode UI toggles
+  const [summaryOpen, setSummaryOpen] = useState(true);
+  const [revealNote, setRevealNote] = useState(false);
+
+  // Reset per-note transient UI state
+  useEffect(() => {
+    setSummaryOpen(true);
+    setRevealNote(false);
+  }, [note.id]);
 
   // Generate a short-lived signed URL for image/audio/video previews
   useEffect(() => {
@@ -115,10 +174,322 @@ export const NoteViewer = ({ note, onUpdated, onDeleted, view }: Props) => {
           : note.source_type === "link"
             ? "Summarize"
             : note.summary
-              ? "Regenerate"
+              ? "Regenerate summary"
               : "Summarize";
 
-  // ---------------- Source view (original note + media + raw content) ----------------
+  const hasContext = !!note.summary || !!note.content;
+
+  // Behavior flags driven by study technique
+  const hideSummaryInitially = studyMode === "active_recall";
+  const hideNoteInitially = studyMode === "blurting";
+
+  // ---------------- CENTER VIEW (new hero workspace) ----------------
+  const centerBlock = (
+    <div className="flex flex-col h-full animate-fade-in">
+      {/* Header — title + meta + delete */}
+      <div className="px-6 pt-6 pb-3 flex items-start justify-between gap-3 shrink-0">
+        <div className="min-w-0">
+          <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+            {note.source_type}
+          </div>
+          <h2 className="mt-1 text-xl md:text-2xl font-semibold tracking-tight truncate">
+            {note.title}
+          </h2>
+        </div>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full text-muted-foreground hover:text-destructive h-8 w-8 shrink-0"
+              aria-label="Delete note"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this note?</AlertDialogTitle>
+              <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={remove}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+
+      {/* Quick actions — generate / summarize */}
+      <div className="px-6 pb-3 flex flex-wrap items-center gap-2 shrink-0">
+        <Button
+          size="sm"
+          onClick={summarize}
+          disabled={summarizing}
+          className="rounded-full shadow-soft"
+        >
+          {summarizing ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+          )}
+          {summarizeLabel}
+        </Button>
+        <QuickActionBtn
+          icon={ListChecks}
+          label="Generate quiz"
+          disabled={!hasContext}
+          onClick={() => onRequestOutput?.("mcq")}
+        />
+        <QuickActionBtn
+          icon={Layers}
+          label="Flashcards"
+          disabled={!hasContext}
+          onClick={() => onRequestOutput?.("flashcards")}
+        />
+        <QuickActionBtn
+          icon={Network}
+          label="Mind map"
+          disabled={!hasContext}
+          onClick={() => onRequestOutput?.("mindmap")}
+        />
+      </div>
+
+      {/* Study mode selector */}
+      {onStudyModeChange && (
+        <div className="px-6 pb-4 shrink-0">
+          <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
+            Study mode
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {STUDY_MODES.map((m) => {
+              const Icon = m.icon;
+              const active = studyMode === m.value;
+              return (
+                <button
+                  key={m.value}
+                  onClick={() => onStudyModeChange(m.value)}
+                  title={m.blurb}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition border",
+                    active
+                      ? "bg-foreground text-background border-foreground"
+                      : "border-border/60 bg-foreground/5 text-foreground/75 hover:bg-foreground/10",
+                  )}
+                >
+                  <Icon className="h-3 w-3" />
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Scrollable body — sticky summary on top, then content */}
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pb-6 space-y-5">
+        {/* Sticky summary */}
+        {note.summary && (
+          <div className="sticky top-0 -mx-6 px-6 pt-1 pb-3 bg-gradient-to-b from-background via-background to-background/95 backdrop-blur-sm z-10">
+            <div className="rounded-xl bg-foreground/5 border border-border/60">
+              <button
+                type="button"
+                onClick={() => setSummaryOpen((o) => !o)}
+                className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left"
+              >
+                <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5" /> AI Summary
+                  {hideSummaryInitially && (
+                    <span className="ml-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
+                      Hidden in active recall
+                    </span>
+                  )}
+                </span>
+                {summaryOpen ? (
+                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                )}
+              </button>
+              {summaryOpen && !hideSummaryInitially && (
+                <div className="px-4 pb-4">
+                  <Markdown>{note.summary}</Markdown>
+                </div>
+              )}
+              {summaryOpen && hideSummaryInitially && (
+                <div className="px-4 pb-4">
+                  <p className="text-sm text-muted-foreground">
+                    Try the quiz on the right first — then come back to check yourself.
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="mt-2 -ml-2"
+                    onClick={() => onStudyModeChange?.("standard")}
+                  >
+                    <Eye className="h-3.5 w-3.5 mr-1.5" /> Reveal anyway
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!note.summary && hasContext && (
+          <div className="rounded-xl border border-dashed border-border/60 p-5 text-center text-sm text-muted-foreground">
+            No summary yet.{" "}
+            <button
+              onClick={summarize}
+              disabled={summarizing}
+              className="text-foreground font-medium underline-offset-2 hover:underline"
+            >
+              {summarizeLabel}
+            </button>{" "}
+            to pin one here.
+          </div>
+        )}
+
+        {/* Feynman prompt */}
+        {studyMode === "feynman" && hasContext && (
+          <FeynmanPanel noteId={note.id} noteTitle={note.title} />
+        )}
+
+        {/* Media preview */}
+        {note.file_name && note.source_type !== "text" && (
+          note.source_type === "link" ? (
+            <a
+              href={note.file_name}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors text-xs px-3 py-1.5 max-w-full"
+            >
+              <LinkIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{note.file_name}</span>
+            </a>
+          ) : (
+            <div className="inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1.5">
+              {note.source_type === "image" ? (
+                <ImageIcon className="h-3.5 w-3.5" />
+              ) : note.source_type === "audio" ? (
+                <Mic className="h-3.5 w-3.5" />
+              ) : note.source_type === "video" ? (
+                <VideoIcon className="h-3.5 w-3.5" />
+              ) : (
+                <FileText className="h-3.5 w-3.5" />
+              )}
+              {note.file_name}
+            </div>
+          )
+        )}
+
+        {note.source_type === "image" && signedUrl && (
+          <div className="rounded-xl overflow-hidden border border-border bg-secondary/40">
+            <img src={signedUrl} alt={note.title} className="w-full max-h-[480px] object-contain" />
+          </div>
+        )}
+
+        {note.source_type === "audio" && signedUrl && (
+          <div className="rounded-xl border border-border bg-secondary/40 p-4">
+            <audio src={signedUrl} controls className="w-full" />
+          </div>
+        )}
+
+        {note.source_type === "video" && signedUrl && (
+          <div className="rounded-xl overflow-hidden border border-border bg-black">
+            <video src={signedUrl} controls className="w-full max-h-[480px] bg-black" />
+          </div>
+        )}
+
+        {/* Original content */}
+        {note.content && (
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                Original note
+              </h3>
+              {hideNoteInitially && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setRevealNote((r) => !r)}
+                  className="h-7 text-xs"
+                >
+                  {revealNote ? (
+                    <><EyeOff className="h-3.5 w-3.5 mr-1.5" /> Hide</>
+                  ) : (
+                    <><Eye className="h-3.5 w-3.5 mr-1.5" /> Reveal note</>
+                  )}
+                </Button>
+              )}
+            </div>
+            {hideNoteInitially && !revealNote ? (
+              <div className="mt-2 rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+                <Lightbulb className="h-4 w-4 mx-auto mb-2 opacity-70" />
+                Note hidden. Try to recall everything you know — then reveal to compare.
+              </div>
+            ) : (
+              <pre className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground/85 font-sans leading-relaxed">
+                {note.content}
+              </pre>
+            )}
+          </div>
+        )}
+
+        {!note.content && note.source_type === "text" && (
+          <div className="rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+            No content. Use the AI tools to generate a summary or study set.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // ---------------- CHAT VIEW (panel) ----------------
+  const chatBlock = (
+    <div className="flex flex-col h-full animate-fade-in">
+      <NoteChat noteId={note.id} hasContext={hasContext} />
+    </div>
+  );
+
+  // ---------------- OUTPUTS VIEW (study set + weak spots, tabbed) ----------------
+  const outputInitial = useMemo<"flashcards" | "mcq" | "open" | "mindmap" | "table">(() => {
+    if (studyMode === "spaced_repetition") return "flashcards";
+    if (studyMode === "active_recall") return "mcq";
+    if (studyMode === "feynman" || studyMode === "blurting") return "open";
+    return "flashcards";
+  }, [studyMode]);
+
+  const outputsBlock = (
+    <Tabs defaultValue="study" className="flex flex-col h-full animate-fade-in">
+      <TabsList className="rounded-xl bg-foreground/5 p-1 self-start mx-4 mt-4">
+        <TabsTrigger value="study" className="rounded-lg text-xs">
+          Study set
+        </TabsTrigger>
+        <TabsTrigger value="weak" className="rounded-lg text-xs">
+          Weak spots
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="study" className="mt-2 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 data-[state=inactive]:hidden">
+        <StudySet
+          key={`${note.id}-${outputInitial}`}
+          noteId={note.id}
+          hasSummary={hasContext}
+          autoStartReview={autoStartReview}
+          initialMode={outputInitial}
+        />
+      </TabsContent>
+      <TabsContent value="weak" className="mt-2 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 data-[state=inactive]:hidden">
+        <WeakSpots noteId={note.id} />
+      </TabsContent>
+    </Tabs>
+  );
+
+  // ---------------- LEGACY blocks (kept for compatibility) ----------------
   const sourceBlock = (
     <div className="animate-fade-in">
       <div className="flex items-start justify-between gap-3">
@@ -127,182 +498,206 @@ export const NoteViewer = ({ note, onUpdated, onDeleted, view }: Props) => {
           <h2 className="mt-1 text-2xl font-semibold tracking-tight truncate">{note.title}</h2>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            onClick={summarize}
-            disabled={summarizing}
-            size="sm"
-            className="rounded-full shadow-soft"
-          >
-            {summarizing ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-            ) : (
-              <Sparkles className="h-4 w-4 mr-1.5" />
-            )}
+          <Button onClick={summarize} disabled={summarizing} size="sm" className="rounded-full shadow-soft">
+            {summarizing ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Sparkles className="h-4 w-4 mr-1.5" />}
             <span className="hidden sm:inline">{summarizeLabel}</span>
           </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full text-muted-foreground hover:text-destructive h-8 w-8"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-2xl">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete this note?</AlertDialogTitle>
-                <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={remove}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
         </div>
       </div>
-
-      {note.file_name && note.source_type !== "text" && (
-        note.source_type === "link" ? (
-          <a
-            href={note.file_name}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors text-xs px-3 py-1.5 max-w-full"
-          >
-            <LinkIcon className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{note.file_name}</span>
-          </a>
-        ) : (
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground text-xs px-3 py-1.5">
-            {note.source_type === "image" ? (
-              <ImageIcon className="h-3.5 w-3.5" />
-            ) : note.source_type === "audio" ? (
-              <Mic className="h-3.5 w-3.5" />
-            ) : note.source_type === "video" ? (
-              <VideoIcon className="h-3.5 w-3.5" />
-            ) : (
-              <FileText className="h-3.5 w-3.5" />
-            )}
-            {note.file_name}
-          </div>
-        )
-      )}
-
-      {note.source_type === "image" && signedUrl && (
-        <div className="mt-5 rounded-xl overflow-hidden border border-border bg-secondary/40">
-          <img src={signedUrl} alt={note.title} className="w-full max-h-[480px] object-contain" />
-        </div>
-      )}
-
-      {note.source_type === "audio" && signedUrl && (
-        <div className="mt-5 rounded-xl border border-border bg-secondary/40 p-4">
-          <audio src={signedUrl} controls className="w-full" />
-        </div>
-      )}
-
-      {note.source_type === "video" && signedUrl && (
-        <div className="mt-5 rounded-xl overflow-hidden border border-border bg-black">
-          <video src={signedUrl} controls className="w-full max-h-[480px] bg-black" />
-        </div>
-      )}
-
       {note.content && (
-        <div className="mt-6">
-          <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
-            Original note
-          </h3>
-          <pre className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground/85 font-sans leading-relaxed">
-            {note.content}
-          </pre>
-        </div>
-      )}
-
-      {!note.content && note.source_type === "text" && (
-        <div className="mt-6 rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
-          No content. Use the AI tools to generate a summary or study set.
-        </div>
+        <pre className="mt-6 whitespace-pre-wrap break-words text-sm text-foreground/85 font-sans leading-relaxed">
+          {note.content}
+        </pre>
       )}
     </div>
   );
 
-  // ---------------- AI view (tabbed: summary / study set / weak spots / chat) -------
   const aiBlock = (
     <Tabs defaultValue="summary" className="flex flex-col h-full animate-fade-in">
       <TabsList className="rounded-xl bg-foreground/5 p-1 self-start">
-        <TabsTrigger value="summary" className="rounded-lg text-xs">
-          Summary
-        </TabsTrigger>
-        <TabsTrigger value="study" className="rounded-lg text-xs">
-          Study set
-        </TabsTrigger>
-        <TabsTrigger value="weak" className="rounded-lg text-xs">
-          Weak spots
-        </TabsTrigger>
-        <TabsTrigger value="chat" className="rounded-lg text-xs">
-          Chat
-        </TabsTrigger>
+        <TabsTrigger value="summary" className="rounded-lg text-xs">Summary</TabsTrigger>
+        <TabsTrigger value="study" className="rounded-lg text-xs">Study set</TabsTrigger>
+        <TabsTrigger value="weak" className="rounded-lg text-xs">Weak spots</TabsTrigger>
+        <TabsTrigger value="chat" className="rounded-lg text-xs">Chat</TabsTrigger>
       </TabsList>
-
       <TabsContent value="summary" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
-        {note.summary ? (
-          <div className="rounded-xl bg-foreground/5 border border-border/60 p-5">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5" /> AI Summary
-            </div>
-            <div className="mt-2">
-              <Markdown>{note.summary}</Markdown>
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-            No summary yet. Tap{" "}
-            <button
-              onClick={summarize}
-              disabled={summarizing}
-              className="text-foreground font-medium underline-offset-2 hover:underline"
-            >
-              {summarizeLabel}
-            </button>{" "}
-            to generate one with AI.
-          </div>
-        )}
+        {note.summary ? <Markdown>{note.summary}</Markdown> : <p className="text-sm text-muted-foreground">No summary.</p>}
       </TabsContent>
-
       <TabsContent value="study" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
-        <StudySet
-          noteId={note.id}
-          hasSummary={!!note.summary || !!note.content}
-          autoStartReview={autoStartReview}
-        />
+        <StudySet noteId={note.id} hasSummary={hasContext} autoStartReview={autoStartReview} />
       </TabsContent>
-
       <TabsContent value="weak" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
         <WeakSpots noteId={note.id} />
       </TabsContent>
-
       <TabsContent value="chat" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
-        <NoteChat noteId={note.id} hasContext={!!note.summary || !!note.content} />
+        <NoteChat noteId={note.id} hasContext={hasContext} />
       </TabsContent>
     </Tabs>
   );
 
-  // ---------------- Render based on `view` prop ------------------------------------
+  // ---------------- Dispatch ----------------
+  if (view === "center") return centerBlock;
+  if (view === "chat") return chatBlock;
+  if (view === "outputs") return outputsBlock;
   if (view === "source") return sourceBlock;
   if (view === "ai") return aiBlock;
 
-  // Legacy fallback: stacked single-column layout (kept for any other consumer).
   return (
     <div className="glass rounded-2xl p-6 md:p-8 animate-fade-in">
       {sourceBlock}
       <div className="mt-8">{aiBlock}</div>
+    </div>
+  );
+};
+
+/* ---------------- Quick action button ---------------- */
+const QuickActionBtn = ({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+}: {
+  icon: typeof Sparkles;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) => (
+  <Button
+    size="sm"
+    variant="ghost"
+    onClick={onClick}
+    disabled={disabled}
+    className="rounded-full text-xs gap-1.5 hover:bg-foreground/5 disabled:opacity-50"
+  >
+    <Icon className="h-3.5 w-3.5" />
+    {label}
+  </Button>
+);
+
+/* ---------------- Feynman explainer ---------------- */
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-with-note`;
+
+const FeynmanPanel = ({ noteId, noteTitle }: { noteId: string; noteTitle: string }) => {
+  const [input, setInput] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async () => {
+    const text = input.trim();
+    if (!text || loading) return;
+    setLoading(true);
+    setFeedback("");
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify({
+          noteId,
+          messages: [
+            {
+              role: "user",
+              content:
+                `I'm using the Feynman technique to study "${noteTitle}". ` +
+                `Here's my plain-language explanation:\n\n${text}\n\n` +
+                `Grade my explanation against the note. Be a kind tutor:\n` +
+                `1. **Clarity score** out of 10 (one short sentence why).\n` +
+                `2. **What I got right** — quick bullet list.\n` +
+                `3. **Gaps or fuzzy spots** — concrete things I missed or oversimplified.\n` +
+                `4. **One sharper way to say it** — a single improved sentence I could memorise.\n` +
+                `Use markdown headings.`,
+            },
+          ],
+        }),
+      });
+
+      if (!resp.ok || !resp.body) {
+        if (resp.status === 429) throw new Error("Rate limit reached. Try again shortly.");
+        if (resp.status === 402) throw new Error("AI credits exhausted.");
+        const j = await resp.json().catch(() => ({}));
+        throw new Error(j?.error ?? "Couldn't get feedback");
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let acc = "";
+      let done = false;
+      while (!done) {
+        const { done: d, value } = await reader.read();
+        if (d) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, idx);
+          buf = buf.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line || line.startsWith(":")) continue;
+          if (!line.startsWith("data: ")) continue;
+          const json = line.slice(6).trim();
+          if (json === "[DONE]") { done = true; break; }
+          try {
+            const parsed = JSON.parse(json);
+            const c = parsed?.choices?.[0]?.delta?.content as string | undefined;
+            if (c) {
+              acc += c;
+              setFeedback(acc);
+            }
+          } catch {
+            buf = line + "\n" + buf;
+            break;
+          }
+        }
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Feynman feedback failed";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-amber-700 dark:text-amber-300">
+        <Lightbulb className="h-3.5 w-3.5" /> Feynman — explain it like you're teaching it
+      </div>
+      <Textarea
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        placeholder="In plain words, explain this note like you're teaching a friend who's never seen it…"
+        rows={4}
+        className="mt-3 resize-none bg-background/60"
+      />
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="text-[11px] text-muted-foreground">⌘/Ctrl + Enter to send</span>
+        <Button size="sm" onClick={submit} disabled={!input.trim() || loading} className="rounded-full">
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <Send className="h-3.5 w-3.5 mr-1.5" />}
+          Get feedback
+        </Button>
+      </div>
+      {(loading || feedback) && (
+        <div className="mt-3 rounded-lg border border-border/60 bg-background/60 p-3">
+          {feedback ? (
+            <Markdown>{feedback}</Markdown>
+          ) : (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Thinking…
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
