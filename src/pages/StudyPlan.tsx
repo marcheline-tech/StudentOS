@@ -658,6 +658,15 @@ const StudyPlan = () => {
                                 Google
                               </span>
                             )}
+                            {s.task_id && (
+                              <span
+                                title="Added to your Tasks list"
+                                className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground"
+                              >
+                                <ListPlus className="h-2.5 w-2.5" />
+                                Task
+                              </span>
+                            )}
                             <span className="text-xs text-muted-foreground tabular-nums ml-auto">
                               {s.minutes}m
                             </span>
