@@ -90,18 +90,28 @@ export function StudyPlanWidget() {
 
   if (!data) {
     return (
-      <div className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
+      <Link
+        to="/study-plan"
+        className="paper-cell p-5 h-full min-h-[260px] flex flex-col hover:bg-card/60 transition-colors group"
+      >
         <WidgetHeader icon={Sparkles} label="Today's focus" />
-        <div className="mt-3 text-sm text-muted-foreground">
-          No active study plan yet.
+        <div className="mt-4 flex flex-col items-start gap-3 flex-1">
+          <div className="h-10 w-10 rounded-xl bg-foreground/5 text-foreground/70 grid place-items-center">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div className="space-y-1">
+            <div className="text-sm font-semibold tracking-tight">
+              No plan yet
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Tell us about your exam and we'll build a daily plan that tells you exactly what to study.
+            </p>
+          </div>
         </div>
-        <Link
-          to="/study-plan"
-          className="mt-3 inline-flex items-center gap-1 text-xs font-medium hover:underline"
-        >
-          Create your study plan <ArrowRight className="h-3 w-3" />
-        </Link>
-      </div>
+        <div className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium px-3 py-2 group-hover:opacity-90 transition-opacity">
+          Create your first plan <ArrowRight className="h-3.5 w-3.5" />
+        </div>
+      </Link>
     );
   }
 
