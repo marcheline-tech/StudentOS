@@ -436,6 +436,9 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bg_enabled: boolean
+          bg_intensity: number
+          bg_palette: string
           created_at: string
           display_name: string | null
           email: string | null
@@ -454,6 +457,9 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          bg_enabled?: boolean
+          bg_intensity?: number
+          bg_palette?: string
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -472,6 +478,9 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          bg_enabled?: boolean
+          bg_intensity?: number
+          bg_palette?: string
           created_at?: string
           display_name?: string | null
           email?: string | null
