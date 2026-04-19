@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { CalendarDays, ListTodo, Sparkles, Target } from "lucide-react";
+import { CalendarDays, ListTodo, Sparkles, Target, X } from "lucide-react";
+
+const DISMISS_KEY = "studentos:today-summary-dismissed";
+const todayKey = () => new Date().toISOString().slice(0, 10);
 
 type Summary = {
   planPct: number | null;
@@ -39,9 +42,26 @@ export const TodaySummaryBanner = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<Summary>(EMPTY);
+  const [dismissed, setDismissed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem(DISMISS_KEY) === todayKey();
+    } catch {
+      return false;
+    }
+  });
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(DISMISS_KEY, todayKey());
+    } catch {
+      /* ignore */
+    }
+    setDismissed(true);
+  };
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || dismissed) return;
     let cancelled = false;
     (async () => {
       setLoading(true);
@@ -109,7 +129,9 @@ export const TodaySummaryBanner = () => {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, dismissed]);
+
+  if (dismissed) return null;
 
   if (loading) {
     return (
@@ -118,7 +140,15 @@ export const TodaySummaryBanner = () => {
   }
 
   return (
-    <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-4 sm:p-5">
+    <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-4 sm:p-5 relative">
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss today summary"
+        className="absolute top-2 right-2 h-7 w-7 grid place-items-center rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted/60 transition-colors"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="h-3.5 w-3.5 text-primary" />
         <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
