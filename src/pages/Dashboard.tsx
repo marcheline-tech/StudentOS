@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { BookOpen, Target, Plus, LogOut, ListTodo, Loader2, CalendarDays, Wand2 } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { BookOpen, Target, Plus, ListTodo, Loader2, CalendarDays, Wand2 } from "lucide-react";
 import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
 import { TasksWidget } from "@/components/dashboard/TasksWidget";
@@ -21,7 +18,7 @@ import { BillingCard } from "@/components/dashboard/BillingCard";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { useTopBarActions } from "@/components/app/TopBarContext";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -32,6 +29,7 @@ import {
   type DashboardLayout,
   type WidgetId,
 } from "@/components/dashboard/widgetRegistry";
+
 
 const fireUpgradeConfetti = () => {
   const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
@@ -257,42 +255,27 @@ const Dashboard = () => {
           : "lg:col-span-2 contents lg:block";
   };
 
-  return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs text-muted-foreground capitalize">
-              {profile?.user_type === "high_school"
-                ? t("dashboard.highSchool")
-                : profile?.user_type === "college"
-                  ? t("dashboard.college")
-                  : ""}
-            </span>
-            <GlobalSearch />
-            <CustomizeDashboardSheet
-              layout={layout}
-              onChange={(next) => {
-                setLayout(next);
-                void refreshProfile();
-              }}
-            />
-            <LanguageSwitcher />
-            <ThemeToggle />
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="h-4 w-4 mr-1.5" /> {t("common.signOut")}
-            </Button>
-          </div>
-        </nav>
-      </header>
+  // Inject the Customize button into the global top bar.
+  useTopBarActions(
+    <CustomizeDashboardSheet
+      layout={layout}
+      onChange={(next) => {
+        setLayout(next);
+        void refreshProfile();
+      }}
+    />,
+    [layout],
+  );
 
-      <section className="container pt-10 pb-8 animate-fade-up">
+  return (
+    <main className="min-h-screen">
+      <section className="container pt-2 pb-8 animate-fade-up">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
           {greet}, <span className="text-foreground">{name}</span>.
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
+
 
       {sections.map((section, idx) => {
         const delay = `[animation-delay:${Math.min(idx * 60, 240)}ms]`;

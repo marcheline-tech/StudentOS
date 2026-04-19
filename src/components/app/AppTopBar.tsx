@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { GlobalSearch } from "@/components/GlobalSearch";
@@ -7,26 +8,20 @@ import { AccountMenu } from "./AccountMenu";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  /** Extra padding to align with whichever side the sidebar is docked. */
   className?: string;
+  /** Optional page-specific actions rendered just before the lang/theme/account cluster. */
+  actions?: ReactNode;
 };
 
 /**
  * Global frosted top bar shown on every authenticated page.
  *
  * Layout:
- *   [ Logo ]            [ Centered search ]            [ lang · theme · account ]
- *
- * Designed to sit above the main content; the sidebar stays beside / below it.
+ *   [ Logo ]            [ Centered search ]            [ actions · lang · theme · account ]
  */
-export const AppTopBar = ({ className }: Props) => {
+export const AppTopBar = ({ className, actions }: Props) => {
   return (
-    <header
-      className={cn(
-        "sticky top-3 z-30 mx-3",
-        className,
-      )}
-    >
+    <header className={cn("sticky top-3 z-30 mx-3", className)}>
       <div className="glass-bar rounded-2xl px-3 py-2 flex items-center gap-3">
         <Link
           to="/dashboard"
@@ -36,7 +31,6 @@ export const AppTopBar = ({ className }: Props) => {
           <Logo />
         </Link>
 
-        {/* Center: search — full-width on small screens, centered on large */}
         <div className="flex-1 flex items-center justify-center min-w-0">
           <div className="w-full max-w-md">
             <GlobalSearch />
@@ -44,6 +38,7 @@ export const AppTopBar = ({ className }: Props) => {
         </div>
 
         <div className="shrink-0 flex items-center gap-1">
+          {actions}
           <LanguageSwitcher />
           <ThemeToggle />
           <AccountMenu compact />
@@ -52,3 +47,4 @@ export const AppTopBar = ({ className }: Props) => {
     </header>
   );
 };
+
