@@ -6,7 +6,8 @@ import { COLORS } from "../theme";
 export const Scene7Ecosystem: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const labelOp = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const S = fps / 30;
+  const labelOp = interpolate(frame, [0, 12 * S], [0, 1], { extrapolateRight: "clamp" });
 
   const items = [
     { t: "Notes", s: "Drop in anything." },
