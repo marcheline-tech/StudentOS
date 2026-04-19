@@ -14,7 +14,7 @@ import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
  * - Respects `prefers-reduced-motion`: disables cursor parallax + pulse.
  */
 export const JellyBackground = () => {
-  const { palette } = useAnimatedBackground();
+  const { palette, intensity } = useAnimatedBackground();
   const rootRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const targetRef = useRef({ x: 0, y: 0 });
