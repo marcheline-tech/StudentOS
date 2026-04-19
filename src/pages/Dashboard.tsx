@@ -198,6 +198,17 @@ const Dashboard = () => {
       {/* Widgets — one continuous sheet of paper, divided into cells */}
       <section className="container mt-6 pb-16 animate-fade-up [animation-delay:240ms]">
         <div className="paper-grid grid lg:grid-cols-6">
+          {/* Top priority row — what the user needs to act on today */}
+          <div className="lg:col-span-2 contents lg:block">
+            <StudyPlanWidget />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <DueTodayWidget />
+          </div>
+          <div className="lg:col-span-2 contents lg:block">
+            <TasksWidget />
+          </div>
+          {/* Secondary row — context & planning */}
           <div className="paper-cell p-6 lg:col-span-4 h-full min-h-[260px] flex flex-col">
             <div className="flex items-center gap-2 text-sm font-medium">
               <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
@@ -205,16 +216,7 @@ const Dashboard = () => {
             <EmptyState text={t("dashboard.recentNotesEmpty")} />
           </div>
           <div className="lg:col-span-2 contents lg:block">
-            <StudyPlanWidget />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
             <UpcomingEventsWidget />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <TasksWidget />
-          </div>
-          <div className="lg:col-span-2 contents lg:block">
-            <DueTodayWidget />
           </div>
           <div className="lg:col-span-2 contents lg:block">
             <WeakestNoteWidget />
