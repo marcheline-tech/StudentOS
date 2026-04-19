@@ -4,8 +4,9 @@
 // - `intensity`: 0.2 .. 1.6 multiplier for blob opacity (default 1).
 // Stored in localStorage keyed by user id so each account keeps its own choice.
 // Components subscribe via a custom event so changes apply instantly app-wide.
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 export type BackgroundPalette =
   | "silk"
