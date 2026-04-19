@@ -19,6 +19,7 @@ import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
+import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
@@ -165,8 +166,13 @@ const Dashboard = () => {
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
 
+      {/* Today summary — single-glance banner */}
+      <section className="container animate-fade-up [animation-delay:40ms]">
+        <TodaySummaryBanner />
+      </section>
+
       {/* Stats row — equal-size cells in one paper sheet */}
-      <section className="container animate-fade-up [animation-delay:80ms]">
+      <section className="container mt-6 animate-fade-up [animation-delay:80ms]">
         <div className="paper-grid grid md:grid-cols-3">
           <StreakCard />
           <XpCard />
