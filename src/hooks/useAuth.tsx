@@ -7,10 +7,15 @@ type Profile = {
   id: string;
   user_id: string;
   display_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
   avatar_url: string | null;
   email: string | null;
   user_type: "high_school" | "college" | null;
   onboarded: boolean;
+  is_premium: boolean;
+  premium_until: string | null;
+  plan: string | null;
 };
 
 type AuthCtx = {

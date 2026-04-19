@@ -29,6 +29,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { AccountMenu } from "./AccountMenu";
+import { ProfileCard } from "./ProfileCard";
 import type { DockPosition } from "./AppShell";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
@@ -255,8 +256,9 @@ export const AppSidebar = ({ dock, setDock, collapsed, setCollapsed }: Props) =>
           <DockMenu dock={dock} setDock={setDock} t={t} />
           <LanguageSwitcher />
           <ThemeToggle />
+          <AccountMenu compact />
         </div>
-        <AccountMenu compact={collapsed} />
+        <ProfileCard compact={collapsed} />
       </div>
     </aside>
   );
