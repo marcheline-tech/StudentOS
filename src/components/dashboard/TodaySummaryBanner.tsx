@@ -126,6 +126,37 @@ export const TodaySummaryBanner = () => {
         }
       }
 
+      // Compute due flashcards: due-from-reviews + new (cards never reviewed)
+      const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+      const ck = (front: string, back: string) =>
+        `${norm(front)}::${norm(back)}`.slice(0, 256);
+      const dueByReviewSet = new Map<string, number>();
+      (dueReviewsRes.data ?? []).forEach((r) => {
+        dueByReviewSet.set(r.study_set_id, (dueByReviewSet.get(r.study_set_id) ?? 0) + 1);
+      });
+      const reviewedKeysBySet = new Map<string, Set<string>>();
+      (allReviewsRes.data ?? []).forEach((r) => {
+        const set = reviewedKeysBySet.get(r.study_set_id) ?? new Set<string>();
+        set.add(r.card_key);
+        reviewedKeysBySet.set(r.study_set_id, set);
+      });
+      type SetRow = { id: string; note_id: string; payload: { cards?: { front: string; back: string }[] } | null };
+      let dueCards = 0;
+      let topDueSet: { noteId: string; due: number } | null = null;
+      ((setsRes.data ?? []) as SetRow[]).forEach((s) => {
+        const cards = s.payload?.cards ?? [];
+        if (cards.length === 0) return;
+        const reviewedKeys = reviewedKeysBySet.get(s.id) ?? new Set<string>();
+        const newForSet = cards.filter((c) => !reviewedKeys.has(ck(c.front, c.back))).length;
+        const dueForSet = (dueByReviewSet.get(s.id) ?? 0) + newForSet;
+        if (dueForSet > 0) {
+          dueCards += dueForSet;
+          if (!topDueSet || dueForSet > topDueSet.due) {
+            topDueSet = { noteId: s.note_id, due: dueForSet };
+          }
+        }
+      });
+
       if (cancelled) return;
       setSummary({
         planPct: planRes.data ? Math.round(planRes.data.completion_pct ?? 0) : null,
@@ -136,6 +167,8 @@ export const TodaySummaryBanner = () => {
         nextEvent: eventRes.data
           ? { title: eventRes.data.title, startsAt: eventRes.data.starts_at }
           : null,
+        dueCards,
+        topDueNoteId: topDueSet?.noteId ?? null,
       });
       setLoading(false);
     })();
