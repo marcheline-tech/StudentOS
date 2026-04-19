@@ -22,6 +22,7 @@ import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
