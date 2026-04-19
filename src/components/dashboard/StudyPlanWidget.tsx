@@ -90,7 +90,7 @@ export function StudyPlanWidget() {
 
   if (!data) {
     return (
-      <div className="paper-cell p-5">
+      <div className="paper-cell p-5 h-full min-h-[220px] flex flex-col">
         <WidgetHeader icon={Sparkles} label="Today's focus" />
         <div className="mt-3 text-sm text-muted-foreground">
           No active study plan yet.
