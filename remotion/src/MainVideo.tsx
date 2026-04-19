@@ -20,10 +20,10 @@ loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] 
 loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 30;
-// 8 scenes + a loop-back tail that crossfades the outro into the hook again so when
-// the browser <video loop> restarts, the last visible image already matches frame 0.
+// 8 scenes with 7 fade overlaps of 28 frames each. After rendering, ffmpeg adds a tail
+// fade-out so the final frame visually matches frame 0 (near-black background) — this
+// makes the browser <video loop> restart seamlessly with no visible seam.
 const TRANSITION_FRAMES = 28;
-const LOOP_TAIL_FRAMES = 40; // gentle crossfade back to the hook
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
   { Comp: Scene1Hook, dur: 88, drift: "in", intensity: 0.9 },
@@ -36,16 +36,7 @@ const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: nu
   { Comp: Scene8Outro, dur: 93, drift: "out", intensity: 1 },
 ];
 
-// TransitionSeries total = sum(sequences) - sum(transitions).
-// Sequences: 8 scenes (sum=859) + loop tail (LOOP_TAIL_FRAMES) = 859 + 40 = 899.
-// Transitions: 7 * TRANSITION_FRAMES + 1 * LOOP_TAIL_FRAMES = 196 + 40 = 236.
-// Total = 663 frames (~22.1s) — unchanged. The loop tail is fully consumed by its own
-// crossfade, so it adds no runtime but hides the loop seam.
-export const DURATION =
-  SCENES.reduce((a, s) => a + s.dur, 0) +
-  LOOP_TAIL_FRAMES -
-  (SCENES.length - 1) * TRANSITION_FRAMES -
-  LOOP_TAIL_FRAMES;
+export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
 
 const PersistentBg: React.FC = () => {
   const frame = useCurrentFrame();
