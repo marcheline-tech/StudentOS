@@ -365,6 +365,8 @@ const StudyPlan = () => {
     }
   };
 
+  usePageHeader(plan?.title ?? "AI Study Plan", plan ? "Active study plan" : "Build your daily plan", [plan?.title]);
+
   if (loading) {
     return (
       <div className="container py-12 grid place-items-center text-muted-foreground">
@@ -402,8 +404,6 @@ const StudyPlan = () => {
       </main>
     );
   }
-
-  usePageHeader(plan.title, "Active study plan", [plan.title]);
 
   return (
     <main className="container py-6 md:py-10 animate-fade-up">
