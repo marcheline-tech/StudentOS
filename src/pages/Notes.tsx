@@ -17,12 +17,14 @@ import {
   PanelLeft,
   MessageSquare,
   Wand2,
+  Keyboard,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
