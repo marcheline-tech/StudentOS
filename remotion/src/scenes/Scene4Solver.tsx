@@ -62,7 +62,7 @@ export const Scene4Solver: React.FC = () => {
         }}
       >
         {steps.map((s, i) => {
-          const stepIn = spring({ frame: frame - (35 + i * 14), fps, config: { damping: 200 }, durationInFrames: 22 });
+          const stepIn = spring({ frame: frame - (35 + i * 14) * S, fps, config: { damping: 200 }, durationInFrames: 22 * S });
           const sy = interpolate(stepIn, [0, 1], [16, 0]);
           return (
             <div
