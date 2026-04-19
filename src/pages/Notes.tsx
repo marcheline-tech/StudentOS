@@ -132,7 +132,7 @@ const Notes = () => {
         <p className="mt-1 text-sm text-muted-foreground">Your study material, summarized and searchable.</p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[240px_320px_minmax(0,1fr)] h-[calc(100vh-220px)] min-h-[560px]">
+      <div className="grid gap-4 lg:grid-cols-[200px_280px_minmax(0,1fr)] h-[calc(100vh-220px)] min-h-[560px]">
         {/* LEFT — Subjects */}
         <aside className="glass rounded-2xl p-4 flex flex-col min-h-0">
           <div className="flex items-center justify-between px-1 pb-3">
@@ -241,37 +241,67 @@ const Notes = () => {
           </div>
         </section>
 
-        {/* RIGHT — Viewer */}
-        <section className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
-          {loadingNote && (
-            <div className="flex-1 grid place-items-center">
-              <Loader2 className="h-6 w-6 animate-spin text-foreground" />
-            </div>
-          )}
-          {!loadingNote && !activeNote && (
-            <div className="flex-1 grid place-items-center p-8">
-              <div className="max-w-sm text-center">
-                <div className="h-14 w-14 rounded-2xl bg-foreground/5 text-foreground/70 grid place-items-center mx-auto">
-                  <Sparkles className="h-6 w-6" />
-                </div>
-                <h3 className="mt-5 text-lg font-semibold tracking-tight">Pick a note to read</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  Or create a new one and let AI summarize it for you.
-                </p>
-                <Button
-                  className="mt-6 rounded-full"
-                  onClick={() => setNewNoteOpen(true)}
-                >
-                  <Plus className="h-4 w-4 mr-1.5" /> Create new note
-                </Button>
+        {/* RIGHT — Viewer split: original on the left, AI tools on the right */}
+        <section className="min-h-0 grid gap-4 grid-cols-1 xl:grid-cols-2">
+          {/* Source panel */}
+          <div className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
+            {loadingNote && (
+              <div className="flex-1 grid place-items-center">
+                <Loader2 className="h-6 w-6 animate-spin text-foreground" />
               </div>
-            </div>
-          )}
-          {activeNote && (
-            <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-              <NoteViewer note={activeNote} onUpdated={onNoteUpdated} onDeleted={onNoteDeleted} />
-            </div>
-          )}
+            )}
+            {!loadingNote && !activeNote && (
+              <div className="flex-1 grid place-items-center p-8">
+                <div className="max-w-sm text-center">
+                  <div className="h-14 w-14 rounded-2xl bg-foreground/5 text-foreground/70 grid place-items-center mx-auto">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold tracking-tight">Pick a note to read</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    Or create a new one and let AI summarize it for you.
+                  </p>
+                  <Button className="mt-6 rounded-full" onClick={() => setNewNoteOpen(true)}>
+                    <Plus className="h-4 w-4 mr-1.5" /> Create new note
+                  </Button>
+                </div>
+              </div>
+            )}
+            {activeNote && (
+              <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+                <NoteViewer
+                  note={activeNote}
+                  onUpdated={onNoteUpdated}
+                  onDeleted={onNoteDeleted}
+                  view="source"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* AI tools panel — independent scroll, tabs inside */}
+          <div className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
+            {!activeNote ? (
+              <div className="flex-1 grid place-items-center p-8 text-center">
+                <div className="max-w-xs">
+                  <div className="h-12 w-12 rounded-2xl bg-foreground/5 text-foreground/70 grid place-items-center mx-auto">
+                    <Sparkles className="h-5 w-5" />
+                  </div>
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Open a note to see its AI summary, study set, weak spots, and chat.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+                <NoteViewer
+                  note={activeNote}
+                  onUpdated={onNoteUpdated}
+                  onDeleted={onNoteDeleted}
+                  view="ai"
+                />
+              </div>
+            )}
+          </div>
         </section>
       </div>
 
