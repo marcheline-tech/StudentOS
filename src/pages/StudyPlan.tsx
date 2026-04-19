@@ -4,6 +4,7 @@
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { usePageHeader } from "@/components/app/TopBarContext";
 import {
   AlertTriangle,
   CalendarPlus,
@@ -364,6 +365,8 @@ const StudyPlan = () => {
     }
   };
 
+  usePageHeader(plan?.title ?? "AI Study Plan", plan ? "Active study plan" : "Build your daily plan", [plan?.title]);
+
   if (loading) {
     return (
       <div className="container py-12 grid place-items-center text-muted-foreground">
@@ -407,9 +410,6 @@ const StudyPlan = () => {
       <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight truncate">
-              {plan.title}
-            </h1>
             {allPlans.length > 1 && (
               <div className="relative">
                 <Button

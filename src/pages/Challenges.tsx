@@ -2,10 +2,8 @@
 // per-quiz attempt count, top score, and a compact leaderboard side-by-side.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlobalSearch } from "@/components/GlobalSearch";
+import { usePageHeader } from "@/components/app/TopBarContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -139,50 +137,24 @@ const Challenges = () => {
   const ownerName =
     profile?.display_name?.trim() || user?.email?.split("@")[0] || "You";
 
-  return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <GlobalSearch />
-            <ThemeToggle />
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/dashboard">
-                <ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard
-              </Link>
-            </Button>
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              Sign out
-            </Button>
-          </div>
-        </nav>
-      </header>
+  usePageHeader("Your challenges", "Every quiz you've shared, with live leaderboards.");
 
-      <section className="container pt-8 pb-6 animate-fade-up">
-        <div className="flex items-end justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-              Your challenges
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Every quiz you've shared, with live leaderboards.
-            </p>
+  return (
+    <main>
+      {!loading && shares.length > 0 && (
+        <section className="container pt-2 pb-4 animate-fade-up">
+          <div className="flex items-center justify-end gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
+              <Sparkles className="h-3 w-3" />
+              {shares.length} quiz{shares.length === 1 ? "" : "zes"}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
+              <Users className="h-3 w-3" />
+              {totals.totalAttempts} attempt{totals.totalAttempts === 1 ? "" : "s"}
+            </span>
           </div>
-          {!loading && shares.length > 0 && (
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
-                <Sparkles className="h-3 w-3" />
-                {shares.length} quiz{shares.length === 1 ? "" : "zes"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
-                <Users className="h-3 w-3" />
-                {totals.totalAttempts} attempt{totals.totalAttempts === 1 ? "" : "s"}
-              </span>
-            </div>
-          )}
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="container pb-12 animate-fade-up [animation-delay:80ms]">
         {loading ? (

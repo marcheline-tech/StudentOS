@@ -29,7 +29,7 @@ const ShellInner = ({ children }: { children: ReactNode }) => {
       )}
 
       <div className={isMobile ? "" : "md:pl-[224px]"}>
-        <AppTopBar actions={ctx?.actions} />
+        <AppTopBar actions={ctx?.actions} header={ctx?.header ?? null} />
         <main className="px-3 pt-4 pb-24 md:pb-6">{children}</main>
       </div>
 
