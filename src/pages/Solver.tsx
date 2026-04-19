@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Markdown } from "@/components/notes/Markdown";
 import { usePageHeader } from "@/components/app/TopBarContext";
 import {
-  Brain, ImagePlus, Loader2, X, Trash2,
+  Brain, ImagePlus, Loader2, X, Trash2, ArrowLeft,
   ImageIcon, FileQuestion, Wand2, Send, History,
 } from "lucide-react";
 import { toast } from "sonner";
