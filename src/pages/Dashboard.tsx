@@ -255,42 +255,27 @@ const Dashboard = () => {
           : "lg:col-span-2 contents lg:block";
   };
 
-  return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs text-muted-foreground capitalize">
-              {profile?.user_type === "high_school"
-                ? t("dashboard.highSchool")
-                : profile?.user_type === "college"
-                  ? t("dashboard.college")
-                  : ""}
-            </span>
-            <GlobalSearch />
-            <CustomizeDashboardSheet
-              layout={layout}
-              onChange={(next) => {
-                setLayout(next);
-                void refreshProfile();
-              }}
-            />
-            <LanguageSwitcher />
-            <ThemeToggle />
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="h-4 w-4 mr-1.5" /> {t("common.signOut")}
-            </Button>
-          </div>
-        </nav>
-      </header>
+  // Inject the Customize button into the global top bar.
+  useTopBarActions(
+    <CustomizeDashboardSheet
+      layout={layout}
+      onChange={(next) => {
+        setLayout(next);
+        void refreshProfile();
+      }}
+    />,
+    [layout],
+  );
 
-      <section className="container pt-10 pb-8 animate-fade-up">
+  return (
+    <main className="min-h-screen">
+      <section className="container pt-2 pb-8 animate-fade-up">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
           {greet}, <span className="text-foreground">{name}</span>.
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("dashboard.tagline")}</p>
       </section>
+
 
       {sections.map((section, idx) => {
         const delay = `[animation-delay:${Math.min(idx * 60, 240)}ms]`;
