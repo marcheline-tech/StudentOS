@@ -688,19 +688,18 @@ const StudyPlan = () => {
               <Button
                 variant="outline"
                 className="w-full justify-start h-9 text-sm"
-                onClick={() => {
-                  if (!isPremium) {
-                    showUpgradePrompt({
-                      feature: "smart rescheduling",
-                      message: "Upgrade to Premium for AI-powered rebalancing when you fall behind.",
-                    });
-                    return;
-                  }
-                  toast.message("Smart rescheduling coming soon");
-                }}
+                onClick={handleSmartReschedule}
+                disabled={rebalancing}
               >
-                <Sparkles className="h-3.5 w-3.5 mr-2" /> Smart reschedule
-                {!isPremium && <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>}
+                {rebalancing ? (
+                  <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 mr-2" />
+                )}
+                Smart reschedule
+                {!isPremium && (
+                  <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>
+                )}
               </Button>
               <Button
                 variant="ghost"
