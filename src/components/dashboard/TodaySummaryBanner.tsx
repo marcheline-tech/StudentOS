@@ -1,0 +1,212 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { CalendarDays, ListTodo, Sparkles, Target } from "lucide-react";
+
+type Summary = {
+  planPct: number | null;
+  planTitle: string | null;
+  todaySessions: number;
+  openTasks: number;
+  overdueTasks: number;
+  nextEvent: { title: string; startsAt: string } | null;
+};
+
+const EMPTY: Summary = {
+  planPct: null,
+  planTitle: null,
+  todaySessions: 0,
+  openTasks: 0,
+  overdueTasks: 0,
+  nextEvent: null,
+};
+
+const formatEventTime = (iso: string) => {
+  const d = new Date(iso);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const isTomorrow = d.toDateString() === tomorrow.toDateString();
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (sameDay) return `Today · ${time}`;
+  if (isTomorrow) return `Tomorrow · ${time}`;
+  return d.toLocaleDateString([], { month: "short", day: "numeric" }) + ` · ${time}`;
+};
+
+export const TodaySummaryBanner = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<Summary>(EMPTY);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const nowIso = new Date().toISOString();
+
+      const [planRes, tasksRes, overdueRes, eventRes] = await Promise.all([
+        supabase
+          .from("study_plans")
+          .select("id, title, completion_pct")
+          .eq("status", "active")
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .neq("status", "done"),
+        supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .neq("status", "done")
+          .lt("due_at", nowIso),
+        supabase
+          .from("calendar_events")
+          .select("title, starts_at")
+          .gte("starts_at", nowIso)
+          .order("starts_at", { ascending: true })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+      let todaySessions = 0;
+      if (planRes.data?.id) {
+        const { data: dayRow } = await supabase
+          .from("study_plan_days")
+          .select("id")
+          .eq("plan_id", planRes.data.id)
+          .eq("day_date", todayIso)
+          .maybeSingle();
+        if (dayRow?.id) {
+          const { count } = await supabase
+            .from("study_plan_sessions")
+            .select("id", { count: "exact", head: true })
+            .eq("day_id", dayRow.id)
+            .eq("completed", false)
+            .eq("skipped", false);
+          todaySessions = count ?? 0;
+        }
+      }
+
+      if (cancelled) return;
+      setSummary({
+        planPct: planRes.data ? Math.round(planRes.data.completion_pct ?? 0) : null,
+        planTitle: planRes.data?.title ?? null,
+        todaySessions,
+        openTasks: tasksRes.count ?? 0,
+        overdueTasks: overdueRes.count ?? 0,
+        nextEvent: eventRes.data
+          ? { title: eventRes.data.title, startsAt: eventRes.data.starts_at }
+          : null,
+      });
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  if (loading) {
+    return (
+      <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-4 min-h-[88px] animate-pulse" />
+    );
+  }
+
+  return (
+    <div className="paper-cell rounded-[var(--radius)] border border-border/70 p-4 sm:p-5">
+      <div className="flex items-center gap-2 mb-3">
+        <Sparkles className="h-3.5 w-3.5 text-primary" />
+        <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+          Today at a glance
+        </span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        {/* Plan progress */}
+        <Link
+          to="/study-plan"
+          className="group flex items-center gap-3 rounded-xl border border-border/60 bg-background p-3 hover:bg-card/60 transition-colors"
+        >
+          <div className="h-9 w-9 rounded-lg bg-primary-soft text-primary grid place-items-center shrink-0">
+            <Target className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              Plan progress
+            </div>
+            {summary.planPct === null ? (
+              <div className="text-sm font-medium truncate">No active plan</div>
+            ) : (
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-lg font-semibold tabular-nums">{summary.planPct}%</span>
+                <span className="text-xs text-muted-foreground truncate">
+                  {summary.todaySessions > 0
+                    ? `${summary.todaySessions} session${summary.todaySessions === 1 ? "" : "s"} today`
+                    : "Nothing scheduled today"}
+                </span>
+              </div>
+            )}
+          </div>
+        </Link>
+
+        {/* Open tasks */}
+        <Link
+          to="/tasks"
+          className="group flex items-center gap-3 rounded-xl border border-border/60 bg-background p-3 hover:bg-card/60 transition-colors"
+        >
+          <div className="h-9 w-9 rounded-lg bg-primary-soft text-primary grid place-items-center shrink-0">
+            <ListTodo className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              Open tasks
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-lg font-semibold tabular-nums">{summary.openTasks}</span>
+              {summary.overdueTasks > 0 ? (
+                <span className="text-xs text-destructive font-medium">
+                  {summary.overdueTasks} overdue
+                </span>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  {summary.openTasks === 0 ? "All clear" : "to do"}
+                </span>
+              )}
+            </div>
+          </div>
+        </Link>
+
+        {/* Next event */}
+        <Link
+          to="/calendar"
+          className="group flex items-center gap-3 rounded-xl border border-border/60 bg-background p-3 hover:bg-card/60 transition-colors"
+        >
+          <div className="h-9 w-9 rounded-lg bg-primary-soft text-primary grid place-items-center shrink-0">
+            <CalendarDays className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              Next event
+            </div>
+            {summary.nextEvent ? (
+              <>
+                <div className="text-sm font-medium truncate">{summary.nextEvent.title}</div>
+                <div className="text-xs text-muted-foreground tabular-nums">
+                  {formatEventTime(summary.nextEvent.startsAt)}
+                </div>
+              </>
+            ) : (
+              <div className="text-sm font-medium truncate text-muted-foreground">
+                Nothing upcoming
+              </div>
+            )}
+          </div>
+        </Link>
+      </div>
+    </div>
+  );
+};
