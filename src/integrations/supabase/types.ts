@@ -440,6 +440,7 @@ export type Database = {
           bg_intensity: number
           bg_palette: string
           created_at: string
+          dashboard_layout: Json
           display_name: string | null
           email: string | null
           first_name: string | null
@@ -464,6 +465,7 @@ export type Database = {
           bg_intensity?: number
           bg_palette?: string
           created_at?: string
+          dashboard_layout?: Json
           display_name?: string | null
           email?: string | null
           first_name?: string | null
@@ -488,6 +490,7 @@ export type Database = {
           bg_intensity?: number
           bg_palette?: string
           created_at?: string
+          dashboard_layout?: Json
           display_name?: string | null
           email?: string | null
           first_name?: string | null
