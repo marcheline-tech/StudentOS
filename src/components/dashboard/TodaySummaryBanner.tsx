@@ -72,7 +72,7 @@ export const TodaySummaryBanner = () => {
       const todayIso = new Date().toISOString().slice(0, 10);
       const nowIso = new Date().toISOString();
 
-      const [planRes, tasksRes, overdueRes, eventRes] = await Promise.all([
+      const [planRes, tasksRes, overdueRes, eventRes, dueReviewsRes, allReviewsRes, setsRes] = await Promise.all([
         supabase
           .from("study_plans")
           .select("id, title, completion_pct")
@@ -96,6 +96,15 @@ export const TodaySummaryBanner = () => {
           .order("starts_at", { ascending: true })
           .limit(1)
           .maybeSingle(),
+        supabase
+          .from("flashcard_reviews")
+          .select("study_set_id")
+          .lte("due_at", nowIso),
+        supabase.from("flashcard_reviews").select("study_set_id, card_key"),
+        supabase
+          .from("study_sets")
+          .select("id, note_id, payload")
+          .eq("mode", "flashcards"),
       ]);
 
       let todaySessions = 0;
