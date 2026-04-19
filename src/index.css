@@ -585,6 +585,76 @@
     background: radial-gradient(circle, hsl(220 18% 12% / 0.55), hsl(220 18% 12% / 0) 62%);
   }
 
+  /* --- 4th cursor-tracking blob: a saturated highlight per palette --- */
+  .jelly-bg[data-palette="silk"] .jelly-blob--d,
+  .jelly-bg:not([data-palette]) .jelly-blob--d {
+    background: radial-gradient(circle, hsl(280 50% 78% / 0.55), hsl(280 50% 78% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="silk"] .jelly-blob--d,
+  .dark .jelly-bg:not([data-palette]) .jelly-blob--d {
+    background: radial-gradient(circle, hsl(260 60% 60% / 0.42), hsl(260 60% 60% / 0) 60%);
+  }
+  .jelly-bg[data-palette="aurora"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(170 75% 70% / 0.6), hsl(170 75% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="aurora"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(170 80% 50% / 0.5), hsl(170 80% 50% / 0) 60%);
+  }
+  .jelly-bg[data-palette="monochrome"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.5), hsl(0 0% 100% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="monochrome"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(0 0% 100% / 0.28), hsl(0 0% 100% / 0) 60%);
+  }
+  .jelly-bg[data-palette="nocturne"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(255 60% 75% / 0.55), hsl(255 60% 75% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="nocturne"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(255 65% 55% / 0.45), hsl(255 65% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="ember"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 85% 70% / 0.6), hsl(20 85% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="ember"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 85% 55% / 0.5), hsl(20 85% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="sandstone"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(30 60% 75% / 0.55), hsl(30 60% 75% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="sandstone"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(30 55% 55% / 0.45), hsl(30 55% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="oceanic"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(200 70% 70% / 0.6), hsl(200 70% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="oceanic"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(200 75% 50% / 0.5), hsl(200 75% 50% / 0) 60%);
+  }
+  .jelly-bg[data-palette="plum"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(310 50% 72% / 0.55), hsl(310 50% 72% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="plum"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(310 55% 50% / 0.45), hsl(310 55% 50% / 0) 60%);
+  }
+  .jelly-bg[data-palette="forest"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(120 40% 70% / 0.55), hsl(120 40% 70% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="forest"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(120 45% 45% / 0.45), hsl(120 45% 45% / 0) 60%);
+  }
+  .jelly-bg[data-palette="rose-gold"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 65% 78% / 0.6), hsl(20 65% 78% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="rose-gold"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(20 60% 55% / 0.45), hsl(20 60% 55% / 0) 60%);
+  }
+  .jelly-bg[data-palette="graphite"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(220 20% 72% / 0.5), hsl(220 20% 72% / 0) 60%);
+  }
+  .dark .jelly-bg[data-palette="graphite"] .jelly-blob--d {
+    background: radial-gradient(circle, hsl(220 18% 50% / 0.4), hsl(220 18% 50% / 0) 60%);
+  }
+
   /* Heavier film grain for the misty/silk texture */
   .jelly-grain {
     position: absolute;
