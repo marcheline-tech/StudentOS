@@ -451,8 +451,8 @@ export const NoteViewer = ({
 
   // ---------------- CHAT VIEW (panel) ----------------
   const chatBlock = (
-    <div className="flex flex-col h-full animate-fade-in">
-      <NoteChat noteId={note.id} hasContext={hasContext} />
+    <div className="flex flex-col h-full animate-fade-in min-h-0">
+      <NoteChat noteId={note.id} hasContext={hasContext} embedded />
     </div>
   );
 
