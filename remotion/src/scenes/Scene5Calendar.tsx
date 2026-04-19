@@ -14,12 +14,12 @@ export const Scene5Calendar: React.FC = () => {
 
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const events = [
-    { day: 0, top: 80, h: 80, label: "Bio review", color: COLORS.mint },
-    { day: 1, top: 140, h: 60, label: "Essay draft", color: COLORS.peach },
-    { day: 2, top: 60, h: 100, label: "Study set", color: COLORS.accent },
-    { day: 3, top: 200, h: 60, label: "Practice MCQs", color: COLORS.mint },
-    { day: 4, top: 110, h: 140, label: "BIO 201 EXAM", color: COLORS.peach, bold: true },
-    { day: 5, top: 90, h: 70, label: "Flashcards", color: COLORS.accent },
+    { day: 0, top: 70, h: 90, label: "Bio review", color: COLORS.mint },
+    { day: 1, top: 150, h: 70, label: "Essay draft", color: COLORS.peach },
+    { day: 2, top: 50, h: 110, label: "Study set", color: COLORS.accent },
+    { day: 3, top: 210, h: 70, label: "Practice MCQs", color: COLORS.mint },
+    { day: 4, top: 110, h: 170, label: "BIO 201 EXAM", color: COLORS.peach, bold: true },
+    { day: 5, top: 90, h: 80, label: "Flashcards", color: COLORS.accent },
   ];
 
   return (
