@@ -332,24 +332,60 @@ const Notes = () => {
             Your study desk — AI is always here to help.
           </p>
         </div>
-        <Sheet open={navOpen} onOpenChange={setNavOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="lg:hidden rounded-full gap-1.5"
-            >
-              <PanelLeft className="h-3.5 w-3.5" />
-              Browse
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="p-3 w-[88vw] max-w-[460px] flex flex-col gap-3">
-            <div className="grid gap-3 flex-1 min-h-0 grid-rows-[auto_1fr]">
-              <div className="h-auto">{SubjectsList}</div>
-              <div className="min-h-0">{NotesList}</div>
-            </div>
-          </SheetContent>
-        </Sheet>
+        <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full gap-1.5"
+                aria-label="Keyboard shortcuts"
+              >
+                <Keyboard className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Shortcuts</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72 p-3">
+              <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
+                Keyboard shortcuts
+              </div>
+              <div className="space-y-1.5 text-xs">
+                <ShortcutRow label="Standard mode" keys={["1"]} />
+                <ShortcutRow label="Active recall" keys={["2"]} />
+                <ShortcutRow label="Spaced rep" keys={["3"]} />
+                <ShortcutRow label="Feynman" keys={["4"]} />
+                <ShortcutRow label="Blurting" keys={["5"]} />
+                <div className="my-2 h-px bg-border" />
+                <ShortcutRow label="Generate quiz" keys={["Q"]} />
+                <ShortcutRow label="Flashcards" keys={["F"]} />
+                <ShortcutRow label="Mind map" keys={["M"]} />
+                <ShortcutRow label="Summarize" keys={["S"]} />
+                <ShortcutRow label="Focus AI tutor" keys={["/"]} />
+              </div>
+              <p className="mt-3 text-[10px] text-muted-foreground">
+                Open a note first. Shortcuts pause while typing.
+              </p>
+            </PopoverContent>
+          </Popover>
+          <Sheet open={navOpen} onOpenChange={setNavOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="lg:hidden rounded-full gap-1.5"
+              >
+                <PanelLeft className="h-3.5 w-3.5" />
+                Browse
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="p-3 w-[88vw] max-w-[460px] flex flex-col gap-3">
+              <div className="grid gap-3 flex-1 min-h-0 grid-rows-[auto_1fr]">
+                <div className="h-auto">{SubjectsList}</div>
+                <div className="min-h-0">{NotesList}</div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
 
       {/* 4-column workspace (desktop). Below lg, hidden columns live in the drawer. */}
