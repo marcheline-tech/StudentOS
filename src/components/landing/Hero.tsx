@@ -7,6 +7,8 @@ import { useParallax } from "@/hooks/useParallax";
 export const Hero = () => {
   const { t } = useTranslation();
   const { ref: demoRef, offset: demoOffset } = useParallax<HTMLDivElement>(0.08, 36);
+  const { ref: glowARef, offset: glowAOffset } = useParallax<HTMLDivElement>(0.22, 80);
+  const { ref: glowBRef, offset: glowBOffset } = useParallax<HTMLDivElement>(-0.14, 60);
   return (
     <section className="relative overflow-hidden">
       <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center">
@@ -45,8 +47,49 @@ export const Hero = () => {
             transition: "transform 120ms linear",
           }}
         >
+          {/* Soft ambient backdrop (existing) */}
           <div className="absolute -inset-6 bg-gradient-to-b from-foreground/5 to-transparent blur-3xl -z-10" />
-          <div className="glass-strong rounded-3xl p-2 md:p-3">
+
+          {/* Floating glow A — top-left, drifts faster downward */}
+          <div
+            ref={glowARef}
+            aria-hidden
+            className="pointer-events-none absolute -top-16 -left-16 md:-top-24 md:-left-24 h-56 w-56 md:h-72 md:w-72 rounded-full -z-10 will-change-transform"
+            style={{
+              background:
+                "radial-gradient(circle at 30% 30%, hsl(var(--brand-lavender) / 0.55), transparent 65%)",
+              filter: "blur(40px)",
+              transform: `translate3d(0, ${glowAOffset}px, 0)`,
+              transition: "transform 140ms linear",
+            }}
+          />
+
+          {/* Floating glow B — bottom-right, drifts opposite direction (slower) */}
+          <div
+            ref={glowBRef}
+            aria-hidden
+            className="pointer-events-none absolute -bottom-20 -right-12 md:-bottom-28 md:-right-20 h-48 w-48 md:h-64 md:w-64 rounded-full -z-10 will-change-transform"
+            style={{
+              background:
+                "radial-gradient(circle at 70% 70%, hsl(var(--brand-mint) / 0.45), transparent 65%)",
+              filter: "blur(48px)",
+              transform: `translate3d(0, ${glowBOffset}px, 0)`,
+              transition: "transform 140ms linear",
+            }}
+          />
+
+          {/* Tiny accent dot — drifts with glow A for extra depth */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-6 right-10 md:top-10 md:right-16 h-2 w-2 rounded-full bg-foreground/30 -z-10 will-change-transform"
+            style={{
+              transform: `translate3d(0, ${glowAOffset * 0.6}px, 0)`,
+              transition: "transform 140ms linear",
+              boxShadow: "0 0 24px 6px hsl(var(--foreground) / 0.15)",
+            }}
+          />
+
+          <div className="glass-strong rounded-3xl p-2 md:p-3 relative">
             <video
               src="/hero-demo.mp4"
               poster="/hero-demo-poster.jpg"
