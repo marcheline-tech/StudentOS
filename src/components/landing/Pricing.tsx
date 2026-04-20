@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles, Zap, Target, TrendingUp } from "lucide-react";
+import { Check, Sparkles, Zap, Target, TrendingUp, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { openPremiumCheckout } from "@/lib/paddle";
@@ -161,7 +161,14 @@ export const Pricing = () => {
               >
                 Upgrade to Premium
               </Button>
-              <p className="mt-3 text-[11px] text-center opacity-75">
+              <Link
+                to="/refund"
+                className="group mt-4 mx-auto inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/15 transition-colors px-3 py-1 text-[11px] font-medium ring-1 ring-white/20"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                7-day money-back guarantee
+              </Link>
+              <p className="mt-2 text-[11px] text-center opacity-75">
                 Cancel anytime · Tax included
               </p>
             </div>
