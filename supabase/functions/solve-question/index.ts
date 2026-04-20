@@ -51,6 +51,11 @@ Deno.serve(async (req) => {
       featureLabel: "question solves",
     });
     if (!limit.allowed) return limit.response;
+    const isPremium = limit.isPremium;
+
+    // Premium users get OpenAI GPT-5 with medium reasoning for sharper, more
+    // detailed step-by-step solutions. Free users stay on Gemini Flash.
+    const model = isPremium ? "openai/gpt-5" : "google/gemini-2.5-flash";
 
     const body = (await req.json().catch(() => ({}))) as SolveBody;
     const prompt = (body.prompt ?? "").trim();
@@ -84,7 +89,7 @@ Deno.serve(async (req) => {
         input_kind: inputKind,
         prompt: prompt || null,
         image_path: imagePath || null,
-        model: "google/gemini-2.5-flash",
+        model,
       })
       .select("id")
       .single();
