@@ -339,10 +339,9 @@ const StudyPlan = () => {
   const handleSmartReschedule = async () => {
     if (!plan) return;
     if (!isPremium) {
-      showUpgradePrompt({
+      maybeShowUpgrade({
+        variant: "smart_adjust",
         feature: "smart rescheduling",
-        message:
-          "Smart rescheduling uses AI to redistribute your remaining workload across the days you have left. Available on Premium.",
       });
       return;
     }
