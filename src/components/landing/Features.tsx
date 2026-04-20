@@ -19,7 +19,7 @@ export const Features = () => {
     rootMargin: "0px 0px -10% 0px",
   });
   return (
-    <section id="features" className="container py-24 md:py-32">
+    <section id="features" className="container py-24 md:py-32 scroll-mt-24 md:scroll-mt-28">
       <div ref={ref} className={cn("reveal", revealed && "is-visible")}>
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
