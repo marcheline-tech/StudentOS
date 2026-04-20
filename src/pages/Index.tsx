@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Navbar } from "@/components/landing/Navbar";
+import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
 import { Hero } from "@/components/landing/Hero";
 import { Problem } from "@/components/landing/Problem";
 import { Solution } from "@/components/landing/Solution";
@@ -16,7 +17,8 @@ const Index = () => {
   useEffect(() => { capturePendingReferralFromUrl(); }, []);
 
   return (
-    <main className="min-h-screen hero-bg">
+    <main className="relative min-h-screen hero-bg">
+      <AuroraBackdrop />
       <Navbar />
       <Hero />
       <Problem />
