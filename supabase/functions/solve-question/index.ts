@@ -118,8 +118,8 @@ Deno.serve(async (req) => {
       userContent.push({ type: "image_url", image_url: { url: imageDataUrl } });
     }
 
-    const aiBody = {
-      model: "google/gemini-2.5-flash",
+    const aiBody: Record<string, unknown> = {
+      model,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userContent },
@@ -176,6 +176,10 @@ Deno.serve(async (req) => {
       ],
       tool_choice: { type: "function", function: { name: "submit_solution" } },
     };
+    if (isPremium) {
+      // Extra reasoning depth on Premium for harder math/logic problems.
+      aiBody.reasoning = { effort: "medium" };
+    }
 
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
