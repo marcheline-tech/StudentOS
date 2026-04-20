@@ -105,12 +105,16 @@ const Notes = () => {
     setStudyMode("standard");
     const { data, error } = await supabase
       .from("notes")
-      .select("id, title, content, source_type, file_path, file_name, summary")
+      .select("id, title, content, source_type, file_path, file_name, summary, study_mode")
       .eq("id", id)
       .maybeSingle();
     setLoadingNote(false);
     if (error || !data) return toast.error(error?.message ?? "Couldn't open note");
     setActiveNote(data as Note);
+    // Restore the user's last-picked technique for this note (defaults to "standard").
+    const saved = (data as { study_mode?: string }).study_mode;
+    const valid: StudyMode[] = ["standard", "active_recall", "spaced_repetition", "feynman", "blurting"];
+    setStudyMode((valid as string[]).includes(saved ?? "") ? (saved as StudyMode) : "standard");
     setNavOpen(false); // close drawer on mobile after pick
   };
 
