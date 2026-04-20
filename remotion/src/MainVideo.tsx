@@ -1,13 +1,14 @@
 // Hero video — Cinematic Minimal
 // Direction: monochrome canvas, lavender accent, Instrument Serif + Inter.
-// Story arc (Problem → StudentOS → Result):
+// Story arc (Problem → StudentOS → Features → Result):
 //   1. Hook       — chaos / "Studying shouldn't feel like this."
 //   2. Brand      — wordmark resolves out of blur, "Your study OS."
 //   3. Workspace  — Notes summary + study set chips materialize
 //   4. Plan/Solver— weekly plan auto-fills + a math problem solves itself
-//   5. Outro      — A+ result, streak, then logo + "Study smarter. Real results."
+//   5. Features   — 3×2 grid of all 6 product features
+//   6. Outro      — A+ result, streak, then logo + "Study smarter. Real results."
 //
-// ~20s @ 60fps with ~1s blur-fade transitions between each scene.
+// ~26s @ 60fps with ~1s blur-fade transitions between each scene.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
 import {
@@ -24,6 +25,7 @@ import { Scene1Hook } from "./scenes/Scene1Hook";
 import { Scene2Brand } from "./scenes/Scene2Brand";
 import { Scene3Workspace } from "./scenes/Scene3Workspace";
 import { Scene4PlanSolver } from "./scenes/Scene4PlanSolver";
+import { Scene6Features } from "./scenes/Scene6Features";
 import { Scene5Outro } from "./scenes/Scene5Outro";
 import { ParallaxDrift } from "./components/ParallaxDrift";
 
@@ -32,19 +34,21 @@ loadInstrument("normal", { weights: ["400"], subsets: ["latin"] });
 
 export const FPS = 60;
 
-// ~1-second crossfade. Five scenes × 4 transitions of 60f each.
+// ~1-second crossfade. Six scenes × 5 transitions of 60f each.
 const TRANSITION_FRAMES = 60;
 const MAX_BLUR = 18;
 
 type DriftVariant = "tl-br" | "tr-bl" | "bl-tr" | "br-tl" | "l-r" | "r-l" | "in" | "out";
 const SCENES: { Comp: React.FC; dur: number; drift: DriftVariant; intensity?: number }[] = [
-  { Comp: Scene1Hook, dur: 270, drift: "in", intensity: 0.7 },          // ~4.5s
-  { Comp: Scene2Brand, dur: 240, drift: "out", intensity: 0.6 },        // ~4.0s
-  { Comp: Scene3Workspace, dur: 300, drift: "tl-br", intensity: 0.6 },  // ~5.0s
-  { Comp: Scene4PlanSolver, dur: 290, drift: "r-l", intensity: 0.5 },   // ~4.8s
-  { Comp: Scene5Outro, dur: 320, drift: "in", intensity: 0.7 },         // ~5.3s
+  { Comp: Scene1Hook,      dur: 270, drift: "in",    intensity: 0.7 }, // ~4.5s
+  { Comp: Scene2Brand,     dur: 240, drift: "out",   intensity: 0.6 }, // ~4.0s
+  { Comp: Scene3Workspace, dur: 300, drift: "tl-br", intensity: 0.6 }, // ~5.0s
+  { Comp: Scene4PlanSolver, dur: 290, drift: "r-l",  intensity: 0.5 }, // ~4.8s
+  { Comp: Scene6Features,  dur: 360, drift: "bl-tr", intensity: 0.5 }, // ~6.0s — all features
+  { Comp: Scene5Outro,     dur: 320, drift: "in",    intensity: 0.7 }, // ~5.3s
 ];
-// Total raw: 1420f. Minus 4 transitions × 60f overlap = 1180f ≈ 19.7s.
+// Total raw: 1780f. Minus 5 transitions × 60f overlap = 1480f ≈ 24.7s.
+
 
 export const DURATION = SCENES.reduce((a, s) => a + s.dur, 0) - (SCENES.length - 1) * TRANSITION_FRAMES;
 
