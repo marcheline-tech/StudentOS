@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useParallax } from "@/hooks/useParallax";
 
 export const Hero = () => {
   const { t } = useTranslation();
+  const { ref: demoRef, offset: demoOffset } = useParallax<HTMLDivElement>(0.08, 36);
   return (
     <section className="relative overflow-hidden">
       <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center">
