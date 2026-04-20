@@ -135,14 +135,15 @@ function buildBlobs(): Blob[] {
 // Inline SVG noise — turbulence + alpha tweak. Encoded as a data URL so the
 // browser can tile it without a network request. Kept very light; we mask it
 // to the blob area so body copy is unaffected.
-const NOISE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'>
+const NOISE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'>
   <filter id='n'>
-    <feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/>
-    <feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/>
+    <feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.95 0'/>
   </filter>
   <rect width='100%' height='100%' filter='url(#n)'/>
 </svg>`;
 const NOISE_URL = `url("data:image/svg+xml;utf8,${encodeURIComponent(NOISE_SVG)}")`;
+
 
 export const AuroraBackdrop = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -161,8 +162,9 @@ export const AuroraBackdrop = () => {
     };
 
     const tick = (now: number) => {
-      currentRef.current.x += (targetRef.current.x - currentRef.current.x) * 0.06;
-      currentRef.current.y += (targetRef.current.y - currentRef.current.y) * 0.06;
+      // Faster easing toward the cursor target so motion feels reactive.
+      currentRef.current.x += (targetRef.current.x - currentRef.current.x) * 0.12;
+      currentRef.current.y += (targetRef.current.y - currentRef.current.y) * 0.12;
 
       const mx = currentRef.current.x;
       const my = currentRef.current.y;
@@ -190,10 +192,11 @@ export const AuroraBackdrop = () => {
     };
   }, [blobs]);
 
-  // Mask that confines the grain to roughly where the blob field sits — keeps
-  // body text and cards on the right/center crisp and unaffected.
+  // Subtle vignette so the grain feels filmic at the edges but doesn't punch
+  // through body copy. Covers the full canvas now that blobs span the page.
   const grainMask =
-    "radial-gradient(ellipse 65% 75% at 25% 45%, black 0%, rgba(0,0,0,0.85) 35%, rgba(0,0,0,0.4) 65%, transparent 88%)";
+    "radial-gradient(ellipse 90% 95% at 50% 50%, black 0%, rgba(0,0,0,0.92) 55%, rgba(0,0,0,0.7) 80%, rgba(0,0,0,0.4) 95%, transparent 100%)";
+
 
   return (
     <div
@@ -221,13 +224,13 @@ export const AuroraBackdrop = () => {
         />
       ))}
 
-      {/* Grainy film texture, masked to the blob area only */}
+      {/* Grainy film texture across the whole canvas */}
       <div
         className="absolute inset-0"
         style={{
           backgroundImage: NOISE_URL,
           backgroundRepeat: "repeat",
-          opacity: 0.18,
+          opacity: 0.32,
           mixBlendMode: "multiply",
           WebkitMaskImage: grainMask,
           maskImage: grainMask,
@@ -236,3 +239,4 @@ export const AuroraBackdrop = () => {
     </div>
   );
 };
+
