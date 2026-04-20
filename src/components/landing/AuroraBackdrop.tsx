@@ -54,9 +54,11 @@ const TWO_PI = Math.PI * 2;
 
 export const AuroraBackdrop = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const blobRefs = useRef<(HTMLDivElement | null)[]>([]);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
   const rafRef = useRef<number | null>(null);
+  const startRef = useRef<number>(performance.now());
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -65,16 +67,28 @@ export const AuroraBackdrop = () => {
       targetRef.current.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
 
-    const tick = () => {
-      // Ease toward target
+    const tick = (now: number) => {
+      // Ease cursor toward target
       currentRef.current.x += (targetRef.current.x - currentRef.current.x) * 0.06;
       currentRef.current.y += (targetRef.current.y - currentRef.current.y) * 0.06;
 
-      const el = containerRef.current;
-      if (el) {
-        el.style.setProperty("--mx", currentRef.current.x.toFixed(3));
-        el.style.setProperty("--my", currentRef.current.y.toFixed(3));
+      const mx = currentRef.current.x;
+      const my = currentRef.current.y;
+      const t = (now - startRef.current) / 1000; // seconds
+
+      for (let i = 0; i < BLOBS.length; i++) {
+        const el = blobRefs.current[i];
+        if (!el) continue;
+        const b = BLOBS[i];
+        // Ambient drift via independent sine waves on each axis
+        const ax = Math.sin(((t / b.periodX) + b.phase) * TWO_PI) * b.driftR;
+        const ay = Math.cos(((t / b.periodY) + b.phase) * TWO_PI) * b.driftR;
+        // Cursor parallax
+        const cx = mx * b.depth;
+        const cy = my * b.depth;
+        el.style.transform = `translate3d(calc(-50% + ${(ax + cx).toFixed(2)}px), calc(-50% + ${(ay + cy).toFixed(2)}px), 0)`;
       }
+
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -92,21 +106,22 @@ export const AuroraBackdrop = () => {
       ref={containerRef}
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background"
-      style={{ ["--mx" as string]: "0", ["--my" as string]: "0" }}
     >
       {BLOBS.map((b, i) => (
         <div
           key={i}
+          ref={(el) => {
+            blobRefs.current[i] = el;
+          }}
           className="absolute rounded-full will-change-transform"
           style={{
             left: `${b.x}%`,
             top: `${b.y}%`,
             width: `${b.size}vmax`,
             height: `${b.size}vmax`,
-            transform: `translate3d(calc(-50% + (var(--mx) * ${b.depth}px)), calc(-50% + (var(--my) * ${b.depth}px)), 0)`,
+            transform: `translate3d(-50%, -50%, 0)`,
             background: `radial-gradient(circle at 50% 50%, hsl(0 0% 0% / ${b.alpha}), hsl(0 0% 0% / ${(b.alpha * 0.45).toFixed(2)}) 30%, hsl(0 0% 0% / ${(b.alpha * 0.18).toFixed(2)}) 55%, hsl(0 0% 0% / ${(b.alpha * 0.05).toFixed(2)}) 78%, transparent 100%)`,
             filter: `blur(${b.blur}px)`,
-            transition: "transform 0.1s linear",
           }}
         />
       ))}
