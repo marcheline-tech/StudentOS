@@ -42,7 +42,7 @@ export const Pricing = () => {
   const headlineSuffix = isYearly ? "/yr" : "/mo";
   const subcopy = isYearly
     ? `Just $${(YEARLY_PRICE / 12).toFixed(2)}/mo, billed yearly.`
-    : "Study smarter, not harder.";
+    : "For students who want to improve faster.";
 
   return (
     <section id="pricing" className="container py-24 md:py-32">
@@ -50,7 +50,9 @@ export const Pricing = () => {
         <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground">
           Unlock your full potential.
         </h2>
-        <p className="mt-4 text-lg text-muted-foreground">Start free. Upgrade whenever you're ready.</p>
+        <p className="mt-4 text-lg text-muted-foreground">
+          Go beyond basic studying with unlimited tools, smarter planning, and faster AI.
+        </p>
 
         <div
           role="tablist"
@@ -75,7 +77,7 @@ export const Pricing = () => {
         <div className="glass rounded-2xl p-8">
           <div className="text-sm text-muted-foreground">Free</div>
           <div className="mt-2 text-4xl font-semibold tracking-tight">$0</div>
-          <p className="mt-1 text-sm text-muted-foreground">Forever, for the essentials.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Get started with essential tools.</p>
           <ul className="mt-6 space-y-2.5 text-sm">
             {["3 summaries / day", "3 quizzes / day", "Limited study packs", "Basic AI tools"].map((f) => (
               <li key={f} className="flex items-center gap-2">

@@ -15,11 +15,13 @@ export const Hero = () => {
 
         <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] animate-fade-up">
           {t("hero.titleA")} <span className="text-gradient">{t("hero.titleB")}</span>
-          <br className="hidden sm:block" /> {t("hero.titleC")}
         </h1>
 
         <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto animate-fade-up [animation-delay:80ms]">
           {t("hero.subtitle")}
+        </p>
+        <p className="mt-3 text-base text-muted-foreground/80 max-w-xl mx-auto animate-fade-up [animation-delay:120ms]">
+          {t("hero.supporting")}
         </p>
 
         <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-up [animation-delay:160ms]">
