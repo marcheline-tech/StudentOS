@@ -230,7 +230,7 @@ export const AuroraBackdrop = () => {
         style={{
           backgroundImage: NOISE_URL,
           backgroundRepeat: "repeat",
-          opacity: 0.32,
+          opacity: 0.18,
           mixBlendMode: "multiply",
           WebkitMaskImage: grainMask,
           maskImage: grainMask,
