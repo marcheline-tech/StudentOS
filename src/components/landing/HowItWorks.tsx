@@ -8,7 +8,7 @@ export const HowItWorks = () => {
   const { t } = useTranslation();
   const { ref, revealed } = useScrollReveal<HTMLDivElement>();
   return (
-    <section id="how" className="container py-24 md:py-32">
+    <section id="how" className="container py-24 md:py-32 scroll-mt-24 md:scroll-mt-28">
       <div ref={ref} className={cn("reveal", revealed && "is-visible")}>
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
