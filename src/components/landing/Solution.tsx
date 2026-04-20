@@ -104,7 +104,7 @@ export const Solution = () => {
                   >
                     <div
                       className={cn(
-                        "glass-strong rounded-3xl p-8 md:p-10 h-full transition-all duration-500",
+                        "glass-translucent rounded-3xl p-8 md:p-10 h-full transition-all duration-500",
                         isActive
                           ? "scale-100 opacity-100 shadow-elevated"
                           : "scale-[0.92] opacity-60"
@@ -132,7 +132,7 @@ export const Solution = () => {
             type="button"
             aria-label="Previous"
             onClick={() => emblaApi?.scrollPrev()}
-            className="hidden md:grid absolute left-2 top-1/2 -translate-y-1/2 h-11 w-11 place-items-center rounded-full glass-strong text-foreground hover:scale-105 transition"
+            className="hidden md:grid absolute left-2 top-1/2 -translate-y-1/2 h-11 w-11 place-items-center rounded-full glass-translucent text-foreground hover:scale-105 transition"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -140,7 +140,7 @@ export const Solution = () => {
             type="button"
             aria-label="Next"
             onClick={() => emblaApi?.scrollNext()}
-            className="hidden md:grid absolute right-2 top-1/2 -translate-y-1/2 h-11 w-11 place-items-center rounded-full glass-strong text-foreground hover:scale-105 transition"
+            className="hidden md:grid absolute right-2 top-1/2 -translate-y-1/2 h-11 w-11 place-items-center rounded-full glass-translucent text-foreground hover:scale-105 transition"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
