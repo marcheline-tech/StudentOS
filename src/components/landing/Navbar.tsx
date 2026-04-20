@@ -1,41 +1,58 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export const Navbar = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return false;
     el.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Update the hash without jumping
     history.replaceState(null, "", `/#${id}`);
     return true;
+  };
+
+  const goToHash = (id: string) => {
+    if (location.pathname === "/") {
+      scrollToSection(id);
+    } else {
+      navigate(`/#${id}`);
+      let attempts = 0;
+      const tick = () => {
+        if (scrollToSection(id) || attempts++ > 20) return;
+        setTimeout(tick, 50);
+      };
+      setTimeout(tick, 50);
+    }
   };
 
   const handleHashClick =
     (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
-      if (location.pathname === "/") {
-        scrollToSection(id);
-      } else {
-        // Navigate home, then scroll once the section mounts.
-        navigate(`/#${id}`);
-        // Retry briefly until the target section is in the DOM.
-        let attempts = 0;
-        const tick = () => {
-          if (scrollToSection(id) || attempts++ > 20) return;
-          setTimeout(tick, 50);
-        };
-        setTimeout(tick, 50);
-      }
+      goToHash(id);
     };
+
+  const handleMobileHash = (id: string) => () => {
+    setMobileOpen(false);
+    // small delay so the sheet closes before we scroll, avoiding focus jank
+    setTimeout(() => goToHash(id), 60);
+  };
 
   return (
     <header className="sticky top-0 z-50">
@@ -70,6 +87,63 @@ export const Navbar = () => {
             <Button asChild size="sm" className="rounded-full shadow-soft">
               <Link to="/auth?mode=signup">{t("common.startFree")}</Link>
             </Button>
+
+            {/* Mobile menu */}
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden ml-1"
+                  aria-label={t("nav.openMenu", { defaultValue: "Open menu" })}
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[82%] max-w-sm">
+                <SheetHeader>
+                  <SheetTitle className="text-left">
+                    <Logo />
+                  </SheetTitle>
+                </SheetHeader>
+                <nav className="mt-8 flex flex-col gap-1 text-base">
+                  <button
+                    onClick={handleMobileHash("features")}
+                    className="text-left rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                  >
+                    {t("nav.features")}
+                  </button>
+                  <button
+                    onClick={handleMobileHash("how")}
+                    className="text-left rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                  >
+                    {t("nav.howItWorks")}
+                  </button>
+                  <Link
+                    to="/pricing"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                  >
+                    {t("nav.pricing")}
+                  </Link>
+                  <div className="my-3 h-px bg-border" />
+                  <Link
+                    to="/auth"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                  >
+                    {t("common.signIn")}
+                  </Link>
+                  <Button
+                    asChild
+                    className="mt-2 rounded-full shadow-soft"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Link to="/auth?mode=signup">{t("common.startFree")}</Link>
+                  </Button>
+                </nav>
+              </SheetContent>
+            </Sheet>
           </div>
         </nav>
       </div>
