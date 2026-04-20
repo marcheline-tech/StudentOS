@@ -56,8 +56,8 @@ function buildBlobs(): Blob[] {
       x: 8 + rand() * 84,        // 8% – 92%
       y: 10 + rand() * 75,       // 10% – 85%
       size: 26 + rand() * 22,    // 26 – 48 vmax
-      alpha: 0.30 + rand() * 0.18, // 0.30 – 0.48
-      light: 18 + rand() * 14,   // L 18 – 32 (dark gray)
+      alpha: 0.42 + rand() * 0.20, // 0.42 – 0.62
+      light: 8 + rand() * 10,    // L 8 – 18 (deep gray / near-black)
       depth: 8 + rand() * 10,
       blur: 14 + rand() * 10,
       driftR: 22 + rand() * 18,
@@ -74,8 +74,8 @@ function buildBlobs(): Blob[] {
       x: 2 + rand() * 96,        // 2% – 98%
       y: 4 + rand() * 92,        // 4% – 96%
       size: 18 + rand() * 22,    // 18 – 40 vmax
-      alpha: 0.16 + rand() * 0.14, // 0.16 – 0.30
-      light: 38 + rand() * 18,   // L 38 – 56 (mid gray / silver)
+      alpha: 0.24 + rand() * 0.16, // 0.24 – 0.40
+      light: 22 + rand() * 16,   // L 22 – 38 (dark gray)
       depth: 18 + rand() * 14,
       blur: 18 + rand() * 14,
       driftR: 32 + rand() * 22,
@@ -92,8 +92,8 @@ function buildBlobs(): Blob[] {
       x: 2 + rand() * 96,        // 2% – 98%
       y: 2 + rand() * 96,        // 2% – 98%
       size: 12 + rand() * 18,    // 12 – 30 vmax
-      alpha: 0.08 + rand() * 0.10, // 0.08 – 0.18
-      light: 55 + rand() * 25,   // L 55 – 80 (light silver)
+      alpha: 0.14 + rand() * 0.12, // 0.14 – 0.26
+      light: 32 + rand() * 22,   // L 32 – 54 (mid gray)
       depth: 28 + rand() * 22,
       blur: 22 + rand() * 16,
       driftR: 44 + rand() * 26,
@@ -117,8 +117,8 @@ function buildBlobs(): Blob[] {
       x: a.x,
       y: a.y,
       size: 38 + rand() * 14,    // 38 – 52 vmax
-      alpha: 0.26 + rand() * 0.10, // 0.26 – 0.36
-      light: 28 + rand() * 16,   // L 28 – 44
+      alpha: 0.36 + rand() * 0.14, // 0.36 – 0.50
+      light: 12 + rand() * 14,   // L 12 – 26 (deep)
       depth: 38 + rand() * 14,   // strongest parallax
       blur: 18 + rand() * 8,
       driftR: 36 + rand() * 18,
