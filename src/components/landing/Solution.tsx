@@ -5,6 +5,13 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, FileText, Sparkles, Brain, CalendarDays, Target } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { cn } from "@/lib/utils";
+import {
+  NotesHubPreview,
+  StudyPackPreview,
+  TutorPreview,
+  PlannerPreview,
+  TestPreview,
+} from "./SolutionPreviews";
 
 const CARDS = [
   {
@@ -12,35 +19,35 @@ const CARDS = [
     icon: FileText,
     title: "Notes Hub",
     desc: "Keep every note in one clean, searchable workspace.",
-    accent: "from-foreground/10 to-foreground/0",
+    Preview: NotesHubPreview,
   },
   {
     key: "pack",
     icon: Sparkles,
     title: "AI Study Pack",
     desc: "Turn any note into summaries, flashcards, and quizzes — instantly.",
-    accent: "from-foreground/10 to-foreground/0",
+    Preview: StudyPackPreview,
   },
   {
     key: "tutor",
     icon: Brain,
     title: "AI Tutor",
     desc: "Ask anything. Get clear, simple answers in plain language.",
-    accent: "from-foreground/10 to-foreground/0",
+    Preview: TutorPreview,
   },
   {
     key: "planner",
     icon: CalendarDays,
     title: "Study Planner",
     desc: "A daily plan tailored to your exams and free time.",
-    accent: "from-foreground/10 to-foreground/0",
+    Preview: PlannerPreview,
   },
   {
     key: "test",
     icon: Target,
     title: "Test Yourself",
     desc: "Real exam practice with feedback on what to study next.",
-    accent: "from-foreground/10 to-foreground/0",
+    Preview: TestPreview,
   },
 ];
 
@@ -79,7 +86,7 @@ export const Solution = () => {
         <div className="relative mt-12 max-w-5xl mx-auto">
           <div className="overflow-hidden rounded-3xl" ref={emblaRef}>
             <div className="flex touch-pan-y -ml-4">
-              {CARDS.map(({ key, icon: Icon, title, desc, accent }, i) => {
+              {CARDS.map(({ key, icon: Icon, title, desc, Preview }, i) => {
                 const isActive = i === selected;
                 return (
                   <div
@@ -94,19 +101,16 @@ export const Solution = () => {
                           : "scale-[0.92] opacity-60"
                       )}
                     >
-                      <div
-                        className={cn(
-                          "h-12 w-12 rounded-2xl bg-gradient-to-br grid place-items-center text-foreground",
-                          accent
-                        )}
-                      >
+                      <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-foreground/10 to-foreground/0 grid place-items-center text-foreground">
                         <Icon className="h-6 w-6" />
                       </div>
                       <h3 className="mt-6 text-xl md:text-2xl font-semibold tracking-tight">
                         {title}
                       </h3>
                       <p className="mt-2 text-muted-foreground leading-relaxed">{desc}</p>
-                      <div className="mt-8 h-32 rounded-2xl bg-gradient-to-br from-muted to-transparent border border-border/50" />
+                      <div className="mt-8">
+                        <Preview active={isActive} />
+                      </div>
                     </div>
                   </div>
                 );
