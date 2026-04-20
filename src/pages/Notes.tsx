@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +18,7 @@ import {
   MessageSquare,
   Wand2,
   Keyboard,
+  Settings2,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
@@ -25,6 +26,13 @@ import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteVi
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useNotesShortcuts } from "@/hooks/useNotesShortcuts";
+import {
+  findActionForKey,
+  SHORTCUT_GROUPS,
+  SHORTCUT_META,
+  type ShortcutAction,
+} from "@/lib/notesShortcuts";
 import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
