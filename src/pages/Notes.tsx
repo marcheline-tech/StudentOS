@@ -160,7 +160,8 @@ const Notes = () => {
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
   };
 
-  // Keyboard shortcuts — only when a note is open and user isn't typing in a field.
+  // Keyboard shortcuts — driven by the user's saved bindings.
+  // Only when a note is open and the user isn't typing in a field.
   useEffect(() => {
     if (!activeNote) return;
     const isTypingTarget = (el: EventTarget | null) => {
@@ -174,53 +175,56 @@ const Notes = () => {
       );
     };
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      // "/" focuses the AI tutor input — works even from page background
-      if (e.key === "/") {
-        const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
-        if (input) {
-          e.preventDefault();
-          input.focus();
+    const runAction = (action: ShortcutAction) => {
+      switch (action) {
+        case "mode_standard":          setStudyMode("standard"); return;
+        case "mode_active_recall":     setStudyMode("active_recall"); return;
+        case "mode_spaced_repetition": setStudyMode("spaced_repetition"); return;
+        case "mode_feynman":           setStudyMode("feynman"); return;
+        case "mode_blurting":          setStudyMode("blurting"); return;
+        case "gen_quiz":               handleRequestOutput("mcq"); return;
+        case "gen_flashcards":         handleRequestOutput("flashcards"); return;
+        case "gen_mindmap":            handleRequestOutput("mindmap"); return;
+        case "summarize":
+          window.dispatchEvent(
+            new CustomEvent("notes:summarize", { detail: { noteId: activeNote.id } }),
+          );
+          return;
+        case "focus_chat": {
+          const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
+          input?.focus();
+          return;
         }
-        return;
-      }
-      if (isTypingTarget(e.target)) return;
-
-      const modeByKey: Record<string, StudyMode> = {
-        "1": "standard",
-        "2": "active_recall",
-        "3": "spaced_repetition",
-        "4": "feynman",
-        "5": "blurting",
-      };
-      if (modeByKey[e.key]) {
-        e.preventDefault();
-        setStudyMode(modeByKey[e.key]);
-        return;
-      }
-
-      const k = e.key.toLowerCase();
-      if (k === "q") {
-        e.preventDefault();
-        handleRequestOutput("mcq");
-      } else if (k === "f") {
-        e.preventDefault();
-        handleRequestOutput("flashcards");
-      } else if (k === "m") {
-        e.preventDefault();
-        handleRequestOutput("mindmap");
-      } else if (k === "s") {
-        e.preventDefault();
-        window.dispatchEvent(
-          new CustomEvent("notes:summarize", { detail: { noteId: activeNote.id } }),
-        );
       }
     };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      // "focus_chat" is special: it should fire even from inside other inputs
+      // (so users can jump to the tutor without first clicking out).
+      const focusChat = bindings.focus_chat;
+      if (focusChat?.enabled && focusChat.key && e.key === focusChat.key) {
+        const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
+        if (input && document.activeElement !== input) {
+          e.preventDefault();
+          input.focus();
+          return;
+        }
+      }
+
+      if (isTypingTarget(e.target)) return;
+
+      const action = findActionForKey(e.key, bindings);
+      if (!action) return;
+      e.preventDefault();
+      runAction(action);
+    };
+
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeNote?.id]);
+  }, [activeNote?.id, bindings]);
 
   // ----- Subject + Notes column (used in both desktop sidebar and mobile drawer) -----
   const SubjectsList = (
