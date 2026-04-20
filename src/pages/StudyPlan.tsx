@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
+import { maybeShowUpgrade } from "@/lib/upgradeTriggers";
 import { PlanWizard } from "@/components/studyplan/PlanWizard";
 import {
   addDayToCalendar,
