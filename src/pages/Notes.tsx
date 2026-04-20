@@ -164,6 +164,28 @@ const Notes = () => {
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
   };
 
+  // Persist study mode whenever the user changes it for the active note.
+  // Skips the initial render where studyMode is just being restored from the row.
+  useEffect(() => {
+    if (!activeNote) return;
+    // No-op if the note already has this mode (e.g. right after openNote loaded it).
+    const noteAny = activeNote as Note & { study_mode?: string };
+    if (noteAny.study_mode === studyMode) return;
+    const noteId = activeNote.id;
+    supabase
+      .from("notes")
+      .update({ study_mode: studyMode })
+      .eq("id", noteId)
+      .then(({ error }) => {
+        if (error) {
+          console.error("save study_mode:", error);
+          return;
+        }
+        // Mirror back onto the in-memory note so we don't re-save on next render.
+        setActiveNote((prev) => (prev && prev.id === noteId ? ({ ...prev, study_mode: studyMode } as Note) : prev));
+      });
+  }, [studyMode, activeNote]);
+
   // Keyboard shortcuts — driven by the user's saved bindings.
   // Only when a note is open and the user isn't typing in a field.
   useEffect(() => {
