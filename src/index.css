@@ -355,19 +355,22 @@
   }
 
   /* Heavy film grain — printed graphite-smoke texture.
-     Normal blend so it's visible across BOTH bright and dark areas
-     (multiply over white = invisible). The colorMatrix bias dims the
-     transparent base so dust speckles read clearly on white. */
+     Masked to fade out over the right/center where cards and copy sit,
+     so the texture reads strongest over the cloud on the left. */
   .aurora-grain {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.50;
+    opacity: 0.55;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 -0.4'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     background-size: 280px 280px;
+    -webkit-mask-image:
+      radial-gradient(ellipse 70% 80% at 25% 40%, black 0%, rgba(0,0,0,0.65) 35%, rgba(0,0,0,0.15) 70%, transparent 90%);
+            mask-image:
+      radial-gradient(ellipse 70% 80% at 25% 40%, black 0%, rgba(0,0,0,0.65) 35%, rgba(0,0,0,0.15) 70%, transparent 90%);
   }
   .dark .aurora-grain {
-    opacity: 0.40;
+    opacity: 0.42;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 -0.3'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
 
