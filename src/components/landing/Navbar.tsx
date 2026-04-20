@@ -74,7 +74,11 @@ export const Navbar = () => {
             >
               {t("nav.howItWorks")}
             </a>
-            <Link to="/pricing" className="hover:text-foreground transition">
+            <Link
+              to="/pricing"
+              onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
+              className="hover:text-foreground transition"
+            >
               {t("nav.pricing")}
             </Link>
           </div>
@@ -121,7 +125,10 @@ export const Navbar = () => {
                   </button>
                   <Link
                     to="/pricing"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      window.scrollTo({ top: 0, behavior: "auto" });
+                    }}
                     className="rounded-lg px-3 py-3 hover:bg-muted/60 transition"
                   >
                     {t("nav.pricing")}
