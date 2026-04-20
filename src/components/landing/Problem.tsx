@@ -11,7 +11,10 @@ const ITEMS = [
 
 export const Problem = () => {
   const { t } = useTranslation();
-  const { ref, revealed } = useScrollReveal<HTMLDivElement>();
+  const { ref, revealed } = useScrollReveal<HTMLDivElement>({
+    threshold: 0.25,
+    rootMargin: "0px 0px -10% 0px",
+  });
   return (
     <section className="container py-20 md:py-28">
       <div ref={ref} className={cn("reveal", revealed && "is-visible")}>
@@ -23,17 +26,26 @@ export const Problem = () => {
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
-          {ITEMS.map(({ key, icon: Icon }) => (
-          <div key={key} className="glass rounded-2xl p-6">
-            <div className="h-10 w-10 rounded-xl bg-muted text-muted-foreground grid place-items-center">
-              <Icon className="h-5 w-5" />
-            </div>
-            <h3 className="mt-5 font-semibold tracking-tight">
-              {t(`problem.items.${key}.title`)}
-            </h3>
-            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-              {t(`problem.items.${key}.desc`)}
-            </p>
+          {ITEMS.map(({ key, icon: Icon }, i) => (
+            <div
+              key={key}
+              className={cn(
+                "glass rounded-2xl p-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+                revealed
+                  ? "opacity-100 translate-y-0 blur-0 scale-100"
+                  : "opacity-0 translate-y-10 blur-md scale-95"
+              )}
+              style={{ transitionDelay: revealed ? `${250 + i * 180}ms` : "0ms" }}
+            >
+              <div className="h-10 w-10 rounded-xl bg-muted text-muted-foreground grid place-items-center">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h3 className="mt-5 font-semibold tracking-tight">
+                {t(`problem.items.${key}.title`)}
+              </h3>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                {t(`problem.items.${key}.desc`)}
+              </p>
             </div>
           ))}
         </div>
