@@ -51,6 +51,8 @@ export type Note = {
   file_path: string | null;
   file_name: string | null;
   summary: string | null;
+  /** Last picked study technique for this note. Persisted on `notes.study_mode`. */
+  study_mode?: string | null;
 };
 
 export type StudyMode =

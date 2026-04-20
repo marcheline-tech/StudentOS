@@ -105,12 +105,16 @@ const Notes = () => {
     setStudyMode("standard");
     const { data, error } = await supabase
       .from("notes")
-      .select("id, title, content, source_type, file_path, file_name, summary")
+      .select("id, title, content, source_type, file_path, file_name, summary, study_mode")
       .eq("id", id)
       .maybeSingle();
     setLoadingNote(false);
     if (error || !data) return toast.error(error?.message ?? "Couldn't open note");
     setActiveNote(data as Note);
+    // Restore the user's last-picked technique for this note (defaults to "standard").
+    const saved = (data as { study_mode?: string }).study_mode;
+    const valid: StudyMode[] = ["standard", "active_recall", "spaced_repetition", "feynman", "blurting"];
+    setStudyMode((valid as string[]).includes(saved ?? "") ? (saved as StudyMode) : "standard");
     setNavOpen(false); // close drawer on mobile after pick
   };
 
@@ -159,6 +163,28 @@ const Notes = () => {
     setOutputsNonce((n) => n + 1);
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
   };
+
+  // Persist study mode whenever the user changes it for the active note.
+  // Skips the initial render where studyMode is just being restored from the row.
+  useEffect(() => {
+    if (!activeNote) return;
+    // No-op if the note already has this mode (e.g. right after openNote loaded it).
+    const noteAny = activeNote as Note & { study_mode?: string };
+    if (noteAny.study_mode === studyMode) return;
+    const noteId = activeNote.id;
+    supabase
+      .from("notes")
+      .update({ study_mode: studyMode })
+      .eq("id", noteId)
+      .then(({ error }) => {
+        if (error) {
+          console.error("save study_mode:", error);
+          return;
+        }
+        // Mirror back onto the in-memory note so we don't re-save on next render.
+        setActiveNote((prev) => (prev && prev.id === noteId ? ({ ...prev, study_mode: studyMode } as Note) : prev));
+      });
+  }, [studyMode, activeNote]);
 
   // Keyboard shortcuts — driven by the user's saved bindings.
   // Only when a note is open and the user isn't typing in a field.
