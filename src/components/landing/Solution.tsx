@@ -4,6 +4,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, FileText, Sparkles, Brain, CalendarDays, Target } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useParallax } from "@/hooks/useParallax";
 import { cn } from "@/lib/utils";
 import {
   NotesHubPreview,
