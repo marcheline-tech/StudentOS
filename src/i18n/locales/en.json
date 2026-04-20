@@ -4,7 +4,7 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "signUp": "Sign up",
-    "startFree": "Start free",
+    "startFree": "Start Free",
     "getStarted": "Get started",
     "back": "Back",
     "loading": "Loading…",
@@ -34,48 +34,66 @@
     "tagline": "© {{year}} StudentOS. Study smarter."
   },
   "hero": {
-    "badge": "AI-powered study, built for students",
-    "titleA": "Study",
-    "titleB": "3× faster",
-    "titleC": "with AI on your side.",
-    "subtitle": "Turn notes, PDFs, and lectures into summaries, quizzes, and flashcards in seconds. Your all-in-one study system — beautifully simple.",
-    "ctaPrimary": "Start free",
-    "ctaSecondary": "See features"
+    "badge": "AI study tools for students",
+    "titleA": "Study smarter.",
+    "titleB": "Not harder.",
+    "titleC": "",
+    "subtitle": "Turn your notes into summaries, quizzes, and full study plans in seconds with AI.",
+    "supporting": "Everything you need to understand faster and stay consistent.",
+    "ctaPrimary": "Start Free",
+    "ctaSecondary": "See how it works"
+  },
+  "problem": {
+    "title": "Studying shouldn't feel this hard.",
+    "subtitle": "You're doing the work. The system is just broken.",
+    "items": {
+      "messy": { "title": "Notes are messy", "desc": "Scattered across apps, folders, and notebooks you never reopen." },
+      "focus": { "title": "You don't know what to focus on", "desc": "Everything feels important, so nothing actually gets learned." },
+      "slow": { "title": "Revising takes forever", "desc": "Re-reading the same pages doesn't make anything stick." }
+    }
+  },
+  "solution": {
+    "title": "StudentOS organizes everything for you.",
+    "subtitle": "From notes to quizzes to study plans — all in one place."
   },
   "features": {
-    "title": "Everything you need to study,",
-    "titleAccent": "in one place.",
-    "subtitle": "Replace ten apps with one calm, focused workspace built for the way you actually study.",
+    "title": "Built to help you",
+    "titleAccent": "actually learn.",
+    "subtitle": "Five tools that work together. No more switching between apps.",
     "items": {
-      "notes": { "title": "Notes → Quizzes instantly", "desc": "Drop in notes, PDFs, photos, or audio. Get summaries, flashcards, and quizzes in seconds." },
-      "smart": { "title": "Smart explanations", "desc": "Adaptive answers tuned to high school or college level — ask anything, in plain language." },
-      "test": { "title": "Test yourself", "desc": "Custom quizzes by topic, difficulty, and timer. Instant feedback and weakness analysis." },
-      "hub": { "title": "Notes Hub", "desc": "Organize by subject. Everything searchable, beautifully clean — like Notion for studying." },
-      "streaks": { "title": "Streaks & XP", "desc": "Daily streaks, levels, and badges that make studying actually feel rewarding." },
-      "personal": { "title": "Personalized to you", "desc": "Active recall, spaced repetition, Feynman — pick your method, AI adapts to it." }
+      "notes": { "title": "Notes Hub", "desc": "Keep all your notes clean, organized, and easy to use." },
+      "smart": { "title": "AI Study Pack", "desc": "Instantly turn notes into summaries, flashcards, and quizzes." },
+      "test": { "title": "AI Tutor", "desc": "Understand difficult topics in simple terms." },
+      "hub": { "title": "Study Planner", "desc": "Know exactly what to study every day." },
+      "streaks": { "title": "Test Yourself", "desc": "Practice like a real exam and track your progress." },
+      "personal": { "title": "Personalized to you", "desc": "Pick your method — active recall, spaced repetition, Feynman. AI adapts." }
     }
   },
   "how": {
-    "title": "From chaos to clarity in three steps.",
+    "title": "Simple. Fast. Effective.",
     "steps": {
-      "1": { "title": "Drop in your material", "desc": "Upload notes, PDFs, recordings, or photos. Even a YouTube link." },
-      "2": { "title": "Pick your study method", "desc": "Active recall, spaced repetition, Feynman — your call." },
-      "3": { "title": "Learn, test, and master", "desc": "Quizzes, flashcards, and mind maps tuned to your level." }
+      "1": { "title": "Upload your notes", "desc": "Drop in PDFs, photos, recordings, or typed notes." },
+      "2": { "title": "Generate study tools", "desc": "Get summaries, flashcards, quizzes, and a plan in seconds." },
+      "3": { "title": "Study smarter", "desc": "Learn faster, remember more, and stay on track." }
     }
   },
+  "premium": {
+    "title": "Unlock your full potential.",
+    "subtitle": "Go beyond basic studying with unlimited tools, smarter planning, and faster AI."
+  },
   "pricing": {
-    "title": "Unlock your",
-    "titleAccent": "full potential.",
-    "subtitle": "Start free. Upgrade whenever you're ready.",
+    "title": "Simple",
+    "titleAccent": "pricing.",
+    "subtitle": "Start free. Upgrade when you're ready to go further.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "save": "Save 25%",
     "free": "Free",
-    "freePerYear": "Forever, for the essentials.",
+    "freePerYear": "Get started with essential tools.",
     "premium": "Premium",
     "bestValue": "Best value",
     "billedYearly": "Just ${{m}}/mo, billed yearly.",
-    "study": "Study smarter, not harder.",
+    "study": "For students who want to improve faster.",
     "getMonthly": "Get Premium monthly",
     "getYearly": "Get Premium yearly",
     "cancelAnytime": "Cancel anytime · Tax included",
@@ -100,10 +118,15 @@
       "contact": "Still curious? Email"
     }
   },
+  "finalCta": {
+    "title": "Stop wasting time studying.",
+    "subtitle": "Start studying smarter today.",
+    "button": "Start Free"
+  },
   "auth": {
     "signupTitle": "Create your account",
     "signinTitle": "Welcome back",
-    "signupSubtitle": "Start studying 3× faster, free.",
+    "signupSubtitle": "Start studying smarter, free.",
     "signinSubtitle": "Sign in to continue your streak.",
     "google": "Continue with Google",
     "or": "or",
