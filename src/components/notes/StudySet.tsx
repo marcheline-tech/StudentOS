@@ -9,8 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI, AILimitError } from "@/lib/aiInvoke";
-import { useAuth } from "@/hooks/useAuth";
-import { maybeShowUpgrade } from "@/lib/upgradeTriggers";
 import { toast } from "sonner";
 import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
@@ -701,26 +699,12 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerati
   const [submitted, setSubmitted] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const { profile } = useAuth();
-  const isPremium =
-    !!profile?.is_premium ||
-    (!!profile?.premium_until &&
-      new Date(profile.premium_until).getTime() > Date.now());
   const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
 
   const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); };
 
   const handleSubmit = async () => {
     setSubmitted(true);
-    // Soft post-quiz upgrade nudge for free users (throttled to once / 24h).
-    if (!isPremium) {
-      setTimeout(() => {
-        maybeShowUpgrade({
-          variant: "post_quiz",
-          score: { correct: score, total: questions.length },
-        });
-      }, 1400);
-    }
     // Record one row per answered question for the Weakness Detector.
     try {
       const { hashQuestion } = await import("@/lib/weakness");

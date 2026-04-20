@@ -52,8 +52,10 @@ Deno.serve(async (req) => {
     });
     if (!limit.allowed) return limit.response;
     const isPremium = limit.isPremium;
-    // Premium users get a stronger model for richer step-by-step solutions.
-    const model = isPremium ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+
+    // Premium users get OpenAI GPT-5 with medium reasoning for sharper, more
+    // detailed step-by-step solutions. Free users stay on Gemini Flash.
+    const model = isPremium ? "openai/gpt-5" : "google/gemini-2.5-flash";
 
     const body = (await req.json().catch(() => ({}))) as SolveBody;
     const prompt = (body.prompt ?? "").trim();
@@ -116,7 +118,7 @@ Deno.serve(async (req) => {
       userContent.push({ type: "image_url", image_url: { url: imageDataUrl } });
     }
 
-    const aiBody = {
+    const aiBody: Record<string, unknown> = {
       model,
       messages: [
         { role: "system", content: systemPrompt },
@@ -174,6 +176,10 @@ Deno.serve(async (req) => {
       ],
       tool_choice: { type: "function", function: { name: "submit_solution" } },
     };
+    if (isPremium) {
+      // Extra reasoning depth on Premium for harder math/logic problems.
+      aiBody.reasoning = { effort: "medium" };
+    }
 
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

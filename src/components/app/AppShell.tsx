@@ -5,17 +5,11 @@ import { AppTopBar } from "./AppTopBar";
 import { JellyBackground } from "./JellyBackground";
 import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 import { TopBarProvider, useTopBar } from "./TopBarContext";
-import { useAuth } from "@/hooks/useAuth";
 
 const ShellInner = ({ children }: { children: ReactNode }) => {
   const isMobile = useIsMobile();
   const { enabled: bgEnabled } = useAnimatedBackground();
   const ctx = useTopBar();
-  const { profile } = useAuth();
-  const isPremium =
-    !!profile?.is_premium ||
-    (!!profile?.premium_until &&
-      new Date(profile.premium_until).getTime() > Date.now());
 
   useEffect(() => {
     document.documentElement.dataset.shell = isMobile ? "mobile" : "desktop";
@@ -23,17 +17,6 @@ const ShellInner = ({ children }: { children: ReactNode }) => {
       delete document.documentElement.dataset.shell;
     };
   }, [isMobile]);
-
-  useEffect(() => {
-    if (isPremium) {
-      document.documentElement.dataset.premium = "true";
-    } else {
-      delete document.documentElement.dataset.premium;
-    }
-    return () => {
-      delete document.documentElement.dataset.premium;
-    };
-  }, [isPremium]);
 
   return (
     <div className="min-h-screen relative">

@@ -20,7 +20,6 @@ import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
 import { useTopBarActions } from "@/components/app/TopBarContext";
 import { generatePredictedExam } from "@/lib/predictedExam";
-import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
@@ -131,17 +130,6 @@ const Dashboard = () => {
 
   const startPredictedExam = async () => {
     if (predicting) return;
-    const isPremium =
-      !!profile?.is_premium ||
-      (!!profile?.premium_until &&
-        new Date(profile.premium_until).getTime() > Date.now());
-    if (!isPremium) {
-      showUpgradePrompt({
-        variant: "locked_feature",
-        feature: "Exam Predictor",
-      });
-      return;
-    }
     setPredicting(true);
     try {
       const result = await generatePredictedExam(10);

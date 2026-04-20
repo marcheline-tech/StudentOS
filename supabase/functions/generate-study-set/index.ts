@@ -241,7 +241,6 @@ Deno.serve(async (req) => {
       featureLabel: `${mode === "mcq" ? "quizzes" : mode === "open" ? "open-ended sets" : mode + "s"}`,
     });
     if (!limit.allowed) return limit.response;
-    const isPremium = limit.isPremium;
 
     const { data: note, error: noteErr } = await supabase
       .from("notes")
@@ -295,8 +294,6 @@ Deno.serve(async (req) => {
       `Generate ${mode === "mindmap" || mode === "table" ? "" : count + " "}${modeLabel} that cover the most important ideas.`;
 
     const tool = toolFor(mode, count);
-    // Premium users get a stronger model for sharper questions and richer output.
-    const model = isPremium ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -304,7 +301,7 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model,
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },

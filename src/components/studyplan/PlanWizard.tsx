@@ -3,7 +3,7 @@
 // Intensity → Study days → Generate.
 import { useState } from "react";
 import { format } from "date-fns";
-import { CalendarIcon, Loader2, Plus, X, ArrowRight, ArrowLeft, Sparkles, Crown } from "lucide-react";
+import { CalendarIcon, Loader2, Plus, X, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -23,13 +23,6 @@ import {
   type GenInput,
 } from "@/lib/studyPlan";
 import { AILimitError } from "@/lib/aiInvoke";
-import {
-  hasUsedTrialPlan,
-  markTrialPlanPromptShown,
-  markTrialPlanUsed,
-  maybeShowUpgrade,
-  trialPlanPromptShown,
-} from "@/lib/upgradeTriggers";
 
 type Props = {
   open: boolean;
@@ -38,15 +31,9 @@ type Props = {
 };
 
 export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
-
-  const isPremium =
-    !!profile?.is_premium ||
-    (!!profile?.premium_until &&
-      new Date(profile.premium_until).getTime() > Date.now());
-  const isTrial = !isPremium && !hasUsedTrialPlan();
 
   const [examDate, setExamDate] = useState<Date | undefined>();
   const [subjectDraft, setSubjectDraft] = useState("");
@@ -124,19 +111,9 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
         study_days: studyDays,
       };
       const id = await createPlan(user.id, input);
-      const wasTrial = isTrial;
-      if (wasTrial) markTrialPlanUsed();
       toast.success("Study plan ready! 🎯");
       close(false);
       onCreated(id);
-      // After the trial plan is generated, surface a soft "you used your free
-      // Smart Plan — unlock unlimited" upgrade prompt (one-time).
-      if (wasTrial && !trialPlanPromptShown()) {
-        markTrialPlanPromptShown();
-        setTimeout(() => {
-          maybeShowUpgrade({ variant: "trial_used" });
-        }, 1200);
-      }
     } catch (e) {
       if (e instanceof AILimitError) {
         // Upgrade modal already shown by invokeAI
@@ -156,17 +133,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-4 w-4" /> New AI Study Plan
-            {isTrial && (
-              <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-soft text-primary text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5">
-                <Crown className="h-2.5 w-2.5" /> Free trial
-              </span>
-            )}
           </DialogTitle>
-          {isTrial && (
-            <p className="text-[11px] text-muted-foreground mt-1">
-              Premium feature — your first Smart Plan is free.
-            </p>
-          )}
         </DialogHeader>
 
         {/* Stepper */}
