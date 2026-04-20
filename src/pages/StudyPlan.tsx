@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
+import { maybeShowUpgrade } from "@/lib/upgradeTriggers";
 import { PlanWizard } from "@/components/studyplan/PlanWizard";
 import {
   addDayToCalendar,
@@ -201,9 +202,9 @@ const StudyPlan = () => {
   // ----- Actions -----
   const handleNewPlan = () => {
     if (allPlans.length >= 1 && !isPremium) {
-      showUpgradePrompt({
+      maybeShowUpgrade({
+        variant: "second_plan",
         feature: "study plans",
-        message: "Free plan supports 1 active study plan. Upgrade for unlimited plans.",
       });
       return;
     }
@@ -338,10 +339,9 @@ const StudyPlan = () => {
   const handleSmartReschedule = async () => {
     if (!plan) return;
     if (!isPremium) {
-      showUpgradePrompt({
+      maybeShowUpgrade({
+        variant: "smart_adjust",
         feature: "smart rescheduling",
-        message:
-          "Smart rescheduling uses AI to redistribute your remaining workload across the days you have left. Available on Premium.",
       });
       return;
     }
@@ -806,7 +806,7 @@ const StudyPlan = () => {
               <Button
                 size="sm"
                 className="mt-3 w-full rounded-full h-8 text-xs"
-                onClick={() => showUpgradePrompt({ feature: "study plans" })}
+                onClick={() => showUpgradePrompt({ variant: "default", feature: "study plans" })}
               >
                 Upgrade
               </Button>

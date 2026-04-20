@@ -21,6 +21,7 @@ import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboa
 import { useTopBarActions } from "@/components/app/TopBarContext";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
+import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import {
@@ -128,8 +129,22 @@ const Dashboard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  const isPremium = !!(
+    profile?.is_premium ||
+    (profile?.premium_until && new Date(profile.premium_until).getTime() > Date.now())
+  );
+
   const startPredictedExam = async () => {
     if (predicting) return;
+    if (!isPremium) {
+      showUpgradePrompt({
+        variant: "locked_feature",
+        feature: "Exam Predictor",
+        message:
+          "The Exam Predictor uses your past quiz attempts to generate the questions most likely to show up on your real exam.",
+      });
+      return;
+    }
     setPredicting(true);
     try {
       const result = await generatePredictedExam(10);

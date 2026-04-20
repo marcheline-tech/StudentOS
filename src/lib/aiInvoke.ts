@@ -3,7 +3,7 @@
 // the upgrade modal automatically. Returns the parsed data on success.
 import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
-import { toast } from "sonner";
+
 
 type InvokeOptions = { body?: unknown };
 
@@ -51,6 +51,7 @@ export async function invokeAI<T = unknown>(
 
     if (parsed?.code === "free_limit_reached") {
       showUpgradePrompt({
+        variant: "limit",
         feature: parsed.feature,
         limit: parsed.limit,
         used: parsed.used,

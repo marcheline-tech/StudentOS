@@ -731,6 +731,30 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerati
     } catch (e) {
       console.error(e);
     }
+
+    // Soft post-quiz upgrade nudge for free users (throttled to once per 24h).
+    try {
+      const { maybeShowUpgrade } = await import("@/lib/upgradeTriggers");
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("is_premium, premium_until")
+        .maybeSingle();
+      const premium = !!(
+        prof?.is_premium ||
+        (prof?.premium_until && new Date(prof.premium_until).getTime() > Date.now())
+      );
+      if (!premium) {
+        // Slight delay so the user sees their result first.
+        setTimeout(() => {
+          maybeShowUpgrade({
+            variant: "post_quiz",
+            score: { correct: score, total: questions.length },
+          });
+        }, 1200);
+      }
+    } catch {
+      /* ignore */
+    }
   };
 
   const handleShare = async () => {
