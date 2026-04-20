@@ -37,7 +37,14 @@ export const Hero = () => {
           </Button>
         </div>
 
-        <div className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms]">
+        <div
+          ref={demoRef}
+          className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms] will-change-transform"
+          style={{
+            transform: `translate3d(0, ${demoOffset}px, 0)`,
+            transition: "transform 120ms linear",
+          }}
+        >
           <div className="absolute -inset-6 bg-gradient-to-b from-foreground/5 to-transparent blur-3xl -z-10" />
           <div className="glass-strong rounded-3xl p-2 md:p-3">
             <video
