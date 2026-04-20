@@ -116,7 +116,15 @@ export const AccountMenu = ({ compact = false }: Props) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium truncate">{display}</span>
+          <span className="text-sm font-medium truncate flex items-center gap-1.5">
+            {display}
+            {isPremium && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5">
+                <Crown className="h-2.5 w-2.5" />
+                Premium
+              </span>
+            )}
+          </span>
           {email && <span className="text-[11px] text-muted-foreground truncate font-normal">{email}</span>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
