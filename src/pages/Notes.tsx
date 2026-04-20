@@ -58,6 +58,9 @@ const Notes = () => {
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
+  // User's customizable keyboard bindings (synced via profile).
+  const { bindings } = useNotesShortcuts();
+
   // Per-note study mode (Standard / Active recall / Spaced rep / Feynman / Blurting)
   const [studyMode, setStudyMode] = useState<StudyMode>("standard");
   // Bumping this nudges the right-column outputs panel to remount and switch tab.
