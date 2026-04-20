@@ -74,7 +74,11 @@ export const Navbar = () => {
             >
               {t("nav.howItWorks")}
             </a>
-            <Link to="/pricing" className="hover:text-foreground transition">
+            <Link
+              to="/pricing"
+              onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
+              className="hover:text-foreground transition"
+            >
               {t("nav.pricing")}
             </Link>
           </div>
