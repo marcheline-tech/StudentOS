@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles, Zap, Target, TrendingUp } from "lucide-react";
+import { Check, Sparkles, Zap, Target, TrendingUp, ShieldCheck, Lock as LockIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { openPremiumCheckout } from "@/lib/paddle";
@@ -166,9 +166,31 @@ export const Pricing = () => {
               >
                 Upgrade to Premium
               </Button>
+              <Link
+                to="/refund"
+                className="mt-3 inline-flex items-center justify-center gap-1.5 self-center rounded-full bg-white/10 ring-1 ring-white/20 px-3 py-1 text-[11px] font-medium hover:bg-white/15 transition-colors"
+              >
+                <ShieldCheck className="h-3 w-3" />
+                7-day money-back guarantee
+              </Link>
               <p className="mt-3 text-[11px] text-center opacity-75">
                 Cancel anytime · Tax included
               </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[10px] opacity-70">
+                <span className="inline-flex items-center gap-1">
+                  <LockIcon className="h-2.5 w-2.5" />
+                  Secured by Paddle
+                </span>
+                <span aria-hidden className="opacity-60">·</span>
+                <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
+                  <PayBadge>VISA</PayBadge>
+                  <PayBadge>MC</PayBadge>
+                  <PayBadge>AMEX</PayBadge>
+                  <PayBadge> Pay</PayBadge>
+                  <PayBadge>G Pay</PayBadge>
+                  <PayBadge>PayPal</PayBadge>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -273,6 +295,12 @@ export const Pricing = () => {
     </section>
   );
 };
+
+const PayBadge = ({ children }: { children: React.ReactNode }) => (
+  <span className="inline-flex items-center justify-center rounded-[3px] bg-white/15 ring-1 ring-white/20 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide leading-none">
+    {children}
+  </span>
+);
 
 const ValueCard = ({
   icon,
