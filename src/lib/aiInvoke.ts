@@ -3,8 +3,6 @@
 // the upgrade modal automatically. Returns the parsed data on success.
 import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
-import { toast } from "sonner";
-
 type InvokeOptions = { body?: unknown };
 
 type LimitErrorPayload = {
@@ -51,10 +49,13 @@ export async function invokeAI<T = unknown>(
 
     if (parsed?.code === "free_limit_reached") {
       showUpgradePrompt({
+        variant: "limit",
         feature: parsed.feature,
         limit: parsed.limit,
         used: parsed.used,
-        message: parsed.error,
+        message: parsed.error
+          ? `${parsed.error} Don't lose your momentum — upgrade to keep studying without interruption.`
+          : undefined,
       });
       throw new AILimitError(parsed);
     }

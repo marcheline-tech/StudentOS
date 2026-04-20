@@ -51,6 +51,9 @@ Deno.serve(async (req) => {
       featureLabel: "question solves",
     });
     if (!limit.allowed) return limit.response;
+    const isPremium = limit.isPremium;
+    // Premium users get a stronger model for richer step-by-step solutions.
+    const model = isPremium ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
 
     const body = (await req.json().catch(() => ({}))) as SolveBody;
     const prompt = (body.prompt ?? "").trim();
@@ -84,7 +87,7 @@ Deno.serve(async (req) => {
         input_kind: inputKind,
         prompt: prompt || null,
         image_path: imagePath || null,
-        model: "google/gemini-2.5-flash",
+        model,
       })
       .select("id")
       .single();
@@ -114,7 +117,7 @@ Deno.serve(async (req) => {
     }
 
     const aiBody = {
-      model: "google/gemini-2.5-flash",
+      model,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userContent },

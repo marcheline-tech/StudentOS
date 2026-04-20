@@ -1,7 +1,7 @@
 // Compact account menu shown in the sidebar footer / bottom dock.
 // Triggers the avatar -> opens a dropdown with the user's email and a
 // proper Sign out action that uses the AuthProvider's signOut().
-import { LogOut, Palette, Sparkles, User as UserIcon } from "lucide-react";
+import { Crown, LogOut, Palette, Sparkles, User as UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -63,6 +63,10 @@ export const AccountMenu = ({ compact = false }: Props) => {
   const email = user.email ?? "";
   const initial = (profile?.display_name?.[0] || user.email?.[0] || "?").toUpperCase();
   const avatar = profile?.avatar_url ?? undefined;
+  const isPremium =
+    !!profile?.is_premium ||
+    (!!profile?.premium_until &&
+      new Date(profile.premium_until).getTime() > Date.now());
 
   const handleSignOut = async () => {
     try {
@@ -92,11 +96,27 @@ export const AccountMenu = ({ compact = false }: Props) => {
             <AvatarFallback className="text-[10px] font-semibold">{initial}</AvatarFallback>
           </Avatar>
           {!compact && <span className="truncate max-w-[8rem] text-xs">{display}</span>}
+          {!compact && isPremium && (
+            <span
+              aria-label="Premium member"
+              title="Premium"
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground shrink-0"
+            >
+              <Crown className="h-2.5 w-2.5" />
+            </span>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium truncate">{display}</span>
+          <span className="text-sm font-medium truncate flex items-center gap-1.5">
+            {display}
+            {isPremium && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5">
+                <Crown className="h-2.5 w-2.5" /> Premium
+              </span>
+            )}
+          </span>
           {email && <span className="text-[11px] text-muted-foreground truncate font-normal">{email}</span>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
