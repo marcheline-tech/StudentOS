@@ -44,6 +44,11 @@ export const Scene5Outro: React.FC = () => {
   const lineS = spring({ frame: frame - 168, fps, config: { damping: 28, stiffness: 80 } });
   const lineW = interpolate(lineS, [0, 1], [0, 360]);
 
+  // Price anchor chip (appears after the tagline settles)
+  const priceS = spring({ frame: frame - 188, fps, config: { damping: 24, stiffness: 110 } });
+  const priceY = interpolate(priceS, [0, 1], [12, 0]);
+  const priceO = interpolate(priceS, [0, 1], [0, 1]);
+
   return (
     <AbsoluteFill style={{ background: COLORS.bg, alignItems: "center", justifyContent: "center" }}>
       {/* Soft ambient glow */}
@@ -173,7 +178,33 @@ export const Scene5Outro: React.FC = () => {
         >
           Study smarter. Real results.
         </div>
+
+        {/* Price anchor */}
+        <div
+          style={{
+            marginTop: 28,
+            transform: `translateY(${priceY}px)`,
+            opacity: priceO,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "10px 20px",
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.05)",
+            border: `1px solid ${COLORS.borderStrong}`,
+            color: COLORS.textMuted,
+            fontFamily: "Inter, sans-serif",
+            fontSize: 22,
+            fontWeight: 500,
+            letterSpacing: 0.2,
+          }}
+        >
+          <span style={{ color: COLORS.text, fontWeight: 600 }}>$4/mo</span>
+          <span style={{ opacity: 0.5 }}>·</span>
+          <span>7-day money-back guarantee</span>
+        </div>
       </div>
     </AbsoluteFill>
   );
 };
+
