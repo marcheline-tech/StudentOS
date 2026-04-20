@@ -29,6 +29,7 @@ import AdminPromoCodes from "./pages/AdminPromoCodes.tsx";
 import Redeem from "./pages/Redeem.tsx";
 import NotesShortcutsSettings from "./pages/NotesShortcutsSettings.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import { ScrollToTop } from "@/components/ScrollToTop";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
           <AuthProvider>
             <Routes>
               <Route path="/" element={<Index />} />
