@@ -22,7 +22,22 @@ export const Problem = () => {
           <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
             {t("problem.title")}
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground">{t("problem.subtitle")}</p>
+
+          {/* Animated accent line — draws across before cards stagger in */}
+          <div className="relative mx-auto mt-6 h-px w-24 overflow-hidden">
+            <div
+              className={cn(
+                "absolute inset-y-0 left-0 bg-gradient-to-r from-transparent via-foreground/60 to-transparent transition-[width] ease-[cubic-bezier(0.22,1,0.36,1)]",
+                revealed ? "w-full" : "w-0"
+              )}
+              style={{
+                transitionDuration: "900ms",
+                transitionDelay: revealed ? "150ms" : "0ms",
+              }}
+            />
+          </div>
+
+          <p className="mt-5 text-lg text-muted-foreground">{t("problem.subtitle")}</p>
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
