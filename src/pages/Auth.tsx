@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
+import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
@@ -90,7 +91,8 @@ const Auth = () => {
   };
 
   return (
-    <main className="min-h-screen hero-bg flex flex-col">
+    <main className="relative min-h-screen hero-bg flex flex-col">
+      <AuroraBackdrop />
       <div className="container pt-6 flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-1">
