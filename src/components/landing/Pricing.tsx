@@ -178,7 +178,7 @@ export const Pricing = () => {
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[10px] opacity-70">
                 <span className="inline-flex items-center gap-1">
-                  <Lock className="h-2.5 w-2.5" />
+                  <LockIcon className="h-2.5 w-2.5" />
                   Secured by Paddle
                 </span>
                 <span aria-hidden className="opacity-60">·</span>
