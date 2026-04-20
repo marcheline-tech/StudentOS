@@ -17,7 +17,7 @@ export const HowItWorks = () => {
         </div>
         <div className="mt-14 grid md:grid-cols-3 gap-5">
           {STEPS.map((n) => (
-            <div key={n} className="glass rounded-2xl p-7">
+            <div key={n} className="glass-translucent rounded-2xl p-7">
               <div className="text-sm font-mono text-primary">0{n}</div>
               <h3 className="mt-3 text-xl font-semibold tracking-tight">
                 {t(`how.steps.${n}.title`)}

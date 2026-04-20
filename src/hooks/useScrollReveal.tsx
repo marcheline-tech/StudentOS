@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * useScrollReveal — adds a `revealed` flag once an element scrolls into view.
- * Used to drive smooth blur/fade transitions between landing sections.
+ * useScrollReveal — toggles a `revealed` flag based on whether the element is
+ * intersecting the viewport. Reveals on enter AND hides again on exit, so the
+ * blur/fade animation plays consistently when scrolling up or down.
  */
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
   options: IntersectionObserverInit = { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
@@ -19,11 +20,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
     }
     const obs = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) {
-          setRevealed(true);
-          obs.disconnect();
-          break;
-        }
+        setRevealed(entry.isIntersecting);
       }
     }, options);
     obs.observe(el);

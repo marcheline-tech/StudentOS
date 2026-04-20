@@ -45,7 +45,7 @@ export const Problem = () => {
             <div
               key={key}
               className={cn(
-                "glass rounded-2xl p-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
+                "glass-translucent rounded-2xl p-6 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
                 revealed
                   ? "opacity-100 translate-y-0 blur-0 scale-100"
                   : "opacity-0 translate-y-10 blur-md scale-95"
