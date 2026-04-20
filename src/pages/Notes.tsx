@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +18,7 @@ import {
   MessageSquare,
   Wand2,
   Keyboard,
+  Settings2,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
@@ -25,6 +26,13 @@ import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteVi
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useNotesShortcuts } from "@/hooks/useNotesShortcuts";
+import {
+  findActionForKey,
+  SHORTCUT_GROUPS,
+  SHORTCUT_META,
+  type ShortcutAction,
+} from "@/lib/notesShortcuts";
 import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
@@ -49,6 +57,9 @@ const Notes = () => {
   const [newSubjectOpen, setNewSubjectOpen] = useState(false);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+
+  // User's customizable keyboard bindings (synced via profile).
+  const { bindings } = useNotesShortcuts();
 
   // Per-note study mode (Standard / Active recall / Spaced rep / Feynman / Blurting)
   const [studyMode, setStudyMode] = useState<StudyMode>("standard");
@@ -149,7 +160,8 @@ const Notes = () => {
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
   };
 
-  // Keyboard shortcuts — only when a note is open and user isn't typing in a field.
+  // Keyboard shortcuts — driven by the user's saved bindings.
+  // Only when a note is open and the user isn't typing in a field.
   useEffect(() => {
     if (!activeNote) return;
     const isTypingTarget = (el: EventTarget | null) => {
@@ -163,53 +175,56 @@ const Notes = () => {
       );
     };
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      // "/" focuses the AI tutor input — works even from page background
-      if (e.key === "/") {
-        const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
-        if (input) {
-          e.preventDefault();
-          input.focus();
+    const runAction = (action: ShortcutAction) => {
+      switch (action) {
+        case "mode_standard":          setStudyMode("standard"); return;
+        case "mode_active_recall":     setStudyMode("active_recall"); return;
+        case "mode_spaced_repetition": setStudyMode("spaced_repetition"); return;
+        case "mode_feynman":           setStudyMode("feynman"); return;
+        case "mode_blurting":          setStudyMode("blurting"); return;
+        case "gen_quiz":               handleRequestOutput("mcq"); return;
+        case "gen_flashcards":         handleRequestOutput("flashcards"); return;
+        case "gen_mindmap":            handleRequestOutput("mindmap"); return;
+        case "summarize":
+          window.dispatchEvent(
+            new CustomEvent("notes:summarize", { detail: { noteId: activeNote.id } }),
+          );
+          return;
+        case "focus_chat": {
+          const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
+          input?.focus();
+          return;
         }
-        return;
-      }
-      if (isTypingTarget(e.target)) return;
-
-      const modeByKey: Record<string, StudyMode> = {
-        "1": "standard",
-        "2": "active_recall",
-        "3": "spaced_repetition",
-        "4": "feynman",
-        "5": "blurting",
-      };
-      if (modeByKey[e.key]) {
-        e.preventDefault();
-        setStudyMode(modeByKey[e.key]);
-        return;
-      }
-
-      const k = e.key.toLowerCase();
-      if (k === "q") {
-        e.preventDefault();
-        handleRequestOutput("mcq");
-      } else if (k === "f") {
-        e.preventDefault();
-        handleRequestOutput("flashcards");
-      } else if (k === "m") {
-        e.preventDefault();
-        handleRequestOutput("mindmap");
-      } else if (k === "s") {
-        e.preventDefault();
-        window.dispatchEvent(
-          new CustomEvent("notes:summarize", { detail: { noteId: activeNote.id } }),
-        );
       }
     };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      // "focus_chat" is special: it should fire even from inside other inputs
+      // (so users can jump to the tutor without first clicking out).
+      const focusChat = bindings.focus_chat;
+      if (focusChat?.enabled && focusChat.key && e.key === focusChat.key) {
+        const input = document.querySelector<HTMLTextAreaElement>("[data-note-chat-input]");
+        if (input && document.activeElement !== input) {
+          e.preventDefault();
+          input.focus();
+          return;
+        }
+      }
+
+      if (isTypingTarget(e.target)) return;
+
+      const action = findActionForKey(e.key, bindings);
+      if (!action) return;
+      e.preventDefault();
+      runAction(action);
+    };
+
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeNote?.id]);
+  }, [activeNote?.id, bindings]);
 
   // ----- Subject + Notes column (used in both desktop sidebar and mobile drawer) -----
   const SubjectsList = (
@@ -345,22 +360,41 @@ const Notes = () => {
                 <span className="hidden sm:inline">Shortcuts</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-72 p-3">
-              <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
-                Keyboard shortcuts
+            <PopoverContent align="end" className="w-80 p-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                  Keyboard shortcuts
+                </div>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                >
+                  <Link to="/settings/shortcuts">
+                    <Settings2 className="h-3 w-3" /> Customize
+                  </Link>
+                </Button>
               </div>
-              <div className="space-y-1.5 text-xs">
-                <ShortcutRow label="Standard mode" keys={["1"]} />
-                <ShortcutRow label="Active recall" keys={["2"]} />
-                <ShortcutRow label="Spaced rep" keys={["3"]} />
-                <ShortcutRow label="Feynman" keys={["4"]} />
-                <ShortcutRow label="Blurting" keys={["5"]} />
-                <div className="my-2 h-px bg-border" />
-                <ShortcutRow label="Generate quiz" keys={["Q"]} />
-                <ShortcutRow label="Flashcards" keys={["F"]} />
-                <ShortcutRow label="Mind map" keys={["M"]} />
-                <ShortcutRow label="Summarize" keys={["S"]} />
-                <ShortcutRow label="Focus AI tutor" keys={["/"]} />
+              <div className="space-y-3 text-xs">
+                {SHORTCUT_GROUPS.map((group, gi) => (
+                  <div key={group.id}>
+                    {gi > 0 && <div className="mb-2 h-px bg-border" />}
+                    <div className="space-y-1.5">
+                      {group.actions.map((id) => {
+                        const b = bindings[id];
+                        return (
+                          <ShortcutRow
+                            key={id}
+                            label={SHORTCUT_META[id].label}
+                            keys={b.enabled && b.key ? [b.key] : []}
+                            disabled={!b.enabled || !b.key}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
               <p className="mt-3 text-[10px] text-muted-foreground">
                 Open a note first. Shortcuts pause while typing.
@@ -571,18 +605,30 @@ const RailEmpty = ({
   </div>
 );
 
-const ShortcutRow = ({ label, keys }: { label: string; keys: string[] }) => (
-  <div className="flex items-center justify-between gap-3">
+const ShortcutRow = ({
+  label,
+  keys,
+  disabled = false,
+}: {
+  label: string;
+  keys: string[];
+  disabled?: boolean;
+}) => (
+  <div className={cn("flex items-center justify-between gap-3", disabled && "opacity-50")}>
     <span className="text-foreground/80">{label}</span>
     <div className="flex items-center gap-1">
-      {keys.map((k) => (
-        <kbd
-          key={k}
-          className="rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 text-[10px] font-mono text-foreground/80 min-w-[20px] text-center"
-        >
-          {k}
-        </kbd>
-      ))}
+      {keys.length === 0 ? (
+        <span className="text-[10px] text-muted-foreground italic">Off</span>
+      ) : (
+        keys.map((k) => (
+          <kbd
+            key={k}
+            className="rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 text-[10px] font-mono text-foreground/80 min-w-[20px] text-center"
+          >
+            {k}
+          </kbd>
+        ))
+      )}
     </div>
   </div>
 );
