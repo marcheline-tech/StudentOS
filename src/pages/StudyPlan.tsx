@@ -806,7 +806,7 @@ const StudyPlan = () => {
               <Button
                 size="sm"
                 className="mt-3 w-full rounded-full h-8 text-xs"
-                onClick={() => showUpgradePrompt({ feature: "study plans" })}
+                onClick={() => showUpgradePrompt({ variant: "default", feature: "study plans" })}
               >
                 Upgrade
               </Button>
