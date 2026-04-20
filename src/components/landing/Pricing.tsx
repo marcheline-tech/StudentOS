@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, X, Sparkles, Zap, Target, TrendingUp } from "lucide-react";
+import { Check, Sparkles, Zap, Target, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { openPremiumCheckout } from "@/lib/paddle";
@@ -52,21 +52,6 @@ const PREMIUM_FEATURES = [
   "Exam predictor",
   "Full calendar + task sync",
   "No watermark on shared content",
-];
-
-const COMPARISON: Array<{
-  feature: string;
-  free: string | boolean;
-  premium: string | boolean;
-}> = [
-  { feature: "Daily usage", free: "Limited", premium: "Unlimited" },
-  { feature: "Study plans", free: "Basic", premium: "Smart + adaptive" },
-  { feature: "AI speed", free: "Normal", premium: "Faster" },
-  { feature: "Outputs", free: "Basic", premium: "Advanced" },
-  { feature: "Weakness insights", free: false, premium: true },
-  { feature: "Exam predictor", free: false, premium: true },
-  { feature: "Flashcards & mind maps", free: false, premium: true },
-  { feature: "Watermark on shared content", free: true, premium: false },
 ];
 
 export const Pricing = () => {
@@ -184,51 +169,6 @@ export const Pricing = () => {
         </div>
       </div>
 
-      {/* COMPARISON TABLE */}
-      <div className="mt-24 max-w-4xl mx-auto">
-        <div className="text-center">
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-            Compare plans
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Everything side-by-side, so the choice is easy.
-          </p>
-        </div>
-
-        <div className="mt-8 glass-translucent rounded-2xl overflow-hidden">
-          <div className="grid grid-cols-[1.4fr_1fr_1fr] text-sm">
-            {/* header row */}
-            <div className="px-5 py-4 text-xs uppercase tracking-wide text-muted-foreground font-medium">
-              Feature
-            </div>
-            <div className="px-5 py-4 text-xs uppercase tracking-wide text-muted-foreground font-medium text-center border-l border-border/50">
-              Free
-            </div>
-            <div className="px-5 py-4 text-xs uppercase tracking-wide font-semibold text-center border-l border-border/50 bg-primary/5">
-              Premium
-            </div>
-
-            {COMPARISON.map((row, i) => (
-              <div key={row.feature} className="contents">
-                <div
-                  className={`px-5 py-4 text-foreground border-t border-border/50 ${
-                    i === 0 ? "" : ""
-                  }`}
-                >
-                  {row.feature}
-                </div>
-                <div className="px-5 py-4 text-center text-muted-foreground border-t border-l border-border/50">
-                  <CompCell value={row.free} />
-                </div>
-                <div className="px-5 py-4 text-center border-t border-l border-border/50 bg-primary/5">
-                  <CompCell value={row.premium} highlight />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* VALUE SECTION */}
       <div className="mt-24 max-w-4xl mx-auto">
         <div className="text-center">
@@ -326,29 +266,6 @@ export const Pricing = () => {
         </div>
       </div>
     </section>
-  );
-};
-
-const CompCell = ({
-  value,
-  highlight = false,
-}: {
-  value: string | boolean;
-  highlight?: boolean;
-}) => {
-  if (typeof value === "boolean") {
-    return value ? (
-      <Check
-        className={`h-4 w-4 mx-auto ${highlight ? "text-primary" : "text-muted-foreground"}`}
-      />
-    ) : (
-      <X className="h-4 w-4 mx-auto text-muted-foreground/40" />
-    );
-  }
-  return (
-    <span className={highlight ? "text-foreground font-medium" : "text-muted-foreground"}>
-      {value}
-    </span>
   );
 };
 
