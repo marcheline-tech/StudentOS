@@ -13,19 +13,21 @@ export const AuroraBackdrop = () => {
     >
       {/* Primary graphite cloud — dominates the left half, near-black core */}
       <div
-        className="aurora-blob animate-aurora-1 -top-[15%] -left-[10%] h-[120vmax] w-[110vmax]"
+        className="aurora-blob animate-aurora-1 -top-[15%] -left-[10%] h-[130vmax] w-[125vmax]"
         style={{
           background:
-            "radial-gradient(ellipse 55% 60% at 35% 38%, hsl(0 0% 0% / 0.95), hsl(0 0% 0% / 0.75) 22%, hsl(0 0% 0% / 0.45) 38%, hsl(0 0% 0% / 0.18) 55%, transparent 75%)",
+            "radial-gradient(ellipse 55% 60% at 35% 38%, hsl(0 0% 0% / 0.95), hsl(0 0% 0% / 0.72) 24%, hsl(0 0% 0% / 0.40) 42%, hsl(0 0% 0% / 0.18) 60%, hsl(0 0% 0% / 0.06) 78%, transparent 95%)",
+          filter: "blur(8px)",
         }}
       />
 
       {/* Secondary smoke pocket — extends the cloud down into the lower-left */}
       <div
-        className="aurora-blob animate-aurora-3 top-[40%] -left-[5%] h-[85vmax] w-[80vmax]"
+        className="aurora-blob animate-aurora-3 top-[40%] -left-[5%] h-[95vmax] w-[90vmax]"
         style={{
           background:
-            "radial-gradient(circle at 45% 50%, hsl(0 0% 0% / 0.75), hsl(0 0% 0% / 0.40) 28%, hsl(0 0% 0% / 0.14) 50%, transparent 72%)",
+            "radial-gradient(circle at 45% 50%, hsl(0 0% 0% / 0.70), hsl(0 0% 0% / 0.36) 30%, hsl(0 0% 0% / 0.14) 55%, hsl(0 0% 0% / 0.04) 75%, transparent 92%)",
+          filter: "blur(10px)",
         }}
       />
 
