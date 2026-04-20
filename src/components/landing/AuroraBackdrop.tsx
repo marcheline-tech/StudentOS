@@ -48,63 +48,89 @@ function buildBlobs(): Blob[] {
   const rand = mulberry32(7);
   const blobs: Blob[] = [];
 
-  // Layer 1 — anchored core cluster, mid-gray, low movement
-  // Concentrated in the upper-left third of the screen
+  // Layer 1 — anchored core cluster, mid-gray, low movement.
+  // Spread across the whole canvas instead of hugging the upper-left.
   const coreCount = 8;
   for (let i = 0; i < coreCount; i++) {
     blobs.push({
-      x: 8 + rand() * 28,        // 8% – 36%
-      y: 18 + rand() * 45,       // 18% – 63%
-      size: 28 + rand() * 22,    // 28 – 50 vmax
-      alpha: 0.32 + rand() * 0.18, // 0.32 – 0.50
+      x: 8 + rand() * 84,        // 8% – 92%
+      y: 10 + rand() * 75,       // 10% – 85%
+      size: 26 + rand() * 22,    // 26 – 48 vmax
+      alpha: 0.30 + rand() * 0.18, // 0.30 – 0.48
       light: 18 + rand() * 14,   // L 18 – 32 (dark gray)
-      depth: 4 + rand() * 6,
+      depth: 8 + rand() * 10,
       blur: 14 + rand() * 10,
-      driftR: 14 + rand() * 14,
-      periodX: 18 + rand() * 16,
-      periodY: 18 + rand() * 16,
+      driftR: 22 + rand() * 18,
+      periodX: 16 + rand() * 14,
+      periodY: 16 + rand() * 14,
       phase: rand(),
     });
   }
 
-  // Layer 2 — mid-cloud silver puffs scattered through the left half
-  const midCount = 12;
+  // Layer 2 — mid-cloud silver puffs scattered everywhere
+  const midCount = 14;
   for (let i = 0; i < midCount; i++) {
     blobs.push({
-      x: 4 + rand() * 50,        // 4% – 54%
-      y: 6 + rand() * 88,        // 6% – 94%
+      x: 2 + rand() * 96,        // 2% – 98%
+      y: 4 + rand() * 92,        // 4% – 96%
       size: 18 + rand() * 22,    // 18 – 40 vmax
       alpha: 0.16 + rand() * 0.14, // 0.16 – 0.30
       light: 38 + rand() * 18,   // L 38 – 56 (mid gray / silver)
-      depth: 12 + rand() * 12,
+      depth: 18 + rand() * 14,
       blur: 18 + rand() * 14,
-      driftR: 24 + rand() * 18,
-      periodX: 14 + rand() * 16,
-      periodY: 14 + rand() * 16,
+      driftR: 32 + rand() * 22,
+      periodX: 12 + rand() * 14,
+      periodY: 12 + rand() * 14,
       phase: rand(),
     });
   }
 
-  // Layer 3 — wispy satellites that drift further across the canvas
-  const wispCount = 12;
+  // Layer 3 — wispy satellites that drift across the canvas
+  const wispCount = 14;
   for (let i = 0; i < wispCount; i++) {
     blobs.push({
-      x: 2 + rand() * 70,        // 2% – 72%  (allowed to drift right)
-      y: 4 + rand() * 92,        // 4% – 96%
+      x: 2 + rand() * 96,        // 2% – 98%
+      y: 2 + rand() * 96,        // 2% – 98%
       size: 12 + rand() * 18,    // 12 – 30 vmax
       alpha: 0.08 + rand() * 0.10, // 0.08 – 0.18
       light: 55 + rand() * 25,   // L 55 – 80 (light silver)
-      depth: 22 + rand() * 18,
+      depth: 28 + rand() * 22,
       blur: 22 + rand() * 16,
-      driftR: 36 + rand() * 22,
-      periodX: 10 + rand() * 14,
-      periodY: 10 + rand() * 14,
+      driftR: 44 + rand() * 26,
+      periodX: 9 + rand() * 12,
+      periodY: 9 + rand() * 12,
+      phase: rand(),
+    });
+  }
+
+  // Layer 4 — 4 prominent "feature" blobs anchored to the four quadrants.
+  // Slower, larger, and the most cursor-reactive — these are the ones the
+  // viewer should notice tracking their cursor.
+  const anchors: Array<{ x: number; y: number }> = [
+    { x: 18, y: 22 },  // top-left
+    { x: 82, y: 24 },  // top-right
+    { x: 22, y: 78 },  // bottom-left
+    { x: 80, y: 76 },  // bottom-right
+  ];
+  for (const a of anchors) {
+    blobs.push({
+      x: a.x,
+      y: a.y,
+      size: 38 + rand() * 14,    // 38 – 52 vmax
+      alpha: 0.26 + rand() * 0.10, // 0.26 – 0.36
+      light: 28 + rand() * 16,   // L 28 – 44
+      depth: 38 + rand() * 14,   // strongest parallax
+      blur: 18 + rand() * 8,
+      driftR: 36 + rand() * 18,
+      periodX: 22 + rand() * 10,
+      periodY: 22 + rand() * 10,
       phase: rand(),
     });
   }
 
   return blobs;
 }
+
 
 // Inline SVG noise — turbulence + alpha tweak. Encoded as a data URL so the
 // browser can tile it without a network request. Kept very light; we mask it
