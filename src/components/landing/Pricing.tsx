@@ -296,6 +296,12 @@ export const Pricing = () => {
   );
 };
 
+const PayBadge = ({ children }: { children: React.ReactNode }) => (
+  <span className="inline-flex items-center justify-center rounded-[3px] bg-white/15 ring-1 ring-white/20 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide leading-none">
+    {children}
+  </span>
+);
+
 const ValueCard = ({
   icon,
   title,
