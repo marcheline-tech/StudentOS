@@ -201,9 +201,9 @@ const StudyPlan = () => {
   // ----- Actions -----
   const handleNewPlan = () => {
     if (allPlans.length >= 1 && !isPremium) {
-      showUpgradePrompt({
+      maybeShowUpgrade({
+        variant: "second_plan",
         feature: "study plans",
-        message: "Free plan supports 1 active study plan. Upgrade for unlimited plans.",
       });
       return;
     }
