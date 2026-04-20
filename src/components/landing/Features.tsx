@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { BookOpen, Brain, FileText, Sparkles, Target, Trophy } from "lucide-react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { cn } from "@/lib/utils";
 
 const FEATURE_KEYS = [
   { key: "notes", icon: FileText },
@@ -12,8 +14,10 @@ const FEATURE_KEYS = [
 
 export const Features = () => {
   const { t } = useTranslation();
+  const { ref, revealed } = useScrollReveal<HTMLDivElement>();
   return (
     <section id="features" className="container py-24 md:py-32">
+      <div ref={ref} className={cn("reveal", revealed && "is-visible")}>
       <div className="text-center max-w-2xl mx-auto">
         <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
           {t("features.title")}{" "}
@@ -40,6 +44,7 @@ export const Features = () => {
             </p>
           </div>
         ))}
+      </div>
       </div>
     </section>
   );

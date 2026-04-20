@@ -161,6 +161,32 @@
     font-feature-settings: "ss02", "cv01";
   }
   ::selection { background: hsl(var(--foreground) / 0.15); }
+
+  /* ---------- Scroll reveal: blur + fade + lift, then settle ---------- */
+  .reveal {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(28px);
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, filter, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal.is-visible {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition: none;
+    }
+  }
 }
 
 @layer components {
