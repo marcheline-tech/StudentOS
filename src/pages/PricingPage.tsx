@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { Pricing, FAQS } from "@/components/landing/Pricing";
+import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
 import { useEffect } from "react";
 
 const JSONLD_ID = "studentos-pricing-faq-jsonld";
@@ -46,7 +47,8 @@ const PricingPage = () => {
   }, []);
 
   return (
-    <main className="min-h-screen hero-bg">
+    <main className="relative min-h-screen hero-bg">
+      <AuroraBackdrop />
       <Navbar />
       <Pricing />
       <Footer />
