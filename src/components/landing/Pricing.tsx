@@ -100,22 +100,27 @@ export const Pricing = () => {
 
       {/* PRICING CARDS */}
       <div className="mt-12 grid md:grid-cols-12 gap-5 max-w-5xl mx-auto items-stretch">
-        {/* FREE */}
-        <div className="md:col-span-5 glass-translucent rounded-2xl p-8 flex flex-col">
-          <div className="text-sm text-muted-foreground">Free</div>
-          <div className="mt-2 text-4xl font-semibold tracking-tight">$0</div>
-          <p className="mt-1 text-sm text-muted-foreground">
+        {/* FREE — intentionally quieter so Premium reads as the default */}
+        <div className="md:col-span-5 rounded-2xl p-6 flex flex-col border border-border/40 bg-card/20 backdrop-blur-sm text-muted-foreground">
+          <div className="text-xs uppercase tracking-wide">Free</div>
+          <div className="mt-2 text-3xl font-medium tracking-tight text-foreground/70">$0</div>
+          <p className="mt-1 text-xs">
             Everything you need to get started.
           </p>
-          <ul className="mt-6 space-y-2.5 text-sm flex-1">
+          <ul className="mt-5 space-y-2 text-xs flex-1">
             {FREE_FEATURES.map((f) => (
               <li key={f} className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                <Check className="h-3.5 w-3.5 text-muted-foreground/60 mt-0.5 shrink-0" />
                 <span>{f}</span>
               </li>
             ))}
           </ul>
-          <Button asChild variant="outline" className="mt-7 w-full rounded-full">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="mt-6 w-full rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/40"
+          >
             <Link to="/auth?mode=signup">Start Free</Link>
           </Button>
         </div>
