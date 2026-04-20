@@ -125,7 +125,10 @@ export const Navbar = () => {
                   </button>
                   <Link
                     to="/pricing"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      window.scrollTo({ top: 0, behavior: "auto" });
+                    }}
                     className="rounded-lg px-3 py-3 hover:bg-muted/60 transition"
                   >
                     {t("nav.pricing")}
