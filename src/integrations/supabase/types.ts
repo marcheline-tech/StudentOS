@@ -387,6 +387,7 @@ export type Database = {
           id: string
           search_tsv: unknown
           source_type: string
+          study_mode: string
           subject_id: string | null
           summary: string | null
           title: string
@@ -402,6 +403,7 @@ export type Database = {
           id?: string
           search_tsv?: unknown
           source_type?: string
+          study_mode?: string
           subject_id?: string | null
           summary?: string | null
           title: string
@@ -417,6 +419,7 @@ export type Database = {
           id?: string
           search_tsv?: unknown
           source_type?: string
+          study_mode?: string
           subject_id?: string | null
           summary?: string | null
           title?: string
