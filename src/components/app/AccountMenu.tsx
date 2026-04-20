@@ -1,7 +1,7 @@
 // Compact account menu shown in the sidebar footer / bottom dock.
 // Triggers the avatar -> opens a dropdown with the user's email and a
 // proper Sign out action that uses the AuthProvider's signOut().
-import { LogOut, Palette, Sparkles, User as UserIcon } from "lucide-react";
+import { Crown, LogOut, Palette, Sparkles, User as UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -63,6 +63,10 @@ export const AccountMenu = ({ compact = false }: Props) => {
   const email = user.email ?? "";
   const initial = (profile?.display_name?.[0] || user.email?.[0] || "?").toUpperCase();
   const avatar = profile?.avatar_url ?? undefined;
+  const isPremium = !!(
+    profile?.is_premium ||
+    (profile?.premium_until && new Date(profile.premium_until).getTime() > Date.now())
+  );
 
   const handleSignOut = async () => {
     try {
@@ -87,11 +91,27 @@ export const AccountMenu = ({ compact = false }: Props) => {
               : "h-8 px-2 gap-2 rounded-full text-muted-foreground hover:text-foreground"
           }
         >
-          <Avatar className="h-6 w-6">
-            {avatar ? <AvatarImage src={avatar} alt={display} /> : null}
-            <AvatarFallback className="text-[10px] font-semibold">{initial}</AvatarFallback>
-          </Avatar>
+          <span className="relative inline-flex">
+            <Avatar className="h-6 w-6">
+              {avatar ? <AvatarImage src={avatar} alt={display} /> : null}
+              <AvatarFallback className="text-[10px] font-semibold">{initial}</AvatarFallback>
+            </Avatar>
+            {isPremium && (
+              <span
+                aria-label="Premium"
+                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 grid place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background"
+              >
+                <Crown className="h-2 w-2" />
+              </span>
+            )}
+          </span>
           {!compact && <span className="truncate max-w-[8rem] text-xs">{display}</span>}
+          {!compact && isPremium && (
+            <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5">
+              <Crown className="h-2.5 w-2.5" />
+              Pro
+            </span>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
