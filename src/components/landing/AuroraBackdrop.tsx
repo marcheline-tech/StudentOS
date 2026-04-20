@@ -135,10 +135,10 @@ function buildBlobs(): Blob[] {
 // Inline SVG noise — turbulence + alpha tweak. Encoded as a data URL so the
 // browser can tile it without a network request. Kept very light; we mask it
 // to the blob area so body copy is unaffected.
-const NOISE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'>
+const NOISE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>
   <filter id='n'>
-    <feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/>
-    <feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.95 0'/>
+    <feTurbulence type='fractalNoise' baseFrequency='1.0' numOctaves='2' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.65 0'/>
   </filter>
   <rect width='100%' height='100%' filter='url(#n)'/>
 </svg>`;
@@ -230,7 +230,7 @@ export const AuroraBackdrop = () => {
         style={{
           backgroundImage: NOISE_URL,
           backgroundRepeat: "repeat",
-          opacity: 0.32,
+          opacity: 0.18,
           mixBlendMode: "multiply",
           WebkitMaskImage: grainMask,
           maskImage: grainMask,
