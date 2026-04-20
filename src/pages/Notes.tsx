@@ -360,22 +360,41 @@ const Notes = () => {
                 <span className="hidden sm:inline">Shortcuts</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-72 p-3">
-              <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
-                Keyboard shortcuts
+            <PopoverContent align="end" className="w-80 p-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                  Keyboard shortcuts
+                </div>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                >
+                  <Link to="/settings/shortcuts">
+                    <Settings2 className="h-3 w-3" /> Customize
+                  </Link>
+                </Button>
               </div>
-              <div className="space-y-1.5 text-xs">
-                <ShortcutRow label="Standard mode" keys={["1"]} />
-                <ShortcutRow label="Active recall" keys={["2"]} />
-                <ShortcutRow label="Spaced rep" keys={["3"]} />
-                <ShortcutRow label="Feynman" keys={["4"]} />
-                <ShortcutRow label="Blurting" keys={["5"]} />
-                <div className="my-2 h-px bg-border" />
-                <ShortcutRow label="Generate quiz" keys={["Q"]} />
-                <ShortcutRow label="Flashcards" keys={["F"]} />
-                <ShortcutRow label="Mind map" keys={["M"]} />
-                <ShortcutRow label="Summarize" keys={["S"]} />
-                <ShortcutRow label="Focus AI tutor" keys={["/"]} />
+              <div className="space-y-3 text-xs">
+                {SHORTCUT_GROUPS.map((group, gi) => (
+                  <div key={group.id}>
+                    {gi > 0 && <div className="mb-2 h-px bg-border" />}
+                    <div className="space-y-1.5">
+                      {group.actions.map((id) => {
+                        const b = bindings[id];
+                        return (
+                          <ShortcutRow
+                            key={id}
+                            label={SHORTCUT_META[id].label}
+                            keys={b.enabled && b.key ? [b.key] : []}
+                            disabled={!b.enabled || !b.key}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
               <p className="mt-3 text-[10px] text-muted-foreground">
                 Open a note first. Shortcuts pause while typing.
