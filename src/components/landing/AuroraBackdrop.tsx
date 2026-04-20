@@ -38,9 +38,6 @@ export const AuroraBackdrop = () => {
         }}
       />
 
-      {/* Heavy film grain — the defining "printed" texture */}
-      <div className="aurora-grain" />
-
       {/* Subtle brushed streaks for metallic anisotropy */}
       <div className="aurora-brushed" />
     </div>
