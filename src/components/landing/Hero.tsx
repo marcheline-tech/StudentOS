@@ -11,7 +11,21 @@ export const Hero = () => {
   const { ref: glowBRef, offset: glowBOffset } = useParallax<HTMLDivElement>(-0.14, 60);
   return (
     <section className="relative overflow-hidden">
-      <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center">
+      <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center relative">
+        {/* Soft white-to-transparent veil behind hero copy so the headline + body
+            stays crisp over the darker, busier blob backdrop. Sized to roughly
+            the copy block; fades fully at the edges. Hidden in dark mode. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 dark:hidden"
+          style={{
+            width: "min(880px, 92%)",
+            height: 460,
+            background:
+              "radial-gradient(ellipse 60% 55% at 50% 45%, hsl(var(--background) / 0.78), hsl(var(--background) / 0.45) 55%, transparent 80%)",
+            filter: "blur(8px)",
+          }}
+        />
         <div className="inline-flex items-center gap-2 glass rounded-full px-3 py-1 text-xs text-muted-foreground animate-fade-in">
           <Sparkles className="h-3.5 w-3.5 text-primary" />
           {t("hero.badge")}
