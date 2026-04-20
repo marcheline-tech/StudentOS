@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useParallax } from "@/hooks/useParallax";
 
 export const Hero = () => {
   const { t } = useTranslation();
+  const { ref: demoRef, offset: demoOffset } = useParallax<HTMLDivElement>(0.08, 36);
   return (
     <section className="relative overflow-hidden">
       <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center">
@@ -35,7 +37,14 @@ export const Hero = () => {
           </Button>
         </div>
 
-        <div className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms]">
+        <div
+          ref={demoRef}
+          className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms] will-change-transform"
+          style={{
+            transform: `translate3d(0, ${demoOffset}px, 0)`,
+            transition: "transform 120ms linear",
+          }}
+        >
           <div className="absolute -inset-6 bg-gradient-to-b from-foreground/5 to-transparent blur-3xl -z-10" />
           <div className="glass-strong rounded-3xl p-2 md:p-3">
             <video
