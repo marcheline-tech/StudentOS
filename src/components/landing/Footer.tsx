@@ -6,7 +6,7 @@ export const Footer = () => {
   const { t } = useTranslation();
   return (
     <footer className="container py-12">
-      <div className="glass rounded-2xl p-8 flex flex-col gap-6">
+      <div className="glass-translucent rounded-2xl p-8 flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <Logo />
           <nav

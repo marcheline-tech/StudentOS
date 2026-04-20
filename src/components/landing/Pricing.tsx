@@ -74,7 +74,7 @@ export const Pricing = () => {
       </div>
 
       <div className="mt-12 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
-        <div className="glass rounded-2xl p-8">
+        <div className="glass-translucent rounded-2xl p-8">
           <div className="text-sm text-muted-foreground">Free</div>
           <div className="mt-2 text-4xl font-semibold tracking-tight">$0</div>
           <p className="mt-1 text-sm text-muted-foreground">Get started with essential tools.</p>
@@ -159,7 +159,7 @@ export const Pricing = () => {
           </p>
         </div>
 
-        <div className="mt-8 glass rounded-2xl px-5 sm:px-7">
+        <div className="mt-8 glass-translucent rounded-2xl px-5 sm:px-7">
           <Accordion type="single" collapsible className="w-full">
             {FAQS.map((item, i) => (
               <AccordionItem
