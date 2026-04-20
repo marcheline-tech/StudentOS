@@ -11,23 +11,23 @@ export const AuroraBackdrop = () => {
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background"
     >
-      {/* Primary graphite cloud — dominates the left half, near-black core */}
+      {/* Primary graphite cloud — dark core anchored left, soft falloff drifts into center-right */}
       <div
-        className="aurora-blob animate-aurora-1 -top-[15%] -left-[10%] h-[130vmax] w-[125vmax]"
+        className="aurora-blob animate-aurora-1 -top-[15%] -left-[5%] h-[140vmax] w-[150vmax]"
         style={{
           background:
-            "radial-gradient(ellipse 55% 60% at 35% 38%, hsl(0 0% 0% / 0.95), hsl(0 0% 0% / 0.72) 24%, hsl(0 0% 0% / 0.40) 42%, hsl(0 0% 0% / 0.18) 60%, hsl(0 0% 0% / 0.06) 78%, transparent 95%)",
-          filter: "blur(8px)",
+            "radial-gradient(ellipse 60% 60% at 30% 40%, hsl(0 0% 0% / 0.95), hsl(0 0% 0% / 0.72) 20%, hsl(0 0% 0% / 0.42) 38%, hsl(0 0% 0% / 0.22) 55%, hsl(0 0% 0% / 0.10) 72%, hsl(0 0% 0% / 0.03) 88%, transparent 100%)",
+          filter: "blur(10px)",
         }}
       />
 
-      {/* Secondary smoke pocket — extends the cloud down into the lower-left */}
+      {/* Secondary smoke pocket — extends the cloud down and slightly right */}
       <div
-        className="aurora-blob animate-aurora-3 top-[40%] -left-[5%] h-[95vmax] w-[90vmax]"
+        className="aurora-blob animate-aurora-3 top-[40%] left-[5%] h-[100vmax] w-[110vmax]"
         style={{
           background:
-            "radial-gradient(circle at 45% 50%, hsl(0 0% 0% / 0.70), hsl(0 0% 0% / 0.36) 30%, hsl(0 0% 0% / 0.14) 55%, hsl(0 0% 0% / 0.04) 75%, transparent 92%)",
-          filter: "blur(10px)",
+            "radial-gradient(ellipse 55% 55% at 35% 50%, hsl(0 0% 0% / 0.70), hsl(0 0% 0% / 0.38) 26%, hsl(0 0% 0% / 0.18) 48%, hsl(0 0% 0% / 0.06) 70%, hsl(0 0% 0% / 0.02) 85%, transparent 100%)",
+          filter: "blur(12px)",
         }}
       />
 
