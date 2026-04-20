@@ -27,6 +27,7 @@ import { Navigate } from "react-router-dom";
 import BillingCancelled from "./pages/BillingCancelled.tsx";
 import AdminPromoCodes from "./pages/AdminPromoCodes.tsx";
 import Redeem from "./pages/Redeem.tsx";
+import NotesShortcutsSettings from "./pages/NotesShortcutsSettings.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -76,6 +77,7 @@ const App = () => (
               <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
               <Route path="/refund-policy" element={<Navigate to="/refund" replace />} />
               <Route path="/billing/cancelled" element={<BillingCancelled />} />
+              <Route path="/settings/shortcuts" element={<AuthedShell><NotesShortcutsSettings /></AuthedShell>} />
               <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
               <Route path="/redeem/:code" element={<Redeem />} />
               <Route path="*" element={<NotFound />} />
