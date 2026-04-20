@@ -54,6 +54,10 @@ export const AuroraBackdrop = () => {
       {/* Subtle conic shimmer — adds a metallic, "platinum" rotation */}
       <div className="aurora-shimmer" />
 
+      {/* Brushed platinum grain — fine noise + horizontal anisotropy on top */}
+      <div className="aurora-grain" />
+      <div className="aurora-brushed" />
+
       {/* Top + bottom vignette so the field melts into the page edges */}
       <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
