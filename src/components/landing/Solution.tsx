@@ -55,6 +55,7 @@ const CARDS = [
 export const Solution = () => {
   const { t } = useTranslation();
   const { ref, revealed } = useScrollReveal<HTMLDivElement>();
+  const { ref: parallaxRef, offset: parallaxOffset } = useParallax<HTMLDivElement>(0.05, 22);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "center", dragFree: false },
     [Autoplay({ delay: 4200, stopOnInteraction: true, stopOnMouseEnter: true })]
@@ -84,7 +85,14 @@ export const Solution = () => {
           <p className="mt-4 text-lg text-muted-foreground">{t("solution.subtitle")}</p>
         </div>
 
-        <div className="relative mt-12 max-w-5xl mx-auto">
+        <div
+          ref={parallaxRef}
+          className="relative mt-12 max-w-5xl mx-auto will-change-transform"
+          style={{
+            transform: `translate3d(0, ${parallaxOffset}px, 0)`,
+            transition: "transform 140ms linear",
+          }}
+        >
           <div className="overflow-hidden rounded-3xl" ref={emblaRef}>
             <div className="flex touch-pan-y -ml-4">
               {CARDS.map(({ key, icon: Icon, title, desc, Preview }, i) => {
