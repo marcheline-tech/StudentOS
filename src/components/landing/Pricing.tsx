@@ -269,29 +269,6 @@ export const Pricing = () => {
   );
 };
 
-const CompCell = ({
-  value,
-  highlight = false,
-}: {
-  value: string | boolean;
-  highlight?: boolean;
-}) => {
-  if (typeof value === "boolean") {
-    return value ? (
-      <Check
-        className={`h-4 w-4 mx-auto ${highlight ? "text-primary" : "text-muted-foreground"}`}
-      />
-    ) : (
-      <X className="h-4 w-4 mx-auto text-muted-foreground/40" />
-    );
-  }
-  return (
-    <span className={highlight ? "text-foreground font-medium" : "text-muted-foreground"}>
-      {value}
-    </span>
-  );
-};
-
 const ValueCard = ({
   icon,
   title,
