@@ -89,6 +89,7 @@ Deno.serve(async (req) => {
       featureLabel: "summaries",
     });
     if (!limit.allowed) return limit.response;
+    const isPremium = limit.isPremium;
 
     const body = await req.json().catch(() => ({}));
     const noteId: string | undefined = body?.noteId;
@@ -195,6 +196,10 @@ A well-structured explanation in 2-4 short paragraphs.
 
 Be concise. Do not invent facts not present in the source.`;
 
+    // Premium users get a stronger model for richer, more detailed output.
+    // Free users stay on the fast/lite tier.
+    const model = isPremium ? "google/gemini-2.5-pro" : "google/gemini-2.5-flash";
+
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -202,7 +207,7 @@ Be concise. Do not invent facts not present in the source.`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: parts },
