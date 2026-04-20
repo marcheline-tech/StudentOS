@@ -11,30 +11,30 @@ export const AuroraBackdrop = () => {
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background"
     >
-      {/* Primary graphite cloud — top-left, dense and dark */}
+      {/* Primary graphite cloud — dominates the left half, near-black core */}
       <div
-        className="aurora-blob animate-aurora-1 -top-[25%] -left-[20%] h-[95vmax] w-[95vmax]"
+        className="aurora-blob animate-aurora-1 -top-[15%] -left-[10%] h-[120vmax] w-[110vmax]"
         style={{
           background:
-            "radial-gradient(circle at 38% 35%, hsl(var(--foreground) / 0.55), hsl(var(--foreground) / 0.28) 28%, hsl(var(--foreground) / 0.10) 50%, transparent 72%)",
+            "radial-gradient(ellipse 55% 60% at 35% 38%, hsl(0 0% 0% / 0.95), hsl(0 0% 0% / 0.75) 22%, hsl(0 0% 0% / 0.45) 38%, hsl(0 0% 0% / 0.18) 55%, transparent 75%)",
         }}
       />
 
-      {/* Secondary graphite cloud — bottom-center, slightly softer */}
+      {/* Secondary smoke pocket — extends the cloud down into the lower-left */}
       <div
-        className="aurora-blob animate-aurora-3 top-[35%] left-[15%] h-[80vmax] w-[80vmax]"
+        className="aurora-blob animate-aurora-3 top-[40%] -left-[5%] h-[85vmax] w-[80vmax]"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, hsl(var(--foreground) / 0.45), hsl(var(--foreground) / 0.18) 32%, hsl(var(--foreground) / 0.06) 55%, transparent 75%)",
+            "radial-gradient(circle at 45% 50%, hsl(0 0% 0% / 0.75), hsl(0 0% 0% / 0.40) 28%, hsl(0 0% 0% / 0.14) 50%, transparent 72%)",
         }}
       />
 
       {/* Faint silver echo on the right — keeps the bright side from feeling empty */}
       <div
-        className="aurora-blob animate-aurora-2 top-[20%] -right-[25%] h-[70vmax] w-[70vmax]"
+        className="aurora-blob animate-aurora-2 top-[20%] -right-[30%] h-[60vmax] w-[60vmax]"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, hsl(var(--foreground) / 0.10), hsl(var(--foreground) / 0.03) 50%, transparent 75%)",
+            "radial-gradient(circle at 50% 50%, hsl(0 0% 0% / 0.10), hsl(0 0% 0% / 0.03) 50%, transparent 78%)",
         }}
       />
 
