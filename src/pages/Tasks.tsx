@@ -670,16 +670,19 @@ const DueDatePicker = ({ value, onChange }: { value: Date | undefined; onChange:
 );
 
 /* ---------- Empty ---------- */
-const EmptyState = ({ filtered }: { filtered?: boolean }) => (
-  <div className="glass rounded-2xl p-10 grid place-items-center text-center">
-    <CheckCircle2 className="h-10 w-10 text-primary/60" />
-    <p className="mt-3 font-medium">{filtered ? "Nothing in this subject" : "No tasks yet"}</p>
-    <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-      {filtered
-        ? "Try a different subject or switch the filter back to All."
-        : "Capture what you need to study, what's due, and the small wins. They'll appear here grouped by date."}
-    </p>
-  </div>
-);
+const EmptyState = ({ filtered }: { filtered?: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="glass rounded-2xl p-10 grid place-items-center text-center">
+      <CheckCircle2 className="h-10 w-10 text-primary/60" />
+      <p className="mt-3 font-medium">
+        {filtered ? t("pages.tasks.empty.filteredTitle") : t("pages.tasks.empty.title")}
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground max-w-sm">
+        {filtered ? t("pages.tasks.empty.filteredDesc") : t("pages.tasks.empty.desc")}
+      </p>
+    </div>
+  );
+};
 
 export default TasksPage;
