@@ -150,23 +150,23 @@ export function BillingCard() {
       ) : premiumActive ? (
         <>
           <div className="mt-4 min-w-0">
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl font-semibold tracking-tight leading-none">
-                {planLabel}
-              </span>
+            <div className="text-2xl font-semibold tracking-tight leading-none">
+              {planLabel}
+            </div>
+            <div className="mt-1.5 flex items-center gap-2 flex-wrap min-h-[18px]">
+              <p className="text-xs text-muted-foreground font-mono leading-snug">
+                {isLifetime
+                  ? "Never expires · all Premium features unlocked"
+                  : renewsAt
+                  ? `Renews ${renewsAt}`
+                  : "Active subscription"}
+              </p>
               {isLifetime && (
                 <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em]">
                   Forever
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-xs text-muted-foreground font-mono leading-snug">
-              {isLifetime
-                ? "Never expires · all Premium features unlocked"
-                : renewsAt
-                ? `Renews ${renewsAt}`
-                : "Active subscription"}
-            </p>
           </div>
 
           {/* Unlimited usage badge for premium / lifetime */}
