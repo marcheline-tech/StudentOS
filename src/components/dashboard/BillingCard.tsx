@@ -1,8 +1,7 @@
-// Billing summary card on the dashboard. Shows current plan, renewal date,
-// and a "Manage subscription" button that opens the Paddle customer portal.
-// Falls back to an upgrade CTA when the user isn't on Premium.
+// Billing summary card on the dashboard.
 import { useEffect, useState } from "react";
 import { Crown, CreditCard, ExternalLink, Infinity as InfinityIcon, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,15 +17,15 @@ type BillingProfile = {
   paddle_customer_id: string | null;
 };
 
-// Free-tier daily caps — keep in sync with supabase/functions/*.
 const FREE_CAPS = {
-  solver: { reason: "question_solved", max: 3, label: "Solver" },
-  summary: { reason: "summary_generated", max: 3, label: "Summaries" },
-  quiz: { reasonPrefix: "study_set_", max: 3, label: "Study sets" },
+  solver: { reason: "question_solved", max: 3 },
+  summary: { reason: "summary_generated", max: 3 },
+  quiz: { reasonPrefix: "study_set_", max: 3 },
 } as const;
 
 export function BillingCard() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [data, setData] = useState<BillingProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [opening, setOpening] = useState(false);
@@ -55,7 +54,6 @@ export function BillingCard() {
     };
   }, [user]);
 
-  // Fetch today's free-tier usage (only when user is on free plan).
   useEffect(() => {
     if (!user || loading) return;
     const isPremium =
@@ -100,12 +98,8 @@ export function BillingCard() {
     : null;
   const isLifetime = data?.plan === "lifetime";
   const planLabel = isLifetime
-    ? "Lifetime"
-    : data?.plan === "yearly"
-    ? "Yearly"
-    : data?.plan === "monthly"
-    ? "Monthly"
-    : "Premium";
+    ? t("widgets.billing.lifetime")
+    : t("widgets.billing.premium");
 
   const openPortal = async () => {
     if (opening) return;
@@ -116,10 +110,10 @@ export function BillingCard() {
       });
       if (error || !res?.url) {
         if ((res as { error?: string } | null)?.error === "no_customer") {
-          toast.error("No active subscription on this account yet.");
+          toast.error(t("widgets.billing.noSubToast"));
         } else {
           console.error("paddle-portal error", error, res);
-          toast.error("Couldn't open the billing portal. Please try again.");
+          toast.error(t("widgets.billing.portalErrorToast"));
         }
         return;
       }
@@ -133,20 +127,24 @@ export function BillingCard() {
     <div data-accent="peach" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={CreditCard}
-        label="Billing"
+        label={t("widgets.billing.label")}
         right={
           premiumActive ? (
             <span
               role="status"
               aria-label={
                 isLifetime
-                  ? "Lifetime plan — all Premium features unlocked forever"
-                  : `Premium plan${renewsAt ? `, renews ${renewsAt}` : ", active subscription"}`
+                  ? t("widgets.billing.lifetimeStatusAria")
+                  : t("widgets.billing.premiumStatusAria", {
+                      detail: renewsAt
+                        ? t("widgets.billing.premiumRenewsDetail", { date: renewsAt })
+                        : t("widgets.billing.premiumActiveDetail"),
+                    })
               }
               className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground"
             >
               <Crown className="h-3 w-3" aria-hidden="true" />
-              <span aria-hidden="true">{isLifetime ? "Lifetime" : "Premium"}</span>
+              <span aria-hidden="true">{isLifetime ? t("widgets.billing.lifetime") : t("widgets.billing.premium")}</span>
             </span>
           ) : undefined
         }
@@ -154,7 +152,7 @@ export function BillingCard() {
 
       {loading ? (
         <div className="mt-4 flex-1 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("widgets.billing.loading")}
         </div>
       ) : premiumActive ? (
         <>
@@ -165,28 +163,26 @@ export function BillingCard() {
             <div className="mt-1.5 flex items-center gap-2 flex-wrap min-h-[18px]">
               <p className="text-xs text-muted-foreground font-mono leading-snug">
                 {isLifetime
-                  ? "Never expires · all Premium features unlocked"
+                  ? t("widgets.billing.neverExpires")
                   : renewsAt
-                  ? `Renews ${renewsAt}`
-                  : "Active subscription"}
+                  ? t("widgets.billing.renews", { date: renewsAt })
+                  : t("widgets.billing.activeSubscription")}
               </p>
               {isLifetime && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Lifetime access — every Premium feature unlocked forever, no renewals or expiry, with unlimited usage subject to fair-use limits"
+                      aria-label={t("widgets.billing.lifetimeAria")}
                       className="inline-flex items-center rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] cursor-help focus-ring"
                     >
-                      <span aria-hidden="true">Forever</span>
+                      <span aria-hidden="true">{t("widgets.billing.forever")}</span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-[240px] text-xs leading-relaxed">
-                    <p className="font-semibold mb-1">Lifetime access</p>
+                    <p className="font-semibold mb-1">{t("widgets.billing.lifetimeAccess")}</p>
                     <p className="text-muted-foreground">
-                      Every Premium feature, unlocked forever — no renewals, no
-                      expiry. Unlimited Solver, summaries, study sets, exam
-                      predictor & priority AI models. Fair-use limits only.
+                      {t("widgets.billing.lifetimeTooltip")}
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -194,20 +190,19 @@ export function BillingCard() {
             </div>
           </div>
 
-          {/* Unlimited usage badge for premium / lifetime */}
           <div className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
               <InfinityIcon className="h-3.5 w-3.5 text-primary" />
-              Daily AI usage
+              {t("widgets.billing.dailyAiUsage")}
             </div>
             <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-primary">
-              Unlimited
+              {t("widgets.billing.unlimited")}
             </span>
           </div>
           {isLifetime ? (
             <div className="mt-auto pt-4 flex items-center justify-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
               <Crown className="h-3 w-3 text-primary" />
-              Enjoy ✨
+              {t("widgets.billing.enjoy")}
             </div>
           ) : data?.paddle_customer_id ? (
             <Button
@@ -219,39 +214,38 @@ export function BillingCard() {
             >
               {opening ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Opening…
+                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> {t("widgets.billing.opening")}
                 </>
               ) : (
                 <>
-                  Manage subscription
+                  {t("widgets.billing.manageSubscription")}
                   <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
                 </>
               )}
             </Button>
           ) : (
             <div className="mt-auto pt-4 text-center text-[11px] text-muted-foreground">
-              Subscription details syncing…
+              {t("widgets.billing.syncing")}
             </div>
           )}
         </>
       ) : (
         <>
           <div className="mt-4">
-            <div className="text-2xl font-semibold tracking-tight">Free plan</div>
+            <div className="text-2xl font-semibold tracking-tight">{t("widgets.billing.freePlan")}</div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Upgrade to unlock unlimited AI, exam predictor & more.
+              {t("widgets.billing.freeUpgrade")}
             </p>
           </div>
 
-          {/* Free-tier daily usage meter */}
           <div className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5 space-y-2">
             <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              <span>Today's free usage</span>
-              <span>Resets at midnight</span>
+              <span>{t("widgets.billing.todaysFreeUsage")}</span>
+              <span>{t("widgets.billing.resetsMidnight")}</span>
             </div>
-            <UsageBar label="Solver" used={usage?.solver ?? 0} max={FREE_CAPS.solver.max} />
-            <UsageBar label="Summaries" used={usage?.summary ?? 0} max={FREE_CAPS.summary.max} />
-            <UsageBar label="Study sets" used={usage?.quiz ?? 0} max={FREE_CAPS.quiz.max} />
+            <UsageBar label={t("widgets.billing.solver")} used={usage?.solver ?? 0} max={FREE_CAPS.solver.max} />
+            <UsageBar label={t("widgets.billing.summaries")} used={usage?.summary ?? 0} max={FREE_CAPS.summary.max} />
+            <UsageBar label={t("widgets.billing.studySets")} used={usage?.quiz ?? 0} max={FREE_CAPS.quiz.max} />
           </div>
 
           <div className="mt-auto pt-4 flex gap-2">
@@ -261,7 +255,7 @@ export function BillingCard() {
               className="flex-1 rounded-full"
               onClick={() => showUpgradePrompt({ variant: "default" })}
             >
-              <Crown className="h-3.5 w-3.5 mr-1.5" /> $4 / mo
+              <Crown className="h-3.5 w-3.5 mr-1.5" /> {t("widgets.billing.perMonth")}
             </Button>
             <Button
               size="sm"
@@ -269,7 +263,7 @@ export function BillingCard() {
               className="flex-1 rounded-full"
               onClick={() => showUpgradePrompt({ variant: "default" })}
             >
-              $36 / yr
+              {t("widgets.billing.perYear")}
             </Button>
           </div>
         </>
@@ -279,6 +273,7 @@ export function BillingCard() {
 }
 
 function UsageBar({ label, used, max }: { label: string; used: number; max: number }) {
+  const { t } = useTranslation();
   const remaining = Math.max(0, max - used);
   const pct = Math.min(100, Math.round((used / max) * 100));
   const exhausted = remaining === 0;
@@ -293,7 +288,7 @@ function UsageBar({ label, used, max }: { label: string; used: number; max: numb
               : "font-mono text-muted-foreground"
           }
         >
-          {remaining}/{max} left
+          {t("widgets.billing.remaining", { remaining, max })}
         </span>
       </div>
       <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
