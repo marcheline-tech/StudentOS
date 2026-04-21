@@ -22,7 +22,8 @@
     "calendar": "Calendrier",
     "solver": "Résoudre",
     "challenges": "Défis",
-    "feedback": "Avis"
+    "feedback": "Avis",
+    "studyPlan": "Plan d'étude"
   },
   "footer": {
     "pricing": "Tarifs",
@@ -39,27 +40,55 @@
     "titleC": "avec l'IA à vos côtés.",
     "subtitle": "Transformez vos notes, PDF et cours en résumés, quiz et fiches en quelques secondes. Votre système d'étude tout-en-un — superbement simple.",
     "ctaPrimary": "Commencer gratuitement",
-    "ctaSecondary": "Voir les fonctionnalités"
+    "ctaSecondary": "Voir les fonctionnalités",
+    "supporting": "Tout ce dont vous avez besoin pour comprendre plus vite et rester régulier."
   },
   "features": {
     "title": "Tout ce qu'il faut pour étudier,",
     "titleAccent": "au même endroit.",
     "subtitle": "Remplacez dix applis par un seul espace de travail calme et concentré, fait pour votre façon d'étudier.",
     "items": {
-      "notes": { "title": "Notes → Quiz instantanés", "desc": "Importez notes, PDF, photos ou audio. Obtenez résumés, fiches et quiz en quelques secondes." },
-      "smart": { "title": "Explications intelligentes", "desc": "Réponses adaptées au lycée ou à l'université — posez toute question, en langage simple." },
-      "test": { "title": "Testez-vous", "desc": "Quiz personnalisés par sujet, difficulté et minuteur. Retour instantané et analyse des faiblesses." },
-      "hub": { "title": "Hub de notes", "desc": "Classez par matière. Tout est cherchable et impeccable — comme Notion pour étudier." },
-      "streaks": { "title": "Séries et XP", "desc": "Séries quotidiennes, niveaux et badges pour rendre l'étude vraiment gratifiante." },
-      "personal": { "title": "Personnalisé pour vous", "desc": "Rappel actif, répétition espacée, Feynman — choisissez votre méthode, l'IA s'adapte." }
+      "notes": {
+        "title": "Notes → Quiz instantanés",
+        "desc": "Importez notes, PDF, photos ou audio. Obtenez résumés, fiches et quiz en quelques secondes."
+      },
+      "smart": {
+        "title": "Explications intelligentes",
+        "desc": "Réponses adaptées au lycée ou à l'université — posez toute question, en langage simple."
+      },
+      "test": {
+        "title": "Testez-vous",
+        "desc": "Quiz personnalisés par sujet, difficulté et minuteur. Retour instantané et analyse des faiblesses."
+      },
+      "hub": {
+        "title": "Hub de notes",
+        "desc": "Classez par matière. Tout est cherchable et impeccable — comme Notion pour étudier."
+      },
+      "streaks": {
+        "title": "Séries et XP",
+        "desc": "Séries quotidiennes, niveaux et badges pour rendre l'étude vraiment gratifiante."
+      },
+      "personal": {
+        "title": "Personnalisé pour vous",
+        "desc": "Rappel actif, répétition espacée, Feynman — choisissez votre méthode, l'IA s'adapte."
+      }
     }
   },
   "how": {
     "title": "Du chaos à la clarté en trois étapes.",
     "steps": {
-      "1": { "title": "Importez votre matériel", "desc": "Notes, PDF, enregistrements ou photos. Même un lien YouTube." },
-      "2": { "title": "Choisissez votre méthode", "desc": "Rappel actif, répétition espacée, Feynman — c'est vous qui décidez." },
-      "3": { "title": "Apprenez, testez, maîtrisez", "desc": "Quiz, fiches et cartes mentales adaptés à votre niveau." }
+      "1": {
+        "title": "Importez votre matériel",
+        "desc": "Notes, PDF, enregistrements ou photos. Même un lien YouTube."
+      },
+      "2": {
+        "title": "Choisissez votre méthode",
+        "desc": "Rappel actif, répétition espacée, Feynman — c'est vous qui décidez."
+      },
+      "3": {
+        "title": "Apprenez, testez, maîtrisez",
+        "desc": "Quiz, fiches et cartes mentales adaptés à votre niveau."
+      }
     }
   },
   "pricing": {
@@ -150,5 +179,36 @@
     "groupTools": "Outils",
     "groupOther": "Autres"
   },
-  "legalNote": "Cette page n'est disponible qu'en anglais."
+  "legalNote": "Cette page n'est disponible qu'en anglais.",
+  "problem": {
+    "title": "Étudier ne devrait pas être aussi difficile.",
+    "subtitle": "Vous faites le travail. C'est le système qui est cassé.",
+    "items": {
+      "messy": {
+        "title": "Notes en désordre",
+        "desc": "Éparpillées entre des applis, des dossiers et des cahiers que vous ne rouvrez jamais."
+      },
+      "focus": {
+        "title": "Vous ne savez pas sur quoi vous concentrer",
+        "desc": "Tout semble important, donc rien ne rentre vraiment."
+      },
+      "slow": {
+        "title": "Réviser prend une éternité",
+        "desc": "Relire les mêmes pages ne fait rien retenir."
+      }
+    }
+  },
+  "solution": {
+    "title": "StudentOS organise tout pour vous.",
+    "subtitle": "Des notes aux quiz en passant par les plans d'étude — tout au même endroit."
+  },
+  "premium": {
+    "title": "Libérez tout votre potentiel.",
+    "subtitle": "Allez au-delà de l'étude classique avec des outils illimités, une planification plus intelligente et une IA plus rapide."
+  },
+  "finalCta": {
+    "title": "Arrêtez de perdre du temps à étudier.",
+    "subtitle": "Commencez à étudier plus intelligemment dès aujourd'hui.",
+    "button": "Commencer gratuitement"
+  }
 }

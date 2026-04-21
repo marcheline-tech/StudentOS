@@ -22,7 +22,8 @@
     "calendar": "Calendario",
     "solver": "Resolver",
     "challenges": "Retos",
-    "feedback": "Comentarios"
+    "feedback": "Comentarios",
+    "studyPlan": "Plan de estudio"
   },
   "footer": {
     "pricing": "Precios",
@@ -39,27 +40,55 @@
     "titleC": "con la IA de tu lado.",
     "subtitle": "Convierte apuntes, PDFs y clases en resúmenes, cuestionarios y tarjetas en segundos. Tu sistema de estudio todo en uno — bellamente simple.",
     "ctaPrimary": "Empezar gratis",
-    "ctaSecondary": "Ver funciones"
+    "ctaSecondary": "Ver funciones",
+    "supporting": "Todo lo que necesitas para entender más rápido y mantener la constancia."
   },
   "features": {
     "title": "Todo lo que necesitas para estudiar,",
     "titleAccent": "en un solo lugar.",
     "subtitle": "Reemplaza diez apps con un espacio de trabajo tranquilo y enfocado, hecho para la forma en que realmente estudias.",
     "items": {
-      "notes": { "title": "Apuntes → Cuestionarios al instante", "desc": "Sube apuntes, PDFs, fotos o audio. Obtén resúmenes, tarjetas y cuestionarios en segundos." },
-      "smart": { "title": "Explicaciones inteligentes", "desc": "Respuestas adaptadas al nivel de secundaria o universidad — pregunta lo que quieras, en lenguaje simple." },
-      "test": { "title": "Ponte a prueba", "desc": "Cuestionarios personalizados por tema, dificultad y tiempo. Retroalimentación instantánea y análisis de debilidades." },
-      "hub": { "title": "Centro de Apuntes", "desc": "Organiza por materia. Todo buscable, perfectamente limpio — como Notion para estudiar." },
-      "streaks": { "title": "Rachas y XP", "desc": "Rachas diarias, niveles e insignias que hacen que estudiar sea realmente gratificante." },
-      "personal": { "title": "Personalizado para ti", "desc": "Recuerdo activo, repetición espaciada, Feynman — elige tu método y la IA se adapta." }
+      "notes": {
+        "title": "Apuntes → Cuestionarios al instante",
+        "desc": "Sube apuntes, PDFs, fotos o audio. Obtén resúmenes, tarjetas y cuestionarios en segundos."
+      },
+      "smart": {
+        "title": "Explicaciones inteligentes",
+        "desc": "Respuestas adaptadas al nivel de secundaria o universidad — pregunta lo que quieras, en lenguaje simple."
+      },
+      "test": {
+        "title": "Ponte a prueba",
+        "desc": "Cuestionarios personalizados por tema, dificultad y tiempo. Retroalimentación instantánea y análisis de debilidades."
+      },
+      "hub": {
+        "title": "Centro de Apuntes",
+        "desc": "Organiza por materia. Todo buscable, perfectamente limpio — como Notion para estudiar."
+      },
+      "streaks": {
+        "title": "Rachas y XP",
+        "desc": "Rachas diarias, niveles e insignias que hacen que estudiar sea realmente gratificante."
+      },
+      "personal": {
+        "title": "Personalizado para ti",
+        "desc": "Recuerdo activo, repetición espaciada, Feynman — elige tu método y la IA se adapta."
+      }
     }
   },
   "how": {
     "title": "Del caos a la claridad en tres pasos.",
     "steps": {
-      "1": { "title": "Sube tu material", "desc": "Carga apuntes, PDFs, grabaciones o fotos. Incluso un enlace de YouTube." },
-      "2": { "title": "Elige tu método de estudio", "desc": "Recuerdo activo, repetición espaciada, Feynman — tú decides." },
-      "3": { "title": "Aprende, prueba y domina", "desc": "Cuestionarios, tarjetas y mapas mentales adaptados a tu nivel." }
+      "1": {
+        "title": "Sube tu material",
+        "desc": "Carga apuntes, PDFs, grabaciones o fotos. Incluso un enlace de YouTube."
+      },
+      "2": {
+        "title": "Elige tu método de estudio",
+        "desc": "Recuerdo activo, repetición espaciada, Feynman — tú decides."
+      },
+      "3": {
+        "title": "Aprende, prueba y domina",
+        "desc": "Cuestionarios, tarjetas y mapas mentales adaptados a tu nivel."
+      }
     }
   },
   "pricing": {
@@ -150,5 +179,36 @@
     "groupTools": "Herramientas",
     "groupOther": "Otros"
   },
-  "legalNote": "Esta página solo está disponible en inglés."
+  "legalNote": "Esta página solo está disponible en inglés.",
+  "problem": {
+    "title": "Estudiar no debería ser tan difícil.",
+    "subtitle": "Estás haciendo el trabajo. Es el sistema lo que está roto.",
+    "items": {
+      "messy": {
+        "title": "Apuntes desordenados",
+        "desc": "Dispersos entre apps, carpetas y cuadernos que nunca vuelves a abrir."
+      },
+      "focus": {
+        "title": "No sabes en qué enfocarte",
+        "desc": "Todo parece importante, así que al final no aprendes nada."
+      },
+      "slow": {
+        "title": "Repasar lleva una eternidad",
+        "desc": "Releer las mismas páginas no hace que nada se quede."
+      }
+    }
+  },
+  "solution": {
+    "title": "StudentOS lo organiza todo por ti.",
+    "subtitle": "De los apuntes a los cuestionarios y planes de estudio, todo en un solo lugar."
+  },
+  "premium": {
+    "title": "Desbloquea tu máximo potencial.",
+    "subtitle": "Ve más allá del estudio básico con herramientas ilimitadas, planificación más inteligente e IA más rápida."
+  },
+  "finalCta": {
+    "title": "Deja de perder el tiempo estudiando.",
+    "subtitle": "Empieza a estudiar más inteligente hoy mismo.",
+    "button": "Empezar gratis"
+  }
 }

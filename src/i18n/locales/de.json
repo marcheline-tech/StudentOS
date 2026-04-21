@@ -22,7 +22,8 @@
     "calendar": "Kalender",
     "solver": "Löser",
     "challenges": "Herausforderungen",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "studyPlan": "Lernplan"
   },
   "footer": {
     "pricing": "Preise",
@@ -39,27 +40,55 @@
     "titleC": "mit KI an deiner Seite.",
     "subtitle": "Verwandle Notizen, PDFs und Vorlesungen in Sekunden in Zusammenfassungen, Quizze und Karteikarten. Dein All-in-One-Lernsystem — wunderschön einfach.",
     "ctaPrimary": "Kostenlos starten",
-    "ctaSecondary": "Funktionen ansehen"
+    "ctaSecondary": "Funktionen ansehen",
+    "supporting": "Alles, was du brauchst, um schneller zu verstehen und dranzubleiben."
   },
   "features": {
     "title": "Alles zum Lernen,",
     "titleAccent": "an einem Ort.",
     "subtitle": "Ersetze zehn Apps durch einen ruhigen, fokussierten Arbeitsbereich — gemacht für die Art, wie du wirklich lernst.",
     "items": {
-      "notes": { "title": "Notizen → Quizze sofort", "desc": "Lade Notizen, PDFs, Fotos oder Audio hoch. Erhalte Zusammenfassungen, Karteikarten und Quizze in Sekunden." },
-      "smart": { "title": "Smarte Erklärungen", "desc": "Adaptive Antworten auf Schul- oder Uni-Niveau — frag alles in einfacher Sprache." },
-      "test": { "title": "Teste dich selbst", "desc": "Eigene Quizze nach Thema, Schwierigkeit und Zeit. Sofortiges Feedback und Schwächenanalyse." },
-      "hub": { "title": "Notizen-Hub", "desc": "Sortiere nach Fach. Alles durchsuchbar und blitzsauber — wie Notion fürs Lernen." },
-      "streaks": { "title": "Streaks & XP", "desc": "Tägliche Streaks, Level und Abzeichen, die Lernen wirklich belohnend machen." },
-      "personal": { "title": "Persönlich für dich", "desc": "Aktives Erinnern, verteiltes Wiederholen, Feynman — wähle deine Methode, die KI passt sich an." }
+      "notes": {
+        "title": "Notizen → Quizze sofort",
+        "desc": "Lade Notizen, PDFs, Fotos oder Audio hoch. Erhalte Zusammenfassungen, Karteikarten und Quizze in Sekunden."
+      },
+      "smart": {
+        "title": "Smarte Erklärungen",
+        "desc": "Adaptive Antworten auf Schul- oder Uni-Niveau — frag alles in einfacher Sprache."
+      },
+      "test": {
+        "title": "Teste dich selbst",
+        "desc": "Eigene Quizze nach Thema, Schwierigkeit und Zeit. Sofortiges Feedback und Schwächenanalyse."
+      },
+      "hub": {
+        "title": "Notizen-Hub",
+        "desc": "Sortiere nach Fach. Alles durchsuchbar und blitzsauber — wie Notion fürs Lernen."
+      },
+      "streaks": {
+        "title": "Streaks & XP",
+        "desc": "Tägliche Streaks, Level und Abzeichen, die Lernen wirklich belohnend machen."
+      },
+      "personal": {
+        "title": "Persönlich für dich",
+        "desc": "Aktives Erinnern, verteiltes Wiederholen, Feynman — wähle deine Methode, die KI passt sich an."
+      }
     }
   },
   "how": {
     "title": "Vom Chaos zur Klarheit in drei Schritten.",
     "steps": {
-      "1": { "title": "Material hochladen", "desc": "Notizen, PDFs, Aufnahmen oder Fotos. Sogar ein YouTube-Link." },
-      "2": { "title": "Lernmethode wählen", "desc": "Aktives Erinnern, verteiltes Wiederholen, Feynman — du entscheidest." },
-      "3": { "title": "Lernen, testen, meistern", "desc": "Quizze, Karteikarten und Mindmaps auf deinem Niveau." }
+      "1": {
+        "title": "Material hochladen",
+        "desc": "Notizen, PDFs, Aufnahmen oder Fotos. Sogar ein YouTube-Link."
+      },
+      "2": {
+        "title": "Lernmethode wählen",
+        "desc": "Aktives Erinnern, verteiltes Wiederholen, Feynman — du entscheidest."
+      },
+      "3": {
+        "title": "Lernen, testen, meistern",
+        "desc": "Quizze, Karteikarten und Mindmaps auf deinem Niveau."
+      }
     }
   },
   "pricing": {
@@ -150,5 +179,36 @@
     "groupTools": "Werkzeuge",
     "groupOther": "Sonstiges"
   },
-  "legalNote": "Diese Seite ist nur auf Englisch verfügbar."
+  "legalNote": "Diese Seite ist nur auf Englisch verfügbar.",
+  "problem": {
+    "title": "Lernen sollte sich nicht so schwer anfühlen.",
+    "subtitle": "Du machst die Arbeit. Nur das System ist kaputt.",
+    "items": {
+      "messy": {
+        "title": "Notizen sind chaotisch",
+        "desc": "Verteilt auf Apps, Ordner und Hefte, die du nie wieder öffnest."
+      },
+      "focus": {
+        "title": "Du weißt nicht, worauf du dich konzentrieren sollst",
+        "desc": "Alles fühlt sich wichtig an, also bleibt am Ende nichts hängen."
+      },
+      "slow": {
+        "title": "Wiederholen dauert ewig",
+        "desc": "Dieselben Seiten erneut zu lesen, lässt nichts hängen bleiben."
+      }
+    }
+  },
+  "solution": {
+    "title": "StudentOS organisiert alles für dich.",
+    "subtitle": "Von Notizen über Quizze bis zu Lernplänen — alles an einem Ort."
+  },
+  "premium": {
+    "title": "Entfalte dein volles Potenzial.",
+    "subtitle": "Geh über das Basis-Lernen hinaus — mit unbegrenzten Werkzeugen, smarterer Planung und schnellerer KI."
+  },
+  "finalCta": {
+    "title": "Hör auf, Lernzeit zu verschwenden.",
+    "subtitle": "Lerne ab heute smarter.",
+    "button": "Kostenlos starten"
+  }
 }
