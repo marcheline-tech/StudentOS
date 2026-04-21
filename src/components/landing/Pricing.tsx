@@ -435,3 +435,64 @@ const BillingTab = ({
     )}
   </button>
 );
+
+const LimitsHeader = ({
+  children,
+  highlight,
+  lifetime,
+}: {
+  children: React.ReactNode;
+  highlight?: boolean;
+  lifetime?: boolean;
+}) => (
+  <div
+    className={`px-4 py-3 text-[11px] font-mono uppercase tracking-[0.14em] ${
+      highlight
+        ? "bg-primary/10 text-primary"
+        : lifetime
+        ? "bg-foreground/5 text-foreground"
+        : "bg-card/60 text-muted-foreground"
+    }`}
+  >
+    {children}
+  </div>
+);
+
+const LimitsCell = ({
+  children,
+  label,
+  muted,
+  highlight,
+  lifetime,
+  unlimited,
+}: {
+  children?: React.ReactNode;
+  label?: boolean;
+  muted?: boolean;
+  highlight?: boolean;
+  lifetime?: boolean;
+  unlimited?: boolean;
+}) => {
+  const base = "px-4 py-3 text-sm flex items-center";
+  const tone = label
+    ? "bg-card/40 text-foreground font-medium"
+    : highlight
+    ? "bg-primary/5 text-foreground"
+    : lifetime
+    ? "bg-foreground/[0.04] text-foreground"
+    : muted
+    ? "bg-card/30 text-muted-foreground"
+    : "bg-card/30 text-foreground";
+  return (
+    <div className={`${base} ${tone}`}>
+      {unlimited ? (
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <InfinityIcon className="h-3.5 w-3.5" />
+          Unlimited
+        </span>
+      ) : (
+        children
+      )}
+    </div>
+  );
+};
