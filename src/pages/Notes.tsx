@@ -452,6 +452,15 @@ const Notes = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            className="rounded-full gap-1.5 shadow-soft"
+            onClick={() => chooseMode("study")}
+          >
+            <Target className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Start study session</span>
+            <span className="sm:hidden">Study</span>
+          </Button>
           <Popover>
             <PopoverTrigger asChild>
               <Button
