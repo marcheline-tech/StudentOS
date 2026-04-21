@@ -36,6 +36,7 @@ const MONTHLY_PRICE = 4;
 const YEARLY_PRICE = 36; // ~25% off vs $48 / yr
 
 const FREE_FEATURES = [
+  "Powered by Gemini 2.5 Flash",
   "3 summaries / day",
   "3 quizzes / day",
   "Basic study plans",
@@ -45,6 +46,8 @@ const FREE_FEATURES = [
 ];
 
 const PREMIUM_FEATURES = [
+  "Powered by GPT-5 (with reasoning) for the Solver",
+  "Gemini 2.5 Flash for everything else — no daily caps",
   "Unlimited summaries & quizzes",
   "Full AI Study Plan (smart + adaptive)",
   "Flashcards, mind maps & advanced outputs",
