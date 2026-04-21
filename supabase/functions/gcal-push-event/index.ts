@@ -107,15 +107,35 @@ Deno.serve(async (req) => {
       }
     }
     if (!googleEventId) {
-      res = await fetch(
-        `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-          body: JSON.stringify(googleBody),
-        },
+      // Duplicate detection: before inserting, look for an existing Google event
+      // with the same title + overlapping time window. If found, adopt its id and
+      // PUT instead of POST so we never create duplicates (e.g. on retries,
+      // backfills, or when the same event was added directly in Google Calendar).
+      const existingId = await findDuplicateGoogleEvent(
+        accessToken, calendarId, event!, googleBody,
       );
+      if (existingId) {
+        googleEventId = existingId;
+        res = await fetch(
+          `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${encodeURIComponent(existingId)}`,
+          {
+            method: "PUT",
+            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify(googleBody),
+          },
+        );
+      } else {
+        res = await fetch(
+          `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify(googleBody),
+          },
+        );
+      }
     }
+
 
     const gJson = await res!.json();
     if (!res!.ok) {
