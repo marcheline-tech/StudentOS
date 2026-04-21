@@ -161,16 +161,23 @@ export function ProfileDialog({ open, onOpenChange }: Props) {
       (!!profile.premium_until && new Date(profile.premium_until).getTime() > Date.now())
     );
   }, [profile]);
-  const daysLeft = daysBetween(profile?.premium_until);
-  const renewsAt = profile?.premium_until
-    ? new Date(profile.premium_until).toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : null;
-  const planLabel =
-    profile?.plan === "yearly" ? "Yearly" : profile?.plan === "monthly" ? "Monthly" : "Premium";
+  const isLifetime = profile?.plan === "lifetime";
+  const daysLeft = isLifetime ? null : daysBetween(profile?.premium_until);
+  const renewsAt =
+    !isLifetime && profile?.premium_until
+      ? new Date(profile.premium_until).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : null;
+  const planLabel = isLifetime
+    ? "Lifetime"
+    : profile?.plan === "yearly"
+    ? "Yearly"
+    : profile?.plan === "monthly"
+    ? "Monthly"
+    : "Premium";
 
   const display =
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() ||
