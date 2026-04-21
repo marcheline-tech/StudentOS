@@ -402,7 +402,7 @@ const StudyPlan = () => {
       noteId = n?.id ?? null;
     }
     if (!noteId) {
-      toast.error("Add a note in this subject first, then start your session.");
+      toast.error(t("pages.studyPlan.toastNeedNote"));
       navigate("/notes");
       return;
     }
@@ -413,7 +413,7 @@ const StudyPlan = () => {
     }
     // 3) Route to Notes with autostart param so the right output opens.
     const out = technique2Output[s.technique] ?? "flashcards";
-    toast.success(`Starting ${s.minutes}-min session · ${s.subject}`);
+    toast.success(t("pages.studyPlan.toastStarting", { minutes: s.minutes, subject: s.subject }));
     navigate(`/notes?note=${noteId}&autostart=${out}`);
   };
 
@@ -430,10 +430,10 @@ const StudyPlan = () => {
     try {
       const res = await rebalancePlan(plan.id);
       if (res.ok) {
-        toast.success(`Plan rebalanced · ${res.days_inserted} days updated`);
+        toast.success(t("pages.studyPlan.toastRebalanced", { count: res.days_inserted ?? 0 }));
         await loadPlans();
       } else {
-        toast.error("Rebalance failed");
+        toast.error(t("pages.studyPlan.toastRebalanceFailed"));
       }
     } catch (e) {
       // AILimitError already opens the upgrade modal.
@@ -460,17 +460,16 @@ const StudyPlan = () => {
           <div className="mx-auto h-12 w-12 rounded-2xl bg-foreground text-background grid place-items-center mb-4">
             <Sparkles className="h-5 w-5" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">AI Study Plan</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("pages.studyPlan.title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
-            Tell us about your exam and we'll build a daily study plan that tells
-            you exactly what to study, every day, until you're ready.
+            {t("pages.studyPlan.intro")}
           </p>
           <Button className="mt-6 rounded-full" onClick={handleNewPlan}>
-            <Plus className="h-4 w-4 mr-1.5" /> Create my study plan
+            <Plus className="h-4 w-4 mr-1.5" /> {t("pages.studyPlan.createMine")}
           </Button>
           {!isPremium && (
             <p className="mt-4 text-[11px] text-muted-foreground">
-              Free: 1 active plan, {FREE_WEEKLY_GENERATIONS} generations / week
+              {t("pages.studyPlan.freeNote", { count: FREE_WEEKLY_GENERATIONS })}
             </p>
           )}
         </div>
@@ -489,7 +488,9 @@ const StudyPlan = () => {
       <div className="mb-5">
         <div className="flex items-baseline justify-between mb-2">
           <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-            {allPlans.length === 1 ? "Your study plan" : `Your study plans · ${allPlans.length}`}
+            {allPlans.length === 1
+              ? t("pages.studyPlan.yourPlan")
+              : t("pages.studyPlan.yourPlans", { count: allPlans.length })}
           </div>
           <Button
             variant="ghost"
@@ -497,7 +498,7 @@ const StudyPlan = () => {
             onClick={handleNewPlan}
             className="h-7 gap-1 text-xs"
           >
-            <Plus className="h-3 w-3" /> New plan
+            <Plus className="h-3 w-3" /> {t("pages.studyPlan.newPlan")}
           </Button>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -525,7 +526,7 @@ const StudyPlan = () => {
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                   ) : isSelected ? (
                     <span className="text-[10px] uppercase tracking-[0.14em] font-mono px-1.5 py-0.5 rounded bg-foreground text-background shrink-0">
-                      Now
+                      {t("pages.studyPlan.now")}
                     </span>
                   ) : null}
                 </div>
@@ -537,7 +538,7 @@ const StudyPlan = () => {
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
                     <span className="tabular-nums">{pct}%</span>
                     <span className="tabular-nums">
-                      {isCompleted ? "Completed" : `${daysLeft}d left`}
+                      {isCompleted ? t("pages.studyPlan.completed") : t("pages.studyPlan.daysLeft", { count: daysLeft })}
                     </span>
                   </div>
                 </div>
@@ -553,7 +554,11 @@ const StudyPlan = () => {
             {plan.title}
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Exam: {plan.exam_date} · {INTENSITY_LABEL[plan.intensity]} · {plan.daily_minutes} min/day
+            {t("pages.studyPlan.examOn", {
+              date: plan.exam_date,
+              intensity: t(`pages.studyPlan.intensities.${plan.intensity}`),
+              minutes: plan.daily_minutes,
+            })}
           </p>
         </div>
       </div>
@@ -572,15 +577,15 @@ const StudyPlan = () => {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium">
               {streakStatus === "will_reset"
-                ? `Your ${planStreakCurrent}-day streak will reset if you skip today.`
+                ? t("pages.studyPlan.streakWillReset", { count: planStreakCurrent })
                 : streakStatus === "at_risk"
-                  ? `Streak at risk — complete today to keep your ${planStreakCurrent}-day streak alive 🔥`
-                  : `You're ${overdueDays} day${overdueDays === 1 ? "" : "s"} behind.`}
+                  ? t("pages.studyPlan.streakAtRisk", { count: planStreakCurrent })
+                  : t("pages.studyPlan.behind", { count: overdueDays })}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
               {isPremium
-                ? "Smart reschedule will redistribute the remaining workload across your future study days."
-                : "Upgrade to Premium for AI-powered smart rescheduling."}
+                ? t("pages.studyPlan.smartHint")
+                : t("pages.studyPlan.smartHintFree")}
             </p>
           </div>
           <Button
@@ -595,7 +600,7 @@ const StudyPlan = () => {
             ) : (
               <Sparkles className="h-3.5 w-3.5" />
             )}
-            {isPremium ? "Smart reschedule" : "Upgrade"}
+            {isPremium ? t("pages.studyPlan.smartReschedule") : t("pages.studyPlan.upgrade")}
           </Button>
         </div>
       )}
@@ -605,53 +610,57 @@ const StudyPlan = () => {
         <aside className="lg:col-span-3 order-1 lg:order-1 space-y-3">
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-              Progress
+              {t("pages.studyPlan.progress")}
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <div className="text-3xl font-semibold tabular-nums">{completionPct}%</div>
-              <div className="text-xs text-muted-foreground">{completedDays}/{totalDays} days</div>
+              <div className="text-xs text-muted-foreground">
+                {t("pages.studyPlan.daysCount", { done: completedDays, total: totalDays })}
+              </div>
             </div>
             <Progress value={completionPct} className="mt-3 h-1.5" />
           </div>
 
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-              Days until exam
+              {t("pages.studyPlan.daysUntilExam")}
             </div>
             <div className="mt-2 text-3xl font-semibold tabular-nums">{daysRemaining}</div>
           </div>
 
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
-              <Flame className="h-3 w-3" /> Plan streak
+              <Flame className="h-3 w-3" /> {t("pages.studyPlan.planStreak")}
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <div className="text-3xl font-semibold tabular-nums">{planStreakCurrent}</div>
-              <div className="text-xs text-muted-foreground">days</div>
+              <div className="text-xs text-muted-foreground">{t("pages.studyPlan.days")}</div>
             </div>
             {planStreakBest > 0 && (
               <div className="mt-1 text-[11px] text-muted-foreground">
-                Best: {planStreakBest} <Trophy className="h-3 w-3 inline" />
+                {t("pages.studyPlan.best", { count: planStreakBest })} <Trophy className="h-3 w-3 inline" />
               </div>
             )}
           </div>
 
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-              Today's focus
+              {t("pages.studyPlan.todaysFocus")}
             </div>
             {todayDay ? (
               <>
                 <div className="mt-2 text-sm font-medium">
-                  {todaySessions.length} session{todaySessions.length === 1 ? "" : "s"} ·{" "}
-                  {todaySessions.reduce((a, s) => a + s.minutes, 0)} min
+                  {t("pages.studyPlan.sessionsLine", {
+                    count: todaySessions.length,
+                    minutes: todaySessions.reduce((a, s) => a + s.minutes, 0),
+                  })}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
                   {Array.from(new Set(todaySessions.map((s) => s.subject))).join(", ") || "—"}
                 </div>
               </>
             ) : (
-              <div className="mt-2 text-xs text-muted-foreground">Rest day. 🌿</div>
+              <div className="mt-2 text-xs text-muted-foreground">{t("pages.studyPlan.restDay")}</div>
             )}
           </div>
         </aside>
@@ -664,7 +673,7 @@ const StudyPlan = () => {
             const list = sessionsByDay.get(day.id) ?? [];
             const dayMinutes = list.reduce((a, s) => a + s.minutes, 0);
             const dayDate = new Date(day.day_date + "T00:00:00");
-            const label = dayDate.toLocaleDateString(undefined, {
+            const label = dayDate.toLocaleDateString(i18n.language || undefined, {
               weekday: "long",
               month: "short",
               day: "numeric",
@@ -684,11 +693,11 @@ const StudyPlan = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="text-base font-semibold tracking-tight">
-                        {isToday ? "Today" : label}
+                        {isToday ? t("pages.studyPlan.today") : label}
                       </h2>
                       {isToday && (
                         <span className="text-[10px] uppercase tracking-[0.14em] font-mono px-1.5 py-0.5 rounded bg-foreground text-background">
-                          Now
+                          {t("pages.studyPlan.now")}
                         </span>
                       )}
                       {day.completed && (
@@ -707,7 +716,7 @@ const StudyPlan = () => {
                       onClick={() => addWholeDayToCalendar(day)}
                       disabled={busyDayId === day.id}
                     >
-                      <CalendarPlus className="h-3.5 w-3.5" /> Calendar
+                      <CalendarPlus className="h-3.5 w-3.5" /> {t("pages.studyPlan.calendar")}
                     </Button>
                     {!day.completed && (
                       <Button
@@ -721,7 +730,7 @@ const StudyPlan = () => {
                         ) : (
                           <Check className="h-3.5 w-3.5" />
                         )}
-                        Mark complete
+                        {t("pages.studyPlan.markComplete")}
                       </Button>
                     )}
                   </div>
@@ -746,7 +755,7 @@ const StudyPlan = () => {
                               ? "bg-foreground text-background border-foreground"
                               : "border-border hover:border-foreground",
                           )}
-                          aria-label={s.completed ? "Mark incomplete" : "Mark complete"}
+                          aria-label={s.completed ? t("pages.studyPlan.markIncompleteAria") : t("pages.studyPlan.markCompleteAria")}
                         >
                           {s.completed && <Check className="h-3 w-3" />}
                         </button>
@@ -760,24 +769,24 @@ const StudyPlan = () => {
                               variant="outline"
                               className={cn("text-[10px] font-mono uppercase tracking-wider", TECH_BADGE[s.technique])}
                             >
-                              {TECHNIQUE_LABEL[s.technique]}
+                              {t(`pages.studyPlan.techniques.${s.technique}`)}
                             </Badge>
                             {s.calendar_event_id && googleSyncedEventIds.has(s.calendar_event_id) && (
                               <span
-                                title="Synced to Google Calendar"
+                                title={t("pages.studyPlan.syncedGoogle")}
                                 className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                               >
                                 <Check className="h-2.5 w-2.5" />
-                                Google
+                                {t("pages.studyPlan.google")}
                               </span>
                             )}
                             {s.task_id && (
                               <span
-                                title="Added to your Tasks list"
+                                title={t("pages.studyPlan.addedTask")}
                                 className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground"
                               >
                                 <ListPlus className="h-2.5 w-2.5" />
-                                Task
+                                {t("pages.studyPlan.task")}
                               </span>
                             )}
                             <span className="text-xs text-muted-foreground tabular-nums ml-auto">
@@ -794,7 +803,7 @@ const StudyPlan = () => {
                                 className="h-7 text-[11px] gap-1 rounded-full"
                                 onClick={() => doNow(s)}
                               >
-                                <Play className="h-3 w-3" /> Do now
+                                <Play className="h-3 w-3" /> {t("pages.studyPlan.doNow")}
                               </Button>
                             )}
                             <Button
@@ -803,7 +812,7 @@ const StudyPlan = () => {
                               className="h-7 text-[11px] gap-1"
                               onClick={() => addSessionTask(s, day.day_date)}
                             >
-                              <ListPlus className="h-3 w-3" /> {s.task_id ? "Added to Tasks" : "Add to Tasks"}
+                              <ListPlus className="h-3 w-3" /> {s.task_id ? t("pages.studyPlan.addedToTasks") : t("pages.studyPlan.addToTasks")}
                             </Button>
                             <Button
                               size="sm"
@@ -811,7 +820,7 @@ const StudyPlan = () => {
                               className="h-7 text-[11px] gap-1"
                               onClick={() => addSessionEvent(s, day.day_date)}
                             >
-                              <CalendarPlus className="h-3 w-3" /> {s.calendar_event_id ? "On calendar" : "Add to Calendar"}
+                              <CalendarPlus className="h-3 w-3" /> {s.calendar_event_id ? t("pages.studyPlan.onCalendar") : t("pages.studyPlan.addToCalendar")}
                             </Button>
                             <Button
                               size="sm"
@@ -819,7 +828,7 @@ const StudyPlan = () => {
                               className="h-7 text-[11px] gap-1 text-muted-foreground"
                               onClick={() => skipSession(s)}
                             >
-                              <SkipForward className="h-3 w-3" /> {s.skipped ? "Unskip" : "Skip"}
+                              <SkipForward className="h-3 w-3" /> {s.skipped ? t("pages.studyPlan.unskip") : t("pages.studyPlan.skip")}
                             </Button>
                           </div>
                         </div>
@@ -836,7 +845,7 @@ const StudyPlan = () => {
         <aside className="lg:col-span-3 order-2 lg:order-3 space-y-3">
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-              Quick actions
+              {t("pages.studyPlan.quickActions")}
             </div>
             <div className="mt-3 space-y-2">
               <Button
@@ -844,14 +853,14 @@ const StudyPlan = () => {
                 className="w-full justify-start h-9 text-sm"
                 onClick={handleRegenerate}
               >
-                <RefreshCw className="h-3.5 w-3.5 mr-2" /> Regenerate plan
+                <RefreshCw className="h-3.5 w-3.5 mr-2" /> {t("pages.studyPlan.regeneratePlan")}
               </Button>
               <Button
                 variant="outline"
                 className="w-full justify-start h-9 text-sm"
                 onClick={handleNewPlan}
               >
-                <Plus className="h-3.5 w-3.5 mr-2" /> New plan
+                <Plus className="h-3.5 w-3.5 mr-2" /> {t("pages.studyPlan.newPlan")}
               </Button>
               <Button
                 variant="outline"
@@ -864,9 +873,9 @@ const StudyPlan = () => {
                 ) : (
                   <Sparkles className="h-3.5 w-3.5 mr-2" />
                 )}
-                Smart reschedule
+                {t("pages.studyPlan.smartReschedule")}
                 {!isPremium && (
-                  <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>
+                  <span className="ml-auto text-[10px] uppercase tracking-wider">{t("pages.studyPlan.pro")}</span>
                 )}
               </Button>
               {plan.status === "completed" && (
@@ -875,7 +884,7 @@ const StudyPlan = () => {
                   className="w-full justify-start h-9 text-sm"
                   onClick={handleArchive}
                 >
-                  <Archive className="h-3.5 w-3.5 mr-2" /> Archive plan
+                  <Archive className="h-3.5 w-3.5 mr-2" /> {t("pages.studyPlan.archivePlan")}
                 </Button>
               )}
               <Button
@@ -883,14 +892,14 @@ const StudyPlan = () => {
                 className="w-full justify-start h-9 text-sm text-destructive hover:text-destructive"
                 onClick={handleDelete}
               >
-                <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete plan
+                <Trash2 className="h-3.5 w-3.5 mr-2" /> {t("pages.studyPlan.deletePlan")}
               </Button>
             </div>
           </div>
 
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-              Subjects
+              {t("pages.studyPlan.subjects")}
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {plan.subjects.map((s) => (
@@ -903,24 +912,23 @@ const StudyPlan = () => {
 
           <div className="paper-cell p-5">
             <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
-              <Target className="h-3 w-3" /> Weak areas
+              <Target className="h-3 w-3" /> {t("pages.studyPlan.weakAreas")}
             </div>
             {weakNoteCount > 0 ? (
               <>
                 <p className="mt-2 text-sm">
-                  <span className="font-semibold">{weakNoteCount}</span>{" "}
-                  note{weakNoteCount === 1 ? "" : "s"} you've struggled with recently.
+                  {t("pages.studyPlan.weakDesc", { count: weakNoteCount })}
                 </p>
                 <Link
                   to="/notes"
                   className="mt-2 inline-flex text-xs underline underline-offset-2 hover:no-underline"
                 >
-                  Review weak notes →
+                  {t("pages.studyPlan.reviewWeak")}
                 </Link>
               </>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                Take a few quizzes and we'll surface your weakest topics here.
+                {t("pages.studyPlan.weakEmpty")}
               </p>
             )}
           </div>
@@ -928,18 +936,17 @@ const StudyPlan = () => {
           {!isPremium && (
             <div className="paper-cell p-5">
               <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-                Free plan
+                {t("pages.studyPlan.freePlan")}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                {FREE_WEEKLY_GENERATIONS} plan generations / week. Upgrade for unlimited
-                plans, smart rescheduling, and Google Calendar sync.
+                {t("pages.studyPlan.freePlanDesc", { count: FREE_WEEKLY_GENERATIONS })}
               </p>
               <Button
                 size="sm"
                 className="mt-3 w-full rounded-full h-8 text-xs"
                 onClick={() => showUpgradePrompt({ variant: "default", feature: "study plans" })}
               >
-                Upgrade
+                {t("pages.studyPlan.upgrade")}
               </Button>
             </div>
           )}
