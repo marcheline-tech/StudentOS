@@ -196,6 +196,7 @@ const ChallengeForm = ({
   onSubmitted: (entry: LeaderboardEntry) => void;
   onAlreadyAttempted: () => void;
 }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState(defaultName);
   const [step, setStep] = useState<"start" | "quiz" | "submit">("start");
   const [picks, setPicks] = useState<(number | null)[]>(() =>
@@ -216,7 +217,7 @@ const ChallengeForm = ({
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      toast.error("Please enter a name");
+      toast.error(t("pages.challenges.enterName"));
       return;
     }
     setSubmitting(true);
@@ -233,7 +234,7 @@ const ChallengeForm = ({
       if (e instanceof AlreadyAttemptedError) {
         onAlreadyAttempted();
       } else {
-        toast.error("Couldn't submit your score. Try again.");
+        toast.error(t("pages.challenges.submitFailed"));
       }
     } finally {
       setSubmitting(false);
@@ -244,18 +245,18 @@ const ChallengeForm = ({
     return (
       <div className="glass rounded-2xl p-5 space-y-3 animate-fade-up">
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Your name</label>
+          <label className="text-xs font-medium text-muted-foreground">{t("pages.challenges.yourName")}</label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Alex"
+            placeholder={t("pages.challenges.namePlaceholder")}
             maxLength={40}
             className="mt-1.5"
           />
         </div>
         <div className="flex justify-end gap-2">
           <Button size="sm" onClick={() => setStep("quiz")} disabled={!name.trim()}>
-            Take the quiz · {total} questions
+            {t("pages.challenges.takeQuiz", { count: total })}
           </Button>
         </div>
       </div>
@@ -267,7 +268,7 @@ const ChallengeForm = ({
       <div className="glass rounded-2xl p-5 space-y-4 animate-fade-up">
         <div className="flex items-center justify-between">
           <p className="text-xs text-muted-foreground">
-            Answered {answered}/{total}
+            {t("pages.challenges.answeredCount", { answered, total })}
           </p>
           <Button
             size="sm"
@@ -275,7 +276,7 @@ const ChallengeForm = ({
             disabled={answered === 0}
             onClick={() => setStep("submit")}
           >
-            Done
+            {t("pages.challenges.done")}
           </Button>
         </div>
         <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
@@ -310,11 +311,11 @@ const ChallengeForm = ({
         <div className="text-3xl font-semibold tracking-tight">
           {score} / {total}
         </div>
-        <div className="text-xs text-muted-foreground mt-1">{p}% — submit to join the board</div>
+        <div className="text-xs text-muted-foreground mt-1">{t("pages.challenges.submitToJoin", { pct: p })}</div>
       </div>
       <div className="flex justify-center gap-2">
         <Button size="sm" variant="outline" onClick={() => setStep("quiz")}>
-          Review
+          {t("pages.challenges.review")}
         </Button>
         <Button size="sm" onClick={handleSubmit} disabled={submitting}>
           {submitting ? (
@@ -322,7 +323,7 @@ const ChallengeForm = ({
           ) : (
             <Send className="h-3.5 w-3.5 mr-1.5" />
           )}
-          Submit score
+          {t("pages.challenges.submitScore")}
         </Button>
       </div>
     </div>
