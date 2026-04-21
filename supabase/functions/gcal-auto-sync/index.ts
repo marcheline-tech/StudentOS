@@ -1,14 +1,5 @@
 // Scheduled job: pushes pending/errored calendar_events to Google for every
 // connected user whose sync_frequency is due. Invoked by pg_cron every hour.
-//
-// For each due user:
-//   - select up to N pending|error events (oldest first)
-//   - reuse the same push logic as gcal-push-event (refresh token, dedupe, upsert)
-//   - update last_auto_sync_at on success
-//
-// To keep this file focused, the actual Google push is delegated to the
-// existing gcal-push-event function via service-role invocation per event.
-// That avoids duplicating ~150 lines of token + dedupe logic.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const corsHeaders = {
@@ -31,12 +22,11 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
-    // Find users due for an auto-sync.
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
 
-    // Hourly users: never synced OR last sync > 1h ago.
+    // Hourly users due now: never synced OR last sync > 1h ago.
     const { data: hourlyUsers } = await admin
       .from("google_calendar_tokens")
       .select("user_id")
@@ -44,7 +34,7 @@ Deno.serve(async (req) => {
       .is("revoked_at", null)
       .or(`last_auto_sync_at.is.null,last_auto_sync_at.lt.${oneHourAgo}`);
 
-    // Daily users: never synced OR last sync > 24h ago.
+    // Daily users due now: never synced OR last sync > 24h ago.
     const { data: dailyUsers } = await admin
       .from("google_calendar_tokens")
       .select("user_id")
@@ -62,7 +52,7 @@ Deno.serve(async (req) => {
 
     for (const { user_id } of dueUsers) {
       try {
-        // Fetch this user's events that need a push.
+        // Events that need a push.
         const { data: events } = await admin
           .from("calendar_events")
           .select("id")
@@ -77,11 +67,10 @@ Deno.serve(async (req) => {
             const res = await fetch(`${SUPABASE_URL}/functions/v1/gcal-push-event`, {
               method: "POST",
               headers: {
-                // Service-role bypasses JWT verification; the function trusts
-                // the user_id from the events row it loads.
+                // Service-role bearer + trusted user header — gcal-push-event
+                // accepts this combination for background jobs.
                 Authorization: `Bearer ${SERVICE_KEY}`,
                 "Content-Type": "application/json",
-                // Pass user context via custom header the function can read.
                 "x-auto-sync-user-id": user_id,
               },
               body: JSON.stringify({ event_id: ev.id, action: "upsert" }),
