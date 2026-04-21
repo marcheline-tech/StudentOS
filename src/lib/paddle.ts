@@ -51,13 +51,16 @@ let initializedFor: string | null = null;
 export async function openPremiumCheckout(
   plan: "monthly" | "yearly" = "monthly"
 ): Promise<void> {
-  // 1) Make sure user is signed in. If not, send them to /auth?next=...
+  // 1) Make sure user is signed in. If not, show a sign-in prompt modal first.
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
-    const next = encodeURIComponent(
-      window.location.pathname + window.location.search + "#pricing"
+    const next =
+      window.location.pathname + window.location.search + "#pricing";
+    window.dispatchEvent(
+      new CustomEvent("studentos:auth-required", {
+        detail: { plan, next },
+      })
     );
-    window.location.assign(`/auth?mode=signup&plan=${plan}&next=${next}`);
     return;
   }
 
