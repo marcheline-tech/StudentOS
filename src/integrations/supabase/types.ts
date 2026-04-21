@@ -215,10 +215,12 @@ export type Database = {
           google_user_email: string | null
           granted_scopes: string | null
           id: string
+          last_auto_sync_at: string | null
           last_synced_at: string | null
           refresh_token_enc: string | null
           resource_id: string | null
           revoked_at: string | null
+          sync_frequency: string
           sync_token: string | null
           updated_at: string
           user_id: string
@@ -233,10 +235,12 @@ export type Database = {
           google_user_email?: string | null
           granted_scopes?: string | null
           id?: string
+          last_auto_sync_at?: string | null
           last_synced_at?: string | null
           refresh_token_enc?: string | null
           resource_id?: string | null
           revoked_at?: string | null
+          sync_frequency?: string
           sync_token?: string | null
           updated_at?: string
           user_id: string
@@ -251,10 +255,12 @@ export type Database = {
           google_user_email?: string | null
           granted_scopes?: string | null
           id?: string
+          last_auto_sync_at?: string | null
           last_synced_at?: string | null
           refresh_token_enc?: string | null
           resource_id?: string | null
           revoked_at?: string | null
+          sync_frequency?: string
           sync_token?: string | null
           updated_at?: string
           user_id?: string
