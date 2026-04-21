@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { openPremiumCheckout } from "@/lib/paddle";
+import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { toast } from "sonner";
 import { WidgetHeader } from "./WidgetHeader";
 
@@ -143,7 +144,7 @@ export function BillingCard() {
               variant="premium"
               size="sm"
               className="flex-1 rounded-full"
-              onClick={() => void openPremiumCheckout("monthly")}
+              onClick={() => showUpgradePrompt({ variant: "default" })}
             >
               <Crown className="h-3.5 w-3.5 mr-1.5" /> $4 / mo
             </Button>
@@ -151,7 +152,7 @@ export function BillingCard() {
               size="sm"
               variant="outline"
               className="flex-1 rounded-full"
-              onClick={() => void openPremiumCheckout("yearly")}
+              onClick={() => showUpgradePrompt({ variant: "default" })}
             >
               $36 / yr
             </Button>
