@@ -72,7 +72,7 @@ const StudyPlan = () => {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [busyDayId, setBusyDayId] = useState<string | null>(null);
   const [allPlans, setAllPlans] = useState<StudyPlanRow[]>([]);
-  const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
+  const [, setShowPlanSwitcher] = useState(false);
   const [rebalancing, setRebalancing] = useState(false);
   const [weakNoteCount, setWeakNoteCount] = useState(0);
   // Set of calendar_event_ids that have been pushed to Google Calendar.
