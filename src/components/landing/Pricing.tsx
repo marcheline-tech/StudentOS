@@ -62,12 +62,19 @@ const PREMIUM_FEATURES = [
 export const Pricing = () => {
   const [billing, setBilling] = useState<Billing>("monthly");
   const isYearly = billing === "yearly";
+  const isLifetime = billing === "lifetime";
 
-  const headlinePrice = isYearly ? YEARLY_PRICE : MONTHLY_PRICE;
-  const headlineSuffix = isYearly ? "/yr" : "/mo";
-  const subcopy = isYearly
-    ? `Just $${(YEARLY_PRICE / 12).toFixed(2)}/mo, billed yearly.`
-    : "For students who want to improve faster.";
+  const headlinePrice = isLifetime
+    ? LIFETIME_PRICE
+    : isYearly
+      ? YEARLY_PRICE
+      : MONTHLY_PRICE;
+  const headlineSuffix = isLifetime ? " once" : isYearly ? "/yr" : "/mo";
+  const subcopy = isLifetime
+    ? "One payment. Premium forever — no renewals, ever."
+    : isYearly
+      ? `Just $${(YEARLY_PRICE / 12).toFixed(2)}/mo, billed yearly.`
+      : "For students who want to improve faster.";
 
   return (
     <section id="pricing" className="container py-24 md:py-32">
