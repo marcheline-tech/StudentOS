@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles, Zap, Target, TrendingUp, ShieldCheck, Lock as LockIcon } from "lucide-react";
+import { Check, Sparkles, Zap, Target, TrendingUp, ShieldCheck, Lock as LockIcon, Infinity as InfinityIcon, Crown, Cpu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { openPremiumCheckout } from "@/lib/paddle";
@@ -201,6 +201,83 @@ export const Pricing = () => {
         </div>
       </div>
 
+      {/* AI USAGE LIMITS COMPARISON */}
+      <div className="mt-20 max-w-5xl mx-auto">
+        <div className="text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
+            <Cpu className="h-3 w-3" />
+            AI usage at a glance
+          </div>
+          <h2 className="mt-4 text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
+            Free vs Premium AI limits
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Exact daily caps and the AI models powering each plan.
+          </p>
+        </div>
+
+        <div className="mt-8 overflow-hidden rounded-2xl border border-border/60 bg-card/40 backdrop-blur-sm">
+          <div className="grid grid-cols-4 gap-px bg-border/40 text-sm">
+            {/* Header row */}
+            <LimitsHeader>Feature</LimitsHeader>
+            <LimitsHeader>Free</LimitsHeader>
+            <LimitsHeader highlight>Premium</LimitsHeader>
+            <LimitsHeader lifetime>
+              <Crown className="h-3 w-3 mr-1 inline-block" /> Lifetime
+            </LimitsHeader>
+
+            {/* Rows */}
+            <LimitsCell label>AI model · Solver</LimitsCell>
+            <LimitsCell muted>Gemini 2.5 Flash</LimitsCell>
+            <LimitsCell highlight>GPT-5 (reasoning)</LimitsCell>
+            <LimitsCell lifetime>GPT-5 (reasoning)</LimitsCell>
+
+            <LimitsCell label>AI model · everything else</LimitsCell>
+            <LimitsCell muted>Gemini 2.5 Flash</LimitsCell>
+            <LimitsCell highlight>Gemini 2.5 Flash</LimitsCell>
+            <LimitsCell lifetime>Gemini 2.5 Flash</LimitsCell>
+
+            <LimitsCell label>Note summaries</LimitsCell>
+            <LimitsCell muted>3 / day</LimitsCell>
+            <LimitsCell highlight unlimited />
+            <LimitsCell lifetime unlimited />
+
+            <LimitsCell label>Quizzes & flashcards</LimitsCell>
+            <LimitsCell muted>3 / day each</LimitsCell>
+            <LimitsCell highlight unlimited />
+            <LimitsCell lifetime unlimited />
+
+            <LimitsCell label>Mind maps & study tables</LimitsCell>
+            <LimitsCell muted>2 / day each</LimitsCell>
+            <LimitsCell highlight unlimited />
+            <LimitsCell lifetime unlimited />
+
+            <LimitsCell label>Solver answers</LimitsCell>
+            <LimitsCell muted>3 / day</LimitsCell>
+            <LimitsCell highlight unlimited />
+            <LimitsCell lifetime unlimited />
+
+            <LimitsCell label>Link / video imports</LimitsCell>
+            <LimitsCell muted>3 / day</LimitsCell>
+            <LimitsCell highlight unlimited />
+            <LimitsCell lifetime unlimited />
+
+            <LimitsCell label>Active study plans</LimitsCell>
+            <LimitsCell muted>1</LimitsCell>
+            <LimitsCell highlight unlimited />
+            <LimitsCell lifetime unlimited />
+
+            <LimitsCell label>Exam predictor & weak spots</LimitsCell>
+            <LimitsCell muted>—</LimitsCell>
+            <LimitsCell highlight>Included</LimitsCell>
+            <LimitsCell lifetime>Included</LimitsCell>
+          </div>
+        </div>
+        <p className="mt-3 text-center text-[11px] text-muted-foreground">
+          Lifetime plans are granted only via promo codes — same access as Premium, no renewals, ever.
+        </p>
+      </div>
+
       {/* VALUE SECTION */}
       <div className="mt-24 max-w-4xl mx-auto">
         <div className="text-center">
@@ -358,3 +435,64 @@ const BillingTab = ({
     )}
   </button>
 );
+
+const LimitsHeader = ({
+  children,
+  highlight,
+  lifetime,
+}: {
+  children: React.ReactNode;
+  highlight?: boolean;
+  lifetime?: boolean;
+}) => (
+  <div
+    className={`px-4 py-3 text-[11px] font-mono uppercase tracking-[0.14em] ${
+      highlight
+        ? "bg-primary/10 text-primary"
+        : lifetime
+        ? "bg-foreground/5 text-foreground"
+        : "bg-card/60 text-muted-foreground"
+    }`}
+  >
+    {children}
+  </div>
+);
+
+const LimitsCell = ({
+  children,
+  label,
+  muted,
+  highlight,
+  lifetime,
+  unlimited,
+}: {
+  children?: React.ReactNode;
+  label?: boolean;
+  muted?: boolean;
+  highlight?: boolean;
+  lifetime?: boolean;
+  unlimited?: boolean;
+}) => {
+  const base = "px-4 py-3 text-sm flex items-center";
+  const tone = label
+    ? "bg-card/40 text-foreground font-medium"
+    : highlight
+    ? "bg-primary/5 text-foreground"
+    : lifetime
+    ? "bg-foreground/[0.04] text-foreground"
+    : muted
+    ? "bg-card/30 text-muted-foreground"
+    : "bg-card/30 text-foreground";
+  return (
+    <div className={`${base} ${tone}`}>
+      {unlimited ? (
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <InfinityIcon className="h-3.5 w-3.5" />
+          Unlimited
+        </span>
+      ) : (
+        children
+      )}
+    </div>
+  );
+};
