@@ -266,7 +266,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
             <div className="space-y-4">
               <div className="flex items-baseline justify-between">
                 <Label className="text-sm">{t("pages.planWizard.dailyLabel")}</Label>
-                <span className="font-mono text-sm">{dailyMinutes} min</span>
+                <span className="font-mono text-sm">{dailyMinutes} {t("pages.planWizard.minutesShort")}</span>
               </div>
               <Slider
                 min={15}

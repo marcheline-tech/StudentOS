@@ -596,7 +596,8 @@
         "light": "Leicht",
         "balanced": "Ausgewogen",
         "intensive": "Intensiv"
-      }
+      },
+      "minutesShort": "Min."
     },
     "planWizard": {
       "title": "Neuer KI-Lernplan",
@@ -633,7 +634,8 @@
         "thu": "Do",
         "fri": "Fr",
         "sat": "Sa"
-      }
+      },
+      "minutesShort": "Min."
     },
     "calendar": {
       "subtitle": "Plane Prüfungen, Lernsitzungen und Fristen.",
