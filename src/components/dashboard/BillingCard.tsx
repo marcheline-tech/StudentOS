@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { openPremiumCheckout } from "@/lib/paddle";
+import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { toast } from "sonner";
 import { WidgetHeader } from "./WidgetHeader";
 
