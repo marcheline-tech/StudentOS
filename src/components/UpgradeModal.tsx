@@ -306,7 +306,7 @@ function PlanOption({
       aria-checked={selected}
       onClick={onClick}
       className={
-        "relative rounded-2xl border px-3 py-3 text-left transition-all " +
+        "relative rounded-2xl border px-2.5 py-2.5 text-left transition-all " +
         (selected
           ? "border-primary bg-primary/5 ring-2 ring-primary/30"
           : "border-border hover:border-foreground/30 hover:bg-secondary/40")
