@@ -50,6 +50,23 @@ export async function disconnectGcal(): Promise<void> {
   if (data?.error) throw new Error(typeof data.error === "string" ? data.error : "Disconnect failed");
 }
 
+/** Result of a redirect URI verification. */
+export type RedirectVerifyResult = {
+  ok: boolean;
+  redirect_uri: string;
+  configured?: boolean;
+  match?: boolean;
+  reason?: string;
+  message?: string;
+};
+
+/** Probes Google to confirm the configured redirect URI is registered in Google Cloud Console. */
+export async function verifyGcalRedirectUri(): Promise<RedirectVerifyResult> {
+  const { data, error } = await supabase.functions.invoke("gcal-verify-redirect", { body: {} });
+  if (error) throw error;
+  return data as RedirectVerifyResult;
+}
+
 /** Result of a backfill run. */
 export type BackfillResult = { total: number; succeeded: number; failed: number };
 
