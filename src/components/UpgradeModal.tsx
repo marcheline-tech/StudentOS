@@ -204,6 +204,7 @@ export function UpgradeModal() {
         : "$4 / month";
 
   return (
+    <>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md p-0 overflow-hidden border-0 glass">
         <div className="relative bg-gradient-to-br from-foreground/10 via-transparent to-foreground/5 p-6 pt-7">
@@ -294,6 +295,13 @@ export function UpgradeModal() {
         </div>
       </DialogContent>
     </Dialog>
+    <LifetimeTermsDialog
+      open={lifetimeTermsOpen}
+      onOpenChange={setLifetimeTermsOpen}
+      onConfirm={confirmLifetime}
+      launching={launching}
+    />
+    </>
   );
 }
 
