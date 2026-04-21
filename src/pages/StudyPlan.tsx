@@ -41,13 +41,11 @@ import {
   daysBetween,
   deletePlan,
   FREE_WEEKLY_GENERATIONS,
-  INTENSITY_LABEL,
   markDayComplete,
   planStreakStatus,
   rebalancePlan,
   setSessionDone,
   setSessionSkipped,
-  TECHNIQUE_LABEL,
   todayKey,
   type StudyPlanDayRow,
   type StudyPlanRow,
@@ -66,7 +64,7 @@ const TECH_BADGE: Record<Technique, string> = {
 const StudyPlan = () => {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<StudyPlanRow | null>(null);
   const [days, setDays] = useState<StudyPlanDayRow[]>([]);
