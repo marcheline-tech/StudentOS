@@ -3,7 +3,7 @@
 //   CENTER — day cards (Today highlighted)
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   CalendarPlus,
@@ -13,6 +13,7 @@ import {
   Flame,
   ListPlus,
   Loader2,
+  Play,
   Plus,
   RefreshCw,
   Sparkles,
@@ -63,6 +64,7 @@ const TECH_BADGE: Record<Technique, string> = {
 
 const StudyPlan = () => {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<StudyPlanRow | null>(null);
   const [days, setDays] = useState<StudyPlanDayRow[]>([]);
@@ -334,6 +336,69 @@ const StudyPlan = () => {
     } finally {
       setBusyDayId(null);
     }
+  };
+
+  // ----- Do Now: jump to Notes with the right output (flashcards / quiz / open) -----
+  // Picks the most recent note that matches the session's subject (by name),
+  // falling back to the user's most recent note. Marks the session complete
+  // optimistically so the user doesn't have to come back to tick it off.
+  const technique2Output: Record<Technique, "flashcards" | "mcq" | "open"> = {
+    spaced_repetition: "flashcards",
+    review: "flashcards",
+    active_recall: "mcq",
+    practice_questions: "mcq",
+    feynman: "open",
+  };
+
+  const doNow = async (s: StudyPlanSessionRow) => {
+    if (!user) return;
+    // 1) Find a matching note: try subject-by-name → most recent, else fallback to most recent overall.
+    const subjectName = s.subject?.trim();
+    let noteId: string | null = null;
+    if (subjectName) {
+      const { data: subj } = await supabase
+        .from("subjects")
+        .select("id")
+        .eq("user_id", user.id)
+        .ilike("name", subjectName)
+        .limit(1)
+        .maybeSingle();
+      if (subj?.id) {
+        const { data: n } = await supabase
+          .from("notes")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("subject_id", subj.id)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        noteId = n?.id ?? null;
+      }
+    }
+    if (!noteId) {
+      const { data: n } = await supabase
+        .from("notes")
+        .select("id")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      noteId = n?.id ?? null;
+    }
+    if (!noteId) {
+      toast.error("Add a note in this subject first, then start your session.");
+      navigate("/notes");
+      return;
+    }
+    // 2) Optimistically mark the session as complete.
+    if (!s.completed) {
+      setSessions((arr) => arr.map((x) => (x.id === s.id ? { ...x, completed: true } : x)));
+      try { await setSessionDone(s.id, true); } catch { /* will reload below */ }
+    }
+    // 3) Route to Notes with autostart param so the right output opens.
+    const out = technique2Output[s.technique] ?? "flashcards";
+    toast.success(`Starting ${s.minutes}-min session · ${s.subject}`);
+    navigate(`/notes?note=${noteId}&autostart=${out}`);
   };
 
   const handleSmartReschedule = async () => {
@@ -675,6 +740,15 @@ const StudyPlan = () => {
                             <p className="mt-1 text-xs text-muted-foreground">{s.description}</p>
                           )}
                           <div className="mt-2 flex items-center gap-1 flex-wrap">
+                            {!s.completed && !s.skipped && (
+                              <Button
+                                size="sm"
+                                className="h-7 text-[11px] gap-1 rounded-full"
+                                onClick={() => doNow(s)}
+                              >
+                                <Play className="h-3 w-3" /> Do now
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="ghost"

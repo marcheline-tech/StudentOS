@@ -127,6 +127,23 @@ const Notes = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, user]);
 
+  // Auto-start a study output (flashcards / mcq / open) once the requested note is loaded.
+  // Used by the Study Plan "Do now" button: /notes?note=<id>&autostart=flashcards
+  useEffect(() => {
+    const auto = searchParams.get("autostart");
+    if (!auto || !activeNote) return;
+    const wantedNote = searchParams.get("note");
+    if (wantedNote && activeNote.id !== wantedNote) return;
+    const valid = ["flashcards", "mcq", "open", "mindmap", "table"] as const;
+    if (!(valid as readonly string[]).includes(auto)) return;
+    handleRequestOutput(auto as (typeof valid)[number]);
+    // Clear the param so it doesn't re-fire when the user navigates within Notes.
+    const next = new URLSearchParams(searchParams);
+    next.delete("autostart");
+    window.history.replaceState({}, "", `${window.location.pathname}?${next.toString()}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeNote?.id, searchParams]);
+
   const handleNoteCreated = async (id: string) => {
     const { data } = await supabase
       .from("notes")
