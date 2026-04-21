@@ -55,17 +55,27 @@ Deno.serve(async (req) => {
     }
 
     // Pick price based on requested plan.
-    let plan: "monthly" | "yearly" = "monthly";
+    let plan: "monthly" | "yearly" | "lifetime" = "monthly";
     try {
       const body = await req.json().catch(() => ({}));
       if (body?.plan === "yearly") plan = "yearly";
+      else if (body?.plan === "lifetime") plan = "lifetime";
     } catch {
       // body optional
     }
-    const priceId =
-      plan === "yearly" && PADDLE_PRICE_ID_YEARLY
-        ? PADDLE_PRICE_ID_YEARLY
-        : PADDLE_PRICE_ID_MONTHLY;
+
+    let priceId = PADDLE_PRICE_ID_MONTHLY;
+    if (plan === "yearly" && PADDLE_PRICE_ID_YEARLY) priceId = PADDLE_PRICE_ID_YEARLY;
+    else if (plan === "lifetime") {
+      if (!PADDLE_PRICE_ID_LIFETIME) {
+        console.error("Missing PADDLE_PRICE_ID_LIFETIME");
+        return json({ error: "lifetime_not_configured" }, 500);
+      }
+      priceId = PADDLE_PRICE_ID_LIFETIME;
+    }
+
+    // Lifetime is a one-time purchase; subscriptions for monthly/yearly.
+    const collectionMode = "automatic";
 
     // Create a transaction tied to this user via custom_data so the webhook
     // can map it back to the right profile.
@@ -79,7 +89,7 @@ Deno.serve(async (req) => {
         items: [{ price_id: priceId, quantity: 1 }],
         customer_email: user.email ?? undefined,
         custom_data: { user_id: user.id, plan },
-        collection_mode: "automatic",
+        collection_mode: collectionMode,
       }),
     });
 
