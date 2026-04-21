@@ -252,3 +252,35 @@ export function BillingCard() {
     </div>
   );
 }
+
+function UsageBar({ label, used, max }: { label: string; used: number; max: number }) {
+  const remaining = Math.max(0, max - used);
+  const pct = Math.min(100, Math.round((used / max) * 100));
+  const exhausted = remaining === 0;
+  return (
+    <div>
+      <div className="flex items-center justify-between text-[11px] mb-1">
+        <span className="text-foreground/80">{label}</span>
+        <span
+          className={
+            exhausted
+              ? "font-mono text-destructive"
+              : "font-mono text-muted-foreground"
+          }
+        >
+          {remaining}/{max} left
+        </span>
+      </div>
+      <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+        <div
+          className={
+            exhausted
+              ? "h-full bg-destructive transition-all"
+              : "h-full bg-primary transition-all"
+          }
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
