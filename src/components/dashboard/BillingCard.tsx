@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { toast } from "sonner";
 import { WidgetHeader } from "./WidgetHeader";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type BillingProfile = {
   is_premium: boolean;
