@@ -324,7 +324,11 @@
       "accuracy": "{{pct}}% de aciertos",
       "noAttempts": "Haz unos cuantos cuestionarios y te mostraremos el apunte que más te cuesta.",
       "notEnough": "Aún no hay suficientes intentos para detectar un apunte débil.",
-      "stats": { "attempts": "Intentos", "correct": "Correctas", "weakQs": "Pre. débiles" },
+      "stats": {
+        "attempts": "Intentos",
+        "correct": "Correctas",
+        "weakQs": "Pre. débiles"
+      },
       "drill": "Practicar este apunte",
       "ariaAccuracy": "{{pct}}% de aciertos"
     },
@@ -442,8 +446,8 @@
       "anonymous": "Anónimo",
       "you": "Tú",
       "emptyTitle": "Aún no hay retos",
-      "emptyDesc": "Haz un cuestionario sobre uno de tus apuntes y pulsa «Supera mi puntuación» en la página de resultados para compartirlo con amigos.",
-      "makeQuiz": "Crear un cuestionario"
+      "emptyDesc": "Haz un cuestionario sobre una de tus notas y toca «Supera mi puntuación» en la página de resultados para compartirlo con tus amigos.",
+      "makeQuiz": "Crear cuestionario"
     },
     "solver": {
       "kicker": "Tutor de IA",
@@ -600,7 +604,13 @@
       "ready": "¡Plan de estudio listo! 🎯",
       "failed": "No se pudo generar el plan",
       "dow": {
-        "sun": "Dom", "mon": "Lun", "tue": "Mar", "wed": "Mié", "thu": "Jue", "fri": "Vie", "sat": "Sáb"
+        "sun": "Dom",
+        "mon": "Lun",
+        "tue": "Mar",
+        "wed": "Mié",
+        "thu": "Jue",
+        "fri": "Vie",
+        "sat": "Sáb"
       }
     },
     "calendar": {
@@ -619,12 +629,27 @@
       "tomorrowLabel": "Mañana",
       "allDay": "Todo el día",
       "months": {
-        "0": "Enero", "1": "Febrero", "2": "Marzo", "3": "Abril",
-        "4": "Mayo", "5": "Junio", "6": "Julio", "7": "Agosto",
-        "8": "Septiembre", "9": "Octubre", "10": "Noviembre", "11": "Diciembre"
+        "0": "Enero",
+        "1": "Febrero",
+        "2": "Marzo",
+        "3": "Abril",
+        "4": "Mayo",
+        "5": "Junio",
+        "6": "Julio",
+        "7": "Agosto",
+        "8": "Septiembre",
+        "9": "Octubre",
+        "10": "Noviembre",
+        "11": "Diciembre"
       },
       "weekdays": {
-        "0": "Dom", "1": "Lun", "2": "Mar", "3": "Mié", "4": "Jue", "5": "Vie", "6": "Sáb"
+        "0": "Dom",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mié",
+        "4": "Jue",
+        "5": "Vie",
+        "6": "Sáb"
       },
       "kinds": {
         "exam": "Examen",
