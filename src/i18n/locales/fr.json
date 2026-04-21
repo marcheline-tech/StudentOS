@@ -210,5 +210,153 @@
     "title": "Arrêtez de perdre du temps à étudier.",
     "subtitle": "Commencez à étudier plus intelligemment dès aujourd'hui.",
     "button": "Commencer gratuitement"
+  },
+  "widgets": {
+    "billing": {
+      "label": "Facturation",
+      "loading": "Chargement…",
+      "lifetime": "À vie",
+      "premium": "Premium",
+      "forever": "Pour toujours",
+      "lifetimeStatusAria": "Abonnement à vie — toutes les fonctionnalités Premium déverrouillées pour toujours",
+      "premiumStatusAria": "Abonnement Premium, {{detail}}",
+      "premiumRenewsDetail": "renouvellement le {{date}}",
+      "premiumActiveDetail": "abonnement actif",
+      "lifetimeAccess": "Accès à vie",
+      "lifetimeTooltip": "Toutes les fonctionnalités Premium, déverrouillées pour toujours — pas de renouvellement, pas d'expiration. Solver, résumés, sets d'étude, prédicteur d'examens et modèles IA prioritaires illimités. Limites d'usage équitable uniquement.",
+      "lifetimeAria": "Accès à vie — toutes les fonctionnalités Premium déverrouillées pour toujours, sans renouvellement ni expiration, avec usage illimité soumis à des limites d'usage équitable",
+      "neverExpires": "N'expire jamais · toutes les fonctionnalités Premium déverrouillées",
+      "renews": "Renouvellement le {{date}}",
+      "activeSubscription": "Abonnement actif",
+      "dailyAiUsage": "Usage IA quotidien",
+      "unlimited": "Illimité",
+      "enjoy": "Profitez ✨",
+      "manageSubscription": "Gérer l'abonnement",
+      "opening": "Ouverture…",
+      "syncing": "Synchronisation des données d'abonnement…",
+      "freePlan": "Plan gratuit",
+      "freeUpgrade": "Passez à Premium pour débloquer l'IA illimitée, le prédicteur d'examens et plus.",
+      "todaysFreeUsage": "Usage gratuit du jour",
+      "resetsMidnight": "Réinitialisé à minuit",
+      "solver": "Résoudre",
+      "summaries": "Résumés",
+      "studySets": "Sets d'étude",
+      "remaining": "{{remaining}}/{{max}} restant",
+      "perMonth": "4 $ / mois",
+      "perYear": "36 $ / an",
+      "noSubToast": "Aucun abonnement actif sur ce compte pour le moment.",
+      "portalErrorToast": "Impossible d'ouvrir le portail de facturation. Réessayez."
+    },
+    "streak": {
+      "label": "Série d'étude",
+      "day": "jour",
+      "days": "jours",
+      "loading": "Chargement de votre série…",
+      "start": "Notez une fiche aujourd'hui pour démarrer votre série 🔥",
+      "day1": "Jour 1 — continuez demain !",
+      "best": "Meilleure série : {{count}} {{unit}}",
+      "warning": "Révisez aujourd'hui avant minuit pour garder votre série ⚠️"
+    },
+    "xp": {
+      "label": "XP",
+      "level": "Niv {{level}}",
+      "loading": "Chargement…",
+      "progress": "{{into}} / {{span}} XP · {{remaining}} jusqu'au Niv {{next}}",
+      "ariaProgress": "{{pct}}% jusqu'au niveau {{level}}"
+    },
+    "tasks": {
+      "label": "Tâches prioritaires",
+      "viewAll": "Voir tout",
+      "empty": "Aucune tâche en cours. Ajoutez-en une pour garder le rythme.",
+      "addTask": "Ajouter une tâche →",
+      "completeAria": "Marquer comme terminée",
+      "today": "Aujourd'hui",
+      "completedToast": "Tâche terminée · +5 XP",
+      "errorToast": "Mise à jour impossible"
+    },
+    "due": {
+      "label": "À faire aujourd'hui",
+      "set": "set",
+      "sets": "sets",
+      "empty": "Vous êtes à jour. Générez des fiches depuis une note pour démarrer une série.",
+      "card": "fiche",
+      "cards": "fiches",
+      "ready": "prête(s)",
+      "includesNew": "Inclut {{count}} nouvelle fiche",
+      "includesNewPlural": "Inclut {{count}} nouvelles fiches",
+      "nextUp": "Suivant",
+      "due": "{{count}} à revoir",
+      "startReview": "Commencer la révision",
+      "untitled": "Note sans titre"
+    },
+    "upcoming": {
+      "label": "Prochains événements",
+      "viewAll": "Voir tout",
+      "loading": "Chargement…",
+      "empty": "Rien de prévu.",
+      "addEvent": "Ajouter un événement",
+      "today": "Aujourd'hui",
+      "tomorrow": "Demain"
+    },
+    "studyPlanFocus": {
+      "label": "Objectif du jour",
+      "noPlan": "Aucun plan d'étude actif pour l'instant.",
+      "create": "Créez votre plan d'étude",
+      "session": "session",
+      "sessions": "sessions",
+      "todayLine": "{{count}} {{unit}} aujourd'hui · {{minutes}} min",
+      "restDay": "Jour de repos",
+      "complete": "{{pct}}% terminé",
+      "daysFraction": "{{done}}/{{total}} jours"
+    },
+    "challenges": {
+      "label": "Défis",
+      "empty": "Partagez un quiz avec des amis pour voir leurs scores ici.",
+      "attempts": "Tentatives",
+      "top": "Meilleur",
+      "anonymous": "Anonyme",
+      "quiz": "Quiz",
+      "view": "Voir",
+      "viewAll": "Voir tout →"
+    },
+    "weakest": {
+      "label": "Note la plus faible",
+      "accuracy": "{{pct}}% de réussite",
+      "noAttempts": "Faites quelques quiz QCM et nous vous montrerons la note qui vous pose le plus problème.",
+      "notEnough": "Pas encore assez de tentatives pour identifier une note faible.",
+      "stats": { "attempts": "Tentatives", "correct": "Correctes", "weakQs": "Q. faibles" },
+      "drill": "Travailler cette note",
+      "ariaAccuracy": "{{pct}}% de réussite"
+    },
+    "referral": {
+      "label": "Inviter des amis",
+      "loading": "Chargement des invitations…",
+      "soon": "Votre code d'invitation apparaîtra ici sous peu.",
+      "until": "Jusqu'au {{date}}",
+      "intro": "Obtenez <1>1 jour gratuit de Premium</1> pour chaque tranche de 3 amis qui s'inscrivent et terminent la configuration.",
+      "yourCode": "Votre code",
+      "shareLink": "Partager le lien",
+      "redeemCode": "Utiliser un code",
+      "nextFreeDay": "Prochain jour gratuit",
+      "qualified": "Validés",
+      "pending": "En attente",
+      "shareTitle": "Rejoignez-moi sur StudentOS",
+      "shareText": "Étudiez 3× plus vite avec des notes, quiz et fiches propulsés par l'IA.",
+      "codeCopied": "Code copié",
+      "linkCopied": "Lien d'invitation copié",
+      "copyError": "Impossible de copier"
+    },
+    "feedback": {
+      "label": "Avis",
+      "intro": "Un bug ou une idée ? Dites-le nous — chaque message façonne ce que nous construisons.",
+      "send": "Envoyer un avis",
+      "openPage": "Ouvrir la page",
+      "dialogTitle": "Envoyer un avis",
+      "dialogDesc": "Votre message arrive directement à l'équipe — réponse généralement sous 24 h."
+    },
+    "quote": {
+      "label": "Sagesse du jour",
+      "refreshes": "· actualisé chaque heure"
+    }
   }
 }

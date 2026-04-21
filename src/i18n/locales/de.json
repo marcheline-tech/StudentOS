@@ -210,5 +210,153 @@
     "title": "Hör auf, Lernzeit zu verschwenden.",
     "subtitle": "Lerne ab heute smarter.",
     "button": "Kostenlos starten"
+  },
+  "widgets": {
+    "billing": {
+      "label": "Abrechnung",
+      "loading": "Lädt…",
+      "lifetime": "Lebenslang",
+      "premium": "Premium",
+      "forever": "Für immer",
+      "lifetimeStatusAria": "Lebenslang-Plan — alle Premium-Funktionen für immer freigeschaltet",
+      "premiumStatusAria": "Premium-Plan, {{detail}}",
+      "premiumRenewsDetail": "verlängert sich am {{date}}",
+      "premiumActiveDetail": "aktives Abo",
+      "lifetimeAccess": "Lebenslanger Zugang",
+      "lifetimeTooltip": "Alle Premium-Funktionen, für immer freigeschaltet — keine Verlängerung, kein Ablaufdatum. Unbegrenzter Solver, Zusammenfassungen, Lernsets, Prüfungs-Vorhersage und priorisierte KI-Modelle. Nur Fair-Use-Limits.",
+      "lifetimeAria": "Lebenslanger Zugang — jede Premium-Funktion für immer freigeschaltet, ohne Verlängerung oder Ablauf, mit unbegrenzter Nutzung im Rahmen der Fair-Use-Limits",
+      "neverExpires": "Läuft nie ab · alle Premium-Funktionen freigeschaltet",
+      "renews": "Verlängert sich am {{date}}",
+      "activeSubscription": "Aktives Abo",
+      "dailyAiUsage": "Tägliche KI-Nutzung",
+      "unlimited": "Unbegrenzt",
+      "enjoy": "Viel Spaß ✨",
+      "manageSubscription": "Abo verwalten",
+      "opening": "Öffnet…",
+      "syncing": "Abodaten werden synchronisiert…",
+      "freePlan": "Kostenloser Plan",
+      "freeUpgrade": "Upgrade für unbegrenzte KI, Prüfungs-Vorhersage und mehr.",
+      "todaysFreeUsage": "Heutige Gratis-Nutzung",
+      "resetsMidnight": "Setzt sich um Mitternacht zurück",
+      "solver": "Löser",
+      "summaries": "Zusammenfassungen",
+      "studySets": "Lernsets",
+      "remaining": "{{remaining}}/{{max}} übrig",
+      "perMonth": "4 $ / Monat",
+      "perYear": "36 $ / Jahr",
+      "noSubToast": "Auf diesem Konto ist noch kein aktives Abo vorhanden.",
+      "portalErrorToast": "Das Abrechnungsportal konnte nicht geöffnet werden. Bitte erneut versuchen."
+    },
+    "streak": {
+      "label": "Lern-Streak",
+      "day": "Tag",
+      "days": "Tage",
+      "loading": "Streak wird geladen…",
+      "start": "Bewerte heute eine Karteikarte, um deinen Streak zu starten 🔥",
+      "day1": "Tag 1 — mach morgen weiter!",
+      "best": "Bester Streak: {{count}} {{unit}}",
+      "warning": "Wiederhole heute vor Mitternacht, um den Streak zu halten ⚠️"
+    },
+    "xp": {
+      "label": "XP",
+      "level": "Lv {{level}}",
+      "loading": "Lädt…",
+      "progress": "{{into}} / {{span}} XP · {{remaining}} bis Lv {{next}}",
+      "ariaProgress": "{{pct}}% bis Level {{level}}"
+    },
+    "tasks": {
+      "label": "Top-Aufgaben",
+      "viewAll": "Alle ansehen",
+      "empty": "Keine offenen Aufgaben. Füge eine hinzu, um in Schwung zu bleiben.",
+      "addTask": "Aufgabe hinzufügen →",
+      "completeAria": "Aufgabe abschließen",
+      "today": "Heute",
+      "completedToast": "Aufgabe erledigt · +5 XP",
+      "errorToast": "Konnte nicht aktualisiert werden"
+    },
+    "due": {
+      "label": "Heute fällig",
+      "set": "Set",
+      "sets": "Sets",
+      "empty": "Alles erledigt. Erstelle Karteikarten aus einer Notiz, um einen Streak zu starten.",
+      "card": "Karte",
+      "cards": "Karten",
+      "ready": "bereit",
+      "includesNew": "Enthält {{count}} neue Karte",
+      "includesNewPlural": "Enthält {{count}} neue Karten",
+      "nextUp": "Als nächstes",
+      "due": "{{count}} fällig",
+      "startReview": "Wiederholung starten",
+      "untitled": "Notiz ohne Titel"
+    },
+    "upcoming": {
+      "label": "Als nächstes",
+      "viewAll": "Alle ansehen",
+      "loading": "Lädt…",
+      "empty": "Nichts geplant.",
+      "addEvent": "Termin hinzufügen",
+      "today": "Heute",
+      "tomorrow": "Morgen"
+    },
+    "studyPlanFocus": {
+      "label": "Heutiger Fokus",
+      "noPlan": "Noch kein aktiver Lernplan.",
+      "create": "Lernplan erstellen",
+      "session": "Sitzung",
+      "sessions": "Sitzungen",
+      "todayLine": "{{count}} {{unit}} heute · {{minutes}} Min",
+      "restDay": "Ruhetag",
+      "complete": "{{pct}}% abgeschlossen",
+      "daysFraction": "{{done}}/{{total}} Tage"
+    },
+    "challenges": {
+      "label": "Herausforderungen",
+      "empty": "Teile ein Quiz mit Freunden, um ihre Ergebnisse hier zu sehen.",
+      "attempts": "Versuche",
+      "top": "Top",
+      "anonymous": "Anonym",
+      "quiz": "Quiz",
+      "view": "Ansehen",
+      "viewAll": "Alle ansehen →"
+    },
+    "weakest": {
+      "label": "Schwächste Notiz",
+      "accuracy": "{{pct}}% Treffer",
+      "noAttempts": "Mach ein paar MCQ-Quizze und wir zeigen dir die Notiz, die dir am meisten Probleme bereitet.",
+      "notEnough": "Noch nicht genug Versuche, um eine schwächste Notiz zu erkennen.",
+      "stats": { "attempts": "Versuche", "correct": "Richtig", "weakQs": "Schwache Fr." },
+      "drill": "Diese Notiz üben",
+      "ariaAccuracy": "{{pct}}% Treffer"
+    },
+    "referral": {
+      "label": "Freunde einladen",
+      "loading": "Einladungen laden…",
+      "soon": "Dein Einladungscode erscheint gleich hier.",
+      "until": "Bis {{date}}",
+      "intro": "Erhalte <1>1 Gratis-Tag Premium</1> für je 3 Freunde, die sich registrieren und das Setup abschließen.",
+      "yourCode": "Dein Code",
+      "shareLink": "Einladungslink teilen",
+      "redeemCode": "Code einlösen",
+      "nextFreeDay": "Nächster Gratis-Tag",
+      "qualified": "Qualifiziert",
+      "pending": "Ausstehend",
+      "shareTitle": "Begleite mich auf StudentOS",
+      "shareText": "Lerne 3× schneller mit KI-gestützten Notizen, Quizzen und Karteikarten.",
+      "codeCopied": "Code kopiert",
+      "linkCopied": "Einladungslink kopiert",
+      "copyError": "Konnte nicht in die Zwischenablage kopiert werden"
+    },
+    "feedback": {
+      "label": "Feedback",
+      "intro": "Bug gefunden oder eine Idee? Sag's uns — jede Nachricht prägt, was wir als Nächstes bauen.",
+      "send": "Feedback senden",
+      "openPage": "Seite öffnen",
+      "dialogTitle": "Feedback senden",
+      "dialogDesc": "Deine Nachricht geht direkt ans Team — meist innerhalb eines Tages beantwortet."
+    },
+    "quote": {
+      "label": "Tägliche Weisheit",
+      "refreshes": "· wird stündlich aktualisiert"
+    }
   }
 }

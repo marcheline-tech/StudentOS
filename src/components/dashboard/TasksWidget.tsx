@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, ListTodo, ArrowRight, Clock, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,17 +30,19 @@ const isToday = (iso: string | null) => {
   return d.toDateString() === n.toDateString();
 };
 const isOverdue = (iso: string | null) => !!iso && new Date(iso).getTime() < Date.now() && !isToday(iso);
-const formatDue = (iso: string | null) => {
-  if (!iso) return "";
-  if (isToday(iso)) return "Today";
-  const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-};
 
 export const TasksWidget = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const formatDue = (iso: string | null) => {
+    if (!iso) return "";
+    if (isToday(iso)) return t("widgets.tasks.today");
+    const d = new Date(iso);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -54,9 +57,8 @@ export const TasksWidget = () => {
       if (cancelled) return;
       if (error) console.error(error);
       else {
-        // Prefer overdue + today, then by priority/order returned.
         const rows = (data ?? []) as unknown as Task[];
-        const score = (t: Task) => (isOverdue(t.due_at) ? 0 : isToday(t.due_at) ? 1 : t.due_at ? 2 : 3);
+        const score = (tk: Task) => (isOverdue(tk.due_at) ? 0 : isToday(tk.due_at) ? 1 : tk.due_at ? 2 : 3);
         rows.sort((a, b) => score(a) - score(b));
         setTasks(rows.slice(0, 3));
       }
@@ -66,24 +68,24 @@ export const TasksWidget = () => {
   }, [user]);
 
   const complete = async (task: Task) => {
-    setTasks((all) => all.filter((t) => t.id !== task.id));
+    setTasks((all) => all.filter((tk) => tk.id !== task.id));
     const { error } = await supabase.from("tasks").update({
       status: "done",
       completed_at: new Date().toISOString(),
     }).eq("id", task.id);
-    if (error) { console.error(error); toast.error("Couldn't update"); return; }
+    if (error) { console.error(error); toast.error(t("widgets.tasks.errorToast")); return; }
     await awardXp("task_complete", 5, { table: "tasks", id: task.id });
-    toast.success("Task complete · +5 XP");
+    toast.success(t("widgets.tasks.completedToast"));
   };
 
   return (
     <div data-accent="peach" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={ListTodo}
-        label="Top tasks"
+        label={t("widgets.tasks.label")}
         right={
           <Link to="/tasks" className="focus-ring rounded-md text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            View all <ArrowRight className="h-3 w-3" />
+            {t("widgets.tasks.viewAll")} <ArrowRight className="h-3 w-3" />
           </Link>
         }
       />
@@ -95,37 +97,37 @@ export const TasksWidget = () => {
       ) : tasks.length === 0 ? (
         <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
           <Check className="h-5 w-5 text-muted-foreground" />
-          <p className="mt-2 text-sm text-muted-foreground max-w-xs">No open tasks. Add one to keep momentum.</p>
+          <p className="mt-2 text-sm text-muted-foreground max-w-xs">{t("widgets.tasks.empty")}</p>
           <Link
             to="/tasks"
             className="mt-2 text-xs font-medium text-foreground hover:opacity-70"
           >
-            Add a task →
+            {t("widgets.tasks.addTask")}
           </Link>
         </div>
       ) : (
         <ul className="mt-3 divide-y divide-border/60">
-          {tasks.map((t) => {
-            const overdue = isOverdue(t.due_at);
+          {tasks.map((tk) => {
+            const overdue = isOverdue(tk.due_at);
             return (
-              <li key={t.id} className="relative flex items-start gap-3 py-2.5 pl-3">
-                {t.subjects && (
-                  <span className={`absolute left-0 top-3 bottom-3 w-1 rounded-r ${subjectDot(t.subjects.color)}`} aria-hidden />
+              <li key={tk.id} className="relative flex items-start gap-3 py-2.5 pl-3">
+                {tk.subjects && (
+                  <span className={`absolute left-0 top-3 bottom-3 w-1 rounded-r ${subjectDot(tk.subjects.color)}`} aria-hidden />
                 )}
-                <Checkbox checked={false} onCheckedChange={() => complete(t)} className="mt-0.5" aria-label="Complete task" />
+                <Checkbox checked={false} onCheckedChange={() => complete(tk)} className="mt-0.5" aria-label={t("widgets.tasks.completeAria")} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm leading-snug truncate">{t.title}</p>
+                  <p className="text-sm leading-snug truncate">{tk.title}</p>
                   <div className="mt-1 flex items-center gap-2 flex-wrap">
-                    {t.subjects && (
+                    {tk.subjects && (
                       <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
-                        <span aria-hidden>{t.subjects.emoji}</span>{t.subjects.name}
+                        <span aria-hidden>{tk.subjects.emoji}</span>{tk.subjects.name}
                       </span>
                     )}
-                    <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[t.priority]}`} aria-hidden />
-                    <span className="text-[11px] text-muted-foreground capitalize font-mono">{t.priority}</span>
-                    {t.due_at && (
+                    <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOT[tk.priority]}`} aria-hidden />
+                    <span className="text-[11px] text-muted-foreground capitalize font-mono">{tk.priority}</span>
+                    {tk.due_at && (
                       <span className={`text-[11px] flex items-center gap-1 font-mono ${overdue ? "text-foreground" : "text-muted-foreground"}`}>
-                        <Clock className="h-3 w-3" /> {formatDue(t.due_at)}
+                        <Clock className="h-3 w-3" /> {formatDue(tk.due_at)}
                       </span>
                     )}
                   </div>

@@ -1,9 +1,8 @@
-// Live "Challenges" widget — shows total attempts across the owner's shared
-// quizzes plus the current top score. Subscribes to realtime inserts on
-// quiz_share_attempts so the badge updates the moment a friend takes a quiz.
+// Live "Challenges" widget.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Trophy, Users, Sparkles, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { WidgetHeader } from "./WidgetHeader";
@@ -27,12 +26,12 @@ type TopAttempt = AttemptRow & { slug: string; quizTitle: string | null };
 
 export function ChallengesWidget() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [shares, setShares] = useState<ShareRow[]>([]);
   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
   const [pulse, setPulse] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Initial load: fetch the user's shares, then attempts on those shares.
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
@@ -66,7 +65,6 @@ export function ChallengesWidget() {
     };
   }, [user]);
 
-  // Realtime subscription so the badge updates live when friends submit.
   useEffect(() => {
     if (!user || shares.length === 0) return;
     const shareIds = new Set(shares.map((s) => s.id));
@@ -105,15 +103,13 @@ export function ChallengesWidget() {
   }, [attempts, shares]);
 
   if (!user) return null;
-
-  // Don't render anything if the user has never shared a quiz — keeps dashboard clean.
   if (!loading && shares.length === 0) return null;
 
   return (
     <div data-accent="mint" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={Trophy}
-        label="Challenges"
+        label={t("widgets.challenges.label")}
         right={
           total > 0 ? (
             <span
@@ -134,7 +130,7 @@ export function ChallengesWidget() {
       ) : total === 0 ? (
         <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
           <p className="text-sm text-muted-foreground max-w-xs">
-            Share a quiz with friends to see their scores here.
+            {t("widgets.challenges.empty")}
           </p>
         </div>
       ) : (
@@ -142,13 +138,13 @@ export function ChallengesWidget() {
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl border border-border bg-card/60 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-                <Users className="h-3 w-3" /> Attempts
+                <Users className="h-3 w-3" /> {t("widgets.challenges.attempts")}
               </div>
               <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{total}</div>
             </div>
             <div className="rounded-xl border border-border bg-card/60 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-                <Trophy className="h-3 w-3" /> Top
+                <Trophy className="h-3 w-3" /> {t("widgets.challenges.top")}
               </div>
               <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
                 {top ? `${top.score_correct}/${top.score_total}` : "—"}
@@ -160,9 +156,9 @@ export function ChallengesWidget() {
             <div className="rounded-xl border border-border bg-card/60 p-3 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-medium truncate">{top.display_name || "Anonymous"}</div>
+                  <div className="font-medium truncate">{top.display_name || t("widgets.challenges.anonymous")}</div>
                   <div className="text-xs text-muted-foreground truncate">
-                    {top.quizTitle || "Quiz"}
+                    {top.quizTitle || t("widgets.challenges.quiz")}
                   </div>
                 </div>
                 {top.slug && (
@@ -170,7 +166,7 @@ export function ChallengesWidget() {
                     to={`/q/${top.slug}`}
                     className="shrink-0 inline-flex items-center gap-1 text-xs text-foreground hover:opacity-70"
                   >
-                    View <ArrowRight className="h-3 w-3" />
+                    {t("widgets.challenges.view")} <ArrowRight className="h-3 w-3" />
                   </Link>
                 )}
               </div>
@@ -181,7 +177,7 @@ export function ChallengesWidget() {
             to="/challenges"
             className="mt-auto text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground text-center"
           >
-            View all →
+            {t("widgets.challenges.viewAll")}
           </Link>
         </div>
       )}

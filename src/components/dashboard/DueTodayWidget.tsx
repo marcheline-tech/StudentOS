@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Flame, Loader2, Sparkles, Layers } from "lucide-react";
@@ -27,6 +28,7 @@ type DueSummary = {
 
 export const DueTodayWidget = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<DueSummary>({
     totalDue: 0,
@@ -42,7 +44,6 @@ export const DueTodayWidget = () => {
       setLoading(true);
       const nowIso = new Date().toISOString();
 
-      // 1) All flashcard study sets with their parent note title
       const { data: setsData, error: setsErr } = await supabase
         .from("study_sets")
         .select("id, note_id, payload, notes ( title )")
@@ -62,7 +63,6 @@ export const DueTodayWidget = () => {
         return;
       }
 
-      // 2) Reviews that are due now
       const { data: reviewsData, error: revErr } = await supabase
         .from("flashcard_reviews")
         .select("study_set_id, card_key")
@@ -75,11 +75,9 @@ export const DueTodayWidget = () => {
       }
       const reviews = (reviewsData ?? []) as DueRow[];
 
-      // Per-set: count due-from-reviews + new (cards never reviewed)
       const dueByReviewSet = new Map<string, number>();
       const reviewedKeysBySet = new Map<string, Set<string>>();
 
-      // Track ALL reviewed keys so we can compute "new" cards per set
       const { data: allReviews } = await supabase
         .from("flashcard_reviews")
         .select("study_set_id, card_key");
@@ -118,7 +116,7 @@ export const DueTodayWidget = () => {
           if (!topSet || dueForSet > topSet.due) {
             topSet = {
               noteId: s.note_id,
-              noteTitle: s.notes?.title ?? "Untitled note",
+              noteTitle: s.notes?.title ?? t("widgets.due.untitled"),
               due: dueForSet,
             };
           }
@@ -133,17 +131,17 @@ export const DueTodayWidget = () => {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, t]);
 
   return (
     <div data-accent="peach" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={Flame}
-        label="Due today"
+        label={t("widgets.due.label")}
         right={
           !loading && summary.totalDue > 0 ? (
             <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              {summary.setsCount} {summary.setsCount === 1 ? "set" : "sets"}
+              {summary.setsCount} {summary.setsCount === 1 ? t("widgets.due.set") : t("widgets.due.sets")}
             </span>
           ) : undefined
         }
@@ -157,7 +155,7 @@ export const DueTodayWidget = () => {
         <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
           <Sparkles className="h-4 w-4 text-muted-foreground mb-2" />
           <p className="text-sm text-muted-foreground max-w-xs">
-            You're all caught up. Generate flashcards from a note to start a streak.
+            {t("widgets.due.empty")}
           </p>
         </div>
       ) : (
@@ -165,12 +163,14 @@ export const DueTodayWidget = () => {
           <div className="mt-4 flex items-baseline gap-2">
             <span className="text-3xl font-semibold tracking-tight tabular-nums">{summary.totalDue}</span>
             <span className="text-sm text-muted-foreground">
-              card{summary.totalDue === 1 ? "" : "s"} ready
+              {summary.totalDue === 1 ? t("widgets.due.card") : t("widgets.due.cards")} {t("widgets.due.ready")}
             </span>
           </div>
           {summary.newCards > 0 && (
             <p className="mt-1 text-xs text-muted-foreground font-mono">
-              Includes {summary.newCards} new card{summary.newCards === 1 ? "" : "s"}
+              {summary.newCards === 1
+                ? t("widgets.due.includesNew", { count: summary.newCards })
+                : t("widgets.due.includesNewPlural", { count: summary.newCards })}
             </p>
           )}
 
@@ -180,11 +180,11 @@ export const DueTodayWidget = () => {
                 <Layers className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">Next up</div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">{t("widgets.due.nextUp")}</div>
                 <div className="text-sm font-medium truncate">{summary.topSet.noteTitle}</div>
               </div>
               <span className="text-xs text-muted-foreground shrink-0 tabular-nums font-mono">
-                {summary.topSet.due} due
+                {t("widgets.due.due", { count: summary.topSet.due })}
               </span>
             </div>
           )}
@@ -192,7 +192,7 @@ export const DueTodayWidget = () => {
           <div className="mt-auto pt-4">
             <Button asChild className="w-full rounded-full shadow-soft">
               <Link to={`/notes?note=${summary.topSet?.noteId}&review=1`}>
-                <Flame className="h-4 w-4 mr-1.5" /> Start review
+                <Flame className="h-4 w-4 mr-1.5" /> {t("widgets.due.startReview")}
               </Link>
             </Button>
           </div>

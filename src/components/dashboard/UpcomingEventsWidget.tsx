@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { KIND_STYLES, formatTimeRange, type EventRow } from "@/lib/calendar";
@@ -9,6 +10,7 @@ import { WidgetHeader } from "./WidgetHeader";
 
 export const UpcomingEventsWidget = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,24 +31,35 @@ export const UpcomingEventsWidget = () => {
     return () => { cancelled = true; };
   }, [user]);
 
+  const formatRelativeDay = (iso: string): string => {
+    const d = new Date(iso);
+    const n = new Date();
+    const same = (a: Date, b: Date) =>
+      a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    if (same(d, n)) return t("widgets.upcoming.today");
+    const tmr = new Date(n); tmr.setDate(n.getDate() + 1);
+    if (same(d, tmr)) return t("widgets.upcoming.tomorrow");
+    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  };
+
   return (
     <div data-accent="lavender" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={CalendarDays}
-        label="Next up"
+        label={t("widgets.upcoming.label")}
         right={
           <Link to="/calendar" className="focus-ring rounded-md text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
-            View all
+            {t("widgets.upcoming.viewAll")}
           </Link>
         }
       />
 
       {loading ? (
-        <p className="mt-4 text-xs text-muted-foreground flex-1">Loading…</p>
+        <p className="mt-4 text-xs text-muted-foreground flex-1">{t("widgets.upcoming.loading")}</p>
       ) : events.length === 0 ? (
         <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
           <p className="text-sm text-muted-foreground max-w-xs">
-            Nothing scheduled. <Link to="/calendar" className="focus-ring rounded text-foreground hover:opacity-70">Add an event</Link>.
+            {t("widgets.upcoming.empty")} <Link to="/calendar" className="focus-ring rounded text-foreground hover:opacity-70">{t("widgets.upcoming.addEvent")}</Link>.
           </p>
         </div>
       ) : (
@@ -72,14 +85,3 @@ export const UpcomingEventsWidget = () => {
     </div>
   );
 };
-
-function formatRelativeDay(iso: string): string {
-  const d = new Date(iso);
-  const n = new Date();
-  const same = (a: Date, b: Date) =>
-    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  if (same(d, n)) return "Today";
-  const tmr = new Date(n); tmr.setDate(n.getDate() + 1);
-  if (same(d, tmr)) return "Tomorrow";
-  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-}

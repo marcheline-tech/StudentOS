@@ -174,5 +174,153 @@
     "groupTools": "Tools",
     "groupOther": "Other"
   },
-  "legalNote": "This page is available in English only."
+  "legalNote": "This page is available in English only.",
+  "widgets": {
+    "billing": {
+      "label": "Billing",
+      "loading": "Loading…",
+      "lifetime": "Lifetime",
+      "premium": "Premium",
+      "forever": "Forever",
+      "lifetimeStatusAria": "Lifetime plan — all Premium features unlocked forever",
+      "premiumStatusAria": "Premium plan, {{detail}}",
+      "premiumRenewsDetail": "renews {{date}}",
+      "premiumActiveDetail": "active subscription",
+      "lifetimeAccess": "Lifetime access",
+      "lifetimeTooltip": "Every Premium feature, unlocked forever — no renewals, no expiry. Unlimited Solver, summaries, study sets, exam predictor & priority AI models. Fair-use limits only.",
+      "lifetimeAria": "Lifetime access — every Premium feature unlocked forever, no renewals or expiry, with unlimited usage subject to fair-use limits",
+      "neverExpires": "Never expires · all Premium features unlocked",
+      "renews": "Renews {{date}}",
+      "activeSubscription": "Active subscription",
+      "dailyAiUsage": "Daily AI usage",
+      "unlimited": "Unlimited",
+      "enjoy": "Enjoy ✨",
+      "manageSubscription": "Manage subscription",
+      "opening": "Opening…",
+      "syncing": "Subscription details syncing…",
+      "freePlan": "Free plan",
+      "freeUpgrade": "Upgrade to unlock unlimited AI, exam predictor & more.",
+      "todaysFreeUsage": "Today's free usage",
+      "resetsMidnight": "Resets at midnight",
+      "solver": "Solver",
+      "summaries": "Summaries",
+      "studySets": "Study sets",
+      "remaining": "{{remaining}}/{{max}} left",
+      "perMonth": "$4 / mo",
+      "perYear": "$36 / yr",
+      "noSubToast": "No active subscription on this account yet.",
+      "portalErrorToast": "Couldn't open the billing portal. Please try again."
+    },
+    "streak": {
+      "label": "Study streak",
+      "day": "day",
+      "days": "days",
+      "loading": "Loading your streak…",
+      "start": "Rate one flashcard today to start your streak 🔥",
+      "day1": "Day 1 — keep it going tomorrow!",
+      "best": "Best streak: {{count}} {{unit}}",
+      "warning": "Review today before midnight to keep your streak alive ⚠️"
+    },
+    "xp": {
+      "label": "XP",
+      "level": "Lv {{level}}",
+      "loading": "Loading…",
+      "progress": "{{into}} / {{span}} XP · {{remaining}} to Lv {{next}}",
+      "ariaProgress": "{{pct}}% to level {{level}}"
+    },
+    "tasks": {
+      "label": "Top tasks",
+      "viewAll": "View all",
+      "empty": "No open tasks. Add one to keep momentum.",
+      "addTask": "Add a task →",
+      "completeAria": "Complete task",
+      "today": "Today",
+      "completedToast": "Task complete · +5 XP",
+      "errorToast": "Couldn't update"
+    },
+    "due": {
+      "label": "Due today",
+      "set": "set",
+      "sets": "sets",
+      "empty": "You're all caught up. Generate flashcards from a note to start a streak.",
+      "card": "card",
+      "cards": "cards",
+      "ready": "ready",
+      "includesNew": "Includes {{count}} new card",
+      "includesNewPlural": "Includes {{count}} new cards",
+      "nextUp": "Next up",
+      "due": "{{count}} due",
+      "startReview": "Start review",
+      "untitled": "Untitled note"
+    },
+    "upcoming": {
+      "label": "Next up",
+      "viewAll": "View all",
+      "loading": "Loading…",
+      "empty": "Nothing scheduled.",
+      "addEvent": "Add an event",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    },
+    "studyPlanFocus": {
+      "label": "Today's focus",
+      "noPlan": "No active study plan yet.",
+      "create": "Create your study plan",
+      "session": "session",
+      "sessions": "sessions",
+      "todayLine": "{{count}} {{unit}} today · {{minutes}} min",
+      "restDay": "Rest day",
+      "complete": "{{pct}}% complete",
+      "daysFraction": "{{done}}/{{total}} days"
+    },
+    "challenges": {
+      "label": "Challenges",
+      "empty": "Share a quiz with friends to see their scores here.",
+      "attempts": "Attempts",
+      "top": "Top",
+      "anonymous": "Anonymous",
+      "quiz": "Quiz",
+      "view": "View",
+      "viewAll": "View all →"
+    },
+    "weakest": {
+      "label": "Weakest note",
+      "accuracy": "{{pct}}% accuracy",
+      "noAttempts": "Take a few MCQ quizzes and we'll show the note that's tripping you up most.",
+      "notEnough": "Not enough attempts yet to spot a weakest note.",
+      "stats": { "attempts": "Attempts", "correct": "Correct", "weakQs": "Weak Qs" },
+      "drill": "Drill this note",
+      "ariaAccuracy": "{{pct}}% accuracy"
+    },
+    "referral": {
+      "label": "Invite friends",
+      "loading": "Loading invites…",
+      "soon": "Your invite code will appear here shortly.",
+      "until": "Until {{date}}",
+      "intro": "Get <1>1 free day of Premium</1> for every 3 friends who sign up and finish setup.",
+      "yourCode": "Your code",
+      "shareLink": "Share invite link",
+      "redeemCode": "Redeem a code",
+      "nextFreeDay": "Next free day",
+      "qualified": "Qualified",
+      "pending": "Pending",
+      "shareTitle": "Join me on StudentOS",
+      "shareText": "Study 3× faster with AI-powered notes, quizzes, and flashcards.",
+      "codeCopied": "Code copied",
+      "linkCopied": "Invite link copied",
+      "copyError": "Couldn't copy to clipboard"
+    },
+    "feedback": {
+      "label": "Feedback",
+      "intro": "Found a bug or have an idea? Tell us — every note helps shape what we build next.",
+      "send": "Send feedback",
+      "openPage": "Open page",
+      "dialogTitle": "Send feedback",
+      "dialogDesc": "Your message goes straight to the team — usually replied to within a day."
+    },
+    "quote": {
+      "label": "Daily wisdom",
+      "refreshes": "· refreshes hourly"
+    }
+  }
 }
