@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Loader2, FileText, Upload, Image as ImageIcon, Mic, Radio, Link as LinkIcon, Video as VideoIcon, Youtube } from "lucide-react";
 import { AudioRecorder } from "./AudioRecorder";
 import { invokeAI, AILimitError } from "@/lib/aiInvoke";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   open: boolean;
@@ -40,6 +41,7 @@ function isLikelyUrl(s: string): boolean {
 
 export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Props) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("text");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -54,10 +56,9 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
   const submit = async () => {
     if (!user) return;
 
-    // ---- Link tab: server-side ingestion via edge function ----
     if (tab === "link") {
       const url = linkUrl.trim();
-      if (!isLikelyUrl(url)) return toast.error("Enter a valid http(s) URL");
+      if (!isLikelyUrl(url)) return toast.error(t("pages.notes.newNote.validUrl"));
       setBusy(true);
       try {
         const data = await invokeAI<{ noteId: string; title: string }>("ingest-link", {
@@ -67,13 +68,13 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
             title: title.trim() || undefined,
           },
         });
-        toast.success("Imported from link ✨");
+        toast.success(t("pages.notes.newNote.imported"));
         reset();
         onOpenChange(false);
         onCreated(data.noteId);
       } catch (err) {
         if (!(err instanceof AILimitError)) {
-          const msg = err instanceof Error ? err.message : "Failed to import link";
+          const msg = err instanceof Error ? err.message : t("pages.notes.newNote.importFailed");
           toast.error(msg);
         }
       } finally {
@@ -82,18 +83,16 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
       return;
     }
 
-    // ---- All other tabs ----
-    if (!title.trim()) return toast.error("Add a title");
-    if (tab === "text" && !content.trim()) return toast.error("Add some content");
+    if (!title.trim()) return toast.error(t("pages.notes.newNote.addTitle"));
+    if (tab === "text" && !content.trim()) return toast.error(t("pages.notes.newNote.addContent"));
 
     if (tab !== "text") {
       const lim = LIMITS[tab];
       if (!file) {
-        if (tab === "record") return toast.error("Record something first");
-        return toast.error(`Choose a ${tab} file`);
+        if (tab === "record") return toast.error(t("pages.notes.newNote.recordFirst"));
+        return toast.error(t("pages.notes.newNote.chooseFile", { kind: tab }));
       }
-      if (file.size > lim.bytes) return toast.error(`File too large (${lim.label} max)`);
-      // Loose mime check — some browsers report odd types for audio/video
+      if (file.size > lim.bytes) return toast.error(t("pages.notes.newNote.fileTooLarge", { label: lim.label }));
       if (
         tab !== "record" &&
         lim.mimes.length &&
@@ -101,7 +100,7 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
         !lim.mimes.includes(file.type) &&
         !file.type.startsWith(tab + "/")
       ) {
-        return toast.error(`Unsupported ${tab} format`);
+        return toast.error(t("pages.notes.newNote.unsupportedFormat", { kind: tab }));
       }
     }
 
@@ -141,58 +140,54 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
         .single();
       if (error) throw error;
 
-      toast.success("Note created");
+      toast.success(t("pages.notes.newNote.noteCreated"));
       reset();
       onOpenChange(false);
       onCreated(data!.id);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to create note";
+      const msg = err instanceof Error ? err.message : t("pages.notes.newNote.createFailed");
       toast.error(msg);
     } finally {
       setBusy(false);
     }
   };
 
-  const showTitleInput = tab !== "link" || true; // always show; for link it's optional
-
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); if (!v) reset(); }}>
       <DialogContent className="sm:max-w-xl rounded-2xl">
         <DialogHeader>
-          <DialogTitle>New note</DialogTitle>
-          <DialogDescription>Type, upload, paste a link, or record — AI handles the rest.</DialogDescription>
+          <DialogTitle>{t("pages.notes.newNote.title")}</DialogTitle>
+          <DialogDescription>{t("pages.notes.newNote.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          {showTitleInput && (
-            <div>
-              <Label htmlFor="note-title" className="text-xs text-muted-foreground">
-                Title {tab === "link" && <span className="text-muted-foreground/70">(optional — we'll use the page title)</span>}
-              </Label>
-              <Input
-                id="note-title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                variant="glow"
-                className="mt-1 h-11 rounded-xl"
-                placeholder={tab === "link" ? "Leave blank to auto-detect" : "Cell respiration — Ch. 7"}
-              />
-            </div>
-          )}
+          <div>
+            <Label htmlFor="note-title" className="text-xs text-muted-foreground">
+              {t("pages.notes.newNote.titleLabel")} {tab === "link" && <span className="text-muted-foreground/70">{t("pages.notes.newNote.titleOptionalLink")}</span>}
+            </Label>
+            <Input
+              id="note-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              variant="glow"
+              className="mt-1 h-11 rounded-xl"
+              placeholder={tab === "link" ? t("pages.notes.newNote.titlePlaceholderLink") : t("pages.notes.newNote.titlePlaceholder")}
+            />
+          </div>
 
           <Tabs value={tab} onValueChange={(v) => { setTab(v as Tab); setFile(null); }}>
             <TabsList className="rounded-full flex-wrap h-auto">
-              <TabsTrigger value="text" className="rounded-full"><FileText className="h-4 w-4 mr-1.5" />Typed</TabsTrigger>
-              <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />PDF</TabsTrigger>
-              <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />Image</TabsTrigger>
-              <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />Audio</TabsTrigger>
-              <TabsTrigger value="record" className="rounded-full"><Radio className="h-4 w-4 mr-1.5" />Record</TabsTrigger>
-              <TabsTrigger value="video" className="rounded-full"><VideoIcon className="h-4 w-4 mr-1.5" />Video</TabsTrigger>
-              <TabsTrigger value="link" className="rounded-full"><LinkIcon className="h-4 w-4 mr-1.5" />Link</TabsTrigger>
+              <TabsTrigger value="text" className="rounded-full"><FileText className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.text")}</TabsTrigger>
+              <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.pdf")}</TabsTrigger>
+              <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.image")}</TabsTrigger>
+              <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.audio")}</TabsTrigger>
+              <TabsTrigger value="record" className="rounded-full"><Radio className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.record")}</TabsTrigger>
+              <TabsTrigger value="video" className="rounded-full"><VideoIcon className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.video")}</TabsTrigger>
+              <TabsTrigger value="link" className="rounded-full"><LinkIcon className="h-4 w-4 mr-1.5" />{t("pages.notes.newNote.tabs.link")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="text" className="mt-3">
-              <Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Paste or write your notes…" rows={9} variant="glow" className="rounded-xl resize-none" />
+              <Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder={t("pages.notes.newNote.textPlaceholder")} rows={9} variant="glow" className="rounded-xl resize-none" />
             </TabsContent>
 
             {(["pdf", "image", "audio", "video"] as const).map((kind) => (
@@ -210,16 +205,16 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                    <Upload className="h-5 w-5 mx-auto text-muted-foreground" />}
                   <div className="mt-2 text-sm">
                     {file ? <span className="font-medium">{file.name}</span> :
-                      kind === "image" ? "Click to choose an image" :
-                      kind === "audio" ? "Click to choose an audio file" :
-                      kind === "video" ? "Click to choose a video file" :
-                      "Click to choose a PDF"}
+                      kind === "image" ? t("pages.notes.newNote.chooseImage") :
+                      kind === "audio" ? t("pages.notes.newNote.chooseAudio") :
+                      kind === "video" ? t("pages.notes.newNote.chooseVideo") :
+                      t("pages.notes.newNote.choosePdf")}
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    Up to {LIMITS[kind].label}
-                    {kind === "image" && " · We'll extract text with AI"}
-                    {kind === "audio" && " · We'll transcribe with AI"}
-                    {kind === "video" && " · We'll transcribe the audio with AI"}
+                    {t("pages.notes.newNote.upTo", { label: LIMITS[kind].label })}
+                    {kind === "image" && " · " + t("pages.notes.newNote.imageHint")}
+                    {kind === "audio" && " · " + t("pages.notes.newNote.audioHint")}
+                    {kind === "video" && " · " + t("pages.notes.newNote.videoHint")}
                   </div>
                 </label>
               </TabsContent>
@@ -232,14 +227,14 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                 maxLabel={LIMITS.record.label}
               />
               <div className="text-xs text-muted-foreground mt-2 text-center">
-                We'll transcribe your recording with AI
+                {t("pages.notes.newNote.recordHint")}
               </div>
             </TabsContent>
 
             <TabsContent value="link" className="mt-3 space-y-3">
               <div className="rounded-xl border border-dashed border-border bg-secondary/40 p-5">
                 <Label htmlFor="note-link" className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <LinkIcon className="h-3.5 w-3.5" /> Paste a URL
+                  <LinkIcon className="h-3.5 w-3.5" /> {t("pages.notes.newNote.pasteUrl")}
                 </Label>
                 <Input
                   id="note-link"
@@ -249,16 +244,16 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
                   onChange={(e) => setLinkUrl(e.target.value)}
                   variant="glow"
                   className="mt-1.5 h-11 rounded-xl bg-background"
-                  placeholder="https://youtube.com/watch?v=… or https://en.wikipedia.org/wiki/…"
+                  placeholder={t("pages.notes.newNote.linkPlaceholder")}
                 />
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                   <div className="flex items-start gap-2">
                     <Youtube className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                    <span>YouTube — we'll pull a transcript with AI</span>
+                    <span>{t("pages.notes.newNote.youtubeHint")}</span>
                   </div>
                   <div className="flex items-start gap-2">
                     <FileText className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                    <span>Articles — we'll extract the readable text</span>
+                    <span>{t("pages.notes.newNote.articlesHint")}</span>
                   </div>
                 </div>
               </div>
@@ -267,15 +262,15 @@ export const NewNoteDialog = ({ open, onOpenChange, subjectId, onCreated }: Prop
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>{t("pages.notes.newNote.cancel")}</Button>
           <Button onClick={submit} disabled={busy} variant="premium" className="rounded-full">
             {busy ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                {tab === "link" ? "Importing…" : "Creating…"}
+                {tab === "link" ? t("pages.notes.newNote.importing") : t("pages.notes.newNote.creating")}
               </>
             ) : (
-              tab === "link" ? "Import link" : "Create note"
+              tab === "link" ? t("pages.notes.newNote.importLink") : t("pages.notes.newNote.createNote")
             )}
           </Button>
         </div>
