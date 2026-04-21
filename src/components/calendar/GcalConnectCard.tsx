@@ -43,6 +43,26 @@ export const GcalConnectCard = () => {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState<RedirectVerifyResult | null>(null);
+  const [savingFreq, setSavingFreq] = useState(false);
+
+  const onChangeFrequency = async (freq: SyncFrequency) => {
+    if (!conn || conn.sync_frequency === freq) return;
+    setSavingFreq(true);
+    try {
+      await updateGcalSyncFrequency(freq);
+      setConn({ ...conn, sync_frequency: freq });
+      const labels: Record<SyncFrequency, string> = {
+        manual: "Manual sync only",
+        hourly: "Auto-sync every hour",
+        daily: "Auto-sync once a day",
+      };
+      toast.success(labels[freq]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't update sync frequency");
+    } finally {
+      setSavingFreq(false);
+    }
+  };
 
   const refresh = async () => {
     setLoading(true);
