@@ -28,6 +28,7 @@ import BillingCancelled from "./pages/BillingCancelled.tsx";
 import AdminPromoCodes from "./pages/AdminPromoCodes.tsx";
 import Redeem from "./pages/Redeem.tsx";
 import NotesShortcutsSettings from "./pages/NotesShortcutsSettings.tsx";
+import LifetimeCardView from "./pages/LifetimeCardView.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { AuthRequiredModal } from "@/components/AuthRequiredModal";
@@ -84,6 +85,7 @@ const App = () => (
               <Route path="/settings/shortcuts" element={<AuthedShell><NotesShortcutsSettings /></AuthedShell>} />
               <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
               <Route path="/redeem/:code" element={<Redeem />} />
+              <Route path="/lifetime/:slug" element={<LifetimeCardView />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>

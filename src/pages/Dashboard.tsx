@@ -15,6 +15,7 @@ import { FeedbackCard } from "@/components/dashboard/FeedbackCard";
 import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
+import { LifetimeReceiptDialog } from "@/components/billing/LifetimeReceiptDialog";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
@@ -47,6 +48,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [predicting, setPredicting] = useState(false);
+  const [lifetimeCardOpen, setLifetimeCardOpen] = useState(false);
   const [layout, setLayout] = useState<DashboardLayout>(
     (profile as unknown as { dashboard_layout?: DashboardLayout })?.dashboard_layout ?? {},
   );
@@ -102,10 +104,26 @@ const Dashboard = () => {
           await refreshProfile();
           window.dispatchEvent(new CustomEvent("studentos:billing-refresh"));
           fireUpgradeConfetti();
-          toast.success("Welcome to Premium! 🎉", {
-            id: toastId,
-            description: "All features are unlocked.",
-          });
+          // Re-read the plan to know whether to surface the Lifetime card.
+          const { data: planRow } = await supabase
+            .from("profiles")
+            .select("plan")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          const isLifetime = planRow?.plan === "lifetime";
+          toast.success(
+            isLifetime ? "Welcome to Lifetime! 👑" : "Welcome to Premium! 🎉",
+            {
+              id: toastId,
+              description: isLifetime
+                ? "Premium unlocked forever. Generating your member card…"
+                : "All features are unlocked.",
+            }
+          );
+          if (isLifetime) {
+            // Slight delay so the confetti & toast land first.
+            setTimeout(() => setLifetimeCardOpen(true), 700);
+          }
           return;
         }
         await new Promise((r) => setTimeout(r, INTERVAL_MS));
@@ -338,6 +356,11 @@ const Dashboard = () => {
           </div>
         </section>
       )}
+
+      <LifetimeReceiptDialog
+        open={lifetimeCardOpen}
+        onOpenChange={setLifetimeCardOpen}
+      />
     </main>
   );
 };

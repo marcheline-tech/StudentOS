@@ -231,6 +231,7 @@
       "dailyAiUsage": "Daily AI usage",
       "unlimited": "Unlimited",
       "enjoy": "Enjoy ✨",
+      "getLifetimeCard": "Get my Lifetime card",
       "manageSubscription": "Manage subscription",
       "opening": "Opening…",
       "syncing": "Subscription details syncing…",
@@ -790,5 +791,33 @@
         "table": "table"
       }
     }
+  },
+  "lifetimeCard": {
+    "title": "Your Lifetime member card",
+    "description": "A keepsake to share. Download the image or share the link — no watermark.",
+    "loading": "Generating your card…",
+    "preparing": "Preparing image…",
+    "downloadPng": "Download PNG",
+    "copyLink": "Copy share link",
+    "copied": "Link copied",
+    "notLifetime": "This card is only available for Lifetime members.",
+    "error": "Couldn't load your card. Please try again.",
+    "toast": {
+      "downloaded": "Card downloaded",
+      "downloadFailed": "Couldn't generate the image",
+      "copied": "Share link copied",
+      "copyFailed": "Couldn't copy the link"
+    }
+  },
+  "lifetimeCardView": {
+    "eyebrow": "Lifetime member",
+    "title": "{{name}} just went Lifetime on StudentOS",
+    "subtitle": "Premium forever — every AI feature unlocked, no renewals, no expiry.",
+    "viewPlans": "View plans",
+    "ctaSignup": "Start free",
+    "ctaPricing": "See plans",
+    "notFoundTitle": "Card not found",
+    "notFoundBody": "This Lifetime card link is invalid or has been removed.",
+    "backHome": "Back to StudentOS"
   }
 }
