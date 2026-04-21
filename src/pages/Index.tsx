@@ -10,8 +10,12 @@ import { Pricing } from "@/components/landing/Pricing";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 import { capturePendingReferralFromUrl } from "@/lib/referrals";
+import { useForceLightMode } from "@/hooks/useForceLightMode";
 
 const Index = () => {
+  // Landing page is always presented in light mode — users pick their theme
+  // from inside the app once signed in.
+  useForceLightMode();
   // Capture ?ref= even when a visitor lands on the marketing site first
   // and only signs up later — the code persists in localStorage.
   useEffect(() => { capturePendingReferralFromUrl(); }, []);
