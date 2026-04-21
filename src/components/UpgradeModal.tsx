@@ -163,7 +163,13 @@ export function UpgradeModal() {
     const onShow = (e: Event) => {
       const detail = (e as CustomEvent<UpgradeReason>).detail ?? {};
       setReason(detail);
-      setPlan("yearly");
+      // Pick the best default plan for the moment:
+      //  - trial_used: they've tasted Smart Plans → lifetime is the strongest pitch
+      //  - limit / locked_feature: hard gate, lifetime removes it forever
+      //  - everything else: yearly (best $/value for most users)
+      const v = detail.variant ?? "default";
+      const lifetimeDefaults: UpgradeVariant[] = ["trial_used", "limit", "locked_feature"];
+      setPlan(lifetimeDefaults.includes(v) ? "lifetime" : "yearly");
       setOpen(true);
     };
     window.addEventListener(EVENT, onShow);
