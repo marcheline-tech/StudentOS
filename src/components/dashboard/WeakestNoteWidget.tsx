@@ -173,3 +173,17 @@ const EmptyState = ({ text }: { text: string }) => (
     <p className="text-sm text-muted-foreground max-w-xs">{text}</p>
   </div>
 );
+
+const WeakestNoteSkeleton = () => (
+  <div className="mt-4 flex-1 flex flex-col" aria-hidden>
+    <Skeleton className="h-4 w-24 rounded-md" />
+    <Skeleton className="mt-2 h-5 w-3/4 rounded-md" />
+    <Skeleton className="mt-3 h-2 w-full rounded-full" />
+    <div className="mt-3 grid grid-cols-3 gap-2">
+      <Skeleton className="h-12 rounded-lg" />
+      <Skeleton className="h-12 rounded-lg" />
+      <Skeleton className="h-12 rounded-lg" />
+    </div>
+    <Skeleton className="mt-auto h-10 w-full rounded-full" />
+  </div>
+);
