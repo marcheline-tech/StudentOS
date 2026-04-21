@@ -200,12 +200,12 @@ const CalendarPage = () => {
           <TabsContent value="agenda" className="mt-4">
             <div className="glass rounded-2xl p-6">
               {loading ? (
-                <p className="text-sm text-muted-foreground">Loading…</p>
+                <p className="text-sm text-muted-foreground">{t("pages.calendar.loading")}</p>
               ) : agendaDays.length === 0 ? (
                 <div className="py-14 text-center">
-                  <p className="text-sm text-muted-foreground">No events this month.</p>
+                  <p className="text-sm text-muted-foreground">{t("pages.calendar.noEvents")}</p>
                   <Button className="mt-4" onClick={() => openCreate(new Date())}>
-                    <Plus className="h-4 w-4 mr-1.5" /> Add your first event
+                    <Plus className="h-4 w-4 mr-1.5" /> {t("pages.calendar.addFirst")}
                   </Button>
                 </div>
               ) : (
