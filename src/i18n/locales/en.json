@@ -596,7 +596,8 @@
         "light": "Light",
         "balanced": "Balanced",
         "intensive": "Intensive"
-      }
+      },
+      "minutesShort": "min"
     },
     "planWizard": {
       "title": "New AI Study Plan",
@@ -633,7 +634,8 @@
         "thu": "Thu",
         "fri": "Fri",
         "sat": "Sat"
-      }
+      },
+      "minutesShort": "min"
     },
     "calendar": {
       "subtitle": "Plan exams, study sessions, and deadlines.",

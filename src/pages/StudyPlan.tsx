@@ -703,7 +703,7 @@ const StudyPlan = () => {
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {isToday ? label : ""} {isToday && "·"} {dayMinutes} min
+                      {isToday ? label : ""} {isToday && "·"} {dayMinutes} {t("pages.studyPlan.minutesShort")}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">

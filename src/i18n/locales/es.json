@@ -596,7 +596,8 @@
         "light": "Ligero",
         "balanced": "Equilibrado",
         "intensive": "Intensivo"
-      }
+      },
+      "minutesShort": "min"
     },
     "planWizard": {
       "title": "Nuevo plan de estudio con IA",
@@ -633,7 +634,8 @@
         "thu": "Jue",
         "fri": "Vie",
         "sat": "Sáb"
-      }
+      },
+      "minutesShort": "min"
     },
     "calendar": {
       "subtitle": "Planifica exámenes, sesiones de estudio y plazos.",

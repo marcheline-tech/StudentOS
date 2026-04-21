@@ -596,7 +596,8 @@
         "light": "Léger",
         "balanced": "Équilibré",
         "intensive": "Intensif"
-      }
+      },
+      "minutesShort": "min"
     },
     "planWizard": {
       "title": "Nouveau plan d'étude IA",
@@ -633,7 +634,8 @@
         "thu": "Jeu",
         "fri": "Ven",
         "sat": "Sam"
-      }
+      },
+      "minutesShort": "min"
     },
     "calendar": {
       "subtitle": "Planifiez examens, séances d'étude et échéances.",
