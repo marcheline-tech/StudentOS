@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { BookOpen, Brain, FileText, Sparkles, Target, Trophy } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { cn } from "@/lib/utils";
+import { HeadingVeil } from "./HeadingVeil";
 
 const FEATURE_KEYS = [
   { key: "notes", icon: FileText },
@@ -21,7 +22,8 @@ export const Features = () => {
   return (
     <section id="features" className="container py-24 md:py-32 scroll-mt-24 md:scroll-mt-28">
       <div ref={ref} className={cn("reveal", revealed && "is-visible")}>
-        <div className="text-center max-w-2xl mx-auto">
+        <div className="relative text-center max-w-2xl mx-auto">
+          <HeadingVeil />
           <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
             {t("features.title")}{" "}
             <span className="text-gradient">{t("features.titleAccent")}</span>

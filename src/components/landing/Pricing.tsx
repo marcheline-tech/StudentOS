@@ -9,6 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { HeadingVeil } from "./HeadingVeil";
 
 export const FAQS = [
   {
@@ -67,7 +68,8 @@ export const Pricing = () => {
   return (
     <section id="pricing" className="container py-24 md:py-32">
       {/* HERO */}
-      <div className="text-center max-w-2xl mx-auto">
+      <div className="relative text-center max-w-2xl mx-auto">
+        <HeadingVeil height={320} topOffset={-30} />
         <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
           <Sparkles className="h-3 w-3" />
           Pricing

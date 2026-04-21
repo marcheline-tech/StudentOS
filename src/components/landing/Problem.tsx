@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { FileX, Compass, Clock } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { cn } from "@/lib/utils";
+import { HeadingVeil } from "./HeadingVeil";
 
 const ITEMS = [
   { key: "messy", icon: FileX },
@@ -18,7 +19,8 @@ export const Problem = () => {
   return (
     <section className="container py-20 md:py-28">
       <div ref={ref} className={cn("reveal", revealed && "is-visible")}>
-        <div className="text-center max-w-2xl mx-auto">
+        <div className="relative text-center max-w-2xl mx-auto">
+          <HeadingVeil />
           <h2 className="text-4xl md:text-5xl font-semibold tracking-tight">
             {t("problem.title")}
           </h2>
