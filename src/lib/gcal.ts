@@ -8,17 +8,54 @@ export type GcalConnection = {
   calendar_id: string;
   created_at: string;
   revoked_at: string | null;
+  last_synced_at: string | null;
 };
 
 /** Fetches the current user's Google Calendar connection (if any). */
 export async function fetchGcalConnection(): Promise<GcalConnection | null> {
   const { data, error } = await supabase
     .from("google_calendar_tokens")
-    .select("google_user_email, granted_scopes, calendar_id, created_at, revoked_at")
+    .select("google_user_email, granted_scopes, calendar_id, created_at, revoked_at, last_synced_at")
     .maybeSingle();
   if (error) throw error;
   if (!data || data.revoked_at) return null;
   return data as GcalConnection;
+}
+
+/** Aggregate sync health across the user's calendar events. */
+export type GcalSyncHealth = {
+  total: number;
+  synced: number;
+  pending: number;
+  errored: number;
+  local: number;
+  lastSyncedAt: string | null;
+};
+
+export async function fetchGcalSyncHealth(): Promise<GcalSyncHealth> {
+  const { data: userData } = await supabase.auth.getUser();
+  const uid = userData.user?.id;
+  if (!uid) return { total: 0, synced: 0, pending: 0, errored: 0, local: 0, lastSyncedAt: null };
+
+  const { data, error } = await supabase
+    .from("calendar_events")
+    .select("sync_status, last_synced_at")
+    .eq("user_id", uid);
+  if (error) throw error;
+  const rows = (data ?? []) as { sync_status: string; last_synced_at: string | null }[];
+
+  let synced = 0, pending = 0, errored = 0, local = 0;
+  let lastSyncedAt: string | null = null;
+  for (const r of rows) {
+    if (r.sync_status === "synced") synced++;
+    else if (r.sync_status === "pending") pending++;
+    else if (r.sync_status === "error") errored++;
+    else local++;
+    if (r.last_synced_at && (!lastSyncedAt || r.last_synced_at > lastSyncedAt)) {
+      lastSyncedAt = r.last_synced_at;
+    }
+  }
+  return { total: rows.length, synced, pending, errored, local, lastSyncedAt };
 }
 
 /** Kicks off the OAuth flow; opens Google's consent screen in the same tab. */

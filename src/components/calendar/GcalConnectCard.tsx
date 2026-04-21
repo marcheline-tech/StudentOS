@@ -3,21 +3,37 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, ShieldCheck, UploadCloud,
+  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, RefreshCw, ShieldCheck, UploadCloud, Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection,
+  backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection, fetchGcalSyncHealth,
   startGcalConnect, verifyGcalRedirectUri,
-  type GcalConnection, type RedirectVerifyResult,
+  type GcalConnection, type GcalSyncHealth, type RedirectVerifyResult,
 } from "@/lib/gcal";
+
+function formatRelative(iso: string | null | undefined): string {
+  if (!iso) return "never";
+  const ms = Date.now() - new Date(iso).getTime();
+  if (ms < 0) return "just now";
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d ago`;
+  return new Date(iso).toLocaleDateString();
+}
 
 export const GcalConnectCard = () => {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [conn, setConn] = useState<GcalConnection | null>(null);
+  const [health, setHealth] = useState<GcalSyncHealth | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
@@ -28,7 +44,13 @@ export const GcalConnectCard = () => {
   const refresh = async () => {
     setLoading(true);
     try {
-      setConn(await fetchGcalConnection());
+      const c = await fetchGcalConnection();
+      setConn(c);
+      if (c) {
+        try { setHealth(await fetchGcalSyncHealth()); } catch (e) { console.warn(e); }
+      } else {
+        setHealth(null);
+      }
     } catch (e) {
       console.error(e);
     } finally {
