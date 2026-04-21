@@ -92,6 +92,7 @@ export const Pricing = () => {
       : "For students who want to improve faster.";
 
   return (
+    <>
     <section id="pricing" className="container py-24 md:py-32">
       {/* HERO */}
       <div className="relative text-center max-w-2xl mx-auto">
