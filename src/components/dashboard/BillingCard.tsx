@@ -136,9 +136,17 @@ export function BillingCard() {
         label="Billing"
         right={
           premiumActive ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground">
-              <Crown className="h-3 w-3" />
-              {isLifetime ? "Lifetime" : "Premium"}
+            <span
+              role="status"
+              aria-label={
+                isLifetime
+                  ? "Lifetime plan — all Premium features unlocked forever"
+                  : `Premium plan${renewsAt ? `, renews ${renewsAt}` : ", active subscription"}`
+              }
+              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground"
+            >
+              <Crown className="h-3 w-3" aria-hidden="true" />
+              <span aria-hidden="true">{isLifetime ? "Lifetime" : "Premium"}</span>
             </span>
           ) : undefined
         }
@@ -167,9 +175,10 @@ export function BillingCard() {
                   <TooltipTrigger asChild>
                     <button
                       type="button"
+                      aria-label="Lifetime access — every Premium feature unlocked forever, no renewals or expiry, with unlimited usage subject to fair-use limits"
                       className="inline-flex items-center rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] cursor-help focus-ring"
                     >
-                      Forever
+                      <span aria-hidden="true">Forever</span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-[240px] text-xs leading-relaxed">
