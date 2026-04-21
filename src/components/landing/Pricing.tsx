@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles, Zap, Target, TrendingUp, ShieldCheck, Lock as LockIcon } from "lucide-react";
+import { Check, Sparkles, Zap, Target, TrendingUp, ShieldCheck, Lock as LockIcon, Infinity as InfinityIcon, Crown, Cpu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { openPremiumCheckout } from "@/lib/paddle";
