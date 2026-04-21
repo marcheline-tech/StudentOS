@@ -210,5 +210,153 @@
     "title": "Deja de perder el tiempo estudiando.",
     "subtitle": "Empieza a estudiar más inteligente hoy mismo.",
     "button": "Empezar gratis"
+  },
+  "widgets": {
+    "billing": {
+      "label": "Facturación",
+      "loading": "Cargando…",
+      "lifetime": "De por vida",
+      "premium": "Premium",
+      "forever": "Para siempre",
+      "lifetimeStatusAria": "Plan de por vida — todas las funciones Premium desbloqueadas para siempre",
+      "premiumStatusAria": "Plan Premium, {{detail}}",
+      "premiumRenewsDetail": "se renueva el {{date}}",
+      "premiumActiveDetail": "suscripción activa",
+      "lifetimeAccess": "Acceso de por vida",
+      "lifetimeTooltip": "Todas las funciones Premium, desbloqueadas para siempre — sin renovaciones, sin caducidad. Solver ilimitado, resúmenes, sets de estudio, predictor de exámenes y modelos de IA prioritarios. Solo límites de uso justo.",
+      "lifetimeAria": "Acceso de por vida — todas las funciones Premium desbloqueadas para siempre, sin renovaciones ni caducidad, con uso ilimitado sujeto a límites de uso justo",
+      "neverExpires": "Nunca caduca · todas las funciones Premium desbloqueadas",
+      "renews": "Se renueva el {{date}}",
+      "activeSubscription": "Suscripción activa",
+      "dailyAiUsage": "Uso diario de IA",
+      "unlimited": "Ilimitado",
+      "enjoy": "¡Disfruta! ✨",
+      "manageSubscription": "Gestionar suscripción",
+      "opening": "Abriendo…",
+      "syncing": "Sincronizando datos de la suscripción…",
+      "freePlan": "Plan gratuito",
+      "freeUpgrade": "Mejora para desbloquear IA ilimitada, predictor de exámenes y más.",
+      "todaysFreeUsage": "Uso gratuito de hoy",
+      "resetsMidnight": "Se reinicia a medianoche",
+      "solver": "Resolver",
+      "summaries": "Resúmenes",
+      "studySets": "Sets de estudio",
+      "remaining": "{{remaining}}/{{max}} restantes",
+      "perMonth": "$4 / mes",
+      "perYear": "$36 / año",
+      "noSubToast": "Aún no hay suscripción activa en esta cuenta.",
+      "portalErrorToast": "No se pudo abrir el portal de facturación. Inténtalo de nuevo."
+    },
+    "streak": {
+      "label": "Racha de estudio",
+      "day": "día",
+      "days": "días",
+      "loading": "Cargando tu racha…",
+      "start": "Califica una tarjeta hoy para empezar tu racha 🔥",
+      "day1": "Día 1 — ¡sigue mañana!",
+      "best": "Mejor racha: {{count}} {{unit}}",
+      "warning": "Repasa hoy antes de medianoche para mantener tu racha ⚠️"
+    },
+    "xp": {
+      "label": "XP",
+      "level": "Nv {{level}}",
+      "loading": "Cargando…",
+      "progress": "{{into}} / {{span}} XP · {{remaining}} para Nv {{next}}",
+      "ariaProgress": "{{pct}}% al nivel {{level}}"
+    },
+    "tasks": {
+      "label": "Tareas principales",
+      "viewAll": "Ver todas",
+      "empty": "Sin tareas pendientes. Añade una para mantener el ritmo.",
+      "addTask": "Añadir una tarea →",
+      "completeAria": "Completar tarea",
+      "today": "Hoy",
+      "completedToast": "Tarea completada · +5 XP",
+      "errorToast": "No se pudo actualizar"
+    },
+    "due": {
+      "label": "Para hoy",
+      "set": "set",
+      "sets": "sets",
+      "empty": "Estás al día. Genera tarjetas desde un apunte para empezar una racha.",
+      "card": "tarjeta",
+      "cards": "tarjetas",
+      "ready": "lista(s)",
+      "includesNew": "Incluye {{count}} tarjeta nueva",
+      "includesNewPlural": "Incluye {{count}} tarjetas nuevas",
+      "nextUp": "A continuación",
+      "due": "{{count}} pendientes",
+      "startReview": "Empezar repaso",
+      "untitled": "Apunte sin título"
+    },
+    "upcoming": {
+      "label": "A continuación",
+      "viewAll": "Ver todo",
+      "loading": "Cargando…",
+      "empty": "Nada programado.",
+      "addEvent": "Añadir un evento",
+      "today": "Hoy",
+      "tomorrow": "Mañana"
+    },
+    "studyPlanFocus": {
+      "label": "Foco de hoy",
+      "noPlan": "Aún no hay un plan de estudio activo.",
+      "create": "Crea tu plan de estudio",
+      "session": "sesión",
+      "sessions": "sesiones",
+      "todayLine": "{{count}} {{unit}} hoy · {{minutes}} min",
+      "restDay": "Día de descanso",
+      "complete": "{{pct}}% completado",
+      "daysFraction": "{{done}}/{{total}} días"
+    },
+    "challenges": {
+      "label": "Retos",
+      "empty": "Comparte un cuestionario con tus amigos para ver sus puntuaciones aquí.",
+      "attempts": "Intentos",
+      "top": "Mejor",
+      "anonymous": "Anónimo",
+      "quiz": "Cuestionario",
+      "view": "Ver",
+      "viewAll": "Ver todo →"
+    },
+    "weakest": {
+      "label": "Apunte más débil",
+      "accuracy": "{{pct}}% de aciertos",
+      "noAttempts": "Haz unos cuantos cuestionarios y te mostraremos el apunte que más te cuesta.",
+      "notEnough": "Aún no hay suficientes intentos para detectar un apunte débil.",
+      "stats": { "attempts": "Intentos", "correct": "Correctas", "weakQs": "Pre. débiles" },
+      "drill": "Practicar este apunte",
+      "ariaAccuracy": "{{pct}}% de aciertos"
+    },
+    "referral": {
+      "label": "Invitar amigos",
+      "loading": "Cargando invitaciones…",
+      "soon": "Tu código de invitación aparecerá aquí pronto.",
+      "until": "Hasta el {{date}}",
+      "intro": "Obtén <1>1 día gratis de Premium</1> por cada 3 amigos que se registren y completen la configuración.",
+      "yourCode": "Tu código",
+      "shareLink": "Compartir enlace",
+      "redeemCode": "Canjear un código",
+      "nextFreeDay": "Próximo día gratis",
+      "qualified": "Calificados",
+      "pending": "Pendientes",
+      "shareTitle": "Únete a mí en StudentOS",
+      "shareText": "Estudia 3× más rápido con apuntes, cuestionarios y tarjetas potenciados por IA.",
+      "codeCopied": "Código copiado",
+      "linkCopied": "Enlace de invitación copiado",
+      "copyError": "No se pudo copiar al portapapeles"
+    },
+    "feedback": {
+      "label": "Comentarios",
+      "intro": "¿Encontraste un error o tienes una idea? Cuéntanos — cada mensaje da forma a lo que construimos.",
+      "send": "Enviar comentarios",
+      "openPage": "Abrir página",
+      "dialogTitle": "Enviar comentarios",
+      "dialogDesc": "Tu mensaje va directo al equipo — normalmente respondemos en un día."
+    },
+    "quote": {
+      "label": "Sabiduría diaria",
+      "refreshes": "· se actualiza cada hora"
+    }
   }
 }
