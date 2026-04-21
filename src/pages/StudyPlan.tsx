@@ -64,6 +64,7 @@ const TECH_BADGE: Record<Technique, string> = {
 
 const StudyPlan = () => {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<StudyPlanRow | null>(null);
   const [days, setDays] = useState<StudyPlanDayRow[]>([]);
