@@ -217,6 +217,18 @@ export function BillingCard() {
               Upgrade to unlock unlimited AI, exam predictor & more.
             </p>
           </div>
+
+          {/* Free-tier daily usage meter */}
+          <div className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5 space-y-2">
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              <span>Today's free usage</span>
+              <span>Resets at midnight</span>
+            </div>
+            <UsageBar label="Solver" used={usage?.solver ?? 0} max={FREE_CAPS.solver.max} />
+            <UsageBar label="Summaries" used={usage?.summary ?? 0} max={FREE_CAPS.summary.max} />
+            <UsageBar label="Study sets" used={usage?.quiz ?? 0} max={FREE_CAPS.quiz.max} />
+          </div>
+
           <div className="mt-auto pt-4 flex gap-2">
             <Button
               variant="premium"
