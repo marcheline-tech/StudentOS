@@ -410,9 +410,40 @@ const Notes = () => {
     </section>
   );
 
+  // ---- STUDY MODE BRANCHES ----
+  if (mode === "study" && studyStage === "picker") {
+    return (
+      <>
+        <StudySessionPicker
+          onStart={(ids) => { setSessionNoteIds(ids); setStudyStage("session"); }}
+          onCancel={() => {
+            setMode("browse");
+            if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, "browse");
+          }}
+        />
+        <ModePickerDialog open={modePickerOpen} onOpenChange={setModePickerOpen} onChoose={chooseMode} />
+      </>
+    );
+  }
+
+  if (mode === "study" && studyStage === "session") {
+    return (
+      <StudyWorkspace
+        noteIds={sessionNoteIds}
+        onExit={() => {
+          setMode("browse");
+          setStudyStage("picker");
+          setSessionNoteIds([]);
+          if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, "browse");
+        }}
+        onAddMore={() => setStudyStage("picker")}
+      />
+    );
+  }
+
   return (
     <div className="container max-w-[1600px] px-2 md:px-4 animate-fade-up">
-      {/* Page header — small, with mobile drawer trigger */}
+      <ModePickerDialog open={modePickerOpen} onOpenChange={setModePickerOpen} onChoose={chooseMode} />
       <div className="flex items-end justify-between gap-3 px-1 pb-3">
         <div className="min-w-0">
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Notes</h1>
