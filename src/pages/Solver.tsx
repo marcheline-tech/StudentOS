@@ -23,6 +23,7 @@ const MAX_IMAGE_BYTES = 6 * 1024 * 1024; // 6 MB
 const ACCEPTED = "image/png,image/jpeg,image/webp,image/gif";
 
 const Solver = () => {
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
@@ -60,11 +61,11 @@ const Solver = () => {
   const handleFile = (f: File | null) => {
     if (!f) { setFile(null); return; }
     if (!ACCEPTED.split(",").includes(f.type)) {
-      toast.error("Please upload a PNG, JPG, WebP, or GIF image.");
+      toast.error(t("pages.solver.uploadFormat"));
       return;
     }
     if (f.size > MAX_IMAGE_BYTES) {
-      toast.error("Image must be 6 MB or smaller.");
+      toast.error(t("pages.solver.uploadSize"));
       return;
     }
     setFile(f);
@@ -73,7 +74,7 @@ const Solver = () => {
   const onSolve = async () => {
     const trimmed = prompt.trim();
     if (!trimmed && !file) {
-      toast.error("Type a question or attach an image first.");
+      toast.error(t("pages.solver.askMissing"));
       return;
     }
     setSolving(true);
@@ -95,7 +96,7 @@ const Solver = () => {
       // Refresh history in the background so the new session appears
       refreshHistory();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Couldn't solve the question.";
+      const msg = e instanceof Error ? e.message : t("pages.solver.solveError");
       toast.error(msg);
     } finally {
       setSolving(false);
@@ -122,9 +123,9 @@ const Solver = () => {
     try {
       await deleteSession(id);
       setHistory((h) => h.filter((s) => s.id !== id));
-      toast.success("Removed from history");
+      toast.success(t("pages.solver.removed"));
     } catch {
-      toast.error("Couldn't delete");
+      toast.error(t("pages.solver.deleteError"));
     }
   };
 
