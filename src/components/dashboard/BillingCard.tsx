@@ -163,9 +163,24 @@ export function BillingCard() {
                   : "Active subscription"}
               </p>
               {isLifetime && (
-                <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em]">
-                  Forever
-                </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] cursor-help focus-ring"
+                    >
+                      Forever
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-[240px] text-xs leading-relaxed">
+                    <p className="font-semibold mb-1">Lifetime access</p>
+                    <p className="text-muted-foreground">
+                      Every Premium feature, unlocked forever — no renewals, no
+                      expiry. Unlimited Solver, summaries, study sets, exam
+                      predictor & priority AI models. Fair-use limits only.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
               )}
             </div>
           </div>
