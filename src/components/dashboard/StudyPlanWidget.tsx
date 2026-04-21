@@ -30,10 +30,12 @@ export function StudyPlanWidget() {
         .from("study_plans")
         .select("*")
         .eq("user_id", user.id)
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(1);
-      const plan = plans?.[0];
+        .neq("status", "archived")
+        .order("created_at", { ascending: false });
+      // Prefer an active plan; fall back to any non-archived plan so a
+      // finished plan still shows until the user explicitly archives it.
+      const plan =
+        plans?.find((p) => p.status === "active") ?? plans?.[0];
       if (!plan) {
         if (!cancelled) {
           setData(null);
