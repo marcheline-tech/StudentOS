@@ -20,6 +20,9 @@ import {
   Lock,
   CalendarClock,
   Wand2,
+  Check,
+  Minus,
+  Cpu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -169,7 +172,7 @@ export function UpgradeModal() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-md p-0 overflow-hidden border-0 glass">
+      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-0 glass">
         <div className="relative bg-gradient-to-br from-foreground/10 via-transparent to-foreground/5 p-6 pt-8">
           <button
             onClick={() => setOpen(false)}
@@ -193,16 +196,52 @@ export function UpgradeModal() {
 
           <p className="mt-4 text-sm text-muted-foreground">{sub}</p>
 
-          <ul className="mt-5 space-y-2.5">
-            {PERKS.map(({ icon: PerkIcon, label }) => (
-              <li key={label} className="flex items-center gap-2.5 text-sm">
-                <span className="h-7 w-7 grid place-items-center rounded-lg bg-primary-soft text-primary shrink-0">
-                  <PerkIcon className="h-3.5 w-3.5" />
-                </span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
+          {/* Free vs Premium comparison */}
+          <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-border/60 bg-background/40 p-3">
+            <div className="rounded-xl px-3 py-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
+                  Free
+                </p>
+                <span className="text-[10px] font-mono text-muted-foreground">$0</span>
+              </div>
+              <ul className="mt-2 space-y-1.5 text-xs">
+                <ComparisonRow
+                  icon={Cpu}
+                  label="Gemini 2.5 Flash"
+                  hint="all features"
+                  tone="muted"
+                />
+                <ComparisonRow icon={Minus} label="Daily caps on AI" tone="muted" />
+                <ComparisonRow icon={Minus} label="No exam predictor" tone="muted" />
+                <ComparisonRow icon={Minus} label="1 active study plan" tone="muted" />
+              </ul>
+            </div>
+            <div className="rounded-xl px-3 py-2.5 bg-primary/5 ring-1 ring-primary/20">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-primary inline-flex items-center gap-1">
+                  <Crown className="h-3 w-3" /> Premium
+                </p>
+                <span className="text-[10px] font-mono text-primary">$4/mo</span>
+              </div>
+              <ul className="mt-2 space-y-1.5 text-xs">
+                <ComparisonRow
+                  icon={Cpu}
+                  label="GPT-5 (reasoning)"
+                  hint="Solver"
+                  tone="primary"
+                />
+                <ComparisonRow
+                  icon={Cpu}
+                  label="Gemini 2.5 Flash"
+                  hint="uncapped, everything else"
+                  tone="primary"
+                />
+                <ComparisonRow icon={Check} label="Exam predictor & weak spots" tone="primary" />
+                <ComparisonRow icon={Check} label="Unlimited study plans" tone="primary" />
+              </ul>
+            </div>
+          </div>
 
           <div className="mt-6 flex items-center gap-2">
             <Button
@@ -227,5 +266,28 @@ export function UpgradeModal() {
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ComparisonRow({
+  icon: RowIcon,
+  label,
+  hint,
+  tone,
+}: {
+  icon: typeof Check;
+  label: string;
+  hint?: string;
+  tone: "primary" | "muted";
+}) {
+  const iconClass = tone === "primary" ? "text-primary" : "text-muted-foreground";
+  return (
+    <li className="flex items-start gap-1.5 leading-snug">
+      <RowIcon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${iconClass}`} />
+      <span className="min-w-0">
+        <span className="font-medium">{label}</span>
+        {hint && <span className="text-muted-foreground"> · {hint}</span>}
+      </span>
+    </li>
   );
 }
