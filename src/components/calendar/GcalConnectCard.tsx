@@ -3,15 +3,18 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, RefreshCw, ShieldCheck, UploadCloud, Clock,
+  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, RefreshCw, ShieldCheck, UploadCloud, Clock, Timer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
   backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection, fetchGcalSyncHealth,
-  startGcalConnect, verifyGcalRedirectUri,
-  type GcalConnection, type GcalSyncHealth, type RedirectVerifyResult,
+  startGcalConnect, updateGcalSyncFrequency, verifyGcalRedirectUri,
+  type GcalConnection, type GcalSyncHealth, type RedirectVerifyResult, type SyncFrequency,
 } from "@/lib/gcal";
 
 function formatRelative(iso: string | null | undefined): string {
