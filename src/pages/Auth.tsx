@@ -22,6 +22,7 @@ const schema = z.object({
 });
 
 const Auth = () => {
+  useForceLightMode();
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const initialMode = params.get("mode") === "signup" ? "signup" : "signin";
@@ -97,7 +98,6 @@ const Auth = () => {
         <Logo />
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
-          <ThemeToggle />
         </div>
       </div>
       <div className="flex-1 grid place-items-center px-4 py-10">
