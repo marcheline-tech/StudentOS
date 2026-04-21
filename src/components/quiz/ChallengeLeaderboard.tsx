@@ -341,10 +341,11 @@ const ChallengeQuestion = ({
   picked: number | null;
   onPick: (i: number) => void;
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-border p-4 bg-card/60">
       <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        Question {index + 1}
+        {t("pages.challenges.question", { num: index + 1 })}
       </div>
       <p className="mt-1 text-sm font-medium">{q.question}</p>
       <ul className="mt-3 space-y-1.5">
@@ -377,6 +378,7 @@ const ChallengeQuestion = ({
 };
 
 const LeaderboardRow = ({ row, rank }: { row: Row; rank: number }) => {
+  const { t, i18n } = useTranslation();
   const p = pct(row.score_correct, row.score_total);
   const medal = rank === 1 ? Crown : rank === 2 || rank === 3 ? Medal : null;
   const tone =
@@ -400,16 +402,16 @@ const LeaderboardRow = ({ row, rank }: { row: Row; rank: number }) => {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium truncate">
-            {row.display_name || "Anonymous"}
+            {row.display_name || t("pages.challenges.anonymous")}
           </span>
           {row.is_owner && (
             <span className="text-[10px] uppercase tracking-wide rounded-full bg-primary/15 text-primary px-1.5 py-0.5">
-              Owner
+              {t("pages.challenges.owner")}
             </span>
           )}
         </div>
         <div className="text-[11px] text-muted-foreground">
-          {new Date(row.attempted_at).toLocaleDateString(undefined, {
+          {new Date(row.attempted_at).toLocaleDateString(i18n.language || undefined, {
             month: "short",
             day: "numeric",
           })}
