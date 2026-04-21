@@ -305,6 +305,7 @@ export const Pricing = () => {
             <LimitsCell highlight>Included</LimitsCell>
             <LimitsCell lifetime>Included</LimitsCell>
           </div>
+        </div>
       </div>
 
       {/* VALUE SECTION */}
