@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type NoteListItem = {
   id: string;
@@ -31,19 +32,13 @@ type NoteListItem = {
 };
 
 type Props = {
-  /** Called with selected note ids when user clicks "Start studying". */
   onStart: (noteIds: string[]) => void;
-  /** User wants to leave study mode and go back to browsing. */
   onCancel: () => void;
 };
 
-/**
- * Full-screen picker shown when the user enters Study mode.
- * Lets them multi-select existing notes and/or add a brand-new note to the
- * session before launching the fullscreen study workspace.
- */
 export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState<NoteListItem[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -78,7 +73,6 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
   };
 
   const onNoteCreated = async (id: string) => {
-    // Refresh list and auto-select the new note.
     const { data } = await supabase
       .from("notes")
       .select("id, title, source_type, updated_at, summary")
@@ -89,13 +83,12 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
 
   return (
     <div className="container max-w-3xl px-4 py-8 animate-fade-up">
-      {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-6">
         <Button variant="ghost" size="sm" onClick={onCancel} className="rounded-full gap-1.5">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back
+          <ArrowLeft className="h-3.5 w-3.5" /> {t("pages.notes.picker.back")}
         </Button>
         <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
-          Study session
+          {t("pages.notes.picker.studySession")}
         </div>
         <div className="w-[68px]" />
       </div>
@@ -105,21 +98,20 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
           <Target className="h-5 w-5" />
         </div>
         <h1 className="mt-4 text-2xl md:text-3xl font-semibold tracking-tight">
-          Pick what you'd like to study
+          {t("pages.notes.picker.title")}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Select one or more notes from your library, or add a new one.
+          {t("pages.notes.picker.subtitle")}
         </p>
       </div>
 
-      {/* Search + New note */}
       <div className="flex items-center gap-2 mb-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search your notes…"
+            placeholder={t("pages.notes.picker.searchPlaceholder")}
             className="pl-9 h-10 rounded-xl"
           />
         </div>
@@ -128,11 +120,10 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
           className="rounded-xl gap-1.5 h-10"
           onClick={() => setNewNoteOpen(true)}
         >
-          <Plus className="h-3.5 w-3.5" /> New note
+          <Plus className="h-3.5 w-3.5" /> {t("pages.notes.picker.newNote")}
         </Button>
       </div>
 
-      {/* Notes list */}
       <div className="glass rounded-2xl p-2">
         <ScrollArea className="h-[42vh] min-h-[280px] pr-2">
           {loading && (
@@ -145,8 +136,8 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
               <BookOpen className="h-6 w-6 text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground max-w-xs">
                 {notes.length === 0
-                  ? "You don't have any notes yet. Add a new one to start studying."
-                  : "No notes match your search."}
+                  ? t("pages.notes.picker.noNotesYet")
+                  : t("pages.notes.picker.noMatch")}
               </p>
             </div>
           )}
@@ -192,12 +183,11 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
         </ScrollArea>
       </div>
 
-      {/* CTA */}
       <div className="mt-6 flex items-center justify-between gap-3 sticky bottom-4">
         <div className="text-xs text-muted-foreground">
           {selected.size === 0
-            ? "Select at least one note to begin."
-            : `${selected.size} note${selected.size === 1 ? "" : "s"} selected`}
+            ? t("pages.notes.picker.selectAtLeastOne")
+            : t("pages.notes.picker.selectedCount", { count: selected.size })}
         </div>
         <Button
           size="lg"
@@ -205,7 +195,7 @@ export const StudySessionPicker = ({ onStart, onCancel }: Props) => {
           disabled={selected.size === 0}
           onClick={() => onStart(Array.from(selected))}
         >
-          <Target className="h-4 w-4 mr-1.5" /> Start studying
+          <Target className="h-4 w-4 mr-1.5" /> {t("pages.notes.picker.startStudying")}
         </Button>
       </div>
 

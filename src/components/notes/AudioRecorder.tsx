@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Mic, Square, Trash2, Play, Pause } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   onRecorded: (file: File | null) => void;
@@ -29,6 +30,7 @@ const fmt = (s: number) => {
 };
 
 export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
+  const { t } = useTranslation();
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -40,7 +42,6 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
   const tickRef = useRef<number | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
-  // Waveform refs
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -162,10 +163,9 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
   const start = async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        toast.error("Recording isn't supported in this browser");
+        toast.error(t("pages.notes.audioRecorder.notSupported"));
         return;
       }
-      // Reset prior recording
       if (blobUrl) {
         URL.revokeObjectURL(blobUrl);
         setBlobUrl(null);
@@ -184,7 +184,7 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
         const type = rec.mimeType || mime || "audio/webm";
         const blob = new Blob(chunksRef.current, { type });
         if (blob.size > maxBytes) {
-          toast.error(`Recording too large (${maxLabel} max)`);
+          toast.error(t("pages.notes.audioRecorder.tooLarge", { label: maxLabel }));
           stopStream();
           return;
         }
@@ -208,7 +208,7 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
         setSeconds((s) => s + 1);
       }, 1000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Microphone access denied";
+      const msg = err instanceof Error ? err.message : t("pages.notes.audioRecorder.micDenied");
       toast.error(msg);
       stopStream();
     }
@@ -255,7 +255,7 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
           <div className="flex items-center justify-center">
             {recording ? (
               <div className="w-full h-20 rounded-xl bg-background/60 px-3 flex items-center">
-                <canvas ref={canvasRef} className="w-full h-full block" aria-label="Live waveform" />
+                <canvas ref={canvasRef} className="w-full h-full block" aria-label={t("pages.notes.audioRecorder.liveWaveform")} />
               </div>
             ) : (
               <div className="h-14 w-14 rounded-full flex items-center justify-center bg-background">
@@ -265,24 +265,24 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
           </div>
           <div className="mt-3 font-mono text-2xl tabular-nums">{fmt(seconds)}</div>
           <div className="text-xs text-muted-foreground mt-1">
-            {recording ? "Recording… tap stop when done" : `Tap record to start · up to ${maxLabel}`}
+            {recording ? t("pages.notes.audioRecorder.recording") : t("pages.notes.audioRecorder.tapToStart", { label: maxLabel })}
           </div>
           <div className="mt-4 flex justify-center gap-2">
             {!recording ? (
               <Button type="button" onClick={start} className="rounded-full">
-                <Mic className="h-4 w-4 mr-1.5" /> Record
+                <Mic className="h-4 w-4 mr-1.5" /> {t("pages.notes.audioRecorder.record")}
               </Button>
             ) : (
               <Button type="button" onClick={stop} variant="destructive" className="rounded-full">
-                <Square className="h-4 w-4 mr-1.5" /> Stop
+                <Square className="h-4 w-4 mr-1.5" /> {t("pages.notes.audioRecorder.stop")}
               </Button>
             )}
           </div>
         </>
       ) : (
         <>
-          <div className="text-sm font-medium">Recording ready</div>
-          <div className="text-xs text-muted-foreground mt-1">{fmt(seconds)} captured</div>
+          <div className="text-sm font-medium">{t("pages.notes.audioRecorder.ready")}</div>
+          <div className="text-xs text-muted-foreground mt-1">{t("pages.notes.audioRecorder.captured", { time: fmt(seconds) })}</div>
           <audio
             ref={audioElRef}
             src={blobUrl}
@@ -293,13 +293,13 @@ export const AudioRecorder = ({ onRecorded, maxBytes, maxLabel }: Props) => {
           <div className="mt-4 flex justify-center gap-2">
             <Button type="button" variant="secondary" onClick={togglePlay} className="rounded-full">
               {playing ? <Pause className="h-4 w-4 mr-1.5" /> : <Play className="h-4 w-4 mr-1.5" />}
-              {playing ? "Pause" : "Play"}
+              {playing ? t("pages.notes.audioRecorder.pause") : t("pages.notes.audioRecorder.play")}
             </Button>
             <Button type="button" variant="ghost" onClick={discard} className="rounded-full">
-              <Trash2 className="h-4 w-4 mr-1.5" /> Discard
+              <Trash2 className="h-4 w-4 mr-1.5" /> {t("pages.notes.audioRecorder.discard")}
             </Button>
             <Button type="button" onClick={start} className="rounded-full">
-              <Mic className="h-4 w-4 mr-1.5" /> Re-record
+              <Mic className="h-4 w-4 mr-1.5" /> {t("pages.notes.audioRecorder.rerecord")}
             </Button>
           </div>
         </>

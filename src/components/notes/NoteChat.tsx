@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { MessageSquare, Send, Sparkles, Loader2, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type Msg = {
   id: string;        // local id (also DB id once persisted)
@@ -19,6 +20,7 @@ const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-with-no
 const legacyKey = (noteId: string) => `studentos.chat.${noteId}`;
 
 export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: string; hasContext: boolean; embedded?: boolean }) => {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loading, setLoading] = useState(true);
   const [input, setInput] = useState("");
@@ -193,7 +195,7 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      toast.error("Please sign in to chat");
+      toast.error(t("pages.notes.chat.signInToChat"));
       return;
     }
 
@@ -266,10 +268,10 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
       });
 
       if (!resp.ok || !resp.body) {
-        if (resp.status === 429) throw new Error("Rate limit reached. Try again in a moment.");
-        if (resp.status === 402) throw new Error("AI credits exhausted. Add funds to continue.");
+        if (resp.status === 429) throw new Error(t("pages.notes.chat.rateLimit"));
+        if (resp.status === 402) throw new Error(t("pages.notes.chat.creditsExhausted"));
         const j = await resp.json().catch(() => ({}));
-        throw new Error(j?.error ?? "Failed to start chat");
+        throw new Error(j?.error ?? t("pages.notes.chat.failedToStart"));
       }
 
       const reader = resp.body.getReader();
@@ -334,7 +336,7 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
         }
         return;
       }
-      const msg = err instanceof Error ? err.message : "Chat failed";
+      const msg = err instanceof Error ? err.message : t("pages.notes.chat.chatFailed");
       toast.error(msg);
       // Remove dangling empty assistant placeholder if no content arrived
       if (!assistantSoFar) {
@@ -362,9 +364,9 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
   };
 
   const suggestions = [
-    "Summarize the key ideas in 3 bullets",
-    "Quiz me on this note",
-    "Explain it like I'm new to the topic",
+    t("pages.notes.chat.suggest1"),
+    t("pages.notes.chat.suggest2"),
+    t("pages.notes.chat.suggest3"),
   ];
 
   return (
@@ -372,11 +374,11 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
       {!embedded && (
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
-            <MessageSquare className="h-3.5 w-3.5" /> Chat with this note
+            <MessageSquare className="h-3.5 w-3.5" /> {t("pages.notes.chat.title")}
           </h3>
           {messages.length > 0 && (
             <Button variant="ghost" size="sm" onClick={clear} className="text-muted-foreground hover:text-destructive">
-              <Trash2 className="h-3.5 w-3.5 mr-1.5" /> Clear
+              <Trash2 className="h-3.5 w-3.5 mr-1.5" /> {t("pages.notes.chat.clear")}
             </Button>
           )}
         </div>
@@ -384,7 +386,7 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
       {embedded && messages.length > 0 && (
         <div className="flex justify-end pb-1">
           <Button variant="ghost" size="sm" onClick={clear} className="h-6 text-[11px] text-muted-foreground hover:text-destructive">
-            <Trash2 className="h-3 w-3 mr-1" /> Clear
+            <Trash2 className="h-3 w-3 mr-1" /> {t("pages.notes.chat.clear")}
           </Button>
         </div>
       )}
@@ -401,7 +403,7 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
                 <Sparkles className="h-4 w-4" />
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
-                {hasContext ? "Ask anything about this note." : "Add content or a summary to start chatting."}
+                {hasContext ? t("pages.notes.chat.askAnything") : t("pages.notes.chat.addContentFirst")}
               </p>
               {hasContext && (
                 <div className="mt-4 flex flex-wrap gap-2 justify-center">
@@ -449,14 +451,14 @@ export const NoteChat = ({ noteId, hasContext, embedded = false }: { noteId: str
                 send();
               }
             }}
-            placeholder={hasContext ? "Ask about this note…" : "Summarize the note first to enable chat"}
+            placeholder={hasContext ? t("pages.notes.chat.askPlaceholder") : t("pages.notes.chat.summarizeFirst")}
             disabled={!hasContext || streaming}
             rows={1}
             className="min-h-[40px] max-h-[140px] resize-none border-0 focus-visible:ring-0 bg-transparent"
           />
           {streaming ? (
             <Button size="sm" variant="secondary" onClick={stop} className="rounded-full shrink-0">
-              Stop
+              {t("pages.notes.chat.stop")}
             </Button>
           ) : (
             <Button
