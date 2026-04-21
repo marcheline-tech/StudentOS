@@ -1,6 +1,7 @@
 // Create / edit a calendar event. Used from both the month grid (click a day)
 // and the agenda view (click an existing event).
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ type Props = {
 };
 
 export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, onDeleted }: Props) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -67,13 +69,13 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
 
   const save = async () => {
     if (!user) return;
-    if (!title.trim()) return toast.error("Add a title");
-    if (!startsAt || !endsAt) return toast.error("Pick a start and end time");
+    if (!title.trim()) return toast.error(t("pages.eventDialog.needTitle"));
+    if (!startsAt || !endsAt) return toast.error(t("pages.eventDialog.needTimes"));
 
     const startsIso = fromLocalInput(startsAt);
     const endsIso = fromLocalInput(endsAt);
     if (new Date(endsIso) < new Date(startsIso)) {
-      return toast.error("End time must be after start time");
+      return toast.error(t("pages.eventDialog.endAfter"));
     }
 
     setSaving(true);
@@ -94,7 +96,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
           .single();
         if (error) throw error;
         saved = data as EventRow;
-        toast.success("Event updated");
+        toast.success(t("pages.eventDialog.updated"));
       } else {
         const { data, error } = await supabase
           .from("calendar_events")
@@ -109,7 +111,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
           .single();
         if (error) throw error;
         saved = data as EventRow;
-        toast.success("Event created");
+        toast.success(t("pages.eventDialog.created"));
       }
       onSaved(saved);
       onOpenChange(false);
@@ -117,7 +119,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
       // Fire-and-forget Google push if user has a connected calendar.
       pushIfConnected(saved.id, "upsert");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Couldn't save event";
+      const msg = e instanceof Error ? e.message : t("pages.eventDialog.saveError");
       toast.error(msg);
     } finally {
       setSaving(false);
@@ -135,10 +137,10 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
       const { error } = await supabase.from("calendar_events").delete().eq("id", event.id);
       if (error) throw error;
       onDeleted?.(event.id);
-      toast.success("Event deleted");
+      toast.success(t("pages.eventDialog.deleted"));
       onOpenChange(false);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Couldn't delete event";
+      const msg = e instanceof Error ? e.message : t("pages.eventDialog.deleteError");
       toast.error(msg);
     } finally {
       setSaving(false);
@@ -154,7 +156,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
       await pushEventToGoogle(id, action);
     } catch (e) {
       console.warn("gcal push failed:", e);
-      toast.error("Saved locally — Google sync failed", {
+      toast.error(t("pages.eventDialog.syncFailed"), {
         description: e instanceof Error ? e.message : undefined,
       });
     }
@@ -164,20 +166,20 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px] rounded-2xl">
         <DialogHeader>
-          <DialogTitle>{event ? "Edit event" : "New event"}</DialogTitle>
+          <DialogTitle>{event ? t("pages.eventDialog.edit") : t("pages.eventDialog.new")}</DialogTitle>
           <DialogDescription>
-            {event ? "Update the details below." : "Add an exam, study session, or deadline."}
+            {event ? t("pages.eventDialog.editDesc") : t("pages.eventDialog.newDesc")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="ev-title">Title</Label>
+            <Label htmlFor="ev-title">{t("pages.eventDialog.title")}</Label>
             <Input
               id="ev-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Calculus midterm"
+              placeholder={t("pages.eventDialog.titlePlaceholder")}
               variant="glow"
               autoFocus
             />
@@ -185,7 +187,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{t("pages.eventDialog.type")}</Label>
               <Select value={kind} onValueChange={(v) => setKind(v as EventKind)}>
                 <SelectTrigger variant="glow"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -193,7 +195,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
                     <SelectItem key={k} value={k}>
                       <span className="inline-flex items-center gap-2">
                         <span className={`h-2 w-2 rounded-full ${KIND_STYLES[k].dot}`} />
-                        {KIND_STYLES[k].label}
+                        {t(`pages.calendar.kinds.${k}`)}
                       </span>
                     </SelectItem>
                   ))}
@@ -202,17 +204,17 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
             </div>
 
             <div className="space-y-1.5">
-              <Label>All day</Label>
+              <Label>{t("pages.eventDialog.allDay")}</Label>
               <div className="h-10 flex items-center px-3 rounded-md border border-input">
                 <Switch variant="glow" checked={allDay} onCheckedChange={setAllDay} />
-                <span className="ml-3 text-sm text-muted-foreground">{allDay ? "Yes" : "No"}</span>
+                <span className="ml-3 text-sm text-muted-foreground">{allDay ? t("pages.eventDialog.yes") : t("pages.eventDialog.no")}</span>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="ev-start">Starts</Label>
+              <Label htmlFor="ev-start">{t("pages.eventDialog.starts")}</Label>
               <Input
                 id="ev-start"
                 type="datetime-local"
@@ -222,7 +224,7 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-end">Ends</Label>
+              <Label htmlFor="ev-end">{t("pages.eventDialog.ends")}</Label>
               <Input
                 id="ev-end"
                 type="datetime-local"
@@ -234,12 +236,12 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ev-desc">Notes (optional)</Label>
+            <Label htmlFor="ev-desc">{t("pages.eventDialog.notes")}</Label>
             <Textarea
               id="ev-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Topics, location, links…"
+              placeholder={t("pages.eventDialog.notesPlaceholder")}
               rows={3}
               variant="glow"
             />
@@ -249,14 +251,14 @@ export const EventDialog = ({ open, onOpenChange, event, initialDate, onSaved, o
         <DialogFooter className="gap-2 sm:gap-2">
           {event && onDeleted && (
             <Button variant="ghost" onClick={remove} disabled={saving} className="text-destructive hover:text-destructive">
-              <Trash2 className="h-4 w-4 mr-1.5" /> Delete
+              <Trash2 className="h-4 w-4 mr-1.5" /> {t("pages.eventDialog.delete")}
             </Button>
           )}
           <div className="flex-1" />
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>{t("pages.eventDialog.cancel")}</Button>
           <Button onClick={save} disabled={saving} variant="premium">
             {saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
-            {event ? "Save" : "Create"}
+            {event ? t("pages.eventDialog.save") : t("pages.eventDialog.create")}
           </Button>
         </DialogFooter>
       </DialogContent>
