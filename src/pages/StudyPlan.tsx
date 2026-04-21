@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
+  Archive,
   CalendarPlus,
   Check,
   CheckCircle2,
@@ -243,6 +244,18 @@ const StudyPlan = () => {
     await deletePlan(plan.id);
     toast.success("Plan deleted");
     void loadPlans();
+  };
+
+  const handleArchive = async () => {
+    if (!plan) return;
+    if (!confirm("Archive this plan? You can still find it in your records, but it'll be hidden from the active list.")) return;
+    try {
+      await archivePlan(plan.id);
+      toast.success("Plan archived");
+      void loadPlans();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
   };
 
   const handleSwitchPlan = async (id: string) => {
@@ -824,6 +837,15 @@ const StudyPlan = () => {
                   <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>
                 )}
               </Button>
+              {plan.status === "completed" && (
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-9 text-sm"
+                  onClick={handleArchive}
+                >
+                  <Archive className="h-3.5 w-3.5 mr-2" /> Archive plan
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 className="w-full justify-start h-9 text-sm text-destructive hover:text-destructive"
