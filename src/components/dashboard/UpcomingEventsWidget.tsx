@@ -5,14 +5,21 @@ import { CalendarDays } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { KIND_STYLES, formatTimeRange, type EventRow } from "@/lib/calendar";
+import { KIND_STYLES, type EventRow } from "@/lib/calendar";
+import { formatTime, resolveLocale } from "@/lib/i18nFormat";
 import { WidgetHeader } from "./WidgetHeader";
 
 export const UpcomingEventsWidget = () => {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const formatRange = (e: EventRow): string => {
+    if (e.all_day) return t("pages.today.allDay", { defaultValue: "All day" });
+    return `${formatTime(e.starts_at, lang)} – ${formatTime(e.ends_at, lang)}`;
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -39,7 +46,7 @@ export const UpcomingEventsWidget = () => {
     if (same(d, n)) return t("widgets.upcoming.today");
     const tmr = new Date(n); tmr.setDate(n.getDate() + 1);
     if (same(d, tmr)) return t("widgets.upcoming.tomorrow");
-    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    return d.toLocaleDateString(resolveLocale(lang), { weekday: "short", month: "short", day: "numeric" });
   };
 
   return (
@@ -74,7 +81,7 @@ export const UpcomingEventsWidget = () => {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium truncate">{e.title}</div>
                   <div className="text-xs text-muted-foreground mt-0.5 font-mono">
-                    {formatRelativeDay(e.starts_at)} · {formatTimeRange(e)}
+                    {formatRelativeDay(e.starts_at)} · {formatRange(e)}
                   </div>
                 </div>
               </Link>

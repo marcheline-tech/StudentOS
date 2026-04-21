@@ -9,6 +9,7 @@ import { awardXp } from "@/lib/xp";
 import { subjectDot } from "@/lib/subjects";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
+import { resolveLocale } from "@/lib/i18nFormat";
 import { WidgetHeader } from "./WidgetHeader";
 
 type Task = Database["public"]["Tables"]["tasks"]["Row"] & {
@@ -33,7 +34,8 @@ const isOverdue = (iso: string | null) => !!iso && new Date(iso).getTime() < Dat
 
 export const TasksWidget = () => {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,7 +43,7 @@ export const TasksWidget = () => {
     if (!iso) return "";
     if (isToday(iso)) return t("widgets.tasks.today");
     const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return d.toLocaleDateString(resolveLocale(lang), { month: "short", day: "numeric" });
   };
 
   useEffect(() => {
