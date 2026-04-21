@@ -187,7 +187,7 @@ const CalendarPage = () => {
                           </span>
                         ))}
                         {items.length > 3 && (
-                          <span className="block text-[10px] text-muted-foreground px-1">+{items.length - 3} more</span>
+                          <span className="block text-[10px] text-muted-foreground px-1">{t("pages.calendar.moreCount", { count: items.length - 3 })}</span>
                         )}
                       </div>
                     </button>
