@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import {
   Loader2,
@@ -29,32 +30,33 @@ interface FeedbackRow {
   created_at: string;
 }
 
-const CATEGORY_META: Record<FeedbackCategory, { label: string; icon: typeof Bug }> = {
-  bug: { label: "Bug", icon: Bug },
-  idea: { label: "Idea", icon: Lightbulb },
-  question: { label: "Question", icon: HelpCircle },
-  praise: { label: "Praise", icon: Heart },
-  other: { label: "Other", icon: MessageSquare },
+const CATEGORY_ICON: Record<FeedbackCategory, typeof Bug> = {
+  bug: Bug,
+  idea: Lightbulb,
+  question: HelpCircle,
+  praise: Heart,
+  other: MessageSquare,
 };
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
   if (status === "sent") {
     return (
       <Badge variant="secondary" className="gap-1 bg-primary-soft text-primary border-0">
-        <CheckCircle2 className="h-3 w-3" /> Delivered
+        <CheckCircle2 className="h-3 w-3" /> {t("pages.feedback.history.delivered")}
       </Badge>
     );
   }
   if (status === "failed") {
     return (
       <Badge variant="secondary" className="gap-1 bg-destructive/10 text-destructive border-0">
-        <AlertTriangle className="h-3 w-3" /> Delivery failed
+        <AlertTriangle className="h-3 w-3" /> {t("pages.feedback.history.deliveryFailed")}
       </Badge>
     );
   }
   return (
     <Badge variant="secondary" className="gap-1">
-      <Clock className="h-3 w-3" /> Pending
+      <Clock className="h-3 w-3" /> {t("pages.feedback.history.pending")}
     </Badge>
   );
 }
@@ -65,6 +67,7 @@ function excerpt(text: string, max = 180) {
 }
 
 export function FeedbackHistory({ refreshKey }: { refreshKey?: number }) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<FeedbackRow[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -93,23 +96,23 @@ export function FeedbackHistory({ refreshKey }: { refreshKey?: number }) {
   return (
     <section className="mt-10 animate-fade-up">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold tracking-tight">My feedback history</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{t("pages.feedback.history.title")}</h2>
         {items && items.length > 0 && (
           <span className="text-xs text-muted-foreground">
-            Showing your last {items.length} submission{items.length === 1 ? "" : "s"}
+            {t("pages.feedback.history.showing", { count: items.length })}
           </span>
         )}
       </div>
 
       {loading && (
         <div className="glass rounded-2xl p-8 flex items-center justify-center text-muted-foreground">
-          <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Loading your feedback…
+          <Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("pages.feedback.history.loading")}
         </div>
       )}
 
       {!loading && error && (
         <div className="glass rounded-2xl p-6 text-sm text-destructive">
-          Could not load feedback: {error}
+          {t("pages.feedback.history.loadError", { error })}
         </div>
       )}
 
@@ -119,7 +122,7 @@ export function FeedbackHistory({ refreshKey }: { refreshKey?: number }) {
             <Inbox className="h-5 w-5" />
           </div>
           <p className="text-sm text-muted-foreground">
-            You haven't sent any feedback yet. Anything you submit will appear here.
+            {t("pages.feedback.history.empty")}
           </p>
         </div>
       )}
@@ -127,8 +130,7 @@ export function FeedbackHistory({ refreshKey }: { refreshKey?: number }) {
       {!loading && !error && items && items.length > 0 && (
         <ul className="space-y-3">
           {items.map((row) => {
-            const meta = CATEGORY_META[row.category] ?? CATEGORY_META.other;
-            const Icon = meta.icon;
+            const Icon = CATEGORY_ICON[row.category] ?? CATEGORY_ICON.other;
             return (
               <li
                 key={row.id}
@@ -142,11 +144,11 @@ export function FeedbackHistory({ refreshKey }: { refreshKey?: number }) {
                     <div className="min-w-0">
                       <p className="font-medium truncate">
                         {row.subject?.trim() || (
-                          <span className="text-muted-foreground italic">No subject</span>
+                          <span className="text-muted-foreground italic">{t("pages.feedback.history.noSubject")}</span>
                         )}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {meta.label} ·{" "}
+                        {t(`pages.feedback.categories.${row.category}`)} ·{" "}
                         {formatDistanceToNow(new Date(row.created_at), { addSuffix: true })}
                       </p>
                     </div>

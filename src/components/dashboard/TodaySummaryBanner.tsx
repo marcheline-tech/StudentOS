@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { CalendarDays, Flame, ListTodo, Sparkles, Target, X } from "lucide-react";
@@ -29,21 +30,9 @@ const EMPTY: Summary = {
   topDueNoteId: null,
 };
 
-const formatEventTime = (iso: string) => {
-  const d = new Date(iso);
-  const now = new Date();
-  const sameDay = d.toDateString() === now.toDateString();
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const isTomorrow = d.toDateString() === tomorrow.toDateString();
-  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  if (sameDay) return `Today · ${time}`;
-  if (isTomorrow) return `Tomorrow · ${time}`;
-  return d.toLocaleDateString([], { month: "short", day: "numeric" }) + ` · ${time}`;
-};
-
 export const TodaySummaryBanner = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<Summary>(EMPTY);
   const [dismissed, setDismissed] = useState<boolean>(() => {
@@ -54,6 +43,19 @@ export const TodaySummaryBanner = () => {
       return false;
     }
   });
+
+  const formatEventTime = (iso: string) => {
+    const d = new Date(iso);
+    const now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const isTomorrow = d.toDateString() === tomorrow.toDateString();
+    const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    if (sameDay) return `${t("pages.today.today")} · ${time}`;
+    if (isTomorrow) return `${t("pages.today.tomorrow")} · ${time}`;
+    return d.toLocaleDateString([], { month: "short", day: "numeric" }) + ` · ${time}`;
+  };
 
   const dismiss = () => {
     try {
@@ -126,7 +128,6 @@ export const TodaySummaryBanner = () => {
         }
       }
 
-      // Compute due flashcards: due-from-reviews + new (cards never reviewed)
       const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
       const ck = (front: string, back: string) =>
         `${norm(front)}::${norm(back)}`.slice(0, 256);
@@ -190,7 +191,7 @@ export const TodaySummaryBanner = () => {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss today summary"
+        aria-label={t("pages.today.ariaDismiss")}
         className="absolute top-2 right-2 h-7 w-7 grid place-items-center rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted/60 transition-colors"
       >
         <X className="h-3.5 w-3.5" />
@@ -198,7 +199,7 @@ export const TodaySummaryBanner = () => {
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="h-3.5 w-3.5 text-primary" />
         <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-          Today at a glance
+          {t("pages.today.label")}
         </span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -212,17 +213,17 @@ export const TodaySummaryBanner = () => {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              Plan progress
+              {t("pages.today.planProgress")}
             </div>
             {summary.planPct === null ? (
-              <div className="text-sm font-medium truncate">No active plan</div>
+              <div className="text-sm font-medium truncate">{t("pages.today.noPlan")}</div>
             ) : (
               <div className="flex items-baseline gap-1.5">
                 <span className="text-lg font-semibold tabular-nums">{summary.planPct}%</span>
                 <span className="text-xs text-muted-foreground truncate">
                   {summary.todaySessions > 0
-                    ? `${summary.todaySessions} session${summary.todaySessions === 1 ? "" : "s"} today`
-                    : "Nothing scheduled today"}
+                    ? t(summary.todaySessions === 1 ? "pages.today.sessionToday" : "pages.today.sessionsToday", { count: summary.todaySessions })
+                    : t("pages.today.nothingScheduled")}
                 </span>
               </div>
             )}
@@ -239,17 +240,17 @@ export const TodaySummaryBanner = () => {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              Open tasks
+              {t("pages.today.openTasks")}
             </div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-semibold tabular-nums">{summary.openTasks}</span>
               {summary.overdueTasks > 0 ? (
                 <span className="text-xs text-destructive font-medium">
-                  {summary.overdueTasks} overdue
+                  {t("pages.today.overdue", { count: summary.overdueTasks })}
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  {summary.openTasks === 0 ? "All clear" : "to do"}
+                  {summary.openTasks === 0 ? t("pages.today.allClear") : t("pages.today.toDo")}
                 </span>
               )}
             </div>
@@ -266,7 +267,7 @@ export const TodaySummaryBanner = () => {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              Next event
+              {t("pages.today.nextEvent")}
             </div>
             {summary.nextEvent ? (
               <>
@@ -277,7 +278,7 @@ export const TodaySummaryBanner = () => {
               </>
             ) : (
               <div className="text-sm font-medium truncate text-muted-foreground">
-                Nothing upcoming
+                {t("pages.today.nothingUpcoming")}
               </div>
             )}
           </div>
@@ -293,14 +294,14 @@ export const TodaySummaryBanner = () => {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              Cards due
+              {t("pages.today.cardsDue")}
             </div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-semibold tabular-nums">{summary.dueCards}</span>
               <span className="text-xs text-muted-foreground truncate">
                 {summary.dueCards === 0
-                  ? "All caught up"
-                  : `card${summary.dueCards === 1 ? "" : "s"} to review`}
+                  ? t("pages.today.caughtUp")
+                  : summary.dueCards === 1 ? t("pages.today.cardToReview") : t("pages.today.cardsToReview")}
               </span>
             </div>
           </div>
