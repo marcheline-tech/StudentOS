@@ -313,7 +313,7 @@ function PlanOption({
       }
     >
       {badge && (
-        <span className="absolute -top-2 right-2 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5">
+        <span className="absolute -top-2 right-1.5 rounded-full bg-primary text-primary-foreground text-[8px] font-semibold uppercase tracking-wider px-1.5 py-0.5 whitespace-nowrap">
           {badge}
         </span>
       )}
