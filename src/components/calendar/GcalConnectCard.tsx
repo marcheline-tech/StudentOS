@@ -3,21 +3,37 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, ShieldCheck, UploadCloud,
+  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, RefreshCw, ShieldCheck, UploadCloud, Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection,
+  backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection, fetchGcalSyncHealth,
   startGcalConnect, verifyGcalRedirectUri,
-  type GcalConnection, type RedirectVerifyResult,
+  type GcalConnection, type GcalSyncHealth, type RedirectVerifyResult,
 } from "@/lib/gcal";
+
+function formatRelative(iso: string | null | undefined): string {
+  if (!iso) return "never";
+  const ms = Date.now() - new Date(iso).getTime();
+  if (ms < 0) return "just now";
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d ago`;
+  return new Date(iso).toLocaleDateString();
+}
 
 export const GcalConnectCard = () => {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [conn, setConn] = useState<GcalConnection | null>(null);
+  const [health, setHealth] = useState<GcalSyncHealth | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
@@ -28,7 +44,13 @@ export const GcalConnectCard = () => {
   const refresh = async () => {
     setLoading(true);
     try {
-      setConn(await fetchGcalConnection());
+      const c = await fetchGcalConnection();
+      setConn(c);
+      if (c) {
+        try { setHealth(await fetchGcalSyncHealth()); } catch (e) { console.warn(e); }
+      } else {
+        setHealth(null);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -99,6 +121,8 @@ export const GcalConnectCard = () => {
     } finally {
       setBackfilling(false);
       setProgress(null);
+      // Refresh sync health so the banner reflects new sync timestamps + error counts.
+      try { setHealth(await fetchGcalSyncHealth()); } catch (e) { console.warn(e); }
     }
   };
 
@@ -174,6 +198,80 @@ export const GcalConnectCard = () => {
           )
         )}
       </div>
+
+      {/* Connection status banner — visible whenever a connection exists */}
+      {!loading && conn && (
+        (() => {
+          const lastSync = health?.lastSyncedAt ?? conn.last_synced_at ?? null;
+          const errored = health?.errored ?? 0;
+          const pending = health?.pending ?? 0;
+          const total = health?.total ?? 0;
+          const synced = health?.synced ?? 0;
+          const hasErrors = errored > 0;
+          return (
+            <div
+              className={`rounded-xl border p-3 text-xs ${
+                hasErrors
+                  ? "border-destructive/30 bg-destructive/5"
+                  : "border-emerald-500/30 bg-emerald-500/5"
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {hasErrors ? (
+                  <AlertTriangle className="h-4 w-4 mt-0.5 text-destructive shrink-0" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
+                )}
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="font-medium text-foreground">
+                    {hasErrors
+                      ? `${errored} event${errored === 1 ? "" : "s"} failed to sync`
+                      : "Sync is healthy"}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Last sync: <span className="text-foreground">{formatRelative(lastSync)}</span>
+                    </span>
+                    <span>•</span>
+                    <span>
+                      <span className="text-foreground">{synced}</span> synced
+                    </span>
+                    {pending > 0 && (
+                      <>
+                        <span>•</span>
+                        <span><span className="text-foreground">{pending}</span> pending</span>
+                      </>
+                    )}
+                    {hasErrors && (
+                      <>
+                        <span>•</span>
+                        <span className="text-destructive font-medium">{errored} errored</span>
+                      </>
+                    )}
+                    {total === 0 && <span>No events yet — create one and it'll sync automatically.</span>}
+                  </div>
+                  {hasErrors && (
+                    <p className="text-muted-foreground">
+                      Click <span className="text-foreground">Push all events</span> to retry. If errors persist, run <span className="text-foreground">Check setup</span>.
+                    </p>
+                  )}
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={refresh}
+                  disabled={loading}
+                  className="h-7 px-2 shrink-0"
+                  aria-label="Refresh status"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                </Button>
+              </div>
+            </div>
+          );
+        })()
+      )}
 
       {verifyResult && (
         <div
