@@ -5,6 +5,7 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccountMenu } from "./AccountMenu";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -16,13 +17,16 @@ type Props = {
 /**
  * Global frosted top bar shown on every authenticated page.
  *
- * Layout:
- *   [ Logo ]            [ Centered search ]            [ actions · lang · theme · account ]
+ * Desktop: [ Logo ]  [ Centered search ]  [ actions · lang · theme · account ]
+ * Mobile:  [ Logo ]              [ search(icon) · actions · lang · theme ]
+ *          (Account lives in the bottom dock on mobile)
  */
 export const AppTopBar = ({ className, actions }: Props) => {
+  const isMobile = useIsMobile();
+
   return (
     <header className={cn("sticky top-3 z-30 mx-3", className)}>
-      <div className="glass-bar rounded-2xl px-3 py-2 flex items-center gap-3">
+      <div className="glass-bar rounded-2xl px-2 py-2 flex items-center gap-2 md:px-3 md:gap-3">
         <Link
           to="/dashboard"
           aria-label="StudentOS home"
@@ -31,20 +35,30 @@ export const AppTopBar = ({ className, actions }: Props) => {
           <Logo />
         </Link>
 
-        <div className="flex-1 flex items-center justify-center min-w-0">
-          <div className="w-full max-w-md">
-            <GlobalSearch />
+        {isMobile ? (
+          // On mobile, push the cluster to the right; search becomes a compact icon.
+          <div className="flex-1 flex items-center justify-end min-w-0 gap-0.5">
+            <GlobalSearch compact />
+            {actions}
+            <LanguageSwitcher />
+            <ThemeToggle />
           </div>
-        </div>
-
-        <div className="shrink-0 flex items-center gap-1">
-          {actions}
-          <LanguageSwitcher />
-          <ThemeToggle />
-          <AccountMenu compact />
-        </div>
+        ) : (
+          <>
+            <div className="flex-1 flex items-center justify-center min-w-0">
+              <div className="w-full max-w-md">
+                <GlobalSearch />
+              </div>
+            </div>
+            <div className="shrink-0 flex items-center gap-1">
+              {actions}
+              <LanguageSwitcher />
+              <ThemeToggle />
+              <AccountMenu compact />
+            </div>
+          </>
+        )}
       </div>
     </header>
   );
 };
-
