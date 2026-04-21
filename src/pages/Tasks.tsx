@@ -45,17 +45,20 @@ const isToday = (iso: string | null) => {
 };
 const isOverdue = (iso: string | null) => !!iso && new Date(iso).getTime() < Date.now() && !isToday(iso);
 
-const formatDue = (iso: string | null) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const n = new Date();
-  const sameDay = d.toDateString() === n.toDateString();
-  const tomorrow = new Date(n); tomorrow.setDate(n.getDate() + 1);
-  const yesterday = new Date(n); yesterday.setDate(n.getDate() - 1);
-  if (sameDay) return "Today";
-  if (d.toDateString() === tomorrow.toDateString()) return "Tomorrow";
-  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const useFormatDue = () => {
+  const { t, i18n } = useTranslation();
+  return (iso: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const n = new Date();
+    const sameDay = d.toDateString() === n.toDateString();
+    const tomorrow = new Date(n); tomorrow.setDate(n.getDate() + 1);
+    const yesterday = new Date(n); yesterday.setDate(n.getDate() - 1);
+    if (sameDay) return t("pages.tasks.due_relative.today");
+    if (d.toDateString() === tomorrow.toDateString()) return t("pages.tasks.due_relative.tomorrow");
+    if (d.toDateString() === yesterday.toDateString()) return t("pages.tasks.due_relative.yesterday");
+    return d.toLocaleDateString(i18n.language || undefined, { month: "short", day: "numeric" });
+  };
 };
 
 /** "all" → show every task. null → no subject. uuid → that subject only. */
