@@ -30,10 +30,11 @@ export const FAQS = [
   },
 ];
 
-type Billing = "monthly" | "yearly";
+type Billing = "monthly" | "yearly" | "lifetime";
 
 const MONTHLY_PRICE = 4;
-const YEARLY_PRICE = 36; // ~25% off vs $48 / yr
+const YEARLY_PRICE = 39;
+const LIFETIME_PRICE = 75;
 
 const FREE_FEATURES = [
   "Powered by Gemini 2.5 Flash",
