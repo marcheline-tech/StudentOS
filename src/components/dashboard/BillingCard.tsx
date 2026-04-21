@@ -136,9 +136,17 @@ export function BillingCard() {
         label="Billing"
         right={
           premiumActive ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground">
-              <Crown className="h-3 w-3" />
-              {isLifetime ? "Lifetime" : "Premium"}
+            <span
+              role="status"
+              aria-label={
+                isLifetime
+                  ? "Lifetime plan — all Premium features unlocked forever"
+                  : `Premium plan${renewsAt ? `, renews ${renewsAt}` : ", active subscription"}`
+              }
+              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground"
+            >
+              <Crown className="h-3 w-3" aria-hidden="true" />
+              <span aria-hidden="true">{isLifetime ? "Lifetime" : "Premium"}</span>
             </span>
           ) : undefined
         }
