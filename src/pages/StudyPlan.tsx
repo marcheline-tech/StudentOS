@@ -10,7 +10,6 @@ import {
   CalendarPlus,
   Check,
   CheckCircle2,
-  ChevronDown,
   Flame,
   ListPlus,
   Loader2,
@@ -73,7 +72,7 @@ const StudyPlan = () => {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [busyDayId, setBusyDayId] = useState<string | null>(null);
   const [allPlans, setAllPlans] = useState<StudyPlanRow[]>([]);
-  const [showPlanSwitcher, setShowPlanSwitcher] = useState(false);
+  
   const [rebalancing, setRebalancing] = useState(false);
   const [weakNoteCount, setWeakNoteCount] = useState(0);
   // Set of calendar_event_ids that have been pushed to Google Calendar.
@@ -259,7 +258,6 @@ const StudyPlan = () => {
   };
 
   const handleSwitchPlan = async (id: string) => {
-    setShowPlanSwitcher(false);
     const target = allPlans.find((p) => p.id === id);
     if (!target) return;
     setPlan(target);
@@ -485,41 +483,73 @@ const StudyPlan = () => {
 
   return (
     <main className="container py-6 md:py-10 animate-fade-up">
+      {/* Plan selector cards — every active plan side-by-side */}
+      <div className="mb-5">
+        <div className="flex items-baseline justify-between mb-2">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
+            {allPlans.length === 1 ? "Your study plan" : `Your study plans · ${allPlans.length}`}
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleNewPlan}
+            className="h-7 gap-1 text-xs"
+          >
+            <Plus className="h-3 w-3" /> New plan
+          </Button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {allPlans.map((p) => {
+            const isSelected = p.id === plan.id;
+            const pct = Math.round(p.completion_pct ?? 0);
+            const daysLeft = Math.max(0, daysBetween(today, p.exam_date));
+            const isCompleted = p.status === "completed";
+            return (
+              <button
+                key={p.id}
+                onClick={() => handleSwitchPlan(p.id)}
+                className={cn(
+                  "paper-cell p-4 text-left transition-all hover:shadow-soft",
+                  isSelected
+                    ? "ring-1 ring-foreground shadow-soft"
+                    : "hover:bg-card/60 opacity-90",
+                )}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-sm font-semibold tracking-tight truncate min-w-0 flex-1">
+                    {p.title}
+                  </div>
+                  {isCompleted ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  ) : isSelected ? (
+                    <span className="text-[10px] uppercase tracking-[0.14em] font-mono px-1.5 py-0.5 rounded bg-foreground text-background shrink-0">
+                      Now
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-1 text-[11px] text-muted-foreground truncate">
+                  {p.subjects?.slice(0, 3).join(" · ") || "—"}
+                </div>
+                <div className="mt-3">
+                  <Progress value={pct} className="h-1" />
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span className="tabular-nums">{pct}%</span>
+                    <span className="tabular-nums">
+                      {isCompleted ? "Completed" : `${daysLeft}d left`}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight truncate">
-              {plan.title}
-            </h1>
-            {allPlans.length > 1 && (
-              <div className="relative">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowPlanSwitcher((v) => !v)}
-                  className="h-7 gap-1 text-xs"
-                >
-                  Switch <ChevronDown className="h-3 w-3" />
-                </Button>
-                {showPlanSwitcher && (
-                  <div className="absolute z-10 mt-1 left-0 min-w-[220px] rounded-xl border border-border/70 bg-background shadow-soft p-1">
-                    {allPlans.map((p) => (
-                      <button
-                        key={p.id}
-                        onClick={() => handleSwitchPlan(p.id)}
-                        className={cn(
-                          "w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-secondary",
-                          p.id === plan.id && "bg-secondary",
-                        )}
-                      >
-                        {p.title}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight truncate">
+            {plan.title}
+          </h1>
           <p className="mt-1 text-xs text-muted-foreground">
             Exam: {plan.exam_date} · {INTENSITY_LABEL[plan.intensity]} · {plan.daily_minutes} min/day
           </p>
