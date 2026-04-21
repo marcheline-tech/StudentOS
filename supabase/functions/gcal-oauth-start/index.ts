@@ -63,10 +63,14 @@ Deno.serve(async (req) => {
       response_type: "code",
       scope: SCOPES,
       access_type: "offline",
-      prompt: "consent", // force refresh_token issuance
+      prompt: "consent select_account",
       include_granted_scopes: "true",
       state: `${state}:${encodeURIComponent(returnTo)}`,
     });
+
+    if (userData.user.email) {
+      params.set("login_hint", userData.user.email);
+    }
 
     const url = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
     return json({ url });
