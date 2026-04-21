@@ -121,6 +121,8 @@ export const GcalConnectCard = () => {
     } finally {
       setBackfilling(false);
       setProgress(null);
+      // Refresh sync health so the banner reflects new sync timestamps + error counts.
+      try { setHealth(await fetchGcalSyncHealth()); } catch (e) { console.warn(e); }
     }
   };
 
@@ -196,6 +198,80 @@ export const GcalConnectCard = () => {
           )
         )}
       </div>
+
+      {/* Connection status banner — visible whenever a connection exists */}
+      {!loading && conn && (
+        (() => {
+          const lastSync = health?.lastSyncedAt ?? conn.last_synced_at ?? null;
+          const errored = health?.errored ?? 0;
+          const pending = health?.pending ?? 0;
+          const total = health?.total ?? 0;
+          const synced = health?.synced ?? 0;
+          const hasErrors = errored > 0;
+          return (
+            <div
+              className={`rounded-xl border p-3 text-xs ${
+                hasErrors
+                  ? "border-destructive/30 bg-destructive/5"
+                  : "border-emerald-500/30 bg-emerald-500/5"
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {hasErrors ? (
+                  <AlertTriangle className="h-4 w-4 mt-0.5 text-destructive shrink-0" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
+                )}
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="font-medium text-foreground">
+                    {hasErrors
+                      ? `${errored} event${errored === 1 ? "" : "s"} failed to sync`
+                      : "Sync is healthy"}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Last sync: <span className="text-foreground">{formatRelative(lastSync)}</span>
+                    </span>
+                    <span>•</span>
+                    <span>
+                      <span className="text-foreground">{synced}</span> synced
+                    </span>
+                    {pending > 0 && (
+                      <>
+                        <span>•</span>
+                        <span><span className="text-foreground">{pending}</span> pending</span>
+                      </>
+                    )}
+                    {hasErrors && (
+                      <>
+                        <span>•</span>
+                        <span className="text-destructive font-medium">{errored} errored</span>
+                      </>
+                    )}
+                    {total === 0 && <span>No events yet — create one and it'll sync automatically.</span>}
+                  </div>
+                  {hasErrors && (
+                    <p className="text-muted-foreground">
+                      Click <span className="text-foreground">Push all events</span> to retry. If errors persist, run <span className="text-foreground">Check setup</span>.
+                    </p>
+                  )}
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={refresh}
+                  disabled={loading}
+                  className="h-7 px-2 shrink-0"
+                  aria-label="Refresh status"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                </Button>
+              </div>
+            </div>
+          );
+        })()
+      )}
 
       {verifyResult && (
         <div
