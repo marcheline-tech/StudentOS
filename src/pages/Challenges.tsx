@@ -208,7 +208,7 @@ const ChallengeCard = ({
   ownerName: string;
   pulse: boolean;
 }) => {
-  // Owner row pinned in by score
+  const { t, i18n } = useTranslation();
   type Row = {
     id: string;
     name: string;
@@ -229,7 +229,7 @@ const ChallengeCard = ({
     ownerRow,
     ...share.attempts.map((a) => ({
       id: a.id,
-      name: a.display_name || "Anonymous",
+      name: a.display_name || t("pages.challenges.anonymous"),
       correct: a.score_correct,
       total: a.score_total,
       when: a.attempted_at,
@@ -244,6 +244,11 @@ const ChallengeCard = ({
   const visible = board.slice(0, 5);
   const hidden = board.length - visible.length;
   const attemptCount = share.attempts.length;
+  const sharedDate = new Date(share.created_at).toLocaleDateString(i18n.language || undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
   return (
     <article
@@ -254,35 +259,31 @@ const ChallengeCard = ({
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-semibold tracking-tight truncate">
-            {share.title || "Untitled quiz"}
+            {share.title || t("pages.challenges.untitled")}
           </h2>
           <p className="mt-1 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
-            Shared {new Date(share.created_at).toLocaleDateString(undefined, {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}
+            {t("pages.challenges.shared", { date: sharedDate })}
           </p>
         </div>
         <Link
           to={`/q/${share.public_slug}`}
           className="shrink-0 inline-flex items-center gap-1 text-xs text-foreground hover:opacity-70 transition"
-          aria-label="Open shared quiz"
+          aria-label={t("pages.challenges.openAria")}
         >
-          Open <ExternalLink className="h-3 w-3" />
+          {t("pages.challenges.open")} <ExternalLink className="h-3 w-3" />
         </Link>
       </header>
 
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <div className="rounded-xl border border-border bg-card/60 p-3">
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
-            <Users className="h-3 w-3" /> Attempts
+            <Users className="h-3 w-3" /> {t("pages.challenges.attempts", { count: attemptCount })}
           </div>
           <div className="mt-1 text-2xl font-semibold tabular-nums">{attemptCount}</div>
         </div>
         <div className="rounded-xl border border-border bg-card/60 p-3">
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
-            <Trophy className="h-3 w-3" /> Top
+            <Trophy className="h-3 w-3" /> {t("pages.challenges.top")}
           </div>
           <div className="mt-1 text-2xl font-semibold tabular-nums">
             {share.top
@@ -294,7 +295,7 @@ const ChallengeCard = ({
 
       <div className="mt-4 flex-1">
         <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono mb-2">
-          Leaderboard
+          {t("pages.challenges.leaderboard")}
         </div>
         <ul className="rounded-xl border border-border overflow-hidden divide-y divide-border bg-card/40">
           {visible.map((row, idx) => (
@@ -302,7 +303,7 @@ const ChallengeCard = ({
           ))}
           {attemptCount === 0 && (
             <li className="px-3 py-3 text-center text-[11px] text-muted-foreground">
-              No challengers yet — share your link to get started.
+              {t("pages.challenges.noChallengers")}
             </li>
           )}
           {hidden > 0 && (
@@ -311,7 +312,7 @@ const ChallengeCard = ({
                 to={`/q/${share.public_slug}`}
                 className="text-[11px] text-foreground hover:opacity-70 transition"
               >
-                View {hidden} more →
+                {t("pages.challenges.viewMore", { count: hidden })}
               </Link>
             </li>
           )}
@@ -328,6 +329,7 @@ const BoardRow = ({
   rank: number;
   row: { name: string; correct: number; total: number; isOwner?: boolean };
 }) => {
+  const { t } = useTranslation();
   const p = pct(row.correct, row.total);
   const Icon = rank === 1 ? Crown : rank === 2 || rank === 3 ? Medal : null;
   const tone =
@@ -351,7 +353,7 @@ const BoardRow = ({
         <span className="text-xs font-medium truncate">{row.name}</span>
         {row.isOwner && (
           <span className="text-[9px] uppercase tracking-[0.14em] rounded-full bg-foreground/10 text-foreground px-1.5 py-0.5 font-mono">
-            You
+            {t("pages.challenges.you")}
           </span>
         )}
       </div>
