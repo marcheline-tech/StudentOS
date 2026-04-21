@@ -407,6 +407,12 @@ export const Pricing = () => {
         </div>
       </div>
     </section>
+    <LifetimeTermsDialog
+      open={lifetimeTermsOpen}
+      onOpenChange={setLifetimeTermsOpen}
+      onConfirm={confirmLifetimeCheckout}
+    />
+    </>
   );
 };
 
