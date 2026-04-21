@@ -220,21 +220,29 @@ export function UpgradeModal() {
           <p className="mt-3 text-sm text-muted-foreground leading-snug">{sub}</p>
 
           {/* Plan toggle */}
-          <div className="mt-5 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Billing period">
-            <PlanOption
-              selected={plan === "yearly"}
-              onClick={() => setPlan("yearly")}
-              title="Yearly"
-              price="$36"
-              suffix="/yr"
-              badge="Save 25%"
-            />
+          <div className="mt-5 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Billing period">
             <PlanOption
               selected={plan === "monthly"}
               onClick={() => setPlan("monthly")}
               title="Monthly"
               price="$4"
               suffix="/mo"
+            />
+            <PlanOption
+              selected={plan === "yearly"}
+              onClick={() => setPlan("yearly")}
+              title="Yearly"
+              price="$39"
+              suffix="/yr"
+              badge="Save 19%"
+            />
+            <PlanOption
+              selected={plan === "lifetime"}
+              onClick={() => setPlan("lifetime")}
+              title="Lifetime"
+              price="$75"
+              suffix="once"
+              badge="Best value"
             />
           </div>
 
