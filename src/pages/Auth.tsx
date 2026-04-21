@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useForceLightMode } from "@/hooks/useForceLightMode";
 import { toast } from "sonner";
 import { Gift, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,6 +22,7 @@ const schema = z.object({
 });
 
 const Auth = () => {
+  useForceLightMode();
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const initialMode = params.get("mode") === "signup" ? "signup" : "signin";
@@ -97,7 +98,6 @@ const Auth = () => {
         <Logo />
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
-          <ThemeToggle />
         </div>
       </div>
       <div className="flex-1 grid place-items-center px-4 py-10">

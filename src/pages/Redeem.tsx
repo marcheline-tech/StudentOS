@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Loader2, Ticket } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { useForceLightMode } from "@/hooks/useForceLightMode";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,6 +23,7 @@ const sanitize = (raw: string | undefined): string =>
   (raw ?? "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 32);
 
 const Redeem = () => {
+  useForceLightMode();
   const { code } = useParams<{ code: string }>();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -75,7 +76,6 @@ const Redeem = () => {
     <main className="min-h-screen hero-bg">
       <header className="container pt-6 flex items-center justify-between">
         <Logo />
-        <ThemeToggle />
       </header>
 
       <section className="container grid place-items-center py-16 animate-fade-up">
