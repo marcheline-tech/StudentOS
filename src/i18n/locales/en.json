@@ -169,7 +169,10 @@
     "dockRight": "Right",
     "dockBottom": "Bottom",
     "collapse": "Collapse",
-    "expand": "Expand"
+    "expand": "Expand",
+    "groupCore": "Main",
+    "groupTools": "Tools",
+    "groupOther": "Other"
   },
   "legalNote": "This page is available in English only."
 }
