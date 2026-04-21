@@ -288,6 +288,39 @@ export type Database = {
         }
         Relationships: []
       }
+      lifetime_cards: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          plan: string
+          purchased_at: string
+          slug: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          plan?: string
+          purchased_at?: string
+          slug: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          plan?: string
+          purchased_at?: string
+          slug?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mcq_attempts: {
         Row: {
           attempted_at: string
