@@ -10,7 +10,6 @@ import {
   CalendarPlus,
   Check,
   CheckCircle2,
-  ChevronDown,
   Flame,
   ListPlus,
   Loader2,
