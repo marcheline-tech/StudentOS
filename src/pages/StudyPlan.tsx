@@ -245,6 +245,18 @@ const StudyPlan = () => {
     void loadPlans();
   };
 
+  const handleArchive = async () => {
+    if (!plan) return;
+    if (!confirm("Archive this plan? You can still find it in your records, but it'll be hidden from the active list.")) return;
+    try {
+      await archivePlan(plan.id);
+      toast.success("Plan archived");
+      void loadPlans();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
+
   const handleSwitchPlan = async (id: string) => {
     setShowPlanSwitcher(false);
     const target = allPlans.find((p) => p.id === id);
