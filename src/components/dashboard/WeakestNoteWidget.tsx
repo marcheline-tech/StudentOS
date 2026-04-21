@@ -137,12 +137,14 @@ export const WeakestNoteWidget = () => {
             <Stat label="Weak Qs" value={weakest.weakQuestionCount.toString()} />
           </div>
 
-          <Link
-            to={`/notes?note=${weakest.note.id}`}
-            className="mt-auto pt-4 inline-flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
-          >
-            Drill this note <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-auto pt-4">
+            <Link
+              to={`/notes?note=${weakest.note.id}`}
+              className="flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
+            >
+              Drill this note <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </>
       )}
     </div>
