@@ -718,18 +718,17 @@
   }
   .dark .jelly-blob {
     mix-blend-mode: screen;
-    filter: blur(95px) saturate(160%);
-    opacity: 1.15;
+    filter: blur(95px) saturate(180%) brightness(1.15) contrast(1.1);
   }
   .dark .jelly-blob--d {
-    filter: blur(80px) saturate(175%);
+    filter: blur(80px) saturate(195%) brightness(1.2) contrast(1.1);
   }
   @media (max-width: 767px) {
     .dark .jelly-blob {
-      filter: blur(65px) saturate(170%);
+      filter: blur(65px) saturate(190%) brightness(1.18) contrast(1.12);
     }
     .dark .jelly-blob--d {
-      filter: blur(55px) saturate(180%);
+      filter: blur(55px) saturate(200%) brightness(1.22) contrast(1.12);
     }
   }
 
