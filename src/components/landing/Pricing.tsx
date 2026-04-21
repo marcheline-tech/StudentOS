@@ -184,7 +184,7 @@ export const Pricing = () => {
               <Button
                 variant="secondary"
                 className="mt-7 w-full rounded-full bg-white text-neutral-900 border border-neutral-200 hover:bg-white hover:text-neutral-900 ring-1 ring-transparent transition-all duration-200 hover:border-white hover:ring-white/40 hover:shadow-[0_0_0_4px_hsl(var(--primary-foreground)/0.12)]"
-                onClick={() => void openPremiumCheckout(isLifetime ? "yearly" : isYearly ? "yearly" : "monthly")}
+                onClick={() => void openPremiumCheckout(isLifetime ? "lifetime" : isYearly ? "yearly" : "monthly")}
               >
                 Upgrade to Premium
               </Button>
