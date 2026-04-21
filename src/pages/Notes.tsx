@@ -26,6 +26,7 @@ import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteVi
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useNotesShortcuts } from "@/hooks/useNotesShortcuts";
 import {
   findActionForKey,
