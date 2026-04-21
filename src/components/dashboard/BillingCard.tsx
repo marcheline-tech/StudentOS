@@ -168,6 +168,17 @@ export function BillingCard() {
                 : "Active subscription"}
             </p>
           </div>
+
+          {/* Unlimited usage badge for premium / lifetime */}
+          <div className="mt-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              <InfinityIcon className="h-3.5 w-3.5 text-primary" />
+              Daily AI usage
+            </div>
+            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-primary">
+              Unlimited
+            </span>
+          </div>
           {isLifetime ? (
             <div className="mt-auto pt-4 flex items-center justify-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
               <Crown className="h-3 w-3 text-primary" />
