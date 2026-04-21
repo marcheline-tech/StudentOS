@@ -3,10 +3,12 @@ import { Footer } from "@/components/landing/Footer";
 import { Pricing, FAQS } from "@/components/landing/Pricing";
 import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
 import { useEffect } from "react";
+import { useForceLightMode } from "@/hooks/useForceLightMode";
 
 const JSONLD_ID = "studentos-pricing-faq-jsonld";
 
 const PricingPage = () => {
+  useForceLightMode();
   useEffect(() => {
     document.title = "Pricing · StudentOS";
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import {
   Sheet,
@@ -84,7 +83,6 @@ export const Navbar = () => {
           </div>
           <div className="flex items-center gap-1">
             <LanguageSwitcher />
-            <ThemeToggle />
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/auth">{t("common.signIn")}</Link>
             </Button>
