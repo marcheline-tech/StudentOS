@@ -227,7 +227,7 @@ const CalendarPage = () => {
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-medium truncate">{e.title}</span>
                                   <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border ${KIND_STYLES[e.kind].chip}`}>
-                                    {KIND_STYLES[e.kind].label}
+                                    {KIND_LABELS[e.kind]}
                                   </span>
                                   <SyncBadge event={e} connected={gcalConnected} />
                                 </div>
