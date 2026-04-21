@@ -110,19 +110,7 @@ const CalendarPage = () => {
   }, [byDay]);
 
   return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/dashboard"><ArrowLeft className="h-4 w-4 mr-1.5" /> Dashboard</Link>
-            </Button>
-            <GlobalSearch />
-            <ThemeToggle />
-          </div>
-        </nav>
-      </header>
+    <main className="min-h-screen">
 
       <section className="container pt-8 pb-4 flex items-center justify-between gap-3 flex-wrap animate-fade-up">
         <div>

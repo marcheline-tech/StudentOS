@@ -282,21 +282,7 @@ const TasksPage = () => {
   };
 
   return (
-    <main className="min-h-screen hero-bg">
-      <header className="container pt-6">
-        <nav className="glass rounded-2xl px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition" aria-label="Back to dashboard">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-            <Logo />
-          </div>
-          <div className="flex items-center gap-2">
-            <GlobalSearch />
-            <ThemeToggle />
-          </div>
-        </nav>
-      </header>
+    <main className="min-h-screen">
 
       <section className="container pt-8 pb-4 animate-fade-up">
         <div className="flex items-end justify-between gap-4 flex-wrap">
