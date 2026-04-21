@@ -3,7 +3,7 @@
 //   CENTER — day cards (Today highlighted)
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   CalendarPlus,
@@ -13,6 +13,7 @@ import {
   Flame,
   ListPlus,
   Loader2,
+  Play,
   Plus,
   RefreshCw,
   Sparkles,
