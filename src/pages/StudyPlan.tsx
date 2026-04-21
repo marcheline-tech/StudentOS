@@ -4,6 +4,7 @@
 //   RIGHT — quick actions (regenerate, add manual task, sync, etc.)
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   Archive,
@@ -65,6 +66,7 @@ const TECH_BADGE: Record<Technique, string> = {
 const StudyPlan = () => {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<StudyPlanRow | null>(null);
   const [days, setDays] = useState<StudyPlanDayRow[]>([]);
@@ -222,38 +224,38 @@ const StudyPlan = () => {
       // Block visually if they've already used their 3/week.
     }
     if (!plan) return;
-    if (!confirm("Regenerate this plan? Your existing days and sessions will be replaced.")) return;
+    if (!confirm(t("pages.studyPlan.confirmRegenerate"))) return;
     try {
       // Delete existing plan, then open wizard pre-loaded? Simpler: archive & open wizard.
       await archivePlan(plan.id);
-      toast.success("Old plan archived. Set up your new one.");
+      toast.success(t("pages.studyPlan.toastArchived"));
       setPlan(null);
       setDays([]);
       setSessions([]);
       setAllPlans((p) => p.filter((x) => x.id !== plan.id));
       setWizardOpen(true);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
     }
   };
 
   const handleDelete = async () => {
     if (!plan) return;
-    if (!confirm("Delete this study plan? This cannot be undone.")) return;
+    if (!confirm(t("pages.studyPlan.confirmDelete"))) return;
     await deletePlan(plan.id);
-    toast.success("Plan deleted");
+    toast.success(t("pages.studyPlan.toastDeleted"));
     void loadPlans();
   };
 
   const handleArchive = async () => {
     if (!plan) return;
-    if (!confirm("Archive this plan? You can still find it in your records, but it'll be hidden from the active list.")) return;
+    if (!confirm(t("pages.studyPlan.confirmArchive"))) return;
     try {
       await archivePlan(plan.id);
-      toast.success("Plan archived");
+      toast.success(t("pages.studyPlan.toastArchivedOk"));
       void loadPlans();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
     }
   };
 
@@ -277,7 +279,7 @@ const StudyPlan = () => {
     try {
       await setSessionDone(s.id, next);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
       void loadPlans();
     }
   };
@@ -288,7 +290,7 @@ const StudyPlan = () => {
     try {
       await setSessionSkipped(s.id, next);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
       void loadPlans();
     }
   };
@@ -298,13 +300,13 @@ const StudyPlan = () => {
     try {
       const res = await markDayComplete(day.id);
       if (res.ok) {
-        toast.success(res.plan_completed ? "Plan complete! 🎉" : "Day complete · streak +1");
+        toast.success(res.plan_completed ? t("pages.studyPlan.toastPlanComplete") : t("pages.studyPlan.toastDayComplete"));
         await loadPlans();
       } else {
-        toast.error(res.reason ?? "Failed");
+        toast.error(res.reason ?? t("pages.studyPlan.toastFailed"));
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
     } finally {
       setBusyDayId(null);
     }
@@ -312,29 +314,29 @@ const StudyPlan = () => {
 
   const addSessionTask = async (s: StudyPlanSessionRow, dayDate: string) => {
     if (s.task_id) {
-      toast.message("Already added to Tasks");
+      toast.message(t("pages.studyPlan.toastAlreadyTask"));
       return;
     }
     try {
       await addSessionToTasks(s, dayDate);
-      toast.success("Added to Tasks");
+      toast.success(t("pages.studyPlan.toastAddedTask"));
       void loadPlans();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
     }
   };
 
   const addSessionEvent = async (s: StudyPlanSessionRow, dayDate: string) => {
     if (s.calendar_event_id) {
-      toast.message("Already on calendar");
+      toast.message(t("pages.studyPlan.toastAlreadyCal"));
       return;
     }
     try {
       await addSessionToCalendar(s, dayDate);
-      toast.success("Added to Calendar");
+      toast.success(t("pages.studyPlan.toastAddedCal"));
       void loadPlans();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
     }
   };
 
@@ -343,10 +345,10 @@ const StudyPlan = () => {
     try {
       const list = sessionsByDay.get(day.id) ?? [];
       const n = await addDayToCalendar(list, day.day_date);
-      toast.success(n > 0 ? `Added ${n} session${n === 1 ? "" : "s"} to calendar` : "All sessions already on calendar");
+      toast.success(n > 0 ? t("pages.studyPlan.toastAddedN", { count: n }) : t("pages.studyPlan.toastAllOnCal"));
       void loadPlans();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(e instanceof Error ? e.message : t("pages.studyPlan.toastFailed"));
     } finally {
       setBusyDayId(null);
     }

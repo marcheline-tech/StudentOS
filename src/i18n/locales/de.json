@@ -324,7 +324,11 @@
       "accuracy": "{{pct}}% Treffer",
       "noAttempts": "Mach ein paar MCQ-Quizze und wir zeigen dir die Notiz, die dir am meisten Probleme bereitet.",
       "notEnough": "Noch nicht genug Versuche, um eine schwächste Notiz zu erkennen.",
-      "stats": { "attempts": "Versuche", "correct": "Richtig", "weakQs": "Schwache Fr." },
+      "stats": {
+        "attempts": "Versuche",
+        "correct": "Richtig",
+        "weakQs": "Schwache Fr."
+      },
       "drill": "Diese Notiz üben",
       "ariaAccuracy": "{{pct}}% Treffer"
     },
@@ -600,7 +604,13 @@
       "ready": "Lernplan bereit! 🎯",
       "failed": "Plan konnte nicht generiert werden",
       "dow": {
-        "sun": "So", "mon": "Mo", "tue": "Di", "wed": "Mi", "thu": "Do", "fri": "Fr", "sat": "Sa"
+        "sun": "So",
+        "mon": "Mo",
+        "tue": "Di",
+        "wed": "Mi",
+        "thu": "Do",
+        "fri": "Fr",
+        "sat": "Sa"
       }
     },
     "calendar": {
@@ -619,12 +629,27 @@
       "tomorrowLabel": "Morgen",
       "allDay": "Ganztägig",
       "months": {
-        "0": "Januar", "1": "Februar", "2": "März", "3": "April",
-        "4": "Mai", "5": "Juni", "6": "Juli", "7": "August",
-        "8": "September", "9": "Oktober", "10": "November", "11": "Dezember"
+        "0": "Januar",
+        "1": "Februar",
+        "2": "März",
+        "3": "April",
+        "4": "Mai",
+        "5": "Juni",
+        "6": "Juli",
+        "7": "August",
+        "8": "September",
+        "9": "Oktober",
+        "10": "November",
+        "11": "Dezember"
       },
       "weekdays": {
-        "0": "So", "1": "Mo", "2": "Di", "3": "Mi", "4": "Do", "5": "Fr", "6": "Sa"
+        "0": "So",
+        "1": "Mo",
+        "2": "Di",
+        "3": "Mi",
+        "4": "Do",
+        "5": "Fr",
+        "6": "Sa"
       },
       "kinds": {
         "exam": "Prüfung",

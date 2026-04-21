@@ -2,6 +2,7 @@
 // per-quiz attempt count, top score, and a compact leaderboard side-by-side.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -363,24 +364,26 @@ const BoardRow = ({
   );
 };
 
-const EmptyState = () => (
-  <div className="glass rounded-2xl p-10 text-center max-w-xl mx-auto">
-    <div className="h-12 w-12 mx-auto rounded-xl bg-secondary text-foreground grid place-items-center">
-      <Inbox className="h-6 w-6" />
+const EmptyState = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="glass rounded-2xl p-10 text-center max-w-xl mx-auto">
+      <div className="h-12 w-12 mx-auto rounded-xl bg-secondary text-foreground grid place-items-center">
+        <Inbox className="h-6 w-6" />
+      </div>
+      <h2 className="mt-4 text-lg font-semibold">{t("pages.challenges.emptyTitle")}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {t("pages.challenges.emptyDesc")}
+      </p>
+      <Button asChild className="mt-6 rounded-full">
+        <Link to="/notes">
+          <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+          {t("pages.challenges.makeQuiz")}
+        </Link>
+      </Button>
     </div>
-    <h2 className="mt-4 text-lg font-semibold">No challenges yet</h2>
-    <p className="mt-2 text-sm text-muted-foreground">
-      Take a quiz on one of your notes, then tap "Beat my score" on the results
-      page to share it with friends.
-    </p>
-    <Button asChild className="mt-6 rounded-full">
-      <Link to="/notes">
-        <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-        Make a quiz
-      </Link>
-    </Button>
-  </div>
-);
+  );
+};
 
 function pct(c: number, t: number) {
   return t > 0 ? Math.round((c / t) * 100) : 0;
