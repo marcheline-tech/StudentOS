@@ -49,7 +49,7 @@ function loadPaddleScript(): Promise<void> {
 let initializedFor: string | null = null;
 
 export async function openPremiumCheckout(
-  plan: "monthly" | "yearly" = "monthly"
+  plan: "monthly" | "yearly" | "lifetime" = "monthly"
 ): Promise<void> {
   // 1) Make sure user is signed in. If not, show a sign-in prompt modal first.
   const { data: sessionData } = await supabase.auth.getSession();
