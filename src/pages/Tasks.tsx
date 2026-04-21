@@ -293,10 +293,10 @@ const TasksPage = () => {
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl md:text-3xl font-semibold tracking-tight flex items-center gap-3">
-              <ListTodo className="h-7 w-7 text-foreground" /> Tasks
+              <ListTodo className="h-7 w-7 text-foreground" /> {t("pages.tasks.title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {openCount === 0 ? "Inbox zero. Nice." : `${openCount} open ${openCount === 1 ? "task" : "tasks"}.`}
+              {openCount === 0 ? t("pages.tasks.inboxZero") : t("pages.tasks.openCount", { count: openCount })}
             </p>
           </div>
 
@@ -318,7 +318,7 @@ const TasksPage = () => {
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !creating) createTask(); }}
-            placeholder="Add a task and press Enter…"
+            placeholder={t("pages.tasks.addPlaceholder")}
             className="bg-background/60"
           />
           <div className="flex items-center gap-2 flex-wrap">
@@ -330,7 +330,7 @@ const TasksPage = () => {
             <PriorityPicker value={newPriority} onChange={setNewPriority} />
             <DueDatePicker value={newDue} onChange={setNewDue} />
             <Button onClick={createTask} disabled={!newTitle.trim() || creating} className="rounded-full">
-              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4 mr-1" />Add</>}
+              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4 mr-1" />{t("pages.tasks.add")}</>}
             </Button>
           </div>
         </div>
@@ -346,24 +346,24 @@ const TasksPage = () => {
           <EmptyState filtered={subjectFilter !== "all"} />
         ) : groupMode === "date" ? (
           <>
-            <Group title="Overdue" tone="destructive" tasks={dateGroups.overdue} {...rowProps} />
-            <Group title="Today" tasks={dateGroups.today} {...rowProps} />
-            <Group title="Upcoming" tasks={dateGroups.upcoming} {...rowProps} />
-            <Group title="No date" tasks={dateGroups.someday} {...rowProps} />
-            <Group title="Done" tasks={dateGroups.done} dim {...rowProps} />
+            <Group title={t("pages.tasks.groups.overdue")} tone="destructive" tasks={dateGroups.overdue} {...rowProps} />
+            <Group title={t("pages.tasks.groups.today")} tasks={dateGroups.today} {...rowProps} />
+            <Group title={t("pages.tasks.groups.upcoming")} tasks={dateGroups.upcoming} {...rowProps} />
+            <Group title={t("pages.tasks.groups.noDate")} tasks={dateGroups.someday} {...rowProps} />
+            <Group title={t("pages.tasks.groups.done")} tasks={dateGroups.done} dim {...rowProps} />
           </>
         ) : (
           <>
             {subjectGroups.groups.map((g) => (
               <Group
                 key={g.key}
-                title={g.subject ? `${g.subject.emoji} ${g.subject.name}` : "No subject"}
+                title={g.subject ? `${g.subject.emoji} ${g.subject.name}` : t("pages.tasks.noSubject")}
                 accentColor={g.subject?.color ?? null}
                 tasks={g.tasks}
                 {...rowProps}
               />
             ))}
-            <Group title="Done" tasks={subjectGroups.done} dim {...rowProps} />
+            <Group title={t("pages.tasks.groups.done")} tasks={subjectGroups.done} dim {...rowProps} />
           </>
         )}
       </section>
@@ -451,6 +451,8 @@ const TaskRow = ({
   startEdit: () => void;
   saveEdit: () => void;
 }) => {
+  const { t } = useTranslation();
+  const formatDue = useFormatDue();
   const overdue = task.status !== "done" && isOverdue(task.due_at);
   // Left edge accent in the subject color makes rows scannable at a glance.
   const accent = subject ? subjectDot(subject.color) : "bg-transparent";
@@ -462,7 +464,7 @@ const TaskRow = ({
         checked={task.status === "done"}
         onCheckedChange={onToggle}
         className="mt-1 ml-1"
-        aria-label={task.status === "done" ? "Mark as not done" : "Mark as done"}
+        aria-label={task.status === "done" ? t("pages.tasks.row.markNotDone") : t("pages.tasks.row.markDone")}
       />
       <div className="flex-1 min-w-0">
         {editing ? (
@@ -490,7 +492,7 @@ const TaskRow = ({
             </span>
           )}
           <span className={`text-[10px] uppercase tracking-wide font-medium px-1.5 py-0.5 rounded-md border ${PRIORITY_STYLES[task.priority]}`}>
-            {task.priority}
+            {t(`pages.tasks.priority.${task.priority}`)}
           </span>
           {task.due_at && (
             <span className={`text-xs flex items-center gap-1 ${overdue ? "text-destructive" : "text-muted-foreground"}`}>
@@ -506,9 +508,9 @@ const TaskRow = ({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
-          <DropdownMenuLabel>Subject</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("pages.tasks.row.subject")}</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => onSetSubject(null)}>
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> No subject
+            <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> {t("pages.tasks.noSubject")}
           </DropdownMenuItem>
           {subjects.map((s) => (
             <DropdownMenuItem key={s.id} onClick={() => onSetSubject(s.id)}>
@@ -517,18 +519,18 @@ const TaskRow = ({
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>Priority</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("pages.tasks.row.priority")}</DropdownMenuLabel>
           {(["urgent", "high", "medium", "low"] as Priority[]).map((p) => (
             <DropdownMenuItem key={p} onClick={() => onSetPriority(p)}>
-              <Flag className="h-3.5 w-3.5 mr-2" /> {p[0].toUpperCase() + p.slice(1)}
+              <Flag className="h-3.5 w-3.5 mr-2" /> {t(`pages.tasks.priority.${p}`)}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={startEdit}><Pencil className="h-3.5 w-3.5 mr-2" />Rename</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onSetDue(undefined)}><CalIcon className="h-3.5 w-3.5 mr-2" />Clear due date</DropdownMenuItem>
+          <DropdownMenuItem onClick={startEdit}><Pencil className="h-3.5 w-3.5 mr-2" />{t("pages.tasks.row.rename")}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onSetDue(undefined)}><CalIcon className="h-3.5 w-3.5 mr-2" />{t("pages.tasks.row.clearDue")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onDelete} className="text-destructive focus:text-destructive">
-            <Trash2 className="h-3.5 w-3.5 mr-2" />Delete
+            <Trash2 className="h-3.5 w-3.5 mr-2" />{t("pages.tasks.row.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -537,20 +539,23 @@ const TaskRow = ({
 };
 
 /* ---------- Pickers ---------- */
-const PriorityPicker = ({ value, onChange }: { value: Priority; onChange: (p: Priority) => void }) => (
-  <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button variant="outline" size="sm" className="rounded-full">
-        <Flag className="h-3.5 w-3.5 mr-1.5" />{value}
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      {(["urgent", "high", "medium", "low"] as Priority[]).map((p) => (
-        <DropdownMenuItem key={p} onClick={() => onChange(p)}>{p}</DropdownMenuItem>
-      ))}
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+const PriorityPicker = ({ value, onChange }: { value: Priority; onChange: (p: Priority) => void }) => {
+  const { t } = useTranslation();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="rounded-full">
+          <Flag className="h-3.5 w-3.5 mr-1.5" />{t(`pages.tasks.priority.${value}`)}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {(["urgent", "high", "medium", "low"] as Priority[]).map((p) => (
+          <DropdownMenuItem key={p} onClick={() => onChange(p)}>{t(`pages.tasks.priority.${p}`)}</DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
 
 const SubjectPicker = ({
   subjects, value, onChange,
@@ -559,6 +564,7 @@ const SubjectPicker = ({
   value: string | null;
   onChange: (s: string | null) => void;
 }) => {
+  const { t } = useTranslation();
   const selected = value ? subjects.find((s) => s.id === value) ?? null : null;
   return (
     <DropdownMenu>
@@ -571,17 +577,17 @@ const SubjectPicker = ({
               <span className="truncate max-w-[8rem]">{selected.name}</span>
             </>
           ) : (
-            <><BookOpen className="h-3.5 w-3.5 mr-1.5" />Subject</>
+            <><BookOpen className="h-3.5 w-3.5 mr-1.5" />{t("pages.tasks.subject")}</>
           )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuItem onClick={() => onChange(null)}>
-          <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> No subject
+          <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> {t("pages.tasks.noSubject")}
         </DropdownMenuItem>
         {subjects.length === 0 ? (
           <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-            Create subjects from the Notes page.
+            {t("pages.tasks.subjectsHint")}
           </DropdownMenuLabel>
         ) : (
           subjects.map((s) => (
@@ -603,10 +609,11 @@ const SubjectFilterMenu = ({
   value: SubjectFilter;
   onChange: (v: SubjectFilter) => void;
 }) => {
+  const { t } = useTranslation();
   const label =
-    value === "all" ? "All subjects" :
-    value === "none" ? "No subject" :
-    subjects.find((s) => s.id === value)?.name ?? "Filter";
+    value === "all" ? t("pages.tasks.allSubjects") :
+    value === "none" ? t("pages.tasks.noSubject") :
+    subjects.find((s) => s.id === value)?.name ?? t("pages.tasks.filter");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -615,9 +622,9 @@ const SubjectFilterMenu = ({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuItem onClick={() => onChange("all")}>All subjects</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange("all")}>{t("pages.tasks.allSubjects")}</DropdownMenuItem>
         <DropdownMenuItem onClick={() => onChange("none")}>
-          <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> No subject
+          <span className="h-2 w-2 rounded-full bg-muted-foreground/40 mr-2" /> {t("pages.tasks.noSubject")}
         </DropdownMenuItem>
         {subjects.length > 0 && <DropdownMenuSeparator />}
         {subjects.map((s) => (
@@ -631,47 +638,54 @@ const SubjectFilterMenu = ({
   );
 };
 
-const GroupModeToggle = ({ value, onChange }: { value: GroupMode; onChange: (v: GroupMode) => void }) => (
-  <div className="inline-flex rounded-full border border-border p-0.5 bg-background/60">
-    <button
-      onClick={() => onChange("date")}
-      className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs transition ${
-        value === "date" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-      }`}
-      aria-pressed={value === "date"}
-    >
-      <LayoutList className="h-3.5 w-3.5" /> Date
-    </button>
-    <button
-      onClick={() => onChange("subject")}
-      className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs transition ${
-        value === "subject" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-      }`}
-      aria-pressed={value === "subject"}
-    >
-      <Layers className="h-3.5 w-3.5" /> Subject
-    </button>
-  </div>
-);
+const GroupModeToggle = ({ value, onChange }: { value: GroupMode; onChange: (v: GroupMode) => void }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="inline-flex rounded-full border border-border p-0.5 bg-background/60">
+      <button
+        onClick={() => onChange("date")}
+        className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs transition ${
+          value === "date" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        }`}
+        aria-pressed={value === "date"}
+      >
+        <LayoutList className="h-3.5 w-3.5" /> {t("pages.tasks.groupDate")}
+      </button>
+      <button
+        onClick={() => onChange("subject")}
+        className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-full text-xs transition ${
+          value === "subject" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        }`}
+        aria-pressed={value === "subject"}
+      >
+        <Layers className="h-3.5 w-3.5" /> {t("pages.tasks.groupSubject")}
+      </button>
+    </div>
+  );
+};
 
-const DueDatePicker = ({ value, onChange }: { value: Date | undefined; onChange: (d: Date | undefined) => void }) => (
-  <Popover>
-    <PopoverTrigger asChild>
-      <Button variant="outline" size="sm" className="rounded-full">
-        <CalIcon className="h-3.5 w-3.5 mr-1.5" />
-        {value ? formatDue(value.toISOString()) : "Due"}
-      </Button>
-    </PopoverTrigger>
-    <PopoverContent align="end" className="w-auto p-0">
-      <Calendar mode="single" selected={value} onSelect={onChange} initialFocus className="p-3 pointer-events-auto" />
-      {value && (
-        <div className="p-2 border-t border-border">
-          <Button variant="ghost" size="sm" className="w-full" onClick={() => onChange(undefined)}>Clear</Button>
-        </div>
-      )}
-    </PopoverContent>
-  </Popover>
-);
+const DueDatePicker = ({ value, onChange }: { value: Date | undefined; onChange: (d: Date | undefined) => void }) => {
+  const { t } = useTranslation();
+  const formatDue = useFormatDue();
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" className="rounded-full">
+          <CalIcon className="h-3.5 w-3.5 mr-1.5" />
+          {value ? formatDue(value.toISOString()) : t("pages.tasks.due")}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-auto p-0">
+        <Calendar mode="single" selected={value} onSelect={onChange} initialFocus className="p-3 pointer-events-auto" />
+        {value && (
+          <div className="p-2 border-t border-border">
+            <Button variant="ghost" size="sm" className="w-full" onClick={() => onChange(undefined)}>{t("pages.tasks.clear")}</Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+};
 
 /* ---------- Empty ---------- */
 const EmptyState = ({ filtered }: { filtered?: boolean }) => {
