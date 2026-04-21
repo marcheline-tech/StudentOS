@@ -19,26 +19,27 @@ const ShellInner = ({ children }: { children: ReactNode }) => {
   }, [isMobile]);
 
   return (
-    <div className="min-h-screen relative">
+    <>
       {bgEnabled && <AuroraBackdrop />}
+      <div className="min-h-screen relative z-10">
+        {!isMobile && (
+          <aside className="hidden md:block fixed top-3 bottom-3 left-3 z-40 w-[208px]">
+            <AppSidebar variant="vertical" />
+          </aside>
+        )}
 
-      {!isMobile && (
-        <aside className="hidden md:block fixed top-3 bottom-3 left-3 z-40 w-[208px]">
-          <AppSidebar variant="vertical" />
-        </aside>
-      )}
-
-      <div className={isMobile ? "" : "md:pl-[224px]"}>
-        <AppTopBar actions={ctx?.actions} />
-        <main className="px-3 pt-4 pb-24 md:pb-6">{children}</main>
-      </div>
-
-      {isMobile && (
-        <div className="fixed left-0 right-0 bottom-3 px-3 z-40 container max-w-5xl mx-auto">
-          <AppSidebar variant="horizontal" />
+        <div className={isMobile ? "" : "md:pl-[224px]"}>
+          <AppTopBar actions={ctx?.actions} />
+          <main className="px-3 pt-4 pb-24 md:pb-6">{children}</main>
         </div>
-      )}
-    </div>
+
+        {isMobile && (
+          <div className="fixed left-0 right-0 bottom-3 px-3 z-40 container max-w-5xl mx-auto">
+            <AppSidebar variant="horizontal" />
+          </div>
+        )}
+      </div>
+    </>
   );
 };
 
