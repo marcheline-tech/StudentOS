@@ -250,46 +250,58 @@ export function ProfileDialog({ open, onOpenChange }: Props) {
             <span className="text-sm font-semibold">
               {premiumActive ? `Premium · ${planLabel}` : "Free plan"}
             </span>
-            {premiumActive && daysLeft !== null && (
+            {premiumActive && !isLifetime && daysLeft !== null && (
               <Badge variant="secondary" className="ml-auto">
                 {daysLeft} day{daysLeft === 1 ? "" : "s"} left
               </Badge>
             )}
+            {isLifetime && (
+              <Badge variant="secondary" className="ml-auto">
+                Forever
+              </Badge>
+            )}
           </div>
           {premiumActive ? (
-            <>
+            isLifetime ? (
               <p className="text-xs text-muted-foreground">
-                {renewsAt
-                  ? `Your premium access is active until ${renewsAt}.`
-                  : "Your premium access is active."}
+                You have lifetime access to every Premium feature. No renewals,
+                no expiry — enjoy ✨
               </p>
-              {renewsAt && (
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="rounded-lg border border-border/60 bg-background/50 p-3 flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
-                      <CalendarClock className="h-3.5 w-3.5" />
-                      <span className="text-[10px] uppercase tracking-wide font-mono">
-                        Ends on
-                      </span>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  {renewsAt
+                    ? `Your premium access is active until ${renewsAt}.`
+                    : "Your premium access is active."}
+                </p>
+                {renewsAt && (
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="rounded-lg border border-border/60 bg-background/50 p-3 flex flex-col gap-1">
+                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <CalendarClock className="h-3.5 w-3.5" />
+                        <span className="text-[10px] uppercase tracking-wide font-mono">
+                          Ends on
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold tabular-nums">{renewsAt}</div>
                     </div>
-                    <div className="text-sm font-semibold tabular-nums">{renewsAt}</div>
+                    <div className="rounded-lg border border-border/60 bg-background/50 p-3 flex flex-col gap-1">
+                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <Hourglass className="h-3.5 w-3.5" />
+                        <span className="text-[10px] uppercase tracking-wide font-mono">
+                          Time left
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold tabular-nums">
+                        {daysLeft !== null
+                          ? `${daysLeft} day${daysLeft === 1 ? "" : "s"}`
+                          : "—"}
+                      </div>
+                    </div>
                   </div>
-                  <div className="rounded-lg border border-border/60 bg-background/50 p-3 flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
-                      <Hourglass className="h-3.5 w-3.5" />
-                      <span className="text-[10px] uppercase tracking-wide font-mono">
-                        Time left
-                      </span>
-                    </div>
-                    <div className="text-sm font-semibold tabular-nums">
-                      {daysLeft !== null
-                        ? `${daysLeft} day${daysLeft === 1 ? "" : "s"}`
-                        : "—"}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
+                )}
+              </>
+            )
           ) : (
             <>
               <p className="text-xs text-muted-foreground">
