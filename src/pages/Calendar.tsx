@@ -2,6 +2,7 @@
 // Click any day to add an event; click an existing event to edit/delete it.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Plus, ArrowLeft, CalendarDays, List as ListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
@@ -20,10 +21,16 @@ import {
   isSameDay, KIND_STYLES, type EventRow,
 } from "@/lib/calendar";
 
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const WEEKDAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-
 const CalendarPage = () => {
+  const { t } = useTranslation();
+  const MONTHS = [0,1,2,3,4,5,6,7,8,9,10,11].map((i) => t(`pages.calendar.months.${i}`));
+  const WEEKDAYS = [0,1,2,3,4,5,6].map((i) => t(`pages.calendar.weekdays.${i}`));
+  const KIND_LABELS: Record<EventRow["kind"], string> = {
+    exam: t("pages.calendar.kinds.exam"),
+    study: t("pages.calendar.kinds.study"),
+    deadline: t("pages.calendar.kinds.deadline"),
+    other: t("pages.calendar.kinds.other"),
+  };
   const { user } = useAuth();
   const [cursor, setCursor] = useState(() => {
     const n = new Date();
@@ -117,13 +124,13 @@ const CalendarPage = () => {
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
             {MONTHS[cursor.getMonth()]} {cursor.getFullYear()}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Plan exams, study sessions, and deadlines.</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("pages.calendar.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={goPrev} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
-          <Button variant="outline" size="sm" onClick={goToday}>Today</Button>
-          <Button variant="outline" size="sm" onClick={goNext} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
-          <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> New event</Button>
+          <Button variant="outline" size="sm" onClick={goPrev} aria-label={t("pages.calendar.prevMonth")}><ChevronLeft className="h-4 w-4" /></Button>
+          <Button variant="outline" size="sm" onClick={goToday}>{t("pages.calendar.today")}</Button>
+          <Button variant="outline" size="sm" onClick={goNext} aria-label={t("pages.calendar.nextMonth")}><ChevronRight className="h-4 w-4" /></Button>
+          <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> {t("pages.calendar.newEvent")}</Button>
         </div>
       </section>
 
@@ -134,8 +141,8 @@ const CalendarPage = () => {
       <section className="container pb-12 animate-fade-up [animation-delay:80ms]">
         <Tabs defaultValue="month">
           <TabsList>
-            <TabsTrigger value="month"><CalendarDays className="h-4 w-4 mr-1.5" /> Month</TabsTrigger>
-            <TabsTrigger value="agenda"><ListIcon className="h-4 w-4 mr-1.5" /> Agenda</TabsTrigger>
+            <TabsTrigger value="month"><CalendarDays className="h-4 w-4 mr-1.5" /> {t("pages.calendar.month")}</TabsTrigger>
+            <TabsTrigger value="agenda"><ListIcon className="h-4 w-4 mr-1.5" /> {t("pages.calendar.agenda")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="month" className="mt-4">
@@ -180,7 +187,7 @@ const CalendarPage = () => {
                           </span>
                         ))}
                         {items.length > 3 && (
-                          <span className="block text-[10px] text-muted-foreground px-1">+{items.length - 3} more</span>
+                          <span className="block text-[10px] text-muted-foreground px-1">{t("pages.calendar.moreCount", { count: items.length - 3 })}</span>
                         )}
                       </div>
                     </button>
@@ -193,12 +200,12 @@ const CalendarPage = () => {
           <TabsContent value="agenda" className="mt-4">
             <div className="glass rounded-2xl p-6">
               {loading ? (
-                <p className="text-sm text-muted-foreground">Loading…</p>
+                <p className="text-sm text-muted-foreground">{t("pages.calendar.loading")}</p>
               ) : agendaDays.length === 0 ? (
                 <div className="py-14 text-center">
-                  <p className="text-sm text-muted-foreground">No events this month.</p>
+                  <p className="text-sm text-muted-foreground">{t("pages.calendar.noEvents")}</p>
                   <Button className="mt-4" onClick={() => openCreate(new Date())}>
-                    <Plus className="h-4 w-4 mr-1.5" /> Add your first event
+                    <Plus className="h-4 w-4 mr-1.5" /> {t("pages.calendar.addFirst")}
                   </Button>
                 </div>
               ) : (
@@ -220,7 +227,7 @@ const CalendarPage = () => {
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-medium truncate">{e.title}</span>
                                   <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border ${KIND_STYLES[e.kind].chip}`}>
-                                    {KIND_STYLES[e.kind].label}
+                                    {KIND_LABELS[e.kind]}
                                   </span>
                                   <SyncBadge event={e} connected={gcalConnected} />
                                 </div>
