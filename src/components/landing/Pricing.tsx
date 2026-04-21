@@ -62,8 +62,22 @@ const PREMIUM_FEATURES = [
 
 export const Pricing = () => {
   const [billing, setBilling] = useState<Billing>("monthly");
+  const [lifetimeTermsOpen, setLifetimeTermsOpen] = useState(false);
   const isYearly = billing === "yearly";
   const isLifetime = billing === "lifetime";
+
+  const handleUpgradeClick = () => {
+    if (isLifetime) {
+      setLifetimeTermsOpen(true);
+      return;
+    }
+    void openPremiumCheckout(isYearly ? "yearly" : "monthly");
+  };
+
+  const confirmLifetimeCheckout = () => {
+    setLifetimeTermsOpen(false);
+    void openPremiumCheckout("lifetime");
+  };
 
   const headlinePrice = isLifetime
     ? LIFETIME_PRICE
