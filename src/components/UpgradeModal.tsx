@@ -157,6 +157,7 @@ export function UpgradeModal() {
   const [reason, setReason] = useState<UpgradeReason>({});
   const [plan, setPlan] = useState<"monthly" | "yearly" | "lifetime">("yearly");
   const [launching, setLaunching] = useState(false);
+  const [lifetimeTermsOpen, setLifetimeTermsOpen] = useState(false);
 
   useEffect(() => {
     const onShow = (e: Event) => {
@@ -171,15 +172,28 @@ export function UpgradeModal() {
 
   const { Icon, eyebrow, headline, sub } = copyFor(reason);
 
-  const startCheckout = async () => {
+  const launchCheckout = async (which: "monthly" | "yearly" | "lifetime") => {
     if (launching) return;
     setLaunching(true);
     try {
-      await openPremiumCheckout(plan);
+      await openPremiumCheckout(which);
       setOpen(false);
     } finally {
       setLaunching(false);
     }
+  };
+
+  const startCheckout = async () => {
+    if (plan === "lifetime") {
+      setLifetimeTermsOpen(true);
+      return;
+    }
+    await launchCheckout(plan);
+  };
+
+  const confirmLifetime = async () => {
+    setLifetimeTermsOpen(false);
+    await launchCheckout("lifetime");
   };
 
   const priceLabel =
