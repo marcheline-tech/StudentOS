@@ -14,6 +14,7 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { ProfileCard } from "./ProfileCard";
+import { AccountMenu } from "./AccountMenu";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
@@ -93,7 +94,7 @@ export const AppSidebar = ({ variant }: Props) => {
     return (
       <aside
         aria-label="Primary"
-        className="glass-bar rounded-2xl px-2 py-2 flex items-center gap-1 overflow-x-auto"
+        className="glass-bar rounded-2xl px-1.5 py-1.5 flex items-center gap-1"
       >
         <nav className="flex items-center gap-0.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
           {flatNav.map((item) => {
@@ -107,7 +108,7 @@ export const AppSidebar = ({ variant }: Props) => {
                 data-accent={item.accent}
                 title={t(item.i18n)}
                 className={cn(
-                  "shrink-0 inline-flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition-all",
+                  "shrink-0 inline-flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-medium transition-all",
                   active
                     ? "bg-foreground/10 text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-foreground/5",
@@ -119,6 +120,9 @@ export const AppSidebar = ({ variant }: Props) => {
             );
           })}
         </nav>
+        <div className="shrink-0 pl-1 ml-0.5 border-l border-border/50">
+          <AccountMenu compact />
+        </div>
       </aside>
     );
   }
