@@ -1205,5 +1205,109 @@
     "notFoundTitle": "Card not found",
     "notFoundBody": "This Lifetime card link is invalid or has been removed.",
     "backHome": "Back to StudentOS"
+  },
+  "landing": {
+    "pricing": {
+      "badge": "Pricing",
+      "title1": "Simple pricing.",
+      "title2": "Real results.",
+      "subtitle": "Start free. Upgrade when you're ready to study smarter.",
+      "billingAria": "Billing period",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "lifetime": "Lifetime",
+      "save19": "Save 19%",
+      "bestValue": "Best value",
+      "free": "Free",
+      "freePrice": "$0",
+      "freeBlurb": "Everything you need to get started.",
+      "startFree": "Start Free",
+      "premium": "Premium",
+      "mostPopular": "★ Most Popular",
+      "perMonth": "/mo",
+      "perYear": "/yr",
+      "once": " once",
+      "oneTime": "one-time",
+      "subLifetime": "One payment. Premium forever — no renewals, ever.",
+      "subYearly": "Just ${{price}}/mo, billed yearly.",
+      "subMonthly": "For students who want to improve faster.",
+      "upgrade": "Upgrade to Premium",
+      "guarantee": "7-day money-back guarantee",
+      "cancelTax": "Cancel anytime · Tax included",
+      "securedBy": "Secured by Paddle",
+      "limitsBadge": "AI usage at a glance",
+      "limitsTitle": "Free vs Premium AI limits",
+      "limitsSubtitle": "Exact daily caps and the AI models powering each plan.",
+      "colFeature": "Feature",
+      "colFree": "Free",
+      "colPremium": "Premium",
+      "colLifetime": "Lifetime",
+      "rowSolverModel": "AI model · Solver",
+      "rowOtherModel": "AI model · everything else",
+      "rowSummaries": "Note summaries",
+      "rowQuizzes": "Quizzes & flashcards",
+      "rowMindMaps": "Mind maps & study tables",
+      "rowSolverAnswers": "Solver answers",
+      "rowImports": "Link / video imports",
+      "rowPlans": "Active study plans",
+      "rowPredictor": "Exam predictor & weak spots",
+      "perDay": "{{n}} / day",
+      "perDayEach": "{{n}} / day each",
+      "unlimited": "Unlimited",
+      "included": "Included",
+      "dash": "—",
+      "valueTitle": "Why go Premium?",
+      "valueSubtitle": "Better grades. Less stress. Faster studying.",
+      "valueFastTitle": "Study faster",
+      "valueFastBody": "Unlimited summaries, quizzes, and instant AI answers — no daily caps.",
+      "valueFocusTitle": "Know what to focus on",
+      "valueFocusBody": "Weakness analysis and exam predictor show exactly what to study next.",
+      "valueImproveTitle": "Improve consistently",
+      "valueImproveBody": "Smart, adaptive study plans that adjust as you learn.",
+      "ctaTitle": "Start free. Upgrade when you're ready.",
+      "ctaSubtitle": "Join thousands of students learning faster with StudentOS.",
+      "faqTitle": "Frequently asked questions",
+      "faqSubtitlePre": "Still curious? Email ",
+      "faqSubtitlePost": ".",
+      "freeFeatures": [
+        "Powered by Gemini 2.5 Flash",
+        "3 summaries / day",
+        "3 quizzes / day",
+        "Basic study plans",
+        "Basic AI explanations",
+        "Limited study pack usage",
+        "Basic task & calendar"
+      ],
+      "premiumFeatures": [
+        "Powered by GPT-5 (with reasoning) for the Solver",
+        "Gemini 2.5 Flash for everything else — no daily caps",
+        "Unlimited summaries & quizzes",
+        "Full AI Study Plan (smart + adaptive)",
+        "Flashcards, mind maps & advanced outputs",
+        "Faster, more detailed AI responses",
+        "Weakness analysis + insights",
+        "Exam predictor",
+        "Full calendar + task sync",
+        "No watermark on shared content"
+      ],
+      "faqs": [
+        {
+          "q": "Can I cancel anytime?",
+          "a": "Yes — you can cancel your Premium subscription at any time from your dashboard's Billing section. You'll keep Premium access until the end of your current billing period, and you won't be charged again."
+        },
+        {
+          "q": "Do you offer refunds?",
+          "a": "Yes. If you're not happy with Premium, email us within 7 days of your purchase and we'll issue a full refund. See our refund policy for full details."
+        },
+        {
+          "q": "Is there a student discount?",
+          "a": "StudentOS is already built — and priced — for students. At $4/month (or $36/year, ~25% off), Premium is intentionally affordable so anyone studying can unlock the full toolkit."
+        },
+        {
+          "q": "What payment methods do you accept?",
+          "a": "Checkout is handled securely by Paddle. We accept all major credit and debit cards (Visa, Mastercard, American Express), Apple Pay, Google Pay, and PayPal in supported regions."
+        }
+      ]
+    }
   }
 }

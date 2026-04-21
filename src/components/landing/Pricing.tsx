@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/accordion";
 import { HeadingVeil } from "./HeadingVeil";
 import { LifetimeTermsDialog } from "@/components/LifetimeTermsDialog";
+import { useTranslation } from "react-i18next";
 
+// FAQs in English used as fallback for the JSON-LD on the dedicated /pricing page
+// (search engines need a single canonical text, not the user's current locale).
 export const FAQS = [
   {
     q: "Can I cancel anytime?",
@@ -37,30 +40,8 @@ const MONTHLY_PRICE = 4;
 const YEARLY_PRICE = 39;
 const LIFETIME_PRICE = 75;
 
-const FREE_FEATURES = [
-  "Powered by Gemini 2.5 Flash",
-  "3 summaries / day",
-  "3 quizzes / day",
-  "Basic study plans",
-  "Basic AI explanations",
-  "Limited study pack usage",
-  "Basic task & calendar",
-];
-
-const PREMIUM_FEATURES = [
-  "Powered by GPT-5 (with reasoning) for the Solver",
-  "Gemini 2.5 Flash for everything else — no daily caps",
-  "Unlimited summaries & quizzes",
-  "Full AI Study Plan (smart + adaptive)",
-  "Flashcards, mind maps & advanced outputs",
-  "Faster, more detailed AI responses",
-  "Weakness analysis + insights",
-  "Exam predictor",
-  "Full calendar + task sync",
-  "No watermark on shared content",
-];
-
 export const Pricing = () => {
+  const { t } = useTranslation();
   const [billing, setBilling] = useState<Billing>("monthly");
   const [lifetimeTermsOpen, setLifetimeTermsOpen] = useState(false);
   const isYearly = billing === "yearly";
@@ -84,12 +65,20 @@ export const Pricing = () => {
     : isYearly
       ? YEARLY_PRICE
       : MONTHLY_PRICE;
-  const headlineSuffix = isLifetime ? " once" : isYearly ? "/yr" : "/mo";
-  const subcopy = isLifetime
-    ? "One payment. Premium forever — no renewals, ever."
+  const headlineSuffix = isLifetime
+    ? t("landing.pricing.once")
     : isYearly
-      ? `Just $${(YEARLY_PRICE / 12).toFixed(2)}/mo, billed yearly.`
-      : "For students who want to improve faster.";
+      ? t("landing.pricing.perYear")
+      : t("landing.pricing.perMonth");
+  const subcopy = isLifetime
+    ? t("landing.pricing.subLifetime")
+    : isYearly
+      ? t("landing.pricing.subYearly", { price: (YEARLY_PRICE / 12).toFixed(2) })
+      : t("landing.pricing.subMonthly");
+
+  const freeFeatures = t("landing.pricing.freeFeatures", { returnObjects: true }) as string[];
+  const premiumFeatures = t("landing.pricing.premiumFeatures", { returnObjects: true }) as string[];
+  const faqs = t("landing.pricing.faqs", { returnObjects: true }) as { q: string; a: string }[];
 
   return (
     <>
@@ -99,36 +88,36 @@ export const Pricing = () => {
         <HeadingVeil height={320} topOffset={-30} />
         <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
           <Sparkles className="h-3 w-3" />
-          Pricing
+          {t("landing.pricing.badge")}
         </div>
         <h1 className="mt-4 text-4xl md:text-6xl font-semibold tracking-tight text-foreground">
-          Simple pricing. <span className="text-muted-foreground">Real results.</span>
+          {t("landing.pricing.title1")} <span className="text-muted-foreground">{t("landing.pricing.title2")}</span>
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
-          Start free. Upgrade when you're ready to study smarter.
+          {t("landing.pricing.subtitle")}
         </p>
 
         <div
           role="tablist"
-          aria-label="Billing period"
+          aria-label={t("landing.pricing.billingAria")}
           className="mt-8 inline-flex items-center rounded-full border border-border bg-card/60 p-1 backdrop-blur"
         >
           <BillingTab
-            label="Monthly"
+            label={t("landing.pricing.monthly")}
             active={billing === "monthly"}
             onClick={() => setBilling("monthly")}
           />
           <BillingTab
-            label="Yearly"
+            label={t("landing.pricing.yearly")}
             active={billing === "yearly"}
             onClick={() => setBilling("yearly")}
-            badge="Save 19%"
+            badge={t("landing.pricing.save19")}
           />
           <BillingTab
-            label="Lifetime"
+            label={t("landing.pricing.lifetime")}
             active={billing === "lifetime"}
             onClick={() => setBilling("lifetime")}
-            badge="Best value"
+            badge={t("landing.pricing.bestValue")}
           />
         </div>
       </div>
@@ -137,13 +126,13 @@ export const Pricing = () => {
       <div className="mt-12 grid md:grid-cols-12 gap-5 max-w-5xl mx-auto items-stretch">
         {/* FREE — intentionally quieter so Premium reads as the default */}
         <div className="md:col-span-5 rounded-2xl p-6 flex flex-col border border-border/40 bg-card/20 backdrop-blur-sm text-muted-foreground">
-          <div className="text-xs uppercase tracking-wide">Free</div>
-          <div className="mt-2 text-3xl font-medium tracking-tight text-foreground/70">$0</div>
+          <div className="text-xs uppercase tracking-wide">{t("landing.pricing.free")}</div>
+          <div className="mt-2 text-3xl font-medium tracking-tight text-foreground/70">{t("landing.pricing.freePrice")}</div>
           <p className="mt-1 text-xs">
-            Everything you need to get started.
+            {t("landing.pricing.freeBlurb")}
           </p>
           <ul className="mt-5 space-y-2 text-xs flex-1">
-            {FREE_FEATURES.map((f) => (
+            {freeFeatures.map((f) => (
               <li key={f} className="flex items-start gap-2">
                 <Check className="h-3.5 w-3.5 text-muted-foreground/60 mt-0.5 shrink-0" />
                 <span>{f}</span>
@@ -156,7 +145,7 @@ export const Pricing = () => {
             size="sm"
             className="mt-6 w-full rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/40"
           >
-            <Link to="/auth?mode=signup">Start Free</Link>
+            <Link to="/auth?mode=signup">{t("landing.pricing.startFree")}</Link>
           </Button>
         </div>
 
@@ -171,9 +160,9 @@ export const Pricing = () => {
             <div className="absolute inset-0 opacity-15 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary-foreground)),transparent_60%)]" />
             <div className="relative flex-1 flex flex-col">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-sm opacity-80">Premium</div>
+                <div className="text-sm opacity-80">{t("landing.pricing.premium")}</div>
                 <span className="text-[10px] uppercase tracking-wide font-semibold rounded-full bg-white/20 px-2.5 py-1">
-                  ★ Most Popular
+                  {t("landing.pricing.mostPopular")}
                 </span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
@@ -185,12 +174,12 @@ export const Pricing = () => {
                   <span className="text-sm line-through opacity-60">${MONTHLY_PRICE * 12}</span>
                 )}
                 {isLifetime && (
-                  <span className="text-sm opacity-70">one-time</span>
+                  <span className="text-sm opacity-70">{t("landing.pricing.oneTime")}</span>
                 )}
               </div>
               <p className="mt-1 text-sm opacity-80">{subcopy}</p>
               <ul className="mt-6 space-y-2.5 text-sm flex-1">
-                {PREMIUM_FEATURES.map((f) => (
+                {premiumFeatures.map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <Check className="h-4 w-4 mt-0.5 shrink-0" />
                     <span>{f}</span>
@@ -202,22 +191,22 @@ export const Pricing = () => {
                 className="mt-7 w-full rounded-full bg-white text-neutral-900 border border-neutral-200 hover:bg-white hover:text-neutral-900 ring-1 ring-transparent transition-all duration-200 hover:border-white hover:ring-white/40 hover:shadow-[0_0_0_4px_hsl(var(--primary-foreground)/0.12)]"
                 onClick={handleUpgradeClick}
               >
-                Upgrade to Premium
+                {t("landing.pricing.upgrade")}
               </Button>
               <Link
                 to="/refund"
                 className="mt-3 inline-flex items-center justify-center gap-1.5 self-center rounded-full bg-white/10 ring-1 ring-white/20 px-3 py-1 text-[11px] font-medium hover:bg-white/15 transition-colors"
               >
                 <ShieldCheck className="h-3 w-3" />
-                7-day money-back guarantee
+                {t("landing.pricing.guarantee")}
               </Link>
               <p className="mt-3 text-[11px] text-center opacity-75">
-                Cancel anytime · Tax included
+                {t("landing.pricing.cancelTax")}
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[10px] opacity-70">
                 <span className="inline-flex items-center gap-1">
                   <LockIcon className="h-2.5 w-2.5" />
-                  Secured by Paddle
+                  {t("landing.pricing.securedBy")}
                 </span>
                 <span aria-hidden className="opacity-60">·</span>
                 <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
@@ -239,71 +228,71 @@ export const Pricing = () => {
         <div className="text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
             <Cpu className="h-3 w-3" />
-            AI usage at a glance
+            {t("landing.pricing.limitsBadge")}
           </div>
           <h2 className="mt-4 text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-            Free vs Premium AI limits
+            {t("landing.pricing.limitsTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Exact daily caps and the AI models powering each plan.
+            {t("landing.pricing.limitsSubtitle")}
           </p>
         </div>
 
         <div className="mt-8 overflow-hidden rounded-2xl border border-border/60 bg-card/40 backdrop-blur-sm">
           <div className="grid grid-cols-4 gap-px bg-border/40 text-sm">
             {/* Header row */}
-            <LimitsHeader>Feature</LimitsHeader>
-            <LimitsHeader>Free</LimitsHeader>
-            <LimitsHeader highlight>Premium</LimitsHeader>
+            <LimitsHeader>{t("landing.pricing.colFeature")}</LimitsHeader>
+            <LimitsHeader>{t("landing.pricing.colFree")}</LimitsHeader>
+            <LimitsHeader highlight>{t("landing.pricing.colPremium")}</LimitsHeader>
             <LimitsHeader lifetime>
-              <Crown className="h-3 w-3 mr-1 inline-block" /> Lifetime
+              <Crown className="h-3 w-3 mr-1 inline-block" /> {t("landing.pricing.colLifetime")}
             </LimitsHeader>
 
             {/* Rows */}
-            <LimitsCell label>AI model · Solver</LimitsCell>
+            <LimitsCell label>{t("landing.pricing.rowSolverModel")}</LimitsCell>
             <LimitsCell muted>Gemini 2.5 Flash</LimitsCell>
             <LimitsCell highlight>GPT-5 (reasoning)</LimitsCell>
             <LimitsCell lifetime>GPT-5 (reasoning)</LimitsCell>
 
-            <LimitsCell label>AI model · everything else</LimitsCell>
+            <LimitsCell label>{t("landing.pricing.rowOtherModel")}</LimitsCell>
             <LimitsCell muted>Gemini 2.5 Flash</LimitsCell>
             <LimitsCell highlight>Gemini 2.5 Flash</LimitsCell>
             <LimitsCell lifetime>Gemini 2.5 Flash</LimitsCell>
 
-            <LimitsCell label>Note summaries</LimitsCell>
-            <LimitsCell muted>3 / day</LimitsCell>
-            <LimitsCell highlight unlimited />
-            <LimitsCell lifetime unlimited />
+            <LimitsCell label>{t("landing.pricing.rowSummaries")}</LimitsCell>
+            <LimitsCell muted>{t("landing.pricing.perDay", { n: 3 })}</LimitsCell>
+            <LimitsCell highlight unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
+            <LimitsCell lifetime unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
 
-            <LimitsCell label>Quizzes & flashcards</LimitsCell>
-            <LimitsCell muted>3 / day each</LimitsCell>
-            <LimitsCell highlight unlimited />
-            <LimitsCell lifetime unlimited />
+            <LimitsCell label>{t("landing.pricing.rowQuizzes")}</LimitsCell>
+            <LimitsCell muted>{t("landing.pricing.perDayEach", { n: 3 })}</LimitsCell>
+            <LimitsCell highlight unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
+            <LimitsCell lifetime unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
 
-            <LimitsCell label>Mind maps & study tables</LimitsCell>
-            <LimitsCell muted>2 / day each</LimitsCell>
-            <LimitsCell highlight unlimited />
-            <LimitsCell lifetime unlimited />
+            <LimitsCell label>{t("landing.pricing.rowMindMaps")}</LimitsCell>
+            <LimitsCell muted>{t("landing.pricing.perDayEach", { n: 2 })}</LimitsCell>
+            <LimitsCell highlight unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
+            <LimitsCell lifetime unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
 
-            <LimitsCell label>Solver answers</LimitsCell>
-            <LimitsCell muted>3 / day</LimitsCell>
-            <LimitsCell highlight unlimited />
-            <LimitsCell lifetime unlimited />
+            <LimitsCell label>{t("landing.pricing.rowSolverAnswers")}</LimitsCell>
+            <LimitsCell muted>{t("landing.pricing.perDay", { n: 3 })}</LimitsCell>
+            <LimitsCell highlight unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
+            <LimitsCell lifetime unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
 
-            <LimitsCell label>Link / video imports</LimitsCell>
-            <LimitsCell muted>3 / day</LimitsCell>
-            <LimitsCell highlight unlimited />
-            <LimitsCell lifetime unlimited />
+            <LimitsCell label>{t("landing.pricing.rowImports")}</LimitsCell>
+            <LimitsCell muted>{t("landing.pricing.perDay", { n: 3 })}</LimitsCell>
+            <LimitsCell highlight unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
+            <LimitsCell lifetime unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
 
-            <LimitsCell label>Active study plans</LimitsCell>
+            <LimitsCell label>{t("landing.pricing.rowPlans")}</LimitsCell>
             <LimitsCell muted>1</LimitsCell>
-            <LimitsCell highlight unlimited />
-            <LimitsCell lifetime unlimited />
+            <LimitsCell highlight unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
+            <LimitsCell lifetime unlimited unlimitedLabel={t("landing.pricing.unlimited")} />
 
-            <LimitsCell label>Exam predictor & weak spots</LimitsCell>
-            <LimitsCell muted>—</LimitsCell>
-            <LimitsCell highlight>Included</LimitsCell>
-            <LimitsCell lifetime>Included</LimitsCell>
+            <LimitsCell label>{t("landing.pricing.rowPredictor")}</LimitsCell>
+            <LimitsCell muted>{t("landing.pricing.dash")}</LimitsCell>
+            <LimitsCell highlight>{t("landing.pricing.included")}</LimitsCell>
+            <LimitsCell lifetime>{t("landing.pricing.included")}</LimitsCell>
           </div>
         </div>
       </div>
@@ -312,28 +301,28 @@ export const Pricing = () => {
       <div className="mt-24 max-w-4xl mx-auto">
         <div className="text-center">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-            Why go Premium?
+            {t("landing.pricing.valueTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Better grades. Less stress. Faster studying.
+            {t("landing.pricing.valueSubtitle")}
           </p>
         </div>
 
         <div className="mt-8 grid md:grid-cols-3 gap-4">
           <ValueCard
             icon={<Zap className="h-5 w-5" />}
-            title="Study faster"
-            body="Unlimited summaries, quizzes, and instant AI answers — no daily caps."
+            title={t("landing.pricing.valueFastTitle")}
+            body={t("landing.pricing.valueFastBody")}
           />
           <ValueCard
             icon={<Target className="h-5 w-5" />}
-            title="Know what to focus on"
-            body="Weakness analysis and exam predictor show exactly what to study next."
+            title={t("landing.pricing.valueFocusTitle")}
+            body={t("landing.pricing.valueFocusBody")}
           />
           <ValueCard
             icon={<TrendingUp className="h-5 w-5" />}
-            title="Improve consistently"
-            body="Smart, adaptive study plans that adjust as you learn."
+            title={t("landing.pricing.valueImproveTitle")}
+            body={t("landing.pricing.valueImproveBody")}
           />
         </div>
       </div>
@@ -347,20 +336,20 @@ export const Pricing = () => {
           />
           <div className="relative">
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-              Start free. Upgrade when you're ready.
+              {t("landing.pricing.ctaTitle")}
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Join thousands of students learning faster with StudentOS.
+              {t("landing.pricing.ctaSubtitle")}
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 onClick={handleUpgradeClick}
                 className="rounded-full px-6"
               >
-                Upgrade to Premium
+                {t("landing.pricing.upgrade")}
               </Button>
               <Button asChild variant="outline" className="rounded-full px-6">
-                <Link to="/auth?mode=signup">Start Free</Link>
+                <Link to="/auth?mode=signup">{t("landing.pricing.startFree")}</Link>
               </Button>
             </div>
           </div>
@@ -371,27 +360,27 @@ export const Pricing = () => {
       <div className="mt-24 max-w-2xl mx-auto">
         <div className="text-center">
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
-            Frequently asked questions
+            {t("landing.pricing.faqTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Still curious? Email{" "}
+            {t("landing.pricing.faqSubtitlePre")}
             <a
               href="mailto:studentos.feedback@gmail.com"
               className="text-foreground underline underline-offset-4 hover:text-primary"
             >
               studentos.feedback@gmail.com
             </a>
-            .
+            {t("landing.pricing.faqSubtitlePost")}
           </p>
         </div>
 
         <div className="mt-8 glass-translucent rounded-2xl px-5 sm:px-7">
           <Accordion type="single" collapsible className="w-full">
-            {FAQS.map((item, i) => (
+            {faqs.map((item, i) => (
               <AccordionItem
                 key={item.q}
                 value={`faq-${i}`}
-                className={i === FAQS.length - 1 ? "border-b-0" : ""}
+                className={i === faqs.length - 1 ? "border-b-0" : ""}
               >
                 <AccordionTrigger className="text-left text-base">
                   {item.q}
@@ -501,6 +490,7 @@ const LimitsCell = ({
   highlight,
   lifetime,
   unlimited,
+  unlimitedLabel,
 }: {
   children?: React.ReactNode;
   label?: boolean;
@@ -508,6 +498,7 @@ const LimitsCell = ({
   highlight?: boolean;
   lifetime?: boolean;
   unlimited?: boolean;
+  unlimitedLabel?: string;
 }) => {
   const base = "px-4 py-3 text-sm flex items-center";
   const tone = label
@@ -524,7 +515,7 @@ const LimitsCell = ({
       {unlimited ? (
         <span className="inline-flex items-center gap-1.5 font-medium">
           <InfinityIcon className="h-3.5 w-3.5" />
-          Unlimited
+          {unlimitedLabel ?? "Unlimited"}
         </span>
       ) : (
         children
