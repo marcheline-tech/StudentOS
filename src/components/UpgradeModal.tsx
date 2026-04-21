@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { openPremiumCheckout } from "@/lib/paddle";
+import { LifetimeTermsDialog } from "@/components/LifetimeTermsDialog";
 
 export type UpgradeVariant =
   | "default"
