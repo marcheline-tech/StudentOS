@@ -154,7 +154,7 @@ function copyFor(reason: UpgradeReason): Copy {
 export function UpgradeModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<UpgradeReason>({});
-  const [plan, setPlan] = useState<"monthly" | "yearly">("yearly");
+  const [plan, setPlan] = useState<"monthly" | "yearly" | "lifetime">("yearly");
   const [launching, setLaunching] = useState(false);
 
   useEffect(() => {
@@ -174,7 +174,9 @@ export function UpgradeModal() {
     if (launching) return;
     setLaunching(true);
     try {
-      await openPremiumCheckout(plan);
+      // Lifetime checkout wiring is pending — fall back to yearly for now.
+      const checkoutPlan = plan === "lifetime" ? "yearly" : plan;
+      await openPremiumCheckout(checkoutPlan);
       setOpen(false);
     } finally {
       setLaunching(false);
@@ -182,7 +184,11 @@ export function UpgradeModal() {
   };
 
   const priceLabel =
-    plan === "yearly" ? "$36 / year" : "$4 / month";
+    plan === "lifetime"
+      ? "$75 once"
+      : plan === "yearly"
+        ? "$39 / year"
+        : "$4 / month";
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -214,21 +220,29 @@ export function UpgradeModal() {
           <p className="mt-3 text-sm text-muted-foreground leading-snug">{sub}</p>
 
           {/* Plan toggle */}
-          <div className="mt-5 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Billing period">
-            <PlanOption
-              selected={plan === "yearly"}
-              onClick={() => setPlan("yearly")}
-              title="Yearly"
-              price="$36"
-              suffix="/yr"
-              badge="Save 25%"
-            />
+          <div className="mt-5 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Billing period">
             <PlanOption
               selected={plan === "monthly"}
               onClick={() => setPlan("monthly")}
               title="Monthly"
               price="$4"
               suffix="/mo"
+            />
+            <PlanOption
+              selected={plan === "yearly"}
+              onClick={() => setPlan("yearly")}
+              title="Yearly"
+              price="$39"
+              suffix="/yr"
+              badge="Save 19%"
+            />
+            <PlanOption
+              selected={plan === "lifetime"}
+              onClick={() => setPlan("lifetime")}
+              title="Lifetime"
+              price="$75"
+              suffix="once"
+              badge="Best value"
             />
           </div>
 
@@ -292,14 +306,14 @@ function PlanOption({
       aria-checked={selected}
       onClick={onClick}
       className={
-        "relative rounded-2xl border px-3 py-3 text-left transition-all " +
+        "relative rounded-2xl border px-2.5 py-2.5 text-left transition-all " +
         (selected
           ? "border-primary bg-primary/5 ring-2 ring-primary/30"
           : "border-border hover:border-foreground/30 hover:bg-secondary/40")
       }
     >
       {badge && (
-        <span className="absolute -top-2 right-2 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5">
+        <span className="absolute -top-2 right-1.5 rounded-full bg-primary text-primary-foreground text-[8px] font-semibold uppercase tracking-wider px-1.5 py-0.5 whitespace-nowrap">
           {badge}
         </span>
       )}

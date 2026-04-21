@@ -30,10 +30,11 @@ export const FAQS = [
   },
 ];
 
-type Billing = "monthly" | "yearly";
+type Billing = "monthly" | "yearly" | "lifetime";
 
 const MONTHLY_PRICE = 4;
-const YEARLY_PRICE = 36; // ~25% off vs $48 / yr
+const YEARLY_PRICE = 39;
+const LIFETIME_PRICE = 75;
 
 const FREE_FEATURES = [
   "Powered by Gemini 2.5 Flash",
@@ -61,12 +62,19 @@ const PREMIUM_FEATURES = [
 export const Pricing = () => {
   const [billing, setBilling] = useState<Billing>("monthly");
   const isYearly = billing === "yearly";
+  const isLifetime = billing === "lifetime";
 
-  const headlinePrice = isYearly ? YEARLY_PRICE : MONTHLY_PRICE;
-  const headlineSuffix = isYearly ? "/yr" : "/mo";
-  const subcopy = isYearly
-    ? `Just $${(YEARLY_PRICE / 12).toFixed(2)}/mo, billed yearly.`
-    : "For students who want to improve faster.";
+  const headlinePrice = isLifetime
+    ? LIFETIME_PRICE
+    : isYearly
+      ? YEARLY_PRICE
+      : MONTHLY_PRICE;
+  const headlineSuffix = isLifetime ? " once" : isYearly ? "/yr" : "/mo";
+  const subcopy = isLifetime
+    ? "One payment. Premium forever — no renewals, ever."
+    : isYearly
+      ? `Just $${(YEARLY_PRICE / 12).toFixed(2)}/mo, billed yearly.`
+      : "For students who want to improve faster.";
 
   return (
     <section id="pricing" className="container py-24 md:py-32">
@@ -98,7 +106,13 @@ export const Pricing = () => {
             label="Yearly"
             active={billing === "yearly"}
             onClick={() => setBilling("yearly")}
-            badge="Save 25%"
+            badge="Save 19%"
+          />
+          <BillingTab
+            label="Lifetime"
+            active={billing === "lifetime"}
+            onClick={() => setBilling("lifetime")}
+            badge="Best value"
           />
         </div>
       </div>
@@ -154,6 +168,9 @@ export const Pricing = () => {
                 {isYearly && (
                   <span className="text-sm line-through opacity-60">${MONTHLY_PRICE * 12}</span>
                 )}
+                {isLifetime && (
+                  <span className="text-sm opacity-70">one-time</span>
+                )}
               </div>
               <p className="mt-1 text-sm opacity-80">{subcopy}</p>
               <ul className="mt-6 space-y-2.5 text-sm flex-1">
@@ -167,7 +184,7 @@ export const Pricing = () => {
               <Button
                 variant="secondary"
                 className="mt-7 w-full rounded-full bg-white text-neutral-900 border border-neutral-200 hover:bg-white hover:text-neutral-900 ring-1 ring-transparent transition-all duration-200 hover:border-white hover:ring-white/40 hover:shadow-[0_0_0_4px_hsl(var(--primary-foreground)/0.12)]"
-                onClick={() => void openPremiumCheckout(isYearly ? "yearly" : "monthly")}
+                onClick={() => void openPremiumCheckout(isLifetime ? "yearly" : isYearly ? "yearly" : "monthly")}
               >
                 Upgrade to Premium
               </Button>
@@ -324,7 +341,7 @@ export const Pricing = () => {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => void openPremiumCheckout(isYearly ? "yearly" : "monthly")}
+                onClick={() => void openPremiumCheckout(isLifetime ? "yearly" : isYearly ? "yearly" : "monthly")}
                 className="rounded-full px-6"
               >
                 Upgrade to Premium
