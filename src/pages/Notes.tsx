@@ -26,6 +26,7 @@ import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteVi
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useNotesShortcuts } from "@/hooks/useNotesShortcuts";
 import {
   findActionForKey,
@@ -465,13 +466,13 @@ const Notes = () => {
         </div>
       </div>
 
-      {/* 4-column workspace (desktop). Below lg, hidden columns live in the drawer. */}
-      <div className="grid gap-3 lg:gap-4 h-[calc(100vh-160px)] min-h-[600px] lg:grid-cols-[180px_240px_minmax(0,1.4fr)_minmax(320px,1fr)]">
-        {/* COL 1 — Subjects (desktop only) */}
-        <div className="hidden lg:block min-h-0">{SubjectsList}</div>
+      {/* DESKTOP — 4-column workspace. Hidden columns live in the mobile drawer/tabs below. */}
+      <div className="hidden lg:grid gap-3 lg:gap-4 h-[calc(100vh-160px)] min-h-[600px] lg:grid-cols-[180px_240px_minmax(0,1.4fr)_minmax(320px,1fr)]">
+        {/* COL 1 — Subjects */}
+        <div className="min-h-0">{SubjectsList}</div>
 
-        {/* COL 2 — Notes list (desktop only) */}
-        <div className="hidden lg:block min-h-0">{NotesList}</div>
+        {/* COL 2 — Notes list */}
+        <div className="min-h-0">{NotesList}</div>
 
         {/* COL 3 — Center workspace: summary + content + quick actions + study mode */}
         <section className="glass rounded-2xl flex flex-col min-h-0 overflow-hidden">
@@ -574,6 +575,116 @@ const Notes = () => {
             </ResizablePanel>
           </ResizablePanelGroup>
         </section>
+      </div>
+
+      {/* MOBILE — tabbed workspace. Each tab has its own scroll container so the
+          three panels (Note / Chat / Outputs) feel like the desktop columns
+          rather than one giant page-level scroll. */}
+      <div className="lg:hidden">
+        <Tabs defaultValue="note" className="flex flex-col h-[calc(100vh-180px)] min-h-[520px]">
+          <TabsList className="grid grid-cols-3 w-full rounded-full">
+            <TabsTrigger value="note" className="rounded-full text-xs gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" /> Note
+            </TabsTrigger>
+            <TabsTrigger value="chat" className="rounded-full text-xs gap-1.5">
+              <MessageSquare className="h-3.5 w-3.5" /> Tutor
+            </TabsTrigger>
+            <TabsTrigger value="outputs" className="rounded-full text-xs gap-1.5">
+              <Wand2 className="h-3.5 w-3.5" /> Outputs
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="note" className="flex-1 min-h-0 mt-3 data-[state=inactive]:hidden">
+            <section className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
+              {loadingNote && (
+                <div className="flex-1 grid place-items-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-foreground" />
+                </div>
+              )}
+              {!loadingNote && !activeNote && (
+                <EmptyCenter onCreate={() => setNewNoteOpen(true)} />
+              )}
+              {activeNote && (
+                <NoteViewer
+                  note={activeNote}
+                  onUpdated={onNoteUpdated}
+                  onDeleted={onNoteDeleted}
+                  view="center"
+                  studyMode={studyMode}
+                  onStudyModeChange={setStudyMode}
+                  onRequestOutput={handleRequestOutput}
+                />
+              )}
+            </section>
+          </TabsContent>
+
+          <TabsContent value="chat" className="flex-1 min-h-0 mt-3 data-[state=inactive]:hidden">
+            <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
+              <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
+                <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
+                  <MessageSquare className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold tracking-tight">AI Tutor</div>
+                  <div className="text-[10px] text-muted-foreground truncate">
+                    {activeNote ? `Context: ${activeNote.title}` : "Pick a note to start"}
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-3">
+                {activeNote ? (
+                  <NoteViewer
+                    key={`m-chat-${activeNote.id}`}
+                    note={activeNote}
+                    onUpdated={onNoteUpdated}
+                    onDeleted={onNoteDeleted}
+                    view="chat"
+                  />
+                ) : (
+                  <RailEmpty
+                    icon={MessageSquare}
+                    text="Open a note to chat with it. The tutor only answers from this note."
+                  />
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="outputs" className="flex-1 min-h-0 mt-3 data-[state=inactive]:hidden">
+            <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
+              <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
+                <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
+                  <Wand2 className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold tracking-tight">AI Outputs</div>
+                  <div className="text-[10px] text-muted-foreground truncate">
+                    Quizzes · Flashcards · Mind maps · Tables
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+                {activeNote ? (
+                  <NoteViewer
+                    key={`m-outputs-${activeNote.id}-${outputsNonce}`}
+                    note={activeNote}
+                    onUpdated={onNoteUpdated}
+                    onDeleted={onNoteDeleted}
+                    view="outputs"
+                    studyMode={studyMode}
+                  />
+                ) : (
+                  <div className="flex-1 grid place-items-center px-4 pb-4">
+                    <RailEmpty
+                      icon={Wand2}
+                      text="Open a note to generate flashcards, mind maps and more."
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
 
       <NewSubjectDialog open={newSubjectOpen} onOpenChange={setNewSubjectOpen} onCreated={handleSubjectCreated} />
