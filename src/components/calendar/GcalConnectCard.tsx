@@ -274,6 +274,33 @@ export const GcalConnectCard = () => {
                     )}
                     {total === 0 && <span>No events yet — create one and it'll sync automatically.</span>}
                   </div>
+
+                  {/* Auto-sync frequency selector */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Timer className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="text-muted-foreground">Auto-sync:</span>
+                    <Select
+                      value={conn.sync_frequency}
+                      onValueChange={(v) => onChangeFrequency(v as SyncFrequency)}
+                      disabled={savingFreq}
+                    >
+                      <SelectTrigger className="h-7 w-[140px] text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="manual">Manual only</SelectItem>
+                        <SelectItem value="hourly">Every hour</SelectItem>
+                        <SelectItem value="daily">Once a day</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {savingFreq && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+                    {conn.sync_frequency !== "manual" && conn.last_auto_sync_at && (
+                      <span className="text-muted-foreground">
+                        · Last auto-sync {formatRelative(conn.last_auto_sync_at)}
+                      </span>
+                    )}
+                  </div>
+
                   {hasErrors && (
                     <p className="text-muted-foreground">
                       Click <span className="text-foreground">Push all events</span> to retry. If errors persist, run <span className="text-foreground">Check setup</span>.
