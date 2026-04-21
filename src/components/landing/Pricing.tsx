@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { HeadingVeil } from "./HeadingVeil";
+import { LifetimeTermsDialog } from "@/components/LifetimeTermsDialog";
 
 export const FAQS = [
   {
@@ -61,8 +62,22 @@ const PREMIUM_FEATURES = [
 
 export const Pricing = () => {
   const [billing, setBilling] = useState<Billing>("monthly");
+  const [lifetimeTermsOpen, setLifetimeTermsOpen] = useState(false);
   const isYearly = billing === "yearly";
   const isLifetime = billing === "lifetime";
+
+  const handleUpgradeClick = () => {
+    if (isLifetime) {
+      setLifetimeTermsOpen(true);
+      return;
+    }
+    void openPremiumCheckout(isYearly ? "yearly" : "monthly");
+  };
+
+  const confirmLifetimeCheckout = () => {
+    setLifetimeTermsOpen(false);
+    void openPremiumCheckout("lifetime");
+  };
 
   const headlinePrice = isLifetime
     ? LIFETIME_PRICE
@@ -77,6 +92,7 @@ export const Pricing = () => {
       : "For students who want to improve faster.";
 
   return (
+    <>
     <section id="pricing" className="container py-24 md:py-32">
       {/* HERO */}
       <div className="relative text-center max-w-2xl mx-auto">
@@ -184,7 +200,7 @@ export const Pricing = () => {
               <Button
                 variant="secondary"
                 className="mt-7 w-full rounded-full bg-white text-neutral-900 border border-neutral-200 hover:bg-white hover:text-neutral-900 ring-1 ring-transparent transition-all duration-200 hover:border-white hover:ring-white/40 hover:shadow-[0_0_0_4px_hsl(var(--primary-foreground)/0.12)]"
-                onClick={() => void openPremiumCheckout(isLifetime ? "lifetime" : isYearly ? "yearly" : "monthly")}
+                onClick={handleUpgradeClick}
               >
                 Upgrade to Premium
               </Button>
@@ -341,7 +357,7 @@ export const Pricing = () => {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => void openPremiumCheckout(isLifetime ? "lifetime" : isYearly ? "yearly" : "monthly")}
+                onClick={handleUpgradeClick}
                 className="rounded-full px-6"
               >
                 Upgrade to Premium
@@ -392,6 +408,12 @@ export const Pricing = () => {
         </div>
       </div>
     </section>
+    <LifetimeTermsDialog
+      open={lifetimeTermsOpen}
+      onOpenChange={setLifetimeTermsOpen}
+      onConfirm={confirmLifetimeCheckout}
+    />
+    </>
   );
 };
 

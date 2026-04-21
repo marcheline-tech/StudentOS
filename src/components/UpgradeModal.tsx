@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { openPremiumCheckout } from "@/lib/paddle";
+import { LifetimeTermsDialog } from "@/components/LifetimeTermsDialog";
 
 export type UpgradeVariant =
   | "default"
@@ -156,6 +157,7 @@ export function UpgradeModal() {
   const [reason, setReason] = useState<UpgradeReason>({});
   const [plan, setPlan] = useState<"monthly" | "yearly" | "lifetime">("yearly");
   const [launching, setLaunching] = useState(false);
+  const [lifetimeTermsOpen, setLifetimeTermsOpen] = useState(false);
 
   useEffect(() => {
     const onShow = (e: Event) => {
@@ -170,15 +172,28 @@ export function UpgradeModal() {
 
   const { Icon, eyebrow, headline, sub } = copyFor(reason);
 
-  const startCheckout = async () => {
+  const launchCheckout = async (which: "monthly" | "yearly" | "lifetime") => {
     if (launching) return;
     setLaunching(true);
     try {
-      await openPremiumCheckout(plan);
+      await openPremiumCheckout(which);
       setOpen(false);
     } finally {
       setLaunching(false);
     }
+  };
+
+  const startCheckout = async () => {
+    if (plan === "lifetime") {
+      setLifetimeTermsOpen(true);
+      return;
+    }
+    await launchCheckout(plan);
+  };
+
+  const confirmLifetime = async () => {
+    setLifetimeTermsOpen(false);
+    await launchCheckout("lifetime");
   };
 
   const priceLabel =
@@ -189,6 +204,7 @@ export function UpgradeModal() {
         : "$4 / month";
 
   return (
+    <>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md p-0 overflow-hidden border-0 glass">
         <div className="relative bg-gradient-to-br from-foreground/10 via-transparent to-foreground/5 p-6 pt-7">
@@ -279,6 +295,13 @@ export function UpgradeModal() {
         </div>
       </DialogContent>
     </Dialog>
+    <LifetimeTermsDialog
+      open={lifetimeTermsOpen}
+      onOpenChange={setLifetimeTermsOpen}
+      onConfirm={confirmLifetime}
+      launching={launching}
+    />
+    </>
   );
 }
 
