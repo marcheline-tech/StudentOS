@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { CalendarIcon, Loader2, Plus, X, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,6 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   createPlan,
   DOW_LABEL,
-  INTENSITY_LABEL,
   type Intensity,
   type GenInput,
 } from "@/lib/studyPlan";
@@ -32,6 +32,7 @@ type Props = {
 
 export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -111,7 +112,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
         study_days: studyDays,
       };
       const id = await createPlan(user.id, input);
-      toast.success("Study plan ready! 🎯");
+      toast.success(t("pages.planWizard.ready"));
       close(false);
       onCreated(id);
     } catch (e) {
@@ -119,7 +120,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
         // Upgrade modal already shown by invokeAI
         close(false);
       } else {
-        const msg = e instanceof Error ? e.message : "Failed to generate plan";
+        const msg = e instanceof Error ? e.message : t("pages.planWizard.failed");
         toast.error(msg);
       }
     } finally {
@@ -132,7 +133,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4" /> New AI Study Plan
+            <Sparkles className="h-4 w-4" /> {t("pages.planWizard.title")}
           </DialogTitle>
         </DialogHeader>
 
@@ -152,7 +153,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
         <div className="mt-2 min-h-[260px]">
           {step === 0 && (
             <div className="space-y-3">
-              <Label className="text-sm">When is your exam?</Label>
+              <Label className="text-sm">{t("pages.planWizard.examLabel")}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -160,7 +161,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
                     className={cn("w-full justify-start text-left font-normal", !examDate && "text-muted-foreground")}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {examDate ? format(examDate, "PPP") : "Pick exam date"}
+                    {examDate ? format(examDate, "PPP") : t("pages.planWizard.pickDate")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -175,17 +176,17 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
                 </PopoverContent>
               </Popover>
               <p className="text-xs text-muted-foreground">
-                Your plan will run from today until this date.
+                {t("pages.planWizard.examHint")}
               </p>
             </div>
           )}
 
           {step === 1 && (
             <div className="space-y-3">
-              <Label className="text-sm">What subjects are you studying?</Label>
+              <Label className="text-sm">{t("pages.planWizard.subjectsLabel")}</Label>
               <div className="flex gap-2">
                 <Input
-                  placeholder="e.g. Biology"
+                  placeholder={t("pages.planWizard.subjectPlaceholder")}
                   value={subjectDraft}
                   onChange={(e) => setSubjectDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -206,14 +207,14 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
                     <button
                       onClick={() => removeSubject(s)}
                       className="rounded-full hover:bg-background/60 p-0.5"
-                      aria-label={`Remove ${s}`}
+                      aria-label={t("pages.planWizard.removeAria", { name: s })}
                     >
                       <X className="h-3 w-3" />
                     </button>
                   </Badge>
                 ))}
                 {subjects.length === 0 && (
-                  <p className="text-xs text-muted-foreground">No subjects yet.</p>
+                  <p className="text-xs text-muted-foreground">{t("pages.planWizard.noSubjects")}</p>
                 )}
               </div>
             </div>
@@ -221,13 +222,13 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
 
           {step === 2 && (
             <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
-              <Label className="text-sm">Topics per subject (optional)</Label>
+              <Label className="text-sm">{t("pages.planWizard.topicsLabel")}</Label>
               {subjects.map((subj) => (
                 <div key={subj} className="rounded-lg border border-border/60 p-3">
                   <div className="text-sm font-medium mb-2">{subj}</div>
                   <div className="flex gap-2">
                     <Input
-                      placeholder="Add a topic"
+                      placeholder={t("pages.planWizard.topicPlaceholder")}
                       value={topicDrafts[subj] ?? ""}
                       onChange={(e) =>
                         setTopicDrafts((d) => ({ ...d, [subj]: e.target.value }))
@@ -264,7 +265,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
           {step === 3 && (
             <div className="space-y-4">
               <div className="flex items-baseline justify-between">
-                <Label className="text-sm">Daily study time</Label>
+                <Label className="text-sm">{t("pages.planWizard.dailyLabel")}</Label>
                 <span className="font-mono text-sm">{dailyMinutes} min</span>
               </div>
               <Slider
@@ -275,14 +276,14 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
                 onValueChange={(v) => setDailyMinutes(v[0])}
               />
               <p className="text-xs text-muted-foreground">
-                Roughly how long you can realistically study on a typical day.
+                {t("pages.planWizard.dailyHint")}
               </p>
             </div>
           )}
 
           {step === 4 && (
             <div className="space-y-3">
-              <Label className="text-sm">Study intensity</Label>
+              <Label className="text-sm">{t("pages.planWizard.intensityLabel")}</Label>
               <div className="grid grid-cols-3 gap-2">
                 {(["light", "balanced", "intensive"] as Intensity[]).map((i) => (
                   <button
@@ -296,16 +297,14 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
                         : "border-border/60 hover:border-foreground/40",
                     )}
                   >
-                    <div className="font-medium">{INTENSITY_LABEL[i]}</div>
+                    <div className="font-medium">{t(`pages.studyPlan.intensities.${i}`)}</div>
                     <div
                       className={cn(
                         "text-[11px] mt-0.5",
                         intensity === i ? "text-background/70" : "text-muted-foreground",
                       )}
                     >
-                      {i === "light" && "Gentle pace"}
-                      {i === "balanced" && "Most students"}
-                      {i === "intensive" && "Cram-friendly"}
+                      {t(`pages.planWizard.intensityHint.${i}`)}
                     </div>
                   </button>
                 ))}
@@ -315,7 +314,7 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
 
           {step === 5 && (
             <div className="space-y-3">
-              <Label className="text-sm">Preferred study days</Label>
+              <Label className="text-sm">{t("pages.planWizard.daysLabel")}</Label>
               <div className="grid grid-cols-7 gap-1.5">
                 {DOW_LABEL.map((d, i) => (
                   <button
@@ -329,12 +328,12 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
                         : "border-border/60 hover:border-foreground/40 text-muted-foreground",
                     )}
                   >
-                    {d}
+                    {t(`pages.planWizard.dow.${d.toLowerCase()}`)}
                   </button>
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                The AI won't schedule sessions on the days you turn off.
+                {t("pages.planWizard.daysHint")}
               </p>
             </div>
           )}
@@ -346,16 +345,16 @@ export function PlanWizard({ open, onOpenChange, onCreated }: Props) {
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             disabled={step === 0 || busy}
           >
-            <ArrowLeft className="h-4 w-4 mr-1" /> Back
+            <ArrowLeft className="h-4 w-4 mr-1" /> {t("pages.planWizard.back")}
           </Button>
           {step < 5 ? (
             <Button onClick={() => setStep((s) => s + 1)} disabled={!canNext() || busy}>
-              Next <ArrowRight className="h-4 w-4 ml-1" />
+              {t("pages.planWizard.next")} <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (
             <Button onClick={submit} disabled={!canNext() || busy}>
               {busy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Sparkles className="h-4 w-4 mr-1" />}
-              {busy ? "Generating…" : "Generate plan"}
+              {busy ? t("pages.planWizard.generating") : t("pages.planWizard.generate")}
             </Button>
           )}
         </div>
