@@ -305,10 +305,6 @@ export const Pricing = () => {
             <LimitsCell highlight>Included</LimitsCell>
             <LimitsCell lifetime>Included</LimitsCell>
           </div>
-        </div>
-        <p className="mt-3 text-center text-[11px] text-muted-foreground">
-          Lifetime plans are granted only via promo codes — same access as Premium, no renewals, ever.
-        </p>
       </div>
 
       {/* VALUE SECTION */}
