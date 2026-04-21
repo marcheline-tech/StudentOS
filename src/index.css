@@ -1329,6 +1329,15 @@
   .animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .animate-fade-in { animation: fade-in 0.6s ease-out both; }
   .animate-float { animation: float 8s ease-in-out infinite; }
+
+  /* Consistent keyboard-only focus ring for interactive elements
+     (Links, buttons, cards) across the dashboard. */
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+  .focus-ring-inset {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+  }
 }
 
 @keyframes fade-up {
