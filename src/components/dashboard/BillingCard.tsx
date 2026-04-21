@@ -96,7 +96,8 @@ export function BillingCard() {
         right={
           premiumActive ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-foreground">
-              <Crown className="h-3 w-3" /> Premium
+              <Crown className="h-3 w-3" />
+              {isLifetime ? "Lifetime" : "Premium"}
             </span>
           ) : undefined
         }
@@ -108,21 +109,29 @@ export function BillingCard() {
         </div>
       ) : premiumActive ? (
         <>
-          <div className="mt-4">
-            <div className="text-2xl font-semibold tracking-tight">{planLabel}</div>
-            <p className="mt-1 text-xs text-muted-foreground font-mono">
+          <div className="mt-4 min-w-0">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-2xl font-semibold tracking-tight leading-none">
+                {planLabel}
+              </span>
+              {isLifetime && (
+                <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em]">
+                  Forever
+                </span>
+              )}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground font-mono leading-snug">
               {isLifetime
-                ? "Never expires"
+                ? "Never expires · all Premium features unlocked"
                 : renewsAt
                 ? `Renews ${renewsAt}`
                 : "Active subscription"}
             </p>
           </div>
           {isLifetime ? (
-            <div className="mt-auto pt-4">
-              <div className="w-full rounded-full border border-border bg-secondary/40 px-4 py-2 text-center text-xs font-mono uppercase tracking-[0.14em] text-muted-foreground">
-                Lifetime access · enjoy ✨
-              </div>
+            <div className="mt-auto pt-4 flex items-center justify-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
+              <Crown className="h-3 w-3 text-primary" />
+              Enjoy ✨
             </div>
           ) : data?.paddle_customer_id ? (
             <Button
@@ -144,10 +153,8 @@ export function BillingCard() {
               )}
             </Button>
           ) : (
-            <div className="mt-auto pt-4">
-              <div className="w-full rounded-full border border-dashed border-border px-4 py-2 text-center text-[11px] text-muted-foreground">
-                Subscription details syncing…
-              </div>
+            <div className="mt-auto pt-4 text-center text-[11px] text-muted-foreground">
+              Subscription details syncing…
             </div>
           )}
         </>
