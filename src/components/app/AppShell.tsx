@@ -5,6 +5,7 @@ import { AppTopBar } from "./AppTopBar";
 import { JellyBackground } from "./JellyBackground";
 import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 import { TopBarProvider, useTopBar } from "./TopBarContext";
+import { UpgradeModal } from "@/components/UpgradeModal";
 
 const ShellInner = ({ children }: { children: ReactNode }) => {
   const isMobile = useIsMobile();
@@ -39,6 +40,7 @@ const ShellInner = ({ children }: { children: ReactNode }) => {
           </div>
         )}
       </div>
+      <UpgradeModal />
     </>
   );
 };
