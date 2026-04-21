@@ -19,10 +19,15 @@ import {
   Wand2,
   Keyboard,
   Settings2,
+  Target,
+  BookOpenCheck,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
+import { ModePickerDialog, type NotesMode } from "@/components/notes/ModePickerDialog";
+import { StudySessionPicker } from "@/components/notes/StudySessionPicker";
+import { StudyWorkspace } from "@/components/notes/StudyWorkspace";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -58,6 +63,30 @@ const Notes = () => {
   const [newSubjectOpen, setNewSubjectOpen] = useState(false);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+
+  // ----- Mode picker / Study session state -----
+  // First-visit modal asks "Browse vs Study"; after that, the user toggles
+  // from the header. We persist the choice for the session only so the modal
+  // doesn't keep nagging mid-session, but each new session starts fresh.
+  const SESSION_KEY = "studentos.notes.modeChosen";
+  const [mode, setMode] = useState<NotesMode>("browse");
+  const [modePickerOpen, setModePickerOpen] = useState(false);
+  // Study sub-state: "picker" → user is choosing notes; "session" → workspace open.
+  const [studyStage, setStudyStage] = useState<"picker" | "session">("picker");
+  const [sessionNoteIds, setSessionNoteIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const chosen = sessionStorage.getItem(SESSION_KEY);
+    if (!chosen) setModePickerOpen(true);
+  }, []);
+
+  const chooseMode = (m: NotesMode) => {
+    setMode(m);
+    setModePickerOpen(false);
+    if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, m);
+    if (m === "study") setStudyStage("picker");
+  };
 
   // User's customizable keyboard bindings (synced via profile).
   const { bindings } = useNotesShortcuts();
@@ -381,9 +410,40 @@ const Notes = () => {
     </section>
   );
 
+  // ---- STUDY MODE BRANCHES ----
+  if (mode === "study" && studyStage === "picker") {
+    return (
+      <>
+        <StudySessionPicker
+          onStart={(ids) => { setSessionNoteIds(ids); setStudyStage("session"); }}
+          onCancel={() => {
+            setMode("browse");
+            if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, "browse");
+          }}
+        />
+        <ModePickerDialog open={modePickerOpen} onOpenChange={setModePickerOpen} onChoose={chooseMode} />
+      </>
+    );
+  }
+
+  if (mode === "study" && studyStage === "session") {
+    return (
+      <StudyWorkspace
+        noteIds={sessionNoteIds}
+        onExit={() => {
+          setMode("browse");
+          setStudyStage("picker");
+          setSessionNoteIds([]);
+          if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, "browse");
+        }}
+        onAddMore={() => setStudyStage("picker")}
+      />
+    );
+  }
+
   return (
     <div className="container max-w-[1600px] px-2 md:px-4 animate-fade-up">
-      {/* Page header — small, with mobile drawer trigger */}
+      <ModePickerDialog open={modePickerOpen} onOpenChange={setModePickerOpen} onChoose={chooseMode} />
       <div className="flex items-end justify-between gap-3 px-1 pb-3">
         <div className="min-w-0">
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Notes</h1>
@@ -392,6 +452,15 @@ const Notes = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            className="rounded-full gap-1.5 shadow-soft"
+            onClick={() => chooseMode("study")}
+          >
+            <Target className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Start study session</span>
+            <span className="sm:hidden">Study</span>
+          </Button>
           <Popover>
             <PopoverTrigger asChild>
               <Button
