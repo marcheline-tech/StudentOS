@@ -46,6 +46,7 @@ type ShareWithBoard = ShareRow & {
 
 const Challenges = () => {
   const { user, profile, signOut } = useAuth();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [shares, setShares] = useState<ShareRow[]>([]);
   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
@@ -138,7 +139,7 @@ const Challenges = () => {
   }, [attempts.length, grouped]);
 
   const ownerName =
-    profile?.display_name?.trim() || user?.email?.split("@")[0] || "You";
+    profile?.display_name?.trim() || user?.email?.split("@")[0] || t("pages.challenges.you");
 
   return (
     <main className="min-h-screen">
@@ -147,21 +148,21 @@ const Challenges = () => {
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
-              Your challenges
+              {t("pages.challenges.title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Every quiz you've shared, with live leaderboards.
+              {t("pages.challenges.subtitle")}
             </p>
           </div>
           {!loading && shares.length > 0 && (
             <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono uppercase tracking-[0.14em]">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
                 <Sparkles className="h-3 w-3" />
-                {shares.length} quiz{shares.length === 1 ? "" : "zes"}
+                {t("pages.challenges.quizzes", { count: shares.length })}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
                 <Users className="h-3 w-3" />
-                {totals.totalAttempts} attempt{totals.totalAttempts === 1 ? "" : "s"}
+                {t("pages.challenges.attempts", { count: totals.totalAttempts })}
               </span>
             </div>
           )}
