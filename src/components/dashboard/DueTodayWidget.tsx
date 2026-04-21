@@ -189,11 +189,13 @@ export const DueTodayWidget = () => {
             </div>
           )}
 
-          <Button asChild className="mt-auto pt-4 w-full rounded-full shadow-soft">
-            <Link to={`/notes?note=${summary.topSet?.noteId}&review=1`}>
-              <Flame className="h-4 w-4 mr-1.5" /> Start review
-            </Link>
-          </Button>
+          <div className="mt-auto pt-4">
+            <Button asChild className="w-full rounded-full shadow-soft">
+              <Link to={`/notes?note=${summary.topSet?.noteId}&review=1`}>
+                <Flame className="h-4 w-4 mr-1.5" /> Start review
+              </Link>
+            </Button>
+          </div>
         </>
       )}
     </div>
