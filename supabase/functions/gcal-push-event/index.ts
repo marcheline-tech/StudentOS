@@ -200,6 +200,84 @@ function buildGoogleEvent(e: Record<string, unknown>) {
   };
 }
 
+/**
+ * Search the user's Google Calendar for an existing event that matches the
+ * one we're about to insert (same title + overlapping start time within a
+ * small tolerance). Returns the Google event id if found, otherwise null.
+ *
+ * Prevents duplicates when:
+ *   - a previous push half-succeeded (network error after Google created it)
+ *   - the user manually created the same event in Google Calendar
+ *   - a backfill runs against events whose google_event_id was lost
+ */
+async function findDuplicateGoogleEvent(
+  accessToken: string,
+  calendarId: string,
+  event: Record<string, unknown>,
+  googleBody: Record<string, unknown>,
+): Promise<string | null> {
+  try {
+    const title = (event.title as string)?.trim();
+    if (!title) return null;
+    const allDay = !!event.all_day;
+
+    let timeMin: string;
+    let timeMax: string;
+    if (allDay) {
+      const startDate = (event.starts_at as string).slice(0, 10);
+      const dayStart = new Date(`${startDate}T00:00:00Z`);
+      timeMin = new Date(dayStart.getTime() - 60_000).toISOString();
+      timeMax = new Date(dayStart.getTime() + 86_400_000 + 60_000).toISOString();
+    } else {
+      const start = new Date(event.starts_at as string).getTime();
+      timeMin = new Date(start - 120_000).toISOString();
+      timeMax = new Date(start + 120_000).toISOString();
+    }
+
+    const params = new URLSearchParams({
+      q: title,
+      timeMin,
+      timeMax,
+      singleEvents: "true",
+      maxResults: "10",
+      showDeleted: "false",
+    });
+    const listRes = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?${params.toString()}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    if (!listRes.ok) {
+      console.warn("dedupe list failed:", listRes.status, await listRes.text());
+      return null;
+    }
+    const data = await listRes.json();
+    const items = (data.items ?? []) as Array<Record<string, unknown>>;
+    const expectedStart = allDay
+      ? (googleBody.start as { date: string }).date
+      : (googleBody.start as { dateTime: string }).dateTime;
+    const expectedStartMs = new Date(expectedStart).getTime();
+
+    for (const item of items) {
+      if ((item.status as string) === "cancelled") continue;
+      const itemTitle = ((item.summary as string) ?? "").trim();
+      if (itemTitle.toLowerCase() !== title.toLowerCase()) continue;
+
+      const itemStart = item.start as { date?: string; dateTime?: string } | undefined;
+      const itemStartStr = itemStart?.dateTime ?? itemStart?.date;
+      if (!itemStartStr) continue;
+      const itemStartMs = new Date(itemStartStr).getTime();
+      const tolerance = allDay ? 0 : 120_000;
+      if (Math.abs(itemStartMs - expectedStartMs) <= tolerance) {
+        return item.id as string;
+      }
+    }
+    return null;
+  } catch (e) {
+    console.warn("dedupe check errored:", e);
+    return null; // Fail open — don't block push if dedupe lookup breaks.
+  }
+}
+
 async function getAccessToken(
   admin: ReturnType<typeof createClient>,
   userId: string,
