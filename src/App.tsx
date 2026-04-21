@@ -30,6 +30,7 @@ import Redeem from "./pages/Redeem.tsx";
 import NotesShortcutsSettings from "./pages/NotesShortcutsSettings.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { AuthRequiredModal } from "@/components/AuthRequiredModal";
 
 const queryClient = new QueryClient();
 
@@ -50,6 +51,7 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <AuthProvider>
+            <AuthRequiredModal />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
