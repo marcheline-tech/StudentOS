@@ -1,6 +1,6 @@
 // Billing summary card on the dashboard.
 import { useEffect, useState } from "react";
-import { Crown, CreditCard, ExternalLink, Infinity as InfinityIcon, Loader2 } from "lucide-react";
+import { Crown, CreditCard, ExternalLink, Infinity as InfinityIcon, Loader2, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +9,7 @@ import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { toast } from "sonner";
 import { WidgetHeader } from "./WidgetHeader";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { LifetimeReceiptDialog } from "@/components/billing/LifetimeReceiptDialog";
 
 type BillingProfile = {
   is_premium: boolean;
@@ -29,6 +30,7 @@ export function BillingCard() {
   const [data, setData] = useState<BillingProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [opening, setOpening] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
   const [usage, setUsage] = useState<{ solver: number; summary: number; quiz: number } | null>(null);
 
   useEffect(() => {
@@ -200,10 +202,15 @@ export function BillingCard() {
             </span>
           </div>
           {isLifetime ? (
-            <div className="mt-auto pt-4 flex items-center justify-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-              <Crown className="h-3 w-3 text-primary" />
-              {t("widgets.billing.enjoy")}
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-auto pt-0 w-full rounded-full"
+              onClick={() => setCardOpen(true)}
+            >
+              <Share2 className="h-3.5 w-3.5 mr-1.5" />
+              {t("widgets.billing.getLifetimeCard")}
+            </Button>
           ) : data?.paddle_customer_id ? (
             <Button
               variant="outline"
@@ -268,6 +275,8 @@ export function BillingCard() {
           </div>
         </>
       )}
+
+      <LifetimeReceiptDialog open={cardOpen} onOpenChange={setCardOpen} />
     </div>
   );
 }
