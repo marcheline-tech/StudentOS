@@ -4,14 +4,10 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { getWeaknessSummaryForNote, type ExamPrediction } from "@/lib/weakness";
 import { generateDrillSet } from "@/lib/drillSet";
+import { useTranslation } from "react-i18next";
 
-/**
- * "Weak spots" panel — shown inside NoteViewer.
- * Surfaces the top 5 predicted-risk questions for this note so the user
- * knows exactly what to drill before an exam, and lets them spin up a focused
- * MCQ study set ("Drill these") from just those questions.
- */
 export const WeakSpots = ({ noteId }: { noteId: string }) => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [predictions, setPredictions] = useState<ExamPrediction[]>([]);
   const [totalAttempts, setTotalAttempts] = useState(0);
@@ -39,19 +35,18 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
         predictions.map((p) => p.questionHash),
       );
       if (!result) {
-        toast.error("Couldn't rebuild these questions — the source quiz may have been deleted.");
+        toast.error(t("pages.notes.weakSpots.couldntRebuild"));
         return;
       }
-      const skippedNote =
-        result.skipped > 0 ? ` (${result.skipped} couldn't be rebuilt)` : "";
-      toast.success(`Drill set ready · ${result.questions.length} question${result.questions.length === 1 ? "" : "s"}${skippedNote}`);
-      // StudySet auto-selects the newest MCQ set for the note, so a soft reload
-      // surfaces the drill set in the existing MCQ tab.
-      // Use a short delay so the user sees the toast before the page swaps.
+      const count = result.questions.length;
+      const msg = result.skipped > 0
+        ? t("pages.notes.weakSpots.drillReadySkipped", { count, skipped: result.skipped })
+        : t("pages.notes.weakSpots.drillReady", { count });
+      toast.success(msg);
       setTimeout(() => window.location.reload(), 450);
     } catch (e) {
       console.error(e);
-      toast.error("Couldn't build the drill set.");
+      toast.error(t("pages.notes.weakSpots.couldntBuild"));
     } finally {
       setDrilling(false);
     }
@@ -60,7 +55,7 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
   if (loading) {
     return (
       <div className="mt-8 rounded-xl border border-border bg-secondary/30 p-5 flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Analyzing your attempts…
+        <Loader2 className="h-4 w-4 animate-spin" /> {t("pages.notes.weakSpots.analyzing")}
       </div>
     );
   }
@@ -69,7 +64,7 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
     return (
       <div className="mt-8 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
         <Target className="h-5 w-5 mx-auto mb-2 opacity-60" />
-        Take an MCQ quiz on this note to start tracking weak spots.
+        {t("pages.notes.weakSpots.takeQuizFirst")}
       </div>
     );
   }
@@ -79,10 +74,10 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-amber-600 dark:text-amber-500">
-            <AlertTriangle className="h-3.5 w-3.5" /> Weak spots — top {predictions.length}
+            <AlertTriangle className="h-3.5 w-3.5" /> {t("pages.notes.weakSpots.header", { count: predictions.length })}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Predicted highest-risk questions based on your accuracy and recency.
+            {t("pages.notes.weakSpots.subtitle")}
           </p>
         </div>
         <Button
@@ -96,7 +91,7 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
           ) : (
             <Zap className="h-3.5 w-3.5 mr-1.5" />
           )}
-          {drilling ? "Building…" : "Drill these"}
+          {drilling ? t("pages.notes.weakSpots.building") : t("pages.notes.weakSpots.drillThese")}
         </Button>
       </div>
 
@@ -105,14 +100,14 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
           <li key={p.questionHash} className="rounded-lg bg-secondary/40 border border-border p-3">
             <div className="flex items-start justify-between gap-3">
               <p className="text-sm text-foreground/90 line-clamp-2 flex-1">{p.questionText}</p>
-              <RiskBadge risk={p.riskScore} />
+              <RiskBadge risk={p.riskScore} t={t} />
             </div>
             <div className="mt-2 flex items-center gap-3 text-[11px] text-muted-foreground">
-              <span>{Math.round(p.accuracy * 100)}% accuracy</span>
+              <span>{t("pages.notes.weakSpots.accuracy", { percent: Math.round(p.accuracy * 100) })}</span>
               <span>·</span>
-              <span>{p.attempts} {p.attempts === 1 ? "attempt" : "attempts"}</span>
+              <span>{t("pages.notes.weakSpots.attempts", { count: p.attempts })}</span>
               <span>·</span>
-              <span>last seen {formatRelative(p.lastAttemptedAt)}</span>
+              <span>{t("pages.notes.weakSpots.lastSeen", { when: formatRelative(p.lastAttemptedAt, t) })}</span>
             </div>
           </li>
         ))}
@@ -121,7 +116,7 @@ export const WeakSpots = ({ noteId }: { noteId: string }) => {
   );
 };
 
-const RiskBadge = ({ risk }: { risk: number }) => {
+const RiskBadge = ({ risk, t }: { risk: number; t: (k: string, opts?: Record<string, unknown>) => string }) => {
   const pct = Math.round(risk * 100);
   const tone =
     risk >= 0.66 ? "bg-destructive/15 text-destructive" :
@@ -129,22 +124,22 @@ const RiskBadge = ({ risk }: { risk: number }) => {
     "bg-primary/10 text-primary";
   return (
     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${tone}`}>
-      {pct}% risk
+      {t("pages.notes.weakSpots.risk", { percent: pct })}
     </span>
   );
 };
 
-function formatRelative(iso: string): string {
+function formatRelative(iso: string, t: (k: string, opts?: Record<string, unknown>) => string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diffMs / 60_000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t("pages.notes.weakSpots.justNow");
+  if (mins < 60) return t("pages.notes.weakSpots.minAgo", { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t("pages.notes.weakSpots.hAgo", { n: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return t("pages.notes.weakSpots.dAgo", { n: days });
   const weeks = Math.floor(days / 7);
-  if (weeks < 5) return `${weeks}w ago`;
+  if (weeks < 5) return t("pages.notes.weakSpots.wAgo", { n: weeks });
   const months = Math.floor(days / 30);
-  return `${months}mo ago`;
+  return t("pages.notes.weakSpots.moAgo", { n: months });
 }

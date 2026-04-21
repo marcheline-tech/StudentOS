@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const EMOJIS = ["📘","📕","📗","📙","🧪","🧬","📐","🧮","🌍","🎨","💻","⚖️","🧠","📜"];
 
@@ -18,13 +19,14 @@ type Props = {
 
 export const NewSubjectDialog = ({ open, onOpenChange, onCreated }: Props) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState("📘");
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     if (!user) return;
-    if (!name.trim()) return toast.error("Name your subject");
+    if (!name.trim()) return toast.error(t("pages.notes.newSubject.needName"));
     setBusy(true);
     const { data, error } = await supabase
       .from("subjects")
@@ -33,7 +35,7 @@ export const NewSubjectDialog = ({ open, onOpenChange, onCreated }: Props) => {
       .single();
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Subject added");
+    toast.success(t("pages.notes.newSubject.added"));
     setName(""); setEmoji("📘");
     onOpenChange(false);
     onCreated(data!.id);
@@ -43,15 +45,15 @@ export const NewSubjectDialog = ({ open, onOpenChange, onCreated }: Props) => {
     <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); }}>
       <DialogContent className="sm:max-w-md rounded-2xl">
         <DialogHeader>
-          <DialogTitle>New subject</DialogTitle>
+          <DialogTitle>{t("pages.notes.newSubject.title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label className="text-xs text-muted-foreground">Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder="Biology" />
+            <Label className="text-xs text-muted-foreground">{t("pages.notes.newSubject.name")}</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-11 rounded-xl" placeholder={t("pages.notes.newSubject.namePlaceholder")} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Emoji</Label>
+            <Label className="text-xs text-muted-foreground">{t("pages.notes.newSubject.emoji")}</Label>
             <div className="mt-2 grid grid-cols-7 gap-2">
               {EMOJIS.map((e) => (
                 <button
@@ -65,9 +67,9 @@ export const NewSubjectDialog = ({ open, onOpenChange, onCreated }: Props) => {
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>{t("pages.notes.newSubject.cancel")}</Button>
           <Button onClick={submit} disabled={busy} className="rounded-full">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create"}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t("pages.notes.newSubject.create")}
           </Button>
         </div>
       </DialogContent>
