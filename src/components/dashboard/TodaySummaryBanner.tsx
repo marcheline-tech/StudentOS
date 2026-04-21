@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { CalendarDays, Flame, ListTodo, Sparkles, Target, X } from "lucide-react";
+import { formatTime, formatShortDate } from "@/lib/i18nFormat";
 
 const DISMISS_KEY = "studentos:today-summary-dismissed";
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -32,7 +33,8 @@ const EMPTY: Summary = {
 
 export const TodaySummaryBanner = () => {
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage || i18n.language;
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<Summary>(EMPTY);
   const [dismissed, setDismissed] = useState<boolean>(() => {
@@ -51,10 +53,10 @@ export const TodaySummaryBanner = () => {
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
     const isTomorrow = d.toDateString() === tomorrow.toDateString();
-    const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const time = formatTime(iso, lang);
     if (sameDay) return `${t("pages.today.today")} · ${time}`;
     if (isTomorrow) return `${t("pages.today.tomorrow")} · ${time}`;
-    return d.toLocaleDateString([], { month: "short", day: "numeric" }) + ` · ${time}`;
+    return `${formatShortDate(iso, lang)} · ${time}`;
   };
 
   const dismiss = () => {
