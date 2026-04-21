@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { HeadingVeil } from "./HeadingVeil";
+import { LifetimeTermsDialog } from "@/components/LifetimeTermsDialog";
 
 export const FAQS = [
   {
