@@ -81,9 +81,9 @@ function copyFor(reason: UpgradeReason): Copy {
         sub:
           reason.message ??
           (reason.limit
-            ? `Free plan includes ${reason.limit} ${feat} per day. Upgrade to keep your momentum — no caps, faster AI, and richer outputs.`
-            : "Don't lose your momentum — upgrade to keep studying without interruption."),
-        cta: "Remove limits — $4/mo",
+            ? `Free plan includes ${reason.limit} ${feat} per day. Go Premium to remove caps — from $4/mo, or $75 once for Lifetime.`
+            : "Don't lose your momentum — go Premium from $4/mo, or unlock it forever for $75."),
+        cta: "Remove limits — from $4/mo",
       };
     }
     case "post_quiz": {
@@ -95,8 +95,8 @@ function copyFor(reason: UpgradeReason): Copy {
         headline: "Master what you missed faster",
         sub:
           reason.message ??
-          `${scoreLine}Premium spots your weak topics, generates targeted practice, and predicts what's likely on your exam.`,
-        cta: "Upgrade — $4/mo",
+          `${scoreLine}Premium spots your weak topics, generates targeted practice, and predicts what's likely on your exam. From $4/mo or $75 lifetime.`,
+        cta: "Upgrade — from $4/mo",
       };
     }
     case "locked_feature":
@@ -106,8 +106,8 @@ function copyFor(reason: UpgradeReason): Copy {
         headline: reason.feature ? `${reason.feature} is a Premium tool` : "This is a Premium tool",
         sub:
           reason.message ??
-          "Unlock the full StudentOS toolkit — exam predictor, weakness analysis, advanced outputs, and more.",
-        cta: "Unlock Premium — $4/mo",
+          "Unlock the full StudentOS toolkit — exam predictor, weakness analysis, advanced outputs, and more. From $4/mo or $75 lifetime.",
+        cta: "Unlock Premium — from $4/mo",
       };
     case "second_plan":
       return {
@@ -116,8 +116,8 @@ function copyFor(reason: UpgradeReason): Copy {
         headline: "Run multiple plans at once",
         sub:
           reason.message ??
-          "Free includes 1 active study plan. Upgrade for unlimited plans — perfect when you're juggling several exams.",
-        cta: "Upgrade — $4/mo",
+          "Free includes 1 active study plan. Upgrade for unlimited plans — $4/mo, $39/yr, or $75 once forever.",
+        cta: "Upgrade — from $4/mo",
       };
     case "smart_adjust":
       return {
@@ -126,8 +126,8 @@ function copyFor(reason: UpgradeReason): Copy {
         headline: "Let AI re-balance your plan",
         sub:
           reason.message ??
-          "Premium re-schedules your remaining days around what you've already done — no manual fiddling.",
-        cta: "Upgrade — $4/mo",
+          "Premium re-schedules your remaining days around what you've already done — no manual fiddling. From $4/mo or $75 once.",
+        cta: "Upgrade — from $4/mo",
       };
     case "trial_used":
       return {
@@ -136,8 +136,8 @@ function copyFor(reason: UpgradeReason): Copy {
         headline: "Loved your Smart Plan?",
         sub:
           reason.message ??
-          "You've used your one free Smart Study Plan. Upgrade to create unlimited plans and unlock smart rescheduling.",
-        cta: "Upgrade — $4/mo",
+          "You've used your one free Smart Study Plan. Go Premium for unlimited plans and smart rescheduling — $4/mo, $39/yr, or $75 lifetime.",
+        cta: "Upgrade — from $4/mo",
       };
     default:
       return {
@@ -146,8 +146,8 @@ function copyFor(reason: UpgradeReason): Copy {
         headline: "Unlock your full study potential",
         sub:
           reason.message ??
-          "Better grades. Less stress. Faster studying. Upgrade to remove limits and unlock premium tools.",
-        cta: "Upgrade — $4/mo",
+          "Better grades. Less stress. Faster studying. Go Premium from $4/mo, or pay once ($75) and own it forever.",
+        cta: "Upgrade — from $4/mo",
       };
   }
 }
@@ -163,7 +163,13 @@ export function UpgradeModal() {
     const onShow = (e: Event) => {
       const detail = (e as CustomEvent<UpgradeReason>).detail ?? {};
       setReason(detail);
-      setPlan("yearly");
+      // Pick the best default plan for the moment:
+      //  - trial_used: they've tasted Smart Plans → lifetime is the strongest pitch
+      //  - limit / locked_feature: hard gate, lifetime removes it forever
+      //  - everything else: yearly (best $/value for most users)
+      const v = detail.variant ?? "default";
+      const lifetimeDefaults: UpgradeVariant[] = ["trial_used", "limit", "locked_feature"];
+      setPlan(lifetimeDefaults.includes(v) ? "lifetime" : "yearly");
       setOpen(true);
     };
     window.addEventListener(EVENT, onShow);
