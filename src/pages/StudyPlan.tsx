@@ -837,6 +837,15 @@ const StudyPlan = () => {
                   <span className="ml-auto text-[10px] uppercase tracking-wider">Pro</span>
                 )}
               </Button>
+              {plan.status === "completed" && (
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-9 text-sm"
+                  onClick={handleArchive}
+                >
+                  <Archive className="h-3.5 w-3.5 mr-2" /> Archive plan
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 className="w-full justify-start h-9 text-sm text-destructive hover:text-destructive"
