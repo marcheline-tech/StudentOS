@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { computeStreak, type StreakInfo } from "@/lib/streak";
 import { WidgetHeader } from "./WidgetHeader";
 
 export const StreakCard = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [info, setInfo] = useState<StreakInfo>({
     current: 0,
     longest: 0,
@@ -30,22 +32,24 @@ export const StreakCard = () => {
     };
   }, [user]);
 
-  const dayWord = info.current === 1 ? "day" : "days";
+  const dayWord = info.current === 1 ? t("widgets.streak.day") : t("widgets.streak.days");
   const value = loading ? "…" : `${info.current} ${dayWord}`;
 
   let hint: string;
-  if (loading) hint = "Loading your streak…";
-  else if (info.current === 0)
-    hint = "Rate one flashcard today to start your streak 🔥";
+  if (loading) hint = t("widgets.streak.loading");
+  else if (info.current === 0) hint = t("widgets.streak.start");
   else if (info.reviewedToday)
     hint = info.current === 1
-      ? "Day 1 — keep it going tomorrow!"
-      : `Best streak: ${info.longest} ${info.longest === 1 ? "day" : "days"}`;
-  else hint = "Review today before midnight to keep your streak alive ⚠️";
+      ? t("widgets.streak.day1")
+      : t("widgets.streak.best", {
+          count: info.longest,
+          unit: info.longest === 1 ? t("widgets.streak.day") : t("widgets.streak.days"),
+        });
+  else hint = t("widgets.streak.warning");
 
   return (
     <div data-accent="mint" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
-      <WidgetHeader icon={Flame} label="Study streak" />
+      <WidgetHeader icon={Flame} label={t("widgets.streak.label")} />
       <div className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
       <p className="mt-1 text-xs text-muted-foreground flex-1">{hint}</p>
     </div>

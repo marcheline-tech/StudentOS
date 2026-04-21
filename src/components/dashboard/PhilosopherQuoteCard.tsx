@@ -1,8 +1,7 @@
 // Hourly rotating quote from a famous philosopher.
-// Selection is deterministic per UTC hour so it's identical across tabs and
-// across the day for everyone — and updates exactly on the hour without polling.
 import { useEffect, useMemo, useState } from "react";
 import { Quote } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 type Q = { text: string; author: string };
 
@@ -49,7 +48,6 @@ const QUOTES: Q[] = [
   { text: "A journey of a thousand miles begins with a single step.", author: "Lao Tzu" },
 ];
 
-// Hours-since-epoch → stable index for the current hour, same for everyone.
 function pickIndex(now = new Date()): number {
   const hourEpoch = Math.floor(now.getTime() / 3_600_000);
   return hourEpoch % QUOTES.length;
@@ -63,15 +61,15 @@ function msUntilNextHour(now = new Date()): number {
 
 export function PhilosopherQuoteCard() {
   const [tick, setTick] = useState(0);
+  const { t } = useTranslation();
 
-  // Schedule a single timeout to fire on the next hour boundary, then re-arm.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const arm = () => {
       timer = setTimeout(() => {
-        setTick((t) => t + 1);
+        setTick((tt) => tt + 1);
         arm();
-      }, msUntilNextHour() + 50); // small slack so the index has flipped
+      }, msUntilNextHour() + 50);
     };
     arm();
     return () => clearTimeout(timer);
@@ -82,7 +80,7 @@ export function PhilosopherQuoteCard() {
   return (
     <div className="paper-cell p-6 h-full min-h-[260px] flex flex-col gap-4">
       <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] font-mono text-muted-foreground">
-        <Quote className="h-4 w-4 text-primary" /> Daily wisdom
+        <Quote className="h-4 w-4 text-primary" /> {t("widgets.quote.label")}
       </div>
       <blockquote
         key={tick}
@@ -94,7 +92,7 @@ export function PhilosopherQuoteCard() {
       </blockquote>
       <figcaption className="mt-auto text-xs text-muted-foreground">
         — <span className="font-medium text-foreground/80">{quote.author}</span>
-        <span className="ml-2 opacity-60">· refreshes hourly</span>
+        <span className="ml-2 opacity-60">{t("widgets.quote.refreshes")}</span>
       </figcaption>
     </div>
   );

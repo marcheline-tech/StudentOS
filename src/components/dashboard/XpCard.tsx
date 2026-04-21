@@ -2,6 +2,7 @@
 // bar fills as soon as awardXp() writes a row anywhere in the app.
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchTotalXp, levelFromXp } from "@/lib/xp";
@@ -9,6 +10,7 @@ import { WidgetHeader } from "./WidgetHeader";
 
 export const XpCard = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [xp, setXp] = useState<number | null>(null);
 
   useEffect(() => {
@@ -16,7 +18,6 @@ export const XpCard = () => {
     let cancelled = false;
     fetchTotalXp().then((v) => { if (!cancelled) setXp(v); });
 
-    // Realtime: any new xp_events row → optimistically bump the total.
     const channel = supabase
       .channel(`xp-events-${user.id}`)
       .on(
@@ -43,10 +44,10 @@ export const XpCard = () => {
     <div data-accent="mint" className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
       <WidgetHeader
         icon={Sparkles}
-        label="XP"
+        label={t("widgets.xp.label")}
         right={
           <span className="text-[10px] font-mono uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-secondary text-foreground">
-            Lv {level}
+            {t("widgets.xp.level", { level })}
           </span>
         }
       />
@@ -60,11 +61,18 @@ export const XpCard = () => {
           <div
             className="h-full bg-foreground transition-[width] duration-500"
             style={{ width: `${pct}%` }}
-            aria-label={`${pct}% to level ${level + 1}`}
+            aria-label={t("widgets.xp.ariaProgress", { pct, level: level + 1 })}
           />
         </div>
         <p className="mt-2 text-xs text-muted-foreground tabular-nums font-mono">
-          {xp === null ? "Loading…" : `${into} / ${span} XP · ${nextLevelXp - total} to Lv ${level + 1}`}
+          {xp === null
+            ? t("widgets.xp.loading")
+            : t("widgets.xp.progress", {
+                into,
+                span,
+                remaining: nextLevelXp - total,
+                next: level + 1,
+              })}
         </p>
       </div>
     </div>

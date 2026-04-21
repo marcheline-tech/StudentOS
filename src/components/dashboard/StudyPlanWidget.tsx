@@ -1,8 +1,8 @@
-// Dashboard "Today's Focus" widget. Shows the active plan's progress + the
-// number of sessions due today. Clicks through to /study-plan.
+// Dashboard "Today's Focus" widget.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -19,6 +19,7 @@ type Stats = {
 
 export function StudyPlanWidget() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [data, setData] = useState<Stats | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -32,8 +33,6 @@ export function StudyPlanWidget() {
         .eq("user_id", user.id)
         .neq("status", "archived")
         .order("created_at", { ascending: false });
-      // Prefer an active plan; fall back to any non-archived plan so a
-      // finished plan still shows until the user explicitly archives it.
       const plan =
         plans?.find((p) => p.status === "active") ?? plans?.[0];
       if (!plan) {
@@ -84,7 +83,7 @@ export function StudyPlanWidget() {
   if (!loaded) {
     return (
       <div className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
-        <WidgetHeader icon={Sparkles} label="Today's focus" />
+        <WidgetHeader icon={Sparkles} label={t("widgets.studyPlanFocus.label")} />
         <div className="mt-4 h-16 rounded-xl bg-muted/40 animate-pulse" />
       </div>
     );
@@ -93,38 +92,45 @@ export function StudyPlanWidget() {
   if (!data) {
     return (
       <div className="paper-cell p-5 h-full min-h-[260px] flex flex-col">
-        <WidgetHeader icon={Sparkles} label="Today's focus" />
+        <WidgetHeader icon={Sparkles} label={t("widgets.studyPlanFocus.label")} />
         <div className="mt-3 text-sm text-muted-foreground">
-          No active study plan yet.
+          {t("widgets.studyPlanFocus.noPlan")}
         </div>
         <Link
           to="/study-plan"
           className="mt-3 inline-flex items-center gap-1 text-xs font-medium hover:underline"
         >
-          Create your study plan <ArrowRight className="h-3 w-3" />
+          {t("widgets.studyPlanFocus.create")} <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
     );
   }
 
   const pct = data.totalDays === 0 ? 0 : Math.round((data.doneDays / data.totalDays) * 100);
+  const sessionUnit = data.todaySessions === 1
+    ? t("widgets.studyPlanFocus.session")
+    : t("widgets.studyPlanFocus.sessions");
 
   return (
     <Link to="/study-plan" className="focus-ring paper-cell p-5 h-full min-h-[260px] flex flex-col hover:bg-card/60 transition-colors">
-      <WidgetHeader icon={Sparkles} label="Today's focus" />
+      <WidgetHeader icon={Sparkles} label={t("widgets.studyPlanFocus.label")} />
       <div className="mt-3">
         <div className="text-sm font-medium truncate">{data.plan.title}</div>
         <div className="mt-1 text-xs text-muted-foreground">
           {data.todaySessions > 0
-            ? `${data.todaySessions} session${data.todaySessions === 1 ? "" : "s"} today · ${data.todayMinutes} min`
-            : "Rest day"}
+            ? t("widgets.studyPlanFocus.todayLine", {
+                count: data.todaySessions,
+                unit: sessionUnit,
+                minutes: data.todayMinutes,
+              })
+            : t("widgets.studyPlanFocus.restDay")}
         </div>
       </div>
       <div className="mt-auto">
         <Progress value={pct} className="h-1.5" />
         <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-          <span>{pct}% complete</span>
-          <span>{data.doneDays}/{data.totalDays} days</span>
+          <span>{t("widgets.studyPlanFocus.complete", { pct })}</span>
+          <span>{t("widgets.studyPlanFocus.daysFraction", { done: data.doneDays, total: data.totalDays })}</span>
         </div>
       </div>
     </Link>
