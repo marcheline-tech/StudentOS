@@ -95,7 +95,10 @@ const StudyPlan = () => {
       .neq("status", "archived")
       .order("created_at", { ascending: false });
     setAllPlans(plans ?? []);
-    const active = plans?.[0] ?? null;
+    // Prefer an active plan over a completed one so finished plans never
+    // hide ongoing ones. Falls back to the most recent plan otherwise.
+    const active =
+      plans?.find((p) => p.status === "active") ?? plans?.[0] ?? null;
     setPlan(active);
     if (active) {
       const [{ data: ds }, { data: ss }] = await Promise.all([
