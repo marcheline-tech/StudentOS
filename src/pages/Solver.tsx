@@ -266,15 +266,15 @@ const Solver = () => {
 };
 
 const AnswerCard = ({
-  answer, eli10, setEli10,
-}: { answer: SolverAnswer; eli10: boolean; setEli10: (v: boolean) => void }) => {
+  answer, eli10, setEli10, t,
+}: { answer: SolverAnswer; eli10: boolean; setEli10: (v: boolean) => void; t: (k: string, opts?: Record<string, unknown>) => string }) => {
   const view = eli10 ? answer.eli10 : answer.standard;
   return (
     <div className="glass rounded-2xl p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
-            <Wand2 className="h-3 w-3" /> Solution
+            <Wand2 className="h-3 w-3" /> {t("pages.solver.solution")}
           </div>
           {answer.question_summary && (
             <p className="mt-2 text-sm text-muted-foreground italic line-clamp-3">
@@ -285,7 +285,7 @@ const AnswerCard = ({
         <div className="flex items-center gap-2 shrink-0">
           <Brain className={`h-4 w-4 transition ${eli10 ? "text-foreground" : "text-muted-foreground"}`} />
           <Label htmlFor="eli10" className="text-xs whitespace-nowrap cursor-pointer">
-            Explain like I'm 10
+            {t("pages.solver.eli10")}
           </Label>
           <Switch id="eli10" variant="glow" checked={eli10} onCheckedChange={setEli10} />
         </div>
@@ -293,7 +293,7 @@ const AnswerCard = ({
 
       {answer.final_answer && (
         <div className="mt-4 rounded-xl border border-border bg-secondary px-4 py-3">
-          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono font-medium">Final answer</div>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono font-medium">{t("pages.solver.finalAnswer")}</div>
           <div className="mt-1 text-base font-semibold text-foreground">
             <Markdown>{answer.final_answer}</Markdown>
           </div>
@@ -302,7 +302,7 @@ const AnswerCard = ({
 
       <div className="mt-6">
         <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono mb-3">
-          Step-by-step{eli10 ? " (kid-friendly)" : ""}
+          {t("pages.solver.stepByStep")}{eli10 ? t("pages.solver.kidFriendly") : ""}
         </h3>
         <ol className="space-y-3">
           {view.steps.map((step, i) => (
@@ -316,14 +316,14 @@ const AnswerCard = ({
             </li>
           ))}
           {view.steps.length === 0 && (
-            <li className="text-sm text-muted-foreground">No steps returned for this view.</li>
+            <li className="text-sm text-muted-foreground">{t("pages.solver.noSteps")}</li>
           )}
         </ol>
       </div>
 
       {view.summary && (
         <div className="mt-6 border-t border-border pt-4">
-          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono mb-2">Summary</div>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono mb-2">{t("pages.solver.summary")}</div>
           <div className="text-sm leading-relaxed">
             <Markdown>{view.summary}</Markdown>
           </div>
@@ -334,8 +334,8 @@ const AnswerCard = ({
 };
 
 const HistoryRow = ({
-  session, onOpen, onDelete,
-}: { session: SolverSession; onOpen: () => void; onDelete: () => void }) => {
+  session, onOpen, onDelete, t,
+}: { session: SolverSession; onOpen: () => void; onDelete: () => void; t: (k: string, opts?: Record<string, unknown>) => string }) => {
   const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -347,7 +347,7 @@ const HistoryRow = ({
 
   const label = session.prompt?.slice(0, 120)
     ?? session.answer?.question_summary
-    ?? "(image only)";
+    ?? t("pages.solver.imageOnly");
   const date = new Date(session.created_at).toLocaleDateString(undefined, {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
   });
@@ -371,7 +371,7 @@ const HistoryRow = ({
           </p>
         </div>
       </button>
-      <Button variant="ghost" size="icon" onClick={onDelete} aria-label="Delete">
+      <Button variant="ghost" size="icon" onClick={onDelete} aria-label={t("pages.solver.deleteAria")}>
         <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
       </Button>
     </div>
