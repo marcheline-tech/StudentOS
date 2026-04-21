@@ -2,7 +2,8 @@
 // subjects, using rollupByNote() over their full MCQ attempt history.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { TrendingDown, Loader2, Sparkles, ArrowRight } from "lucide-react";
+import { TrendingDown, Sparkles, ArrowRight } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { subjectChip } from "@/lib/subjects";
@@ -100,9 +101,7 @@ export const WeakestNoteWidget = () => {
       />
 
       {loading ? (
-        <div className="mt-4 flex-1 grid place-items-center">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        </div>
+        <WeakestNoteSkeleton />
       ) : !hasAnyAttempts ? (
         <EmptyState
           text="Take a few MCQ quizzes and we'll show the note that's tripping you up most."
@@ -172,5 +171,19 @@ const EmptyState = ({ text }: { text: string }) => (
   <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
     <Sparkles className="h-4 w-4 text-muted-foreground mb-2" />
     <p className="text-sm text-muted-foreground max-w-xs">{text}</p>
+  </div>
+);
+
+const WeakestNoteSkeleton = () => (
+  <div className="mt-4 flex-1 flex flex-col" aria-hidden>
+    <Skeleton className="h-4 w-24 rounded-md" />
+    <Skeleton className="mt-2 h-5 w-3/4 rounded-md" />
+    <Skeleton className="mt-3 h-2 w-full rounded-full" />
+    <div className="mt-3 grid grid-cols-3 gap-2">
+      <Skeleton className="h-12 rounded-lg" />
+      <Skeleton className="h-12 rounded-lg" />
+      <Skeleton className="h-12 rounded-lg" />
+    </div>
+    <Skeleton className="mt-auto h-10 w-full rounded-full" />
   </div>
 );
