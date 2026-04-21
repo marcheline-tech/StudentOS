@@ -13,6 +13,7 @@ import {
 } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   shareId: string;
@@ -34,6 +35,7 @@ export const ChallengeLeaderboard = ({
   payload,
 }: Props) => {
   const { user, profile } = useAuth();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<LeaderboardEntry[]>([]);
   const [showChallenge, setShowChallenge] = useState(false);
@@ -82,13 +84,12 @@ export const ChallengeLeaderboard = ({
 
   const onSubmitted = (entry: LeaderboardEntry) => {
     setRows((prev) => {
-      // Replace any existing row with same id, otherwise prepend
       const filtered = prev.filter((r) => r.id !== entry.id);
       return [entry, ...filtered];
     });
     setShowChallenge(false);
     setMyAttempt(entry);
-    toast.success("Score added to the leaderboard!");
+    toast.success(t("pages.challenges.scoreAdded"));
   };
 
   const onAlreadyAttempted = async () => {
@@ -103,7 +104,7 @@ export const ChallengeLeaderboard = ({
     } catch (e) {
       console.error(e);
     }
-    toast.error("You've already submitted a score for this challenge.");
+    toast.error(t("pages.challenges.alreadySubmitted"));
   };
 
   const defaultName =
@@ -116,16 +117,16 @@ export const ChallengeLeaderboard = ({
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">
-            Leaderboard
+            {t("pages.challenges.leaderboard")}
           </h2>
           <p className="text-xs text-muted-foreground px-1 mt-0.5">
-            How does your score stack up against {ownerName}?
+            {t("pages.challenges.leaderboardSubtitle", { name: ownerName })}
           </p>
         </div>
         {!myAttempt && (
           <Button size="sm" variant="outline" onClick={() => setShowChallenge((v) => !v)}>
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-            {showChallenge ? "Cancel" : "Challenge"}
+            {showChallenge ? t("pages.challenges.cancel") : t("pages.challenges.challenge")}
           </Button>
         )}
       </div>
@@ -137,10 +138,13 @@ export const ChallengeLeaderboard = ({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium">
-              You scored {myAttempt.score_correct}/{myAttempt.score_total} on this challenge
+              {t("pages.challenges.youScored", {
+                correct: myAttempt.score_correct,
+                total: myAttempt.score_total,
+              })}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              Only one attempt per person — your score stays on the board.
+              {t("pages.challenges.oneAttempt")}
             </p>
           </div>
         </div>
@@ -160,7 +164,7 @@ export const ChallengeLeaderboard = ({
         {loading ? (
           <div className="p-6 text-center">
             <Loader2 className="h-4 w-4 animate-spin mx-auto text-muted-foreground" />
-            <p className="mt-2 text-xs text-muted-foreground">Loading leaderboard…</p>
+            <p className="mt-2 text-xs text-muted-foreground">{t("pages.challenges.loading")}</p>
           </div>
         ) : (
           <ul className="divide-y divide-border">
@@ -169,7 +173,7 @@ export const ChallengeLeaderboard = ({
             ))}
             {ranked.length === 1 && (
               <li className="p-4 text-center text-xs text-muted-foreground">
-                No challengers yet — be the first!
+                {t("pages.challenges.beFirst")}
               </li>
             )}
           </ul>
@@ -192,6 +196,7 @@ const ChallengeForm = ({
   onSubmitted: (entry: LeaderboardEntry) => void;
   onAlreadyAttempted: () => void;
 }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState(defaultName);
   const [step, setStep] = useState<"start" | "quiz" | "submit">("start");
   const [picks, setPicks] = useState<(number | null)[]>(() =>
@@ -212,7 +217,7 @@ const ChallengeForm = ({
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      toast.error("Please enter a name");
+      toast.error(t("pages.challenges.enterName"));
       return;
     }
     setSubmitting(true);
@@ -229,7 +234,7 @@ const ChallengeForm = ({
       if (e instanceof AlreadyAttemptedError) {
         onAlreadyAttempted();
       } else {
-        toast.error("Couldn't submit your score. Try again.");
+        toast.error(t("pages.challenges.submitFailed"));
       }
     } finally {
       setSubmitting(false);
@@ -240,18 +245,18 @@ const ChallengeForm = ({
     return (
       <div className="glass rounded-2xl p-5 space-y-3 animate-fade-up">
         <div>
-          <label className="text-xs font-medium text-muted-foreground">Your name</label>
+          <label className="text-xs font-medium text-muted-foreground">{t("pages.challenges.yourName")}</label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Alex"
+            placeholder={t("pages.challenges.namePlaceholder")}
             maxLength={40}
             className="mt-1.5"
           />
         </div>
         <div className="flex justify-end gap-2">
           <Button size="sm" onClick={() => setStep("quiz")} disabled={!name.trim()}>
-            Take the quiz · {total} questions
+            {t("pages.challenges.takeQuiz", { count: total })}
           </Button>
         </div>
       </div>
@@ -263,7 +268,7 @@ const ChallengeForm = ({
       <div className="glass rounded-2xl p-5 space-y-4 animate-fade-up">
         <div className="flex items-center justify-between">
           <p className="text-xs text-muted-foreground">
-            Answered {answered}/{total}
+            {t("pages.challenges.answeredCount", { answered, total })}
           </p>
           <Button
             size="sm"
@@ -271,7 +276,7 @@ const ChallengeForm = ({
             disabled={answered === 0}
             onClick={() => setStep("submit")}
           >
-            Done
+            {t("pages.challenges.done")}
           </Button>
         </div>
         <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
@@ -306,11 +311,11 @@ const ChallengeForm = ({
         <div className="text-3xl font-semibold tracking-tight">
           {score} / {total}
         </div>
-        <div className="text-xs text-muted-foreground mt-1">{p}% — submit to join the board</div>
+        <div className="text-xs text-muted-foreground mt-1">{t("pages.challenges.submitToJoin", { pct: p })}</div>
       </div>
       <div className="flex justify-center gap-2">
         <Button size="sm" variant="outline" onClick={() => setStep("quiz")}>
-          Review
+          {t("pages.challenges.review")}
         </Button>
         <Button size="sm" onClick={handleSubmit} disabled={submitting}>
           {submitting ? (
@@ -318,7 +323,7 @@ const ChallengeForm = ({
           ) : (
             <Send className="h-3.5 w-3.5 mr-1.5" />
           )}
-          Submit score
+          {t("pages.challenges.submitScore")}
         </Button>
       </div>
     </div>
@@ -336,10 +341,11 @@ const ChallengeQuestion = ({
   picked: number | null;
   onPick: (i: number) => void;
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-border p-4 bg-card/60">
       <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        Question {index + 1}
+        {t("pages.challenges.question", { num: index + 1 })}
       </div>
       <p className="mt-1 text-sm font-medium">{q.question}</p>
       <ul className="mt-3 space-y-1.5">
@@ -372,6 +378,7 @@ const ChallengeQuestion = ({
 };
 
 const LeaderboardRow = ({ row, rank }: { row: Row; rank: number }) => {
+  const { t, i18n } = useTranslation();
   const p = pct(row.score_correct, row.score_total);
   const medal = rank === 1 ? Crown : rank === 2 || rank === 3 ? Medal : null;
   const tone =
@@ -395,16 +402,16 @@ const LeaderboardRow = ({ row, rank }: { row: Row; rank: number }) => {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium truncate">
-            {row.display_name || "Anonymous"}
+            {row.display_name || t("pages.challenges.anonymous")}
           </span>
           {row.is_owner && (
             <span className="text-[10px] uppercase tracking-wide rounded-full bg-primary/15 text-primary px-1.5 py-0.5">
-              Owner
+              {t("pages.challenges.owner")}
             </span>
           )}
         </div>
         <div className="text-[11px] text-muted-foreground">
-          {new Date(row.attempted_at).toLocaleDateString(undefined, {
+          {new Date(row.attempted_at).toLocaleDateString(i18n.language || undefined, {
             month: "short",
             day: "numeric",
           })}
