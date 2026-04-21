@@ -140,7 +140,7 @@ const Notes = () => {
       .eq("id", id)
       .maybeSingle();
     setLoadingNote(false);
-    if (error || !data) return toast.error(error?.message ?? "Couldn't open note");
+    if (error || !data) return toast.error(error?.message ?? t("pages.notes.openError"));
     setActiveNote(data as Note);
     // Restore the user's last-picked technique for this note (defaults to "standard").
     const saved = (data as { study_mode?: string }).study_mode;
@@ -335,7 +335,7 @@ const Notes = () => {
         ))}
         {!loading && subjects.length === 0 && (
           <p className="text-xs text-muted-foreground px-2 pt-2">
-            No subjects yet. Create one to organize.
+            {t("pages.notes.noSubjectsYet")}
           </p>
         )}
       </div>
@@ -367,7 +367,7 @@ const Notes = () => {
         {!loading && visibleNotes.length === 0 && (
           <div className="rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
             <BookOpen className="h-5 w-5 mx-auto mb-2 opacity-60" />
-            No notes yet. Create your first one.
+            {t("pages.notes.noNotesYet")}
           </div>
         )}
         {visibleNotes.map((n) => (

@@ -64,6 +64,7 @@ type GroupMode = "date" | "subject";
 
 const TasksPage = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,7 +100,7 @@ const TasksPage = () => {
         fetchSubjects(),
       ]);
       if (cancelled) return;
-      if (terr) { console.error(terr); toast.error("Couldn't load tasks"); }
+      if (terr) { console.error(terr); toast.error(t("pages.tasks.toasts.loadFailed")); }
       else setTasks((tdata ?? []) as Task[]);
       setSubjects(subs);
       setLoading(false);
@@ -205,7 +206,7 @@ const TasksPage = () => {
     if (error || !data) {
       console.error(error);
       setTasks((t) => t.filter((x) => x.id !== optimistic.id));
-      toast.error("Couldn't add task");
+      toast.error(t("pages.tasks.toasts.addFailed"));
       return;
     }
     setTasks((t) => t.map((x) => (x.id === optimistic.id ? (data as Task) : x)));
@@ -222,32 +223,32 @@ const TasksPage = () => {
     if (error) {
       console.error(error);
       setTasks((all) => all.map((t) => (t.id === task.id ? task : t)));
-      toast.error("Couldn't update task");
+      toast.error(t("pages.tasks.toasts.updateFailed"));
       return;
     }
     if (becomingDone) {
       await awardXp("task_complete", 5, { table: "tasks", id: task.id });
-      toast.success("Task complete · +5 XP");
+      toast.success(t("pages.tasks.toasts.complete"));
     }
   };
 
   const setPriority = async (task: Task, priority: Priority) => {
     setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, priority } : t)));
     const { error } = await supabase.from("tasks").update({ priority }).eq("id", task.id);
-    if (error) { console.error(error); toast.error("Couldn't update priority"); }
+    if (error) { console.error(error); toast.error(t("pages.tasks.toasts.priorityFailed")); }
   };
 
   const setDueAt = async (task: Task, date: Date | undefined) => {
     const due_at = date ? date.toISOString() : null;
     setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, due_at } : t)));
     const { error } = await supabase.from("tasks").update({ due_at }).eq("id", task.id);
-    if (error) { console.error(error); toast.error("Couldn't update due date"); }
+    if (error) { console.error(error); toast.error(t("pages.tasks.toasts.dueFailed")); }
   };
 
   const setSubject = async (task: Task, subject_id: string | null) => {
     setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, subject_id } : t)));
     const { error } = await supabase.from("tasks").update({ subject_id }).eq("id", task.id);
-    if (error) { console.error(error); toast.error("Couldn't update subject"); }
+    if (error) { console.error(error); toast.error(t("pages.tasks.toasts.subjectFailed")); }
   };
 
   const deleteTask = async (task: Task) => {
@@ -257,7 +258,7 @@ const TasksPage = () => {
     if (error) {
       console.error(error);
       setTasks(prev);
-      toast.error("Couldn't delete");
+      toast.error(t("pages.tasks.toasts.deleteFailed"));
     }
   };
 
@@ -268,7 +269,7 @@ const TasksPage = () => {
     if (!title || title === task.title) return;
     setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, title } : t)));
     const { error } = await supabase.from("tasks").update({ title }).eq("id", task.id);
-    if (error) { console.error(error); toast.error("Couldn't rename"); }
+    if (error) { console.error(error); toast.error(t("pages.tasks.toasts.renameFailed")); }
   };
 
   const rowProps = {
