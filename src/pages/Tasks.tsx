@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,15 +9,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { GlobalSearch } from "@/components/GlobalSearch";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { awardXp } from "@/lib/xp";
 import { fetchSubjects, subjectChip, subjectDot, type Subject } from "@/lib/subjects";
 import { toast } from "sonner";
 import {
-  ArrowLeft, Plus, Loader2, MoreHorizontal, Trash2, Pencil,
+  Plus, Loader2, MoreHorizontal, Trash2, Pencil,
   Calendar as CalIcon, Flag, ListTodo, CheckCircle2, Clock,
   BookOpen, Filter, LayoutList, Layers,
 } from "lucide-react";
