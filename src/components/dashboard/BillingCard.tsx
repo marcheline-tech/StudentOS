@@ -1,12 +1,11 @@
 // Billing summary card on the dashboard. Shows current plan, renewal date,
 // and a "Manage subscription" button that opens the Paddle customer portal.
 // Falls back to an upgrade CTA when the user isn't on Premium.
-import { useEffect, useState } from "react";
-import { Crown, CreditCard, ExternalLink, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Crown, CreditCard, ExternalLink, Infinity as InfinityIcon, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { openPremiumCheckout } from "@/lib/paddle";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { toast } from "sonner";
 import { WidgetHeader } from "./WidgetHeader";
@@ -17,6 +16,13 @@ type BillingProfile = {
   plan: string | null;
   paddle_customer_id: string | null;
 };
+
+// Free-tier daily caps — keep in sync with supabase/functions/*.
+const FREE_CAPS = {
+  solver: { reason: "question_solved", max: 3, label: "Solver" },
+  summary: { reason: "summary_generated", max: 3, label: "Summaries" },
+  quiz: { reasonPrefix: "study_set_", max: 3, label: "Study sets" },
+} as const;
 
 export function BillingCard() {
   const { user } = useAuth();
