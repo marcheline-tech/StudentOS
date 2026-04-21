@@ -141,8 +141,8 @@ const CalendarPage = () => {
       <section className="container pb-12 animate-fade-up [animation-delay:80ms]">
         <Tabs defaultValue="month">
           <TabsList>
-            <TabsTrigger value="month"><CalendarDays className="h-4 w-4 mr-1.5" /> Month</TabsTrigger>
-            <TabsTrigger value="agenda"><ListIcon className="h-4 w-4 mr-1.5" /> Agenda</TabsTrigger>
+            <TabsTrigger value="month"><CalendarDays className="h-4 w-4 mr-1.5" /> {t("pages.calendar.month")}</TabsTrigger>
+            <TabsTrigger value="agenda"><ListIcon className="h-4 w-4 mr-1.5" /> {t("pages.calendar.agenda")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="month" className="mt-4">
