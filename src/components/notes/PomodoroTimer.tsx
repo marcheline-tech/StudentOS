@@ -9,6 +9,7 @@ import { awardXp } from "@/lib/xp";
 import { logReviewToday } from "@/lib/streak";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type Phase = "work" | "short_break" | "long_break";
 
@@ -79,9 +80,16 @@ const playChime = () => {
  * - On completed work cycle: awards XP (+15) and logs to daily_review_log (streak)
  */
 export const PomodoroTimer = () => {
+  const { t } = useTranslation();
+  const presetLabels: Record<string, string> = {
+    classic: t("pages.notes.pomodoro.presetClassic"),
+    long: t("pages.notes.pomodoro.presetLong"),
+    deep: t("pages.notes.pomodoro.presetDeep"),
+    custom: t("pages.notes.pomodoro.custom"),
+  };
   const [prefs, setPrefs] = useState<StoredPrefs>(() => loadPrefs());
   const preset = prefs.presetId === "custom"
-    ? { id: "custom", label: "Custom", ...prefs.custom }
+    ? { id: "custom", label: presetLabels.custom, ...prefs.custom }
     : PRESETS.find((p) => p.id === prefs.presetId) ?? PRESETS[0];
 
   const [phase, setPhase] = useState<Phase>("work");
@@ -138,13 +146,15 @@ export const PomodoroTimer = () => {
       const dur = goLong ? preset.longBreak : preset.shortBreak;
       setPhase(nextPhase);
       setSecondsLeft(dur * 60);
-      toast.success(`Pomodoro #${next} done · +15 XP`, {
-        description: goLong ? `Take a longer break (${preset.longBreak}m).` : `Short break — ${preset.shortBreak}m.`,
+      toast.success(t("pages.notes.pomodoro.doneToast", { n: next }), {
+        description: goLong
+          ? t("pages.notes.pomodoro.longBreakDesc", { minutes: preset.longBreak })
+          : t("pages.notes.pomodoro.shortBreakDesc", { minutes: preset.shortBreak }),
       });
     } else {
       setPhase("work");
       setSecondsLeft(preset.work * 60);
-      toast(`Break over — back to focus (${preset.work}m).`, { icon: "🎯" });
+      toast(t("pages.notes.pomodoro.breakOver", { minutes: preset.work }), { icon: "🎯" });
     }
   };
 
@@ -162,7 +172,7 @@ export const PomodoroTimer = () => {
   const progress = totalSec > 0 ? 1 - secondsLeft / totalSec : 0;
 
   const phaseLabel =
-    phase === "work" ? "Focus" : phase === "short_break" ? "Short break" : "Long break";
+    phase === "work" ? t("pages.notes.pomodoro.focus") : phase === "short_break" ? t("pages.notes.pomodoro.shortBreak") : t("pages.notes.pomodoro.longBreak");
   const phaseTone = phase === "work" ? "text-foreground" : "text-emerald-600 dark:text-emerald-400";
 
   return (
@@ -201,7 +211,7 @@ export const PomodoroTimer = () => {
         variant="ghost"
         className="h-7 w-7 rounded-full"
         onClick={() => setRunning((r) => !r)}
-        aria-label={running ? "Pause" : "Start"}
+        aria-label={running ? t("pages.notes.pomodoro.pause") : t("pages.notes.pomodoro.start")}
       >
         {running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
       </Button>
@@ -210,7 +220,7 @@ export const PomodoroTimer = () => {
         variant="ghost"
         className="h-7 w-7 rounded-full"
         onClick={reset}
-        aria-label="Reset"
+        aria-label={t("pages.notes.pomodoro.reset")}
       >
         <RotateCcw className="h-3.5 w-3.5" />
       </Button>
@@ -218,13 +228,13 @@ export const PomodoroTimer = () => {
       {/* Settings */}
       <Popover>
         <PopoverTrigger asChild>
-          <Button size="icon" variant="ghost" className="h-7 w-7 rounded-full" aria-label="Pomodoro settings">
+          <Button size="icon" variant="ghost" className="h-7 w-7 rounded-full" aria-label={t("pages.notes.pomodoro.settingsAria")}>
             <Settings2 className="h-3.5 w-3.5" />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72 p-3">
           <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
-            Pomodoro presets
+            {t("pages.notes.pomodoro.presets")}
           </div>
           <div className="grid gap-1.5">
             {PRESETS.map((p) => (
@@ -247,9 +257,9 @@ export const PomodoroTimer = () => {
                     : "border-border/60 hover:bg-foreground/5",
                 )}
               >
-                <div className="font-medium text-foreground">{p.label}</div>
+                <div className="font-medium text-foreground">{presetLabels[p.id] ?? p.label}</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {p.work}m focus · {p.shortBreak}m break · {p.longBreak}m long
+                  {t("pages.notes.pomodoro.presetSummary", { work: p.work, short: p.shortBreak, long: p.longBreak })}
                 </div>
               </button>
             ))}
@@ -267,15 +277,15 @@ export const PomodoroTimer = () => {
                   : "border-border/60 hover:bg-foreground/5",
               )}
             >
-              <div className="font-medium text-foreground">Custom</div>
-              <div className="text-[11px] text-muted-foreground">Set your own durations below</div>
+              <div className="font-medium text-foreground">{t("pages.notes.pomodoro.custom")}</div>
+              <div className="text-[11px] text-muted-foreground">{t("pages.notes.pomodoro.customDesc")}</div>
             </button>
           </div>
 
           {prefs.presetId === "custom" && (
             <div className="mt-3 grid grid-cols-2 gap-2">
               <CustomField
-                label="Focus (min)"
+                label={t("pages.notes.pomodoro.field.focus")}
                 value={prefs.custom.work}
                 onChange={(v) => {
                   const next = { ...prefs, custom: { ...prefs.custom, work: v } };
@@ -283,7 +293,7 @@ export const PomodoroTimer = () => {
                 }}
               />
               <CustomField
-                label="Short break"
+                label={t("pages.notes.pomodoro.field.shortBreak")}
                 value={prefs.custom.shortBreak}
                 onChange={(v) => {
                   const next = { ...prefs, custom: { ...prefs.custom, shortBreak: v } };
@@ -291,7 +301,7 @@ export const PomodoroTimer = () => {
                 }}
               />
               <CustomField
-                label="Long break"
+                label={t("pages.notes.pomodoro.field.longBreak")}
                 value={prefs.custom.longBreak}
                 onChange={(v) => {
                   const next = { ...prefs, custom: { ...prefs.custom, longBreak: v } };
@@ -299,7 +309,7 @@ export const PomodoroTimer = () => {
                 }}
               />
               <CustomField
-                label="Cycles → long"
+                label={t("pages.notes.pomodoro.field.cycles")}
                 value={prefs.custom.cyclesBeforeLong}
                 min={1}
                 max={10}
@@ -312,9 +322,9 @@ export const PomodoroTimer = () => {
           )}
 
           <div className="mt-3 rounded-lg bg-foreground/5 px-3 py-2 text-[11px] text-muted-foreground">
-            Completed pomodoros: <span className="font-semibold text-foreground">{completedWork}</span>
+            {t("pages.notes.pomodoro.completed")} <span className="font-semibold text-foreground">{completedWork}</span>
             <span className="mx-1.5">·</span>
-            Each focus block earns <span className="font-semibold text-foreground">+15 XP</span> and counts toward your daily streak.
+            {t("pages.notes.pomodoro.earnsXp")} <span className="font-semibold text-foreground">+15 XP</span> {t("pages.notes.pomodoro.xpAndStreak")}
           </div>
         </PopoverContent>
       </Popover>
