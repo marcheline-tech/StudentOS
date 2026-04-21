@@ -13,6 +13,7 @@ import {
   MIN_ATTEMPTS_FOR_SIGNAL,
   type NoteWeakness,
 } from "@/lib/weakness";
+import { track } from "@/lib/analytics";
 import { WidgetHeader } from "./WidgetHeader";
 
 type NoteMeta = {
@@ -140,6 +141,15 @@ export const WeakestNoteWidget = () => {
           <div className="mt-auto pt-4">
             <Link
               to={`/notes?note=${weakest.note.id}`}
+              onClick={() =>
+                track("dashboard.weakest_note.drill_clicked", {
+                  note_id: weakest.note.id,
+                  subject: weakest.note.subject?.name ?? null,
+                  accuracy: Math.round(weakest.accuracy * 100),
+                  attempts: weakest.attempts,
+                  weak_questions: weakest.weakQuestionCount,
+                })
+              }
               className="flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
             >
               Drill this note <ArrowRight className="h-4 w-4" />
