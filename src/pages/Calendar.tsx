@@ -124,13 +124,13 @@ const CalendarPage = () => {
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
             {MONTHS[cursor.getMonth()]} {cursor.getFullYear()}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Plan exams, study sessions, and deadlines.</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("pages.calendar.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={goPrev} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
-          <Button variant="outline" size="sm" onClick={goToday}>Today</Button>
-          <Button variant="outline" size="sm" onClick={goNext} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
-          <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> New event</Button>
+          <Button variant="outline" size="sm" onClick={goPrev} aria-label={t("pages.calendar.prevMonth")}><ChevronLeft className="h-4 w-4" /></Button>
+          <Button variant="outline" size="sm" onClick={goToday}>{t("pages.calendar.today")}</Button>
+          <Button variant="outline" size="sm" onClick={goNext} aria-label={t("pages.calendar.nextMonth")}><ChevronRight className="h-4 w-4" /></Button>
+          <Button size="sm" onClick={() => openCreate(new Date())}><Plus className="h-4 w-4 mr-1.5" /> {t("pages.calendar.newEvent")}</Button>
         </div>
       </section>
 
