@@ -29,6 +29,7 @@ export function BillingCard() {
   const [data, setData] = useState<BillingProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [opening, setOpening] = useState(false);
+  const [usage, setUsage] = useState<{ solver: number; summary: number; quiz: number } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -52,6 +53,39 @@ export function BillingCard() {
       window.removeEventListener("studentos:billing-refresh", onRefresh);
     };
   }, [user]);
+
+  // Fetch today's free-tier usage (only when user is on free plan).
+  useEffect(() => {
+    if (!user || loading) return;
+    const isPremium =
+      !!data?.is_premium ||
+      (!!data?.premium_until && new Date(data.premium_until).getTime() > Date.now());
+    if (isPremium) return;
+    let cancelled = false;
+    const load = async () => {
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+      const { data: rows } = await supabase
+        .from("xp_events")
+        .select("reason")
+        .eq("user_id", user.id)
+        .gte("created_at", startOfDay.toISOString());
+      if (cancelled || !rows) return;
+      let solver = 0;
+      let summary = 0;
+      let quiz = 0;
+      for (const r of rows as { reason: string }[]) {
+        if (r.reason === "question_solved") solver++;
+        else if (r.reason === "summary_generated") summary++;
+        else if (r.reason.startsWith("study_set_")) quiz++;
+      }
+      setUsage({ solver, summary, quiz });
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, data, loading]);
 
   const premiumActive =
     !!data?.is_premium ||
