@@ -111,31 +111,44 @@ export function BillingCard() {
           <div className="mt-4">
             <div className="text-2xl font-semibold tracking-tight">{planLabel}</div>
             <p className="mt-1 text-xs text-muted-foreground font-mono">
-              {renewsAt ? `Renews ${renewsAt}` : "Active subscription"}
+              {isLifetime
+                ? "Never expires"
+                : renewsAt
+                ? `Renews ${renewsAt}`
+                : "Active subscription"}
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-auto pt-4 w-full rounded-full"
-            onClick={openPortal}
-            disabled={opening || !data?.paddle_customer_id}
-          >
-            {opening ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Opening…
-              </>
-            ) : (
-              <>
-                Manage subscription
-                <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
-              </>
-            )}
-          </Button>
-          {!data?.paddle_customer_id && (
-            <p className="mt-2 text-[11px] text-muted-foreground text-center">
-              Subscription details syncing — try again in a moment.
-            </p>
+          {isLifetime ? (
+            <div className="mt-auto pt-4">
+              <div className="w-full rounded-full border border-border bg-secondary/40 px-4 py-2 text-center text-xs font-mono uppercase tracking-[0.14em] text-muted-foreground">
+                Lifetime access · enjoy ✨
+              </div>
+            </div>
+          ) : data?.paddle_customer_id ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-auto pt-4 w-full rounded-full"
+              onClick={openPortal}
+              disabled={opening}
+            >
+              {opening ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> Opening…
+                </>
+              ) : (
+                <>
+                  Manage subscription
+                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
+                </>
+              )}
+            </Button>
+          ) : (
+            <div className="mt-auto pt-4">
+              <div className="w-full rounded-full border border-dashed border-border px-4 py-2 text-center text-[11px] text-muted-foreground">
+                Subscription details syncing…
+              </div>
+            </div>
           )}
         </>
       ) : (
