@@ -4,6 +4,7 @@
 import { ReactNode, useEffect } from "react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { useForceLightMode } from "@/hooks/useForceLightMode";
 
 type Props = {
   title: string;
@@ -13,6 +14,8 @@ type Props = {
 };
 
 export function LegalPage({ title, updated, description, children }: Props) {
+  // Public legal pages share the marketing experience — always light mode.
+  useForceLightMode();
   useEffect(() => {
     const prev = document.title;
     document.title = `${title} · StudentOS`;
