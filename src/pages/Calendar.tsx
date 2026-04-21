@@ -2,6 +2,7 @@
 // Click any day to add an event; click an existing event to edit/delete it.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Plus, ArrowLeft, CalendarDays, List as ListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
