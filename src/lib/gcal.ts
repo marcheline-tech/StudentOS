@@ -2,6 +2,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
+export type SyncFrequency = "manual" | "hourly" | "daily";
+
 export type GcalConnection = {
   google_user_email: string | null;
   granted_scopes: string | null;
@@ -9,17 +11,31 @@ export type GcalConnection = {
   created_at: string;
   revoked_at: string | null;
   last_synced_at: string | null;
+  sync_frequency: SyncFrequency;
+  last_auto_sync_at: string | null;
 };
 
 /** Fetches the current user's Google Calendar connection (if any). */
 export async function fetchGcalConnection(): Promise<GcalConnection | null> {
   const { data, error } = await supabase
     .from("google_calendar_tokens")
-    .select("google_user_email, granted_scopes, calendar_id, created_at, revoked_at, last_synced_at")
+    .select("google_user_email, granted_scopes, calendar_id, created_at, revoked_at, last_synced_at, sync_frequency, last_auto_sync_at")
     .maybeSingle();
   if (error) throw error;
   if (!data || data.revoked_at) return null;
   return data as GcalConnection;
+}
+
+/** Update the user's auto-sync frequency. */
+export async function updateGcalSyncFrequency(frequency: SyncFrequency): Promise<void> {
+  const { data: userData } = await supabase.auth.getUser();
+  const uid = userData.user?.id;
+  if (!uid) throw new Error("Not authenticated");
+  const { error } = await supabase
+    .from("google_calendar_tokens")
+    .update({ sync_frequency: frequency })
+    .eq("user_id", uid);
+  if (error) throw error;
 }
 
 /** Aggregate sync health across the user's calendar events. */

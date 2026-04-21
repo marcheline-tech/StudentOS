@@ -25,14 +25,29 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Not authenticated" }, 401);
 
-    const userClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-    const { data: userData, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userData.user) return json({ error: "Not authenticated" }, 401);
-    const userId = userData.user.id;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    // Two callers are allowed:
+    //  1. Real users: Authorization is a user JWT — validated via auth.getUser()
+    //  2. The auto-sync job: Authorization is the service-role key + a trusted
+    //     "x-auto-sync-user-id" header naming the user whose event we're pushing.
+    let userId: string;
+    const bearer = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (bearer === SERVICE_KEY) {
+      const headerUid = req.headers.get("x-auto-sync-user-id");
+      if (!headerUid) return json({ error: "missing_user_id" }, 400);
+      userId = headerUid;
+    } else {
+      const userClient = createClient(
+        SUPABASE_URL,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const { data: userData, error: userErr } = await userClient.auth.getUser();
+      if (userErr || !userData.user) return json({ error: "Not authenticated" }, 401);
+      userId = userData.user.id;
+    }
 
     const body = await req.json().catch(() => ({}));
     const parsed = BodySchema.safeParse(body);

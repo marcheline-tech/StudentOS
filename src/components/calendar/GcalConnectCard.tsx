@@ -3,15 +3,18 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, RefreshCw, ShieldCheck, UploadCloud, Clock,
+  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, RefreshCw, ShieldCheck, UploadCloud, Clock, Timer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
   backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection, fetchGcalSyncHealth,
-  startGcalConnect, verifyGcalRedirectUri,
-  type GcalConnection, type GcalSyncHealth, type RedirectVerifyResult,
+  startGcalConnect, updateGcalSyncFrequency, verifyGcalRedirectUri,
+  type GcalConnection, type GcalSyncHealth, type RedirectVerifyResult, type SyncFrequency,
 } from "@/lib/gcal";
 
 function formatRelative(iso: string | null | undefined): string {
@@ -40,6 +43,26 @@ export const GcalConnectCard = () => {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState<RedirectVerifyResult | null>(null);
+  const [savingFreq, setSavingFreq] = useState(false);
+
+  const onChangeFrequency = async (freq: SyncFrequency) => {
+    if (!conn || conn.sync_frequency === freq) return;
+    setSavingFreq(true);
+    try {
+      await updateGcalSyncFrequency(freq);
+      setConn({ ...conn, sync_frequency: freq });
+      const labels: Record<SyncFrequency, string> = {
+        manual: "Manual sync only",
+        hourly: "Auto-sync every hour",
+        daily: "Auto-sync once a day",
+      };
+      toast.success(labels[freq]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't update sync frequency");
+    } finally {
+      setSavingFreq(false);
+    }
+  };
 
   const refresh = async () => {
     setLoading(true);
@@ -251,6 +274,33 @@ export const GcalConnectCard = () => {
                     )}
                     {total === 0 && <span>No events yet — create one and it'll sync automatically.</span>}
                   </div>
+
+                  {/* Auto-sync frequency selector */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Timer className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="text-muted-foreground">Auto-sync:</span>
+                    <Select
+                      value={conn.sync_frequency}
+                      onValueChange={(v) => onChangeFrequency(v as SyncFrequency)}
+                      disabled={savingFreq}
+                    >
+                      <SelectTrigger className="h-7 w-[140px] text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="manual">Manual only</SelectItem>
+                        <SelectItem value="hourly">Every hour</SelectItem>
+                        <SelectItem value="daily">Once a day</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {savingFreq && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+                    {conn.sync_frequency !== "manual" && conn.last_auto_sync_at && (
+                      <span className="text-muted-foreground">
+                        · Last auto-sync {formatRelative(conn.last_auto_sync_at)}
+                      </span>
+                    )}
+                  </div>
+
                   {hasErrors && (
                     <p className="text-muted-foreground">
                       Click <span className="text-foreground">Push all events</span> to retry. If errors persist, run <span className="text-foreground">Check setup</span>.
