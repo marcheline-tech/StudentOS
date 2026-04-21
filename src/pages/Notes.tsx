@@ -64,8 +64,29 @@ const Notes = () => {
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
-  // User's customizable keyboard bindings (synced via profile).
-  const { bindings } = useNotesShortcuts();
+  // ----- Mode picker / Study session state -----
+  // First-visit modal asks "Browse vs Study"; after that, the user toggles
+  // from the header. We persist the choice for the session only so the modal
+  // doesn't keep nagging mid-session, but each new session starts fresh.
+  const SESSION_KEY = "studentos.notes.modeChosen";
+  const [mode, setMode] = useState<NotesMode>("browse");
+  const [modePickerOpen, setModePickerOpen] = useState(false);
+  // Study sub-state: "picker" → user is choosing notes; "session" → workspace open.
+  const [studyStage, setStudyStage] = useState<"picker" | "session">("picker");
+  const [sessionNoteIds, setSessionNoteIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const chosen = sessionStorage.getItem(SESSION_KEY);
+    if (!chosen) setModePickerOpen(true);
+  }, []);
+
+  const chooseMode = (m: NotesMode) => {
+    setMode(m);
+    setModePickerOpen(false);
+    if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, m);
+    if (m === "study") setStudyStage("picker");
+  };
 
   // Per-note study mode (Standard / Active recall / Spaced rep / Feynman / Blurting)
   const [studyMode, setStudyMode] = useState<StudyMode>("standard");
