@@ -341,7 +341,7 @@ export const Pricing = () => {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => void openPremiumCheckout(isYearly ? "yearly" : "monthly")}
+                onClick={() => void openPremiumCheckout(isLifetime ? "yearly" : isYearly ? "yearly" : "monthly")}
                 className="rounded-full px-6"
               >
                 Upgrade to Premium
