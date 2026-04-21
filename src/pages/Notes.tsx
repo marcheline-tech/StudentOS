@@ -19,10 +19,15 @@ import {
   Wand2,
   Keyboard,
   Settings2,
+  Target,
+  BookOpenCheck,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
 import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
 import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
+import { ModePickerDialog, type NotesMode } from "@/components/notes/ModePickerDialog";
+import { StudySessionPicker } from "@/components/notes/StudySessionPicker";
+import { StudyWorkspace } from "@/components/notes/StudyWorkspace";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
