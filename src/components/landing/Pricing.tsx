@@ -106,7 +106,13 @@ export const Pricing = () => {
             label="Yearly"
             active={billing === "yearly"}
             onClick={() => setBilling("yearly")}
-            badge="Save 25%"
+            badge="Save 19%"
+          />
+          <BillingTab
+            label="Lifetime"
+            active={billing === "lifetime"}
+            onClick={() => setBilling("lifetime")}
+            badge="Best value"
           />
         </div>
       </div>
