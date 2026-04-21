@@ -231,6 +231,7 @@
       "dailyAiUsage": "Tägliche KI-Nutzung",
       "unlimited": "Unbegrenzt",
       "enjoy": "Viel Spaß ✨",
+      "getLifetimeCard": "Meine Lifetime-Karte holen",
       "manageSubscription": "Abo verwalten",
       "opening": "Öffnet…",
       "syncing": "Abodaten werden synchronisiert…",
@@ -790,5 +791,33 @@
         "table": "Tabelle"
       }
     }
+  },
+  "lifetimeCard": {
+    "title": "Deine Lifetime-Mitgliedskarte",
+    "description": "Ein Andenken zum Teilen. Lade das Bild herunter oder teile den Link — ohne Wasserzeichen.",
+    "loading": "Karte wird erstellt…",
+    "preparing": "Bild wird vorbereitet…",
+    "downloadPng": "PNG herunterladen",
+    "copyLink": "Link kopieren",
+    "copied": "Link kopiert",
+    "notLifetime": "Diese Karte ist nur für Lifetime-Mitglieder verfügbar.",
+    "error": "Karte konnte nicht geladen werden. Bitte versuche es erneut.",
+    "toast": {
+      "downloaded": "Karte heruntergeladen",
+      "downloadFailed": "Bild konnte nicht erstellt werden",
+      "copied": "Link kopiert",
+      "copyFailed": "Link konnte nicht kopiert werden"
+    }
+  },
+  "lifetimeCardView": {
+    "eyebrow": "Lifetime-Mitglied",
+    "title": "{{name}} ist jetzt Lifetime-Mitglied bei StudentOS",
+    "subtitle": "Premium für immer — alle KI-Funktionen freigeschaltet, keine Verlängerung, kein Ablauf.",
+    "viewPlans": "Pläne ansehen",
+    "ctaSignup": "Kostenlos starten",
+    "ctaPricing": "Pläne ansehen",
+    "notFoundTitle": "Karte nicht gefunden",
+    "notFoundBody": "Dieser Lifetime-Kartenlink ist ungültig oder wurde entfernt.",
+    "backHome": "Zurück zu StudentOS"
   }
 }

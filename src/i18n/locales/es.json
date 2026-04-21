@@ -231,6 +231,7 @@
       "dailyAiUsage": "Uso diario de IA",
       "unlimited": "Ilimitado",
       "enjoy": "¡Disfruta! ✨",
+      "getLifetimeCard": "Obtener mi tarjeta Lifetime",
       "manageSubscription": "Gestionar suscripción",
       "opening": "Abriendo…",
       "syncing": "Sincronizando datos de la suscripción…",
@@ -790,5 +791,33 @@
         "table": "tabla"
       }
     }
+  },
+  "lifetimeCard": {
+    "title": "Tu tarjeta de miembro Lifetime",
+    "description": "Un recuerdo para compartir. Descarga la imagen o comparte el enlace — sin marca de agua.",
+    "loading": "Generando tu tarjeta…",
+    "preparing": "Preparando imagen…",
+    "downloadPng": "Descargar PNG",
+    "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "notLifetime": "Esta tarjeta solo está disponible para miembros Lifetime.",
+    "error": "No se pudo cargar tu tarjeta. Inténtalo de nuevo.",
+    "toast": {
+      "downloaded": "Tarjeta descargada",
+      "downloadFailed": "No se pudo generar la imagen",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar el enlace"
+    }
+  },
+  "lifetimeCardView": {
+    "eyebrow": "Miembro Lifetime",
+    "title": "{{name}} ahora es Lifetime en StudentOS",
+    "subtitle": "Premium para siempre — todas las funciones de IA desbloqueadas, sin renovaciones, sin caducidad.",
+    "viewPlans": "Ver planes",
+    "ctaSignup": "Empezar gratis",
+    "ctaPricing": "Ver planes",
+    "notFoundTitle": "Tarjeta no encontrada",
+    "notFoundBody": "Este enlace de tarjeta Lifetime no es válido o ha sido eliminado.",
+    "backHome": "Volver a StudentOS"
   }
 }
