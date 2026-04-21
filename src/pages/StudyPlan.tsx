@@ -258,7 +258,6 @@ const StudyPlan = () => {
   };
 
   const handleSwitchPlan = async (id: string) => {
-    setShowPlanSwitcher(false);
     const target = allPlans.find((p) => p.id === id);
     if (!target) return;
     setPlan(target);
