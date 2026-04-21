@@ -134,13 +134,13 @@ const Solver = () => {
 
       <section className="container pt-8 pb-4 max-w-3xl animate-fade-up">
         <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-mono">
-          <Sparkles className="h-3.5 w-3.5" /> AI tutor
+          <Sparkles className="h-3.5 w-3.5" /> {t("pages.solver.kicker")}
         </div>
         <h1 className="mt-2 text-2xl md:text-3xl font-semibold tracking-tight">
-          Smart Question Solver
+          {t("pages.solver.title")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Paste a question or snap a photo. Get a clear, step-by-step explanation — and re-explain it like you're 10.
+          {t("pages.solver.subtitle")}
         </p>
       </section>
 
@@ -148,13 +148,13 @@ const Solver = () => {
       <section className="container max-w-3xl animate-fade-up [animation-delay:80ms]">
         <div className="glass rounded-2xl p-6">
           <Label htmlFor="solver-prompt" className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono">
-            Your question
+            {t("pages.solver.yourQuestion")}
           </Label>
           <Textarea
             id="solver-prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g. Solve for x:  2x + 7 = 19. Explain each step."
+            placeholder={t("pages.solver.promptPlaceholder")}
             variant="glow"
             className="mt-2 min-h-[110px] resize-y"
             maxLength={4000}
@@ -162,7 +162,7 @@ const Solver = () => {
           />
           <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
             <span className="tabular-nums font-mono">{prompt.length} / 4000</span>
-            <span>Tip: include any constraints or what you've tried.</span>
+            <span>{t("pages.solver.tip")}</span>
           </div>
 
           {/* Image attachment */}
@@ -178,14 +178,14 @@ const Solver = () => {
               <div className="relative inline-block group">
                 <img
                   src={previewUrl}
-                  alt="Question preview"
+                  alt={t("pages.solver.questionPreview")}
                   className="max-h-56 rounded-xl border border-border object-contain bg-secondary/40"
                 />
                 <button
                   type="button"
                   onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = ""; }}
                   className="absolute -top-2 -right-2 h-7 w-7 rounded-full bg-background border border-border shadow-soft grid place-items-center hover:bg-destructive hover:text-destructive-foreground transition"
-                  aria-label="Remove image"
+                  aria-label={t("pages.solver.removeImage")}
                   disabled={solving}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -199,18 +199,18 @@ const Solver = () => {
                 className="w-full rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground hover:bg-secondary/40 transition flex items-center justify-center gap-2"
               >
                 <ImagePlus className="h-4 w-4" />
-                Attach a photo of the question (PNG, JPG, WebP — up to 6 MB)
+                {t("pages.solver.attachPhoto")}
               </button>
             )}
           </div>
 
           <div className="mt-6 flex items-center justify-between gap-2 flex-wrap">
             <Button variant="ghost" size="sm" onClick={reset} disabled={solving || (!prompt && !file && !answer)}>
-              Clear
+              {t("pages.solver.clear")}
             </Button>
             <Button onClick={onSolve} disabled={solving} variant="premium" className="rounded-full">
               {solving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Send className="h-4 w-4 mr-1.5" />}
-              {solving ? "Solving…" : "Solve it"}
+              {solving ? t("pages.solver.solving") : t("pages.solver.solveIt")}
             </Button>
           </div>
         </div>
@@ -219,7 +219,7 @@ const Solver = () => {
       {/* Answer */}
       {answer && (
         <section className="container max-w-3xl mt-6 animate-fade-up">
-          <AnswerCard answer={answer} eli10={eli10} setEli10={setEli10} />
+          <AnswerCard answer={answer} eli10={eli10} setEli10={setEli10} t={t} />
         </section>
       )}
 
@@ -227,16 +227,16 @@ const Solver = () => {
       <section className="container max-w-3xl mt-8 pb-12 animate-fade-up [animation-delay:120ms]">
         <div className="flex items-center justify-between mb-3 px-1">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground font-mono flex items-center gap-1.5">
-            <History className="h-3 w-3" /> Recent questions
+            <History className="h-3 w-3" /> {t("pages.solver.recent")}
           </h2>
           {history.length > 0 && (
-            <span className="text-[10px] text-muted-foreground tabular-nums font-mono">{history.length} saved</span>
+            <span className="text-[10px] text-muted-foreground tabular-nums font-mono">{t("pages.solver.saved", { count: history.length })}</span>
           )}
         </div>
 
         {historyLoading ? (
           <div className="glass rounded-2xl p-6 text-center text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin inline mr-1.5" /> Loading history…
+            <Loader2 className="h-4 w-4 animate-spin inline mr-1.5" /> {t("pages.solver.loadingHistory")}
           </div>
         ) : history.length === 0 ? (
           <div className="glass rounded-2xl p-8 text-center">
@@ -244,20 +244,20 @@ const Solver = () => {
               <FileQuestion className="h-5 w-5" />
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
-              Your solved questions will show up here so you can revisit any explanation.
+              {t("pages.solver.historyEmpty")}
             </p>
           </div>
         ) : (
           <div className="space-y-2">
             {history.map((s) => (
-              <HistoryRow key={s.id} session={s} onOpen={() => openFromHistory(s)} onDelete={() => onDelete(s.id)} />
+              <HistoryRow key={s.id} session={s} onOpen={() => openFromHistory(s)} onDelete={() => onDelete(s.id)} t={t} />
             ))}
           </div>
         )}
 
         <div className="mt-8 text-center">
           <Button asChild variant="ghost" size="sm">
-            <Link to="/dashboard"><ArrowLeft className="h-3.5 w-3.5 mr-1.5" /> Back to dashboard</Link>
+            <Link to="/dashboard"><ArrowLeft className="h-3.5 w-3.5 mr-1.5" /> {t("pages.solver.backDashboard")}</Link>
           </Button>
         </div>
       </section>
