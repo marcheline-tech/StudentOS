@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Loader2, Send, Star, Bug, Lightbulb, HelpCircle, Heart, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,18 +17,19 @@ interface FeedbackFormProps {
 
 type FeedbackCategory = "bug" | "idea" | "question" | "praise" | "other";
 
-const CATEGORIES: { value: FeedbackCategory; label: string; icon: typeof Bug }[] = [
-  { value: "bug", label: "Bug", icon: Bug },
-  { value: "idea", label: "Idea", icon: Lightbulb },
-  { value: "question", label: "Question", icon: HelpCircle },
-  { value: "praise", label: "Praise", icon: Heart },
-  { value: "other", label: "Other", icon: MessageSquare },
+const CATEGORIES: { value: FeedbackCategory; icon: typeof Bug }[] = [
+  { value: "bug", icon: Bug },
+  { value: "idea", icon: Lightbulb },
+  { value: "question", icon: HelpCircle },
+  { value: "praise", icon: Heart },
+  { value: "other", icon: MessageSquare },
 ];
 
 const MAX_MESSAGE = 5000;
 const MAX_SUBJECT = 200;
 
 export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
+  const { t } = useTranslation();
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState<number | null>(null);
@@ -39,11 +41,11 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
     e.preventDefault();
     const trimmed = message.trim();
     if (!trimmed) {
-      toast.error("Please write a message before sending.");
+      toast.error(t("pages.feedback.form.writeFirst"));
       return;
     }
     if (trimmed.length > MAX_MESSAGE) {
-      toast.error(`Message is too long (max ${MAX_MESSAGE} characters).`);
+      toast.error(t("pages.feedback.form.tooLong", { max: MAX_MESSAGE }));
       return;
     }
     setSending(true);
@@ -58,9 +60,9 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
       });
       if (error) throw error;
       if (data && (data as any).ok === false) {
-        throw new Error((data as any).error ?? "Failed to send feedback");
+        throw new Error((data as any).error ?? t("pages.feedback.form.failed"));
       }
-      toast.success("Thanks! Your feedback was sent.");
+      toast.success(t("pages.feedback.form.sent"));
       setSubject("");
       setMessage("");
       setRating(null);
@@ -68,7 +70,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
       onSent?.();
     } catch (err) {
       console.error("send-feedback failed:", err);
-      const msg = err instanceof Error ? err.message : "Could not send feedback.";
+      const msg = err instanceof Error ? err.message : t("pages.feedback.form.failed");
       toast.error(msg);
     } finally {
       setSending(false);
@@ -79,18 +81,18 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
     <form onSubmit={submit} className={cn("space-y-4", compact && "space-y-3")}>
       <div className="space-y-1.5">
         <Label htmlFor="feedback-category" className="text-xs text-muted-foreground">
-          What kind of feedback is this?
+          {t("pages.feedback.form.categoryLabel")}
         </Label>
         <Select value={category} onValueChange={(v) => setCategory(v as FeedbackCategory)}>
           <SelectTrigger id="feedback-category" variant="glow">
-            <SelectValue placeholder="Select a category" />
+            <SelectValue placeholder={t("pages.feedback.form.categoryPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
-            {CATEGORIES.map(({ value, label, icon: Icon }) => (
+            {CATEGORIES.map(({ value, icon: Icon }) => (
               <SelectItem key={value} value={value}>
                 <span className="flex items-center gap-2">
                   <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                  {label}
+                  {t(`pages.feedback.categories.${value}`)}
                 </span>
               </SelectItem>
             ))}
@@ -99,8 +101,8 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground">How would you rate your experience?</Label>
-        <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
+        <Label className="text-xs text-muted-foreground">{t("pages.feedback.form.ratingLabel")}</Label>
+        <div className="flex items-center gap-1" role="radiogroup" aria-label={t("pages.feedback.form.ratingAria")}>
           {[1, 2, 3, 4, 5].map((n) => {
             const active = (hover ?? rating ?? 0) >= n;
             return (
@@ -109,7 +111,7 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
                 type="button"
                 role="radio"
                 aria-checked={rating === n}
-                aria-label={`${n} star${n === 1 ? "" : "s"}`}
+                aria-label={t("pages.feedback.form.starsAria", { count: n })}
                 onMouseEnter={() => setHover(n)}
                 onMouseLeave={() => setHover(null)}
                 onClick={() => setRating(rating === n ? null : n)}
@@ -132,13 +134,13 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
 
       <div className="space-y-1.5">
         <Label htmlFor="feedback-subject" className="text-xs text-muted-foreground">
-          Subject <span className="text-muted-foreground/60">(optional)</span>
+          {t("pages.feedback.form.subjectLabel")} <span className="text-muted-foreground/60">{t("pages.feedback.form.subjectOptional")}</span>
         </Label>
         <Input
           id="feedback-subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value.slice(0, MAX_SUBJECT))}
-          placeholder="A short headline"
+          placeholder={t("pages.feedback.form.subjectPlaceholder")}
           maxLength={MAX_SUBJECT}
           variant="glow"
         />
@@ -146,13 +148,13 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
 
       <div className="space-y-1.5">
         <Label htmlFor="feedback-message" className="text-xs text-muted-foreground">
-          Message
+          {t("pages.feedback.form.messageLabel")}
         </Label>
         <Textarea
           id="feedback-message"
           value={message}
           onChange={(e) => setMessage(e.target.value.slice(0, MAX_MESSAGE))}
-          placeholder="What's working, what's not, what would you love to see?"
+          placeholder={t("pages.feedback.form.messagePlaceholder")}
           rows={compact ? 4 : 6}
           required
           maxLength={MAX_MESSAGE}
@@ -166,11 +168,11 @@ export function FeedbackForm({ onSent, compact }: FeedbackFormProps) {
       <Button type="submit" disabled={sending || !message.trim()} variant="premium" className="w-full">
         {sending ? (
           <>
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Sending…
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("pages.feedback.form.sending")}
           </>
         ) : (
           <>
-            <Send className="h-4 w-4 mr-2" /> Send feedback
+            <Send className="h-4 w-4 mr-2" /> {t("pages.feedback.form.send")}
           </>
         )}
       </Button>
