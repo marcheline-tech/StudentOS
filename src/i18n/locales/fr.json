@@ -1205,5 +1205,109 @@
     "notFoundTitle": "Carte introuvable",
     "notFoundBody": "Ce lien de carte Lifetime n'est pas valide ou a été supprimé.",
     "backHome": "Retour à StudentOS"
+  },
+  "landing": {
+    "pricing": {
+      "badge": "Tarifs",
+      "title1": "Tarifs simples.",
+      "title2": "Résultats réels.",
+      "subtitle": "Commence gratuitement. Passe au niveau supérieur quand tu es prêt à mieux étudier.",
+      "billingAria": "Période de facturation",
+      "monthly": "Mensuel",
+      "yearly": "Annuel",
+      "lifetime": "À vie",
+      "save19": "Économise 19%",
+      "bestValue": "Meilleure offre",
+      "free": "Gratuit",
+      "freePrice": "0 $",
+      "freeBlurb": "Tout ce qu'il faut pour commencer.",
+      "startFree": "Commencer gratuitement",
+      "premium": "Premium",
+      "mostPopular": "★ Le plus populaire",
+      "perMonth": "/mois",
+      "perYear": "/an",
+      "once": " unique",
+      "oneTime": "paiement unique",
+      "subLifetime": "Un seul paiement. Premium pour toujours — sans renouvellement.",
+      "subYearly": "Seulement {{price}} $/mois, facturé annuellement.",
+      "subMonthly": "Pour les étudiants qui veulent progresser plus vite.",
+      "upgrade": "Passer à Premium",
+      "guarantee": "Garantie de remboursement de 7 jours",
+      "cancelTax": "Annule à tout moment · Taxes incluses",
+      "securedBy": "Sécurisé par Paddle",
+      "limitsBadge": "Utilisation IA en un coup d'œil",
+      "limitsTitle": "Limites IA Gratuit vs Premium",
+      "limitsSubtitle": "Limites quotidiennes exactes et modèles d'IA de chaque plan.",
+      "colFeature": "Fonction",
+      "colFree": "Gratuit",
+      "colPremium": "Premium",
+      "colLifetime": "À vie",
+      "rowSolverModel": "Modèle IA · Solveur",
+      "rowOtherModel": "Modèle IA · tout le reste",
+      "rowSummaries": "Résumés de notes",
+      "rowQuizzes": "Quiz et flashcards",
+      "rowMindMaps": "Cartes mentales et tableaux",
+      "rowSolverAnswers": "Réponses du solveur",
+      "rowImports": "Imports de liens / vidéos",
+      "rowPlans": "Plans d'étude actifs",
+      "rowPredictor": "Prédicteur d'examen et points faibles",
+      "perDay": "{{n}} / jour",
+      "perDayEach": "{{n}} / jour chacun",
+      "unlimited": "Illimité",
+      "included": "Inclus",
+      "dash": "—",
+      "valueTitle": "Pourquoi choisir Premium ?",
+      "valueSubtitle": "Meilleures notes. Moins de stress. Études plus rapides.",
+      "valueFastTitle": "Étudie plus vite",
+      "valueFastBody": "Résumés, quiz et réponses IA illimités — sans limites quotidiennes.",
+      "valueFocusTitle": "Sache sur quoi te concentrer",
+      "valueFocusBody": "L'analyse des points faibles et le prédicteur d'examen montrent quoi étudier ensuite.",
+      "valueImproveTitle": "Progresse régulièrement",
+      "valueImproveBody": "Plans d'étude intelligents et adaptatifs qui évoluent avec ton apprentissage.",
+      "ctaTitle": "Commence gratuitement. Passe au Premium quand tu es prêt.",
+      "ctaSubtitle": "Rejoins des milliers d'étudiants qui apprennent plus vite avec StudentOS.",
+      "faqTitle": "Questions fréquentes",
+      "faqSubtitlePre": "Encore curieux ? Écris à ",
+      "faqSubtitlePost": ".",
+      "freeFeatures": [
+        "Propulsé par Gemini 2.5 Flash",
+        "3 résumés / jour",
+        "3 quiz / jour",
+        "Plans d'étude basiques",
+        "Explications IA basiques",
+        "Usage limité des packs d'étude",
+        "Tâches et calendrier basiques"
+      ],
+      "premiumFeatures": [
+        "Propulsé par GPT-5 (avec raisonnement) pour le Solveur",
+        "Gemini 2.5 Flash pour tout le reste — sans limites quotidiennes",
+        "Résumés et quiz illimités",
+        "Plan d'étude IA complet (intelligent et adaptatif)",
+        "Flashcards, cartes mentales et sorties avancées",
+        "Réponses IA plus rapides et détaillées",
+        "Analyse des points faibles + insights",
+        "Prédicteur d'examen",
+        "Calendrier complet + synchro des tâches",
+        "Pas de filigrane sur le contenu partagé"
+      ],
+      "faqs": [
+        {
+          "q": "Puis-je annuler à tout moment ?",
+          "a": "Oui — tu peux annuler ton abonnement Premium à tout moment depuis la section Facturation de ton tableau de bord. Tu garderas l'accès Premium jusqu'à la fin de la période de facturation en cours et ne seras plus facturé."
+        },
+        {
+          "q": "Proposez-vous des remboursements ?",
+          "a": "Oui. Si Premium ne te convient pas, écris-nous dans les 7 jours suivant ton achat et nous te rembourserons intégralement. Consulte notre politique de remboursement pour plus de détails."
+        },
+        {
+          "q": "Y a-t-il une réduction étudiante ?",
+          "a": "StudentOS est déjà conçu — et tarifé — pour les étudiants. À 4 $/mois (ou 36 $/an, environ 25 % de remise), Premium est volontairement abordable pour que tout étudiant puisse débloquer la boîte à outils complète."
+        },
+        {
+          "q": "Quels moyens de paiement acceptez-vous ?",
+          "a": "Le paiement est géré en toute sécurité par Paddle. Nous acceptons toutes les principales cartes de crédit et de débit (Visa, Mastercard, American Express), Apple Pay, Google Pay et PayPal dans les régions prises en charge."
+        }
+      ]
+    }
   }
 }
