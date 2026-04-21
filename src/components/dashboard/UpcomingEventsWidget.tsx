@@ -35,7 +35,7 @@ export const UpcomingEventsWidget = () => {
         icon={CalendarDays}
         label="Next up"
         right={
-          <Link to="/calendar" className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+          <Link to="/calendar" className="focus-ring rounded-md text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
             View all
           </Link>
         }
@@ -46,7 +46,7 @@ export const UpcomingEventsWidget = () => {
       ) : events.length === 0 ? (
         <div className="mt-4 flex-1 rounded-xl border border-dashed border-border grid place-items-center text-center px-4 py-6">
           <p className="text-sm text-muted-foreground max-w-xs">
-            Nothing scheduled. <Link to="/calendar" className="text-foreground hover:opacity-70">Add an event</Link>.
+            Nothing scheduled. <Link to="/calendar" className="focus-ring rounded text-foreground hover:opacity-70">Add an event</Link>.
           </p>
         </div>
       ) : (

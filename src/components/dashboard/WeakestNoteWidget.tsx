@@ -149,7 +149,7 @@ export const WeakestNoteWidget = () => {
                   weak_questions: weakest.weakQuestionCount,
                 })
               }
-              className="flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
+              className="focus-ring flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition shadow-soft"
             >
               Drill this note <ArrowRight className="h-4 w-4" />
             </Link>

@@ -110,7 +110,7 @@ export function StudyPlanWidget() {
   const pct = data.totalDays === 0 ? 0 : Math.round((data.doneDays / data.totalDays) * 100);
 
   return (
-    <Link to="/study-plan" className="paper-cell p-5 h-full min-h-[260px] flex flex-col hover:bg-card/60 transition-colors">
+    <Link to="/study-plan" className="focus-ring paper-cell p-5 h-full min-h-[260px] flex flex-col hover:bg-card/60 transition-colors">
       <WidgetHeader icon={Sparkles} label="Today's focus" />
       <div className="mt-3">
         <div className="text-sm font-medium truncate">{data.plan.title}</div>
