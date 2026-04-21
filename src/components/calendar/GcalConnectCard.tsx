@@ -2,13 +2,16 @@
 // Shown above the Calendar grid; reflects real connection state.
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarCheck2, Link2, Loader2, LogOut, UploadCloud } from "lucide-react";
+import {
+  AlertTriangle, CalendarCheck2, CheckCircle2, Copy, Link2, Loader2, LogOut, ShieldCheck, UploadCloud,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import {
   backfillAllEventsToGoogle, disconnectGcal, fetchGcalConnection,
-  startGcalConnect, type GcalConnection,
+  startGcalConnect, verifyGcalRedirectUri,
+  type GcalConnection, type RedirectVerifyResult,
 } from "@/lib/gcal";
 
 export const GcalConnectCard = () => {
@@ -19,6 +22,8 @@ export const GcalConnectCard = () => {
   const [busy, setBusy] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyResult, setVerifyResult] = useState<RedirectVerifyResult | null>(null);
 
   const refresh = async () => {
     setLoading(true);
@@ -39,8 +44,14 @@ export const GcalConnectCard = () => {
   useEffect(() => {
     const status = params.get("gcal");
     if (!status) return;
-    if (status === "success") toast.success("Google Calendar connected");
-    else toast.error(`Google Calendar: ${params.get("gcal_msg") || "connection failed"}`);
+    if (status === "success") {
+      toast.success("Google Calendar connected");
+    } else {
+      const msg = params.get("gcal_msg") || "connection failed";
+      toast.error(`Google Calendar: ${msg}`);
+      // Auto-run redirect URI check when Google rejects with a mismatch.
+      if (msg.includes("redirect_uri_mismatch")) void onVerify();
+    }
     params.delete("gcal");
     params.delete("gcal_msg");
     setParams(params, { replace: true });
@@ -91,41 +102,117 @@ export const GcalConnectCard = () => {
     }
   };
 
+  const onVerify = async () => {
+    setVerifying(true);
+    try {
+      const res = await verifyGcalRedirectUri();
+      setVerifyResult(res);
+      if (res.ok && res.match) toast.success("Redirect URI is correctly configured");
+      else toast.error(res.message || "Redirect URI check failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Verification failed");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const copyUri = async () => {
+    if (!verifyResult?.redirect_uri) return;
+    try {
+      await navigator.clipboard.writeText(verifyResult.redirect_uri);
+      toast.success("Redirect URI copied");
+    } catch {
+      toast.error("Couldn't copy");
+    }
+  };
+
   return (
-    <div className="glass rounded-2xl p-4 flex items-center gap-3 flex-wrap">
-      <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-        <CalendarCheck2 className="h-4 w-4" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium">Google Calendar</div>
-        <div className="text-xs text-muted-foreground truncate">
-          {loading
-            ? "Checking connection…"
-            : conn
-              ? backfilling && progress
-                ? <>Pushing events to Google… {progress.done}/{progress.total}</>
-                : <>Connected as <span className="text-foreground">{conn.google_user_email ?? "your Google account"}</span> — new events sync automatically.</>
-              : "Push your study sessions, exams, and deadlines to Google Calendar."}
+    <div className="glass rounded-2xl p-4 space-y-3">
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+          <CalendarCheck2 className="h-4 w-4" />
         </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-medium">Google Calendar</div>
+          <div className="text-xs text-muted-foreground truncate">
+            {loading
+              ? "Checking connection…"
+              : conn
+                ? backfilling && progress
+                  ? <>Pushing events to Google… {progress.done}/{progress.total}</>
+                  : <>Connected as <span className="text-foreground">{conn.google_user_email ?? "your Google account"}</span> — new events sync automatically.</>
+                : "Push your study sessions, exams, and deadlines to Google Calendar."}
+          </div>
+        </div>
+        {!loading && (
+          conn ? (
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" variant="outline" onClick={onVerify} disabled={busy || backfilling || verifying}>
+                {verifying ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-1.5" />}
+                Check setup
+              </Button>
+              <Button size="sm" variant="outline" onClick={onBackfill} disabled={busy || backfilling || verifying}>
+                {backfilling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <UploadCloud className="h-4 w-4 mr-1.5" />}
+                Push all events
+              </Button>
+              <Button size="sm" variant="outline" onClick={onDisconnect} disabled={busy || backfilling || verifying}>
+                {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <LogOut className="h-4 w-4 mr-1.5" />}
+                Disconnect
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" variant="outline" onClick={onVerify} disabled={busy || verifying}>
+                {verifying ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-1.5" />}
+                Check setup
+              </Button>
+              <Button size="sm" onClick={onConnect} disabled={busy || verifying}>
+                {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Link2 className="h-4 w-4 mr-1.5" />}
+                Connect
+              </Button>
+            </div>
+          )
+        )}
       </div>
-      {!loading && (
-        conn ? (
+
+      {verifyResult && (
+        <div
+          className={`rounded-xl border p-3 text-xs space-y-2 ${
+            verifyResult.ok && verifyResult.match
+              ? "border-emerald-500/30 bg-emerald-500/5"
+              : "border-destructive/30 bg-destructive/5"
+          }`}
+        >
+          <div className="flex items-start gap-2">
+            {verifyResult.ok && verifyResult.match ? (
+              <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 mt-0.5 text-destructive shrink-0" />
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="font-medium text-foreground">
+                {verifyResult.ok && verifyResult.match
+                  ? "Redirect URI is configured correctly"
+                  : "Redirect URI check failed"}
+              </div>
+              <div className="text-muted-foreground">{verifyResult.message}</div>
+            </div>
+          </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={onBackfill} disabled={busy || backfilling}>
-              {backfilling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <UploadCloud className="h-4 w-4 mr-1.5" />}
-              Push all events
-            </Button>
-            <Button size="sm" variant="outline" onClick={onDisconnect} disabled={busy || backfilling}>
-              {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <LogOut className="h-4 w-4 mr-1.5" />}
-              Disconnect
+            <code className="flex-1 min-w-0 truncate rounded bg-muted px-2 py-1 text-[11px] text-foreground">
+              {verifyResult.redirect_uri}
+            </code>
+            <Button size="sm" variant="ghost" onClick={copyUri} className="h-7 px-2">
+              <Copy className="h-3.5 w-3.5" />
             </Button>
           </div>
-        ) : (
-          <Button size="sm" onClick={onConnect} disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Link2 className="h-4 w-4 mr-1.5" />}
-            Connect
-          </Button>
-        )
+          {!(verifyResult.ok && verifyResult.match) && (
+            <p className="text-muted-foreground">
+              Add this exact URI to <span className="text-foreground">Authorized redirect URIs</span> in
+              Google Cloud Console → APIs &amp; Services → Credentials → your OAuth 2.0 Client ID.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
