@@ -82,7 +82,7 @@ export const TasksWidget = () => {
         icon={ListTodo}
         label="Top tasks"
         right={
-          <Link to="/tasks" className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+          <Link to="/tasks" className="focus-ring rounded-md text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
             View all <ArrowRight className="h-3 w-3" />
           </Link>
         }
