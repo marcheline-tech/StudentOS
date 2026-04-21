@@ -2,7 +2,8 @@
 // subjects, using rollupByNote() over their full MCQ attempt history.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { TrendingDown, Loader2, Sparkles, ArrowRight } from "lucide-react";
+import { TrendingDown, Sparkles, ArrowRight } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { subjectChip } from "@/lib/subjects";
@@ -100,9 +101,7 @@ export const WeakestNoteWidget = () => {
       />
 
       {loading ? (
-        <div className="mt-4 flex-1 grid place-items-center">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        </div>
+        <WeakestNoteSkeleton />
       ) : !hasAnyAttempts ? (
         <EmptyState
           text="Take a few MCQ quizzes and we'll show the note that's tripping you up most."
