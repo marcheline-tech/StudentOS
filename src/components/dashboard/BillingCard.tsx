@@ -57,7 +57,14 @@ export function BillingCard() {
         year: "numeric",
       })
     : null;
-  const planLabel = data?.plan === "yearly" ? "Yearly" : data?.plan === "monthly" ? "Monthly" : "Premium";
+  const isLifetime = data?.plan === "lifetime";
+  const planLabel = isLifetime
+    ? "Lifetime"
+    : data?.plan === "yearly"
+    ? "Yearly"
+    : data?.plan === "monthly"
+    ? "Monthly"
+    : "Premium";
 
   const openPortal = async () => {
     if (opening) return;
