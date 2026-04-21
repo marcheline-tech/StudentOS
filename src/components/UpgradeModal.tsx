@@ -174,9 +174,7 @@ export function UpgradeModal() {
     if (launching) return;
     setLaunching(true);
     try {
-      // Lifetime checkout wiring is pending — fall back to yearly for now.
-      const checkoutPlan = plan === "lifetime" ? "yearly" : plan;
-      await openPremiumCheckout(checkoutPlan);
+      await openPremiumCheckout(plan);
       setOpen(false);
     } finally {
       setLaunching(false);
