@@ -168,6 +168,9 @@ export const Pricing = () => {
                 {isYearly && (
                   <span className="text-sm line-through opacity-60">${MONTHLY_PRICE * 12}</span>
                 )}
+                {isLifetime && (
+                  <span className="text-sm opacity-70">one-time</span>
+                )}
               </div>
               <p className="mt-1 text-sm opacity-80">{subcopy}</p>
               <ul className="mt-6 space-y-2.5 text-sm flex-1">
