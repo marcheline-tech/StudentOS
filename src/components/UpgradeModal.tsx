@@ -154,7 +154,7 @@ function copyFor(reason: UpgradeReason): Copy {
 export function UpgradeModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<UpgradeReason>({});
-  const [plan, setPlan] = useState<"monthly" | "yearly">("yearly");
+  const [plan, setPlan] = useState<"monthly" | "yearly" | "lifetime">("yearly");
   const [launching, setLaunching] = useState(false);
 
   useEffect(() => {
@@ -174,7 +174,9 @@ export function UpgradeModal() {
     if (launching) return;
     setLaunching(true);
     try {
-      await openPremiumCheckout(plan);
+      // Lifetime checkout wiring is pending — fall back to yearly for now.
+      const checkoutPlan = plan === "lifetime" ? "yearly" : plan;
+      await openPremiumCheckout(checkoutPlan);
       setOpen(false);
     } finally {
       setLaunching(false);
@@ -182,7 +184,11 @@ export function UpgradeModal() {
   };
 
   const priceLabel =
-    plan === "yearly" ? "$36 / year" : "$4 / month";
+    plan === "lifetime"
+      ? "$75 once"
+      : plan === "yearly"
+        ? "$39 / year"
+        : "$4 / month";
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
