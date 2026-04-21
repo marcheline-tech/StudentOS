@@ -740,6 +740,15 @@ const StudyPlan = () => {
                             <p className="mt-1 text-xs text-muted-foreground">{s.description}</p>
                           )}
                           <div className="mt-2 flex items-center gap-1 flex-wrap">
+                            {!s.completed && !s.skipped && (
+                              <Button
+                                size="sm"
+                                className="h-7 text-[11px] gap-1 rounded-full"
+                                onClick={() => doNow(s)}
+                              >
+                                <Play className="h-3 w-3" /> Do now
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="ghost"
