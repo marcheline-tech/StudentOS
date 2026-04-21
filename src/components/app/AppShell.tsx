@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AppSidebar } from "./AppSidebar";
 import { AppTopBar } from "./AppTopBar";
-import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
+import { JellyBackground } from "./JellyBackground";
 import { useAnimatedBackground } from "@/hooks/useAnimatedBackground";
 import { TopBarProvider, useTopBar } from "./TopBarContext";
 
@@ -20,7 +20,7 @@ const ShellInner = ({ children }: { children: ReactNode }) => {
 
   return (
     <>
-      {bgEnabled && <AuroraBackdrop />}
+      {bgEnabled && <JellyBackground />}
       <div className="min-h-screen relative z-10">
         {!isMobile && (
           <aside className="hidden md:block fixed top-3 bottom-3 left-3 z-40 w-[208px]">
