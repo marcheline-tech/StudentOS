@@ -157,11 +157,13 @@ export async function openPremiumCheckout(
     return;
   }
 
-  // 2) Ask the edge function to create a transaction.
+  // 2) Ask the edge function to create a transaction. The function always
+  //    returns HTTP 200 with { ok: false, … } on failure so we can read the
+  //    structured payload (env mismatch, missing price, Paddle rejection).
   const { data, error } = await supabase.functions.invoke("paddle-checkout", {
     body: { plan, sandbox },
   });
-  if (error || !data?.transactionId) {
+  if (error || !data?.ok || !data?.transactionId) {
     console.error("paddle-checkout error", { error, data });
     track("checkout.failed", {
       plan,
@@ -169,17 +171,11 @@ export async function openPremiumCheckout(
       reason: "transaction_create_failed",
       error: error?.message ?? null,
       backend_error: data?.error ?? null,
-      backend_detail: data?.detail ?? null,
+      paddle_code: data?.paddle_code ?? null,
+      env_mismatch: data?.env_mismatch ?? null,
+      diagnostics: data?.diagnostics ?? null,
     });
-    const reason =
-      data?.error === "paddle_not_configured"
-        ? "Paddle isn't fully configured on the server."
-        : data?.error === "lifetime_not_configured"
-          ? "Lifetime checkout isn't configured."
-          : data?.error === "paddle_error"
-            ? `Paddle rejected the request${data?.detail?.error?.code ? ` (${data.detail.error.code})` : ""}.`
-            : "Couldn't start checkout. Please try again.";
-    toast.error(reason);
+    showCheckoutErrorToast(data, error?.message);
     return;
   }
 
