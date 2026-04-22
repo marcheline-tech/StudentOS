@@ -551,7 +551,7 @@ export function PaddleHealthCheck() {
           Sync using payer email
         </div>
         <p className="text-[11px] leading-snug text-muted-foreground">
-          Use this if you paid with a different email than your account email.
+          Use this if you paid with a different email than your account email. Verify first to preview the match before activating.
         </p>
         <div className="flex gap-1.5">
           <Input
@@ -560,11 +560,29 @@ export function PaddleHealthCheck() {
             autoComplete="email"
             placeholder="payer@example.com"
             value={payerEmail}
-            onChange={(e) => setPayerEmail(e.target.value)}
-            disabled={syncingByEmail}
+            onChange={(e) => {
+              setPayerEmail(e.target.value);
+              if (verifyResult) setVerifyResult(null);
+            }}
+            disabled={syncingByEmail || verifying}
             maxLength={255}
             className="h-8 text-xs"
           />
+          <Button
+            size="sm"
+            variant="secondary"
+            className="gap-1.5 shrink-0"
+            onClick={verifyPayer}
+            disabled={verifying || !payerEmail.trim()}
+            title="Preview the matched Paddle customer without changing your account"
+          >
+            {verifying ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Search className="h-3.5 w-3.5" />
+            )}
+            Verify
+          </Button>
           <Button
             size="sm"
             variant="default"
@@ -580,6 +598,160 @@ export function PaddleHealthCheck() {
             Link
           </Button>
         </div>
+
+        {verifyResult && (
+          <div className="space-y-1.5 rounded border bg-background p-2 text-[11px] leading-snug">
+            {!verifyResult.found ? (
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <XCircle className="h-3.5 w-3.5 text-destructive" />
+                No Paddle customer found for{" "}
+                <span className="font-mono">{verifyResult.email}</span>
+                {verifyResult.environment && (
+                  <span className="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono uppercase text-[10px]">
+                    {verifyResult.environment}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                  <span className="font-medium">Match preview</span>
+                  {!verifyResult.email_exact_match && (
+                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
+                      fuzzy match
+                    </span>
+                  )}
+                  {verifyResult.environment && (
+                    <span className="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono uppercase text-[10px]">
+                      {verifyResult.environment}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-[5rem_1fr] gap-x-2 gap-y-0.5 text-muted-foreground">
+                  <span>customer:</span>
+                  <span className="font-mono text-foreground break-all">
+                    {verifyResult.customer?.id}
+                  </span>
+                  <span>email:</span>
+                  <span className="font-mono text-foreground break-all">
+                    {verifyResult.customer?.email}
+                  </span>
+                  {verifyResult.customer?.name && (
+                    <>
+                      <span>name:</span>
+                      <span className="text-foreground">{verifyResult.customer.name}</span>
+                    </>
+                  )}
+                  {verifyResult.customer?.status && (
+                    <>
+                      <span>status:</span>
+                      <span className="text-foreground">{verifyResult.customer.status}</span>
+                    </>
+                  )}
+                  <span>account:</span>
+                  <span className="text-foreground break-all">
+                    {verifyResult.account_email ?? "—"}
+                  </span>
+                </div>
+
+                {verifyResult.best_subscription ? (
+                  <div className="rounded border bg-muted/40 p-1.5">
+                    <div className="font-medium">
+                      Subscription · {verifyResult.best_subscription.plan ?? "unknown plan"}
+                    </div>
+                    <div className="grid grid-cols-[5rem_1fr] gap-x-2 gap-y-0.5 text-muted-foreground">
+                      <span>id:</span>
+                      <span className="font-mono text-foreground break-all">
+                        {verifyResult.best_subscription.id}
+                      </span>
+                      <span>status:</span>
+                      <span className="text-foreground">
+                        {verifyResult.best_subscription.status}
+                      </span>
+                      {verifyResult.best_subscription.price_name && (
+                        <>
+                          <span>price:</span>
+                          <span className="text-foreground">
+                            {verifyResult.best_subscription.price_name}
+                          </span>
+                        </>
+                      )}
+                      {verifyResult.best_subscription.ends_at && (
+                        <>
+                          <span>ends:</span>
+                          <span className="text-foreground">
+                            {new Date(verifyResult.best_subscription.ends_at).toLocaleString()}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : verifyResult.latest_transaction ? (
+                  <div className="rounded border bg-muted/40 p-1.5">
+                    <div className="font-medium">
+                      Latest transaction · {verifyResult.latest_transaction.plan ?? "unknown plan"}
+                    </div>
+                    <div className="grid grid-cols-[5rem_1fr] gap-x-2 gap-y-0.5 text-muted-foreground">
+                      <span>id:</span>
+                      <span className="font-mono text-foreground break-all">
+                        {verifyResult.latest_transaction.id}
+                      </span>
+                      {verifyResult.latest_transaction.price_name && (
+                        <>
+                          <span>price:</span>
+                          <span className="text-foreground">
+                            {verifyResult.latest_transaction.price_name}
+                          </span>
+                        </>
+                      )}
+                      {verifyResult.latest_transaction.billed_at && (
+                        <>
+                          <span>billed:</span>
+                          <span className="text-foreground">
+                            {new Date(verifyResult.latest_transaction.billed_at).toLocaleString()}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-muted-foreground">
+                    No subscription or completed transaction on this customer.
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span
+                    className={
+                      verifyResult.would_activate
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-amber-600 dark:text-amber-400"
+                    }
+                  >
+                    {verifyResult.would_activate
+                      ? "✓ Activating will grant premium"
+                      : "⚠ Nothing to activate"}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="gap-1.5"
+                    onClick={activateFromPreview}
+                    disabled={activatingFromPreview || !verifyResult.would_activate}
+                  >
+                    {activatingFromPreview ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                    )}
+                    Activate now
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {recentEvents.length > 0 && (
