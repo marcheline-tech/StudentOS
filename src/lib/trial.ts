@@ -45,6 +45,7 @@ export function getTrialState(p: TrialFields | null | undefined): TrialState {
 export function hasEffectivePremium(profile: {
   is_premium?: boolean | null;
   premium_until?: string | null;
+  trial_started_at?: string | null;
   trial_expires_at?: string | null;
 } | null | undefined): boolean {
   if (!profile) return false;
@@ -52,7 +53,10 @@ export function hasEffectivePremium(profile: {
     !!profile.is_premium &&
     (!profile.premium_until || new Date(profile.premium_until).getTime() > Date.now());
   if (paidActive) return true;
-  return getTrialState(profile).isActive;
+  return getTrialState({
+    trial_started_at: profile.trial_started_at ?? null,
+    trial_expires_at: profile.trial_expires_at ?? null,
+  }).isActive;
 }
 
 /** Friendly remaining time, e.g. "23h 12m" or "4m". */
