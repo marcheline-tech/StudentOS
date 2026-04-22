@@ -278,7 +278,18 @@ export async function openPremiumCheckout(
     return;
   }
 
-  // 4) Open overlay checkout.
+  // 4) Open overlay checkout. Surface the resolved env + price id as a
+  //    debug toast so we can see which Paddle environment was actually used.
+  const debugInfo: string[] = [
+    `env: ${data.environment ?? env}`,
+    data.priceId ? `price: ${String(data.priceId).slice(0, 14)}…` : null,
+    data.apiBase ? `api: ${String(data.apiBase).replace(/^https?:\/\//, "")}` : null,
+  ].filter(Boolean) as string[];
+  toast.info(`Opening Paddle checkout (${plan})`, {
+    description: debugInfo.join(" • "),
+    duration: 6000,
+  });
+
   paddle.Checkout.open({
     transactionId: data.transactionId,
     settings: {
