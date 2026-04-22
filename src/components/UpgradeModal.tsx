@@ -341,6 +341,20 @@ export function UpgradeModal() {
             Continue · {priceLabel}
           </Button>
 
+          {canStartTrial && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={startFreeTrial}
+              disabled={activatingTrial || launching}
+              className="mt-2 w-full rounded-full text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+              {activatingTrial ? "Starting trial…" : "Try once free for 24h — no card needed"}
+            </Button>
+          )}
+
           <p className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <ShieldCheck className="h-3 w-3" />
             7-day money-back · Cancel anytime
