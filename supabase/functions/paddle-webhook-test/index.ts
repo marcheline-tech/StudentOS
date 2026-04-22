@@ -113,6 +113,7 @@ Deno.serve(async (req) => {
     event_id: eventId,
     event_type: "transaction.completed",
     user_id: userId,
+    user_email: userEmail,
     webhook_url: webhookUrl,
     response_body: responseText.slice(0, 500),
   });
