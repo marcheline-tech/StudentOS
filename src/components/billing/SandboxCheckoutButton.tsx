@@ -130,13 +130,15 @@ export function SandboxCheckoutButton() {
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-4">
+      <PopoverContent align="end" className="w-96 max-h-[80vh] overflow-y-auto space-y-4">
         <div className="space-y-1">
           <div className="text-sm font-semibold">Paddle debug</div>
           <p className="text-xs text-muted-foreground">
             Owner-only. Sticky for this browser session.
           </p>
         </div>
+
+        <PaddleHealthCheck />
 
         <label className="flex items-center justify-between gap-3 rounded-md border p-3">
           <div className="space-y-0.5">
