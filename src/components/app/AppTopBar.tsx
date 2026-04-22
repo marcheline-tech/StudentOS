@@ -47,6 +47,7 @@ export const AppTopBar = ({ className, actions }: Props) => {
           <div className="flex-1 flex items-center justify-end min-w-0 gap-0.5">
             <GlobalSearch compact />
             {actions}
+            {!isPremium && <PremiumUpgradeButton />}
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
