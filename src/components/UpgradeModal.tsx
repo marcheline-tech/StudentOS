@@ -25,6 +25,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { openPremiumCheckout } from "@/lib/paddle";
 import { LifetimeTermsDialog } from "@/components/LifetimeTermsDialog";
+import { useAuth } from "@/hooks/useAuth";
+import { activatePremiumTrial, formatTrialRemaining } from "@/lib/trial";
+import { toast } from "sonner";
 
 export type UpgradeVariant =
   | "default"
