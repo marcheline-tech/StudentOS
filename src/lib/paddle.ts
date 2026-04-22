@@ -87,8 +87,8 @@ export async function initPaddle(
       console.debug("[Paddle event]", event);
       // Map a few high-signal Paddle.js events into our analytics stream.
       try {
-        const name = (event as { name?: string })?.name ?? "";
-        const data = (event as { data?: Record<string, unknown> })?.data ?? {};
+        const name = (event as unknown as { name?: string })?.name ?? "";
+        const data = (event as unknown as { data?: unknown })?.data ?? {};
         if (name === "checkout.loaded") {
           track("checkout.opened", { environment, paddle_event: name });
         } else if (name === "checkout.completed") {
