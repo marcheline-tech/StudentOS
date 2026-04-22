@@ -1,0 +1,258 @@
+import { useEffect, useState, useCallback } from "react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+
+type Status = "ok" | "warn" | "fail" | "checking";
+
+type CheckRow = {
+  key: string;
+  label: string;
+  status: Status;
+  detail?: string;
+};
+
+type WebhookTestResult = {
+  ok: boolean;
+  status?: number;
+  elapsed_ms?: number;
+  event_id?: string;
+  response_body?: string;
+  error?: string;
+};
+
+const ICONS: Record<Status, JSX.Element> = {
+  ok: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
+  warn: <AlertCircle className="h-4 w-4 text-amber-500" />,
+  fail: <XCircle className="h-4 w-4 text-destructive" />,
+  checking: <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />,
+};
+
+export function PaddleHealthCheck() {
+  const { user, profile, refreshProfile } = useAuth();
+  const [rows, setRows] = useState<CheckRow[]>([]);
+  const [running, setRunning] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const runChecks = useCallback(async () => {
+    if (!user) return;
+    setRunning(true);
+    const next: CheckRow[] = [
+      { key: "premium", label: "profile.is_premium", status: "checking" },
+      { key: "events", label: "paddle_events entries", status: "checking" },
+      { key: "webhook", label: "Latest webhook delivery", status: "checking" },
+      { key: "subscription", label: "Subscription status", status: "checking" },
+    ];
+    setRows([...next]);
+
+    // 1. Premium status from freshly-loaded profile
+    await refreshProfile();
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("is_premium, premium_until, plan, paddle_subscription_id, paddle_customer_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const activeUntil = prof?.premium_until ? new Date(prof.premium_until) : null;
+    const stillActive = activeUntil && activeUntil.getTime() > Date.now();
+    next[0] = prof?.is_premium && stillActive
+      ? {
+          key: "premium",
+          label: "profile.is_premium",
+          status: "ok",
+          detail: `Active${prof.plan ? ` · ${prof.plan}` : ""}${
+            activeUntil ? ` until ${activeUntil.toLocaleDateString()}` : ""
+          }`,
+        }
+      : {
+          key: "premium",
+          label: "profile.is_premium",
+          status: "fail",
+          detail: prof?.is_premium ? "Flag set but premium_until expired" : "Not premium",
+        };
+
+    // 2. paddle_events entries (owner-only RLS — safe call)
+    const { data: events, error: eventsErr } = await supabase
+      .from("paddle_events")
+      .select("event_id, event_type, processed_at, user_id")
+      .eq("user_id", user.id)
+      .order("processed_at", { ascending: false })
+      .limit(5);
+
+    if (eventsErr) {
+      next[1] = { key: "events", label: "paddle_events entries", status: "warn", detail: eventsErr.message };
+    } else if (!events || events.length === 0) {
+      next[1] = {
+        key: "events",
+        label: "paddle_events entries",
+        status: "fail",
+        detail: "No events recorded for your user_id yet",
+      };
+    } else {
+      next[1] = {
+        key: "events",
+        label: "paddle_events entries",
+        status: "ok",
+        detail: `${events.length} event${events.length === 1 ? "" : "s"} · latest: ${events[0].event_type}`,
+      };
+    }
+
+    // 3. Latest webhook delivery (any event in the table — proves Paddle reaches us)
+    const { data: anyEvent } = await supabase
+      .from("paddle_events")
+      .select("event_type, processed_at")
+      .order("processed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (anyEvent) {
+      const when = new Date(anyEvent.processed_at);
+      const mins = Math.round((Date.now() - when.getTime()) / 60_000);
+      next[2] = {
+        key: "webhook",
+        label: "Latest webhook delivery",
+        status: "ok",
+        detail: `${anyEvent.event_type} · ${mins < 1 ? "just now" : `${mins} min ago`}`,
+      };
+    } else {
+      next[2] = {
+        key: "webhook",
+        label: "Latest webhook delivery",
+        status: "fail",
+        detail: "No webhook ever recorded — check Paddle notification destination",
+      };
+    }
+
+    // 4. Subscription status — paddle_subscription_id present + premium_until in future
+    if (prof?.paddle_subscription_id && stillActive) {
+      next[3] = {
+        key: "subscription",
+        label: "Subscription status",
+        status: "ok",
+        detail: `${prof.plan ?? "subscription"} · sub ${prof.paddle_subscription_id.slice(0, 12)}…`,
+      };
+    } else if (prof?.plan === "lifetime") {
+      next[3] = { key: "subscription", label: "Subscription status", status: "ok", detail: "Lifetime — no subscription" };
+    } else if (prof?.paddle_customer_id) {
+      next[3] = {
+        key: "subscription",
+        label: "Subscription status",
+        status: "warn",
+        detail: "Customer exists but no active subscription",
+      };
+    } else {
+      next[3] = {
+        key: "subscription",
+        label: "Subscription status",
+        status: "fail",
+        detail: "No Paddle customer linked to this account",
+      };
+    }
+
+    setRows([...next]);
+    setRunning(false);
+  }, [user, refreshProfile]);
+
+  useEffect(() => {
+    void runChecks();
+  }, [runChecks]);
+
+  const sendTestWebhook = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<WebhookTestResult>(
+        "paddle-webhook-test",
+        { body: {} },
+      );
+      if (error) {
+        toast.error(`Webhook test failed: ${error.message}`);
+        return;
+      }
+      if (data?.ok) {
+        toast.success(`Webhook delivered — HTTP ${data.status} in ${data.elapsed_ms}ms`);
+        await refreshProfile();
+        await runChecks();
+      } else {
+        toast.error(
+          `Webhook returned HTTP ${data?.status ?? "?"} — ${data?.response_body || data?.error || "unknown"}`,
+        );
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 rounded-md border border-dashed p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="space-y-0.5">
+          <div className="text-sm font-medium">Premium health check</div>
+          <div className="text-xs text-muted-foreground">
+            Diagnoses why your account isn't premium yet.
+          </div>
+        </div>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-7 w-7 shrink-0"
+          onClick={runChecks}
+          disabled={running}
+          title="Re-run checks"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${running ? "animate-spin" : ""}`} />
+        </Button>
+      </div>
+
+      <ul className="space-y-1.5">
+        {rows.map((row) => (
+          <li key={row.key} className="flex items-start gap-2 text-xs">
+            <span className="mt-0.5 shrink-0">{ICONS[row.status]}</span>
+            <div className="min-w-0 flex-1">
+              <div className="font-medium">{row.label}</div>
+              {row.detail && (
+                <div className="text-[11px] text-muted-foreground break-words">{row.detail}</div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="grid grid-cols-2 gap-2 pt-1">
+        <Button
+          size="sm"
+          variant="outline"
+          className="gap-1.5"
+          onClick={sendTestWebhook}
+          disabled={sending}
+        >
+          <Send className="h-3.5 w-3.5" />
+          {sending ? "Sending…" : "Send test event"}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="gap-1.5"
+          onClick={async () => {
+            await refreshProfile();
+            await runChecks();
+            toast.success("Profile refreshed");
+          }}
+          disabled={running}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Refresh profile
+        </Button>
+      </div>
+
+      {profile && !profile.is_premium && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          Tip: if "Send test event" turns the row green, your webhook is wired correctly — real
+          purchases will activate premium automatically.
+        </p>
+      )}
+    </div>
+  );
+}
