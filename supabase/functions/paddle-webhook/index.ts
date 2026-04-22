@@ -36,9 +36,10 @@ Deno.serve(async (req) => {
 
   const raw = await req.text();
   const sigHeader = req.headers.get("paddle-signature") ?? "";
+  const receivedAt = new Date().toISOString();
 
-  const ok = await verifyPaddleSignature(sigHeader, raw, PADDLE_WEBHOOK_SECRET);
-  if (!ok) {
+  const sigOk = await verifyPaddleSignature(sigHeader, raw, PADDLE_WEBHOOK_SECRET);
+  if (!sigOk) {
     console.warn("Paddle signature verification failed");
     return new Response("invalid_signature", { status: 401, headers: corsHeaders });
   }
@@ -171,6 +172,15 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Track outcome to write into diagnostics.
+  const handlerStart = Date.now();
+  let profileUpdated = false;
+  let profileUpdateError: string | null = null;
+  let resolvedPlan: string | null = null;
+  let premiumUntil: string | null = null;
+  let handlerError: string | null = null;
+  let action: string = "ignored";
+
   try {
     switch (type) {
       // -------- Successful payments / new + ongoing subscriptions --------
@@ -180,8 +190,10 @@ Deno.serve(async (req) => {
       case "subscription.activated":
       case "subscription.resumed":
       case "subscription.updated": {
+        action = "activate_premium";
         if (!userId) {
-          console.warn("No user_id in custom_data; skipping profile update");
+          console.warn("No user_id resolved; skipping profile update");
+          action = "skipped_no_user";
           break;
         }
 
@@ -194,10 +206,9 @@ Deno.serve(async (req) => {
           : undefined;
         const plan: string | null =
           planFromPrice ?? planFromCustom ?? planFromInterval ?? null;
+        resolvedPlan = plan;
 
         const isLifetime = plan === "lifetime";
-
-        // Subscription end / next billing.
         const nextBilled = data?.next_billed_at as string | undefined;
         const currentEnd = data?.current_billing_period?.ends_at as string | undefined;
         const until = isLifetime
@@ -205,8 +216,9 @@ Deno.serve(async (req) => {
           : (nextBilled ??
               currentEnd ??
               new Date(Date.now() + 31 * 24 * 60 * 60 * 1000).toISOString());
+        premiumUntil = until;
 
-        const customerId = (data?.customer_id as string | undefined) ?? null;
+        const customerIdLocal = (data?.customer_id as string | undefined) ?? null;
         const subscriptionId =
           (data?.subscription_id as string | undefined) ??
           (type?.startsWith("subscription.") ? (data?.id as string | undefined) : undefined) ??
@@ -217,7 +229,7 @@ Deno.serve(async (req) => {
           premium_until: until,
           updated_at: new Date().toISOString(),
         };
-        if (customerId) update.paddle_customer_id = customerId;
+        if (customerIdLocal) update.paddle_customer_id = customerIdLocal;
         if (subscriptionId) update.paddle_subscription_id = subscriptionId;
         if (plan) update.plan = plan;
 
@@ -225,7 +237,12 @@ Deno.serve(async (req) => {
           .from("profiles")
           .update(update)
           .eq("user_id", userId);
-        if (updErr) console.error("profile update failed", updErr);
+        if (updErr) {
+          console.error("profile update failed", updErr);
+          profileUpdateError = updErr.message;
+        } else {
+          profileUpdated = true;
+        }
         break;
       }
 
@@ -233,69 +250,103 @@ Deno.serve(async (req) => {
       case "subscription.canceled":
       case "subscription.cancelled":
       case "subscription.paused": {
-        if (!userId) break;
+        action = "downgrade_if_expired";
+        if (!userId) { action = "skipped_no_user"; break; }
         const { data: prof } = await supabase
           .from("profiles")
           .select("premium_until, plan")
           .eq("user_id", userId)
           .maybeSingle();
-
-        // Lifetime plans never lose access.
-        if (prof?.plan === "lifetime") break;
-
+        if (prof?.plan === "lifetime") { action = "lifetime_kept"; break; }
         const stillActive =
           !!prof?.premium_until &&
           new Date(prof.premium_until).getTime() > Date.now();
-
-        await supabase
+        const { error: dErr } = await supabase
           .from("profiles")
-          .update({
-            is_premium: stillActive,
-            updated_at: new Date().toISOString(),
-          })
+          .update({ is_premium: stillActive, updated_at: new Date().toISOString() })
           .eq("user_id", userId);
+        if (dErr) profileUpdateError = dErr.message; else profileUpdated = true;
         break;
       }
 
       // -------- Payment failure: revoke if grace period ended --------
       case "transaction.payment_failed":
       case "subscription.past_due": {
-        if (!userId) break;
+        action = "revoke_if_expired";
+        if (!userId) { action = "skipped_no_user"; break; }
         const { data: prof } = await supabase
           .from("profiles")
           .select("premium_until, plan")
           .eq("user_id", userId)
           .maybeSingle();
-        if (prof?.plan === "lifetime") break;
+        if (prof?.plan === "lifetime") { action = "lifetime_kept"; break; }
         const stillActive =
           !!prof?.premium_until &&
           new Date(prof.premium_until).getTime() > Date.now();
-        await supabase
+        const { error: rErr } = await supabase
           .from("profiles")
-          .update({
-            is_premium: stillActive,
-            updated_at: new Date().toISOString(),
-          })
+          .update({ is_premium: stillActive, updated_at: new Date().toISOString() })
           .eq("user_id", userId);
+        if (rErr) profileUpdateError = rErr.message; else profileUpdated = true;
         break;
       }
 
       default:
-        // ignore other event types
+        action = "ignored_event_type";
         break;
-    }
-
-    // ---------- Record the event for audit + idempotency ----------
-    if (eventId) {
-      await supabase.from("paddle_events").insert({
-        event_id: eventId,
-        event_type: type ?? "unknown",
-        user_id: userId ?? null,
-        payload: { ...event, _reconciliation: { path: reconciliationPath, matched_email: customerEmail ?? null } },
-      });
     }
   } catch (e) {
     console.error("paddle-webhook handler error", e);
+    handlerError = String(e);
+  }
+
+  // ---------- Detect environment from customer/transaction id prefix ----------
+  const customerIdForEnv = (data?.customer_id as string | undefined) ?? "";
+  const txIdForEnv = (data?.id as string | undefined) ?? "";
+  const sandboxHinted =
+    customerIdForEnv.startsWith("ctm_01k") === false && customerIdForEnv.startsWith("ctm_") &&
+    customerIdForEnv.length > 0
+      ? null
+      : null; // best-effort: Paddle doesn't expose env in payload — leave null
+  const detectedEnv: string | null =
+    typeof event?.notification_id === "string"
+      ? (event.notification_id.includes("sandbox") ? "sandbox" : "live")
+      : sandboxHinted;
+
+  // ---------- Record the event for audit + diagnostics ----------
+  if (eventId) {
+    const diagnostics = {
+      received_at: receivedAt,
+      handler_ms: Date.now() - handlerStart,
+      signature_ok: sigOk,
+      environment: detectedEnv,
+      notification_id: typeof event?.notification_id === "string" ? event.notification_id : null,
+      raw_user_id: rawUserId === undefined ? null : String(rawUserId),
+      raw_user_id_valid: !!userId && reconciliationPath === "custom_data",
+      reconciliation_path: reconciliationPath,
+      matched_email: customerEmail ?? null,
+      customer_id: customerIdForEnv || null,
+      transaction_id: txIdForEnv || null,
+      event_type: type ?? null,
+      action,
+      profile_updated: profileUpdated,
+      profile_update_error: profileUpdateError,
+      resolved_plan: resolvedPlan,
+      premium_until: premiumUntil,
+      handler_error: handlerError,
+      http_response_status: handlerError ? 500 : 200,
+    };
+
+    await supabase.from("paddle_events").insert({
+      event_id: eventId,
+      event_type: type ?? "unknown",
+      user_id: userId ?? null,
+      payload: event,
+      diagnostics,
+    });
+  }
+
+  if (handlerError) {
     return new Response("handler_error", { status: 500, headers: corsHeaders });
   }
 
