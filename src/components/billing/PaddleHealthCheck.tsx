@@ -387,6 +387,80 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const verifyPayer = async () => {
+    if (verifying) return;
+    const email = payerEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("Enter a valid payer email");
+      return;
+    }
+    setVerifying(true);
+    setVerifyResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke<VerifyResult>(
+        "paddle-verify-payer",
+        { body: { payer_email: email } },
+      );
+      if (error) {
+        toast.error(`Verify failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(`Verify failed: ${data?.reason ?? "unknown"}`);
+        setVerifyResult(data ?? null);
+        return;
+      }
+      setVerifyResult(data);
+      if (!data.found) {
+        toast.message("No Paddle customer found for that email");
+      } else if (data.would_activate) {
+        toast.success("Match found — review then click Activate");
+      } else {
+        toast.message("Customer found, but no active purchase");
+      }
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const activateFromPreview = async () => {
+    if (activatingFromPreview) return;
+    const email = verifyResult?.email ?? payerEmail.trim().toLowerCase();
+    if (!email) return;
+    setActivatingFromPreview(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        plan?: string | null;
+        premium_until?: string | null;
+        is_premium?: boolean;
+      }>("paddle-sync-subscription", { body: { payer_email: email } });
+      if (error) {
+        toast.error(`Activate failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(`Activate failed: ${data?.reason ?? "unknown"}`);
+        return;
+      }
+      if (data.is_premium) {
+        toast.success(
+          `Premium activated · ${data.plan ?? "premium"}${
+            data.premium_until ? ` until ${new Date(data.premium_until).toLocaleDateString()}` : ""
+          }`,
+        );
+      } else {
+        toast.message("Synced — no active purchase to activate");
+      }
+      setVerifyResult(null);
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setActivatingFromPreview(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
