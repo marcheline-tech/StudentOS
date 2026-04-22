@@ -347,6 +347,43 @@ export function PaddleHealthCheck() {
         </Button>
       </div>
 
+      <div className="space-y-1.5 rounded-md border bg-muted/30 p-2">
+        <div className="flex items-center gap-1.5 text-xs font-medium">
+          <Mail className="h-3.5 w-3.5" />
+          Sync using payer email
+        </div>
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          Use this if you paid with a different email than your account email.
+        </p>
+        <div className="flex gap-1.5">
+          <Input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="payer@example.com"
+            value={payerEmail}
+            onChange={(e) => setPayerEmail(e.target.value)}
+            disabled={syncingByEmail}
+            maxLength={255}
+            className="h-8 text-xs"
+          />
+          <Button
+            size="sm"
+            variant="default"
+            className="gap-1.5 shrink-0"
+            onClick={syncByPayerEmail}
+            disabled={syncingByEmail || !payerEmail.trim()}
+          >
+            {syncingByEmail ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RotateCw className="h-3.5 w-3.5" />
+            )}
+            Link
+          </Button>
+        </div>
+      </div>
+
       {profile && !profile.is_premium && (
         <p className="text-[11px] leading-snug text-muted-foreground">
           Tip: if "Send test event" turns the row green, your webhook is wired correctly — real
