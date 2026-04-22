@@ -100,6 +100,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [trial.isActive, trial.remainingMs]);
 
+  // Re-gate immediately when the trial is consumed by a premium-gated action.
+  useEffect(() => {
+    const onConsumed = () => {
+      void refreshProfile();
+    };
+    window.addEventListener("studentos:trial-consumed", onConsumed);
+    return () => window.removeEventListener("studentos:trial-consumed", onConsumed);
+  }, []);
+
   return (
     <Ctx.Provider
       value={{
