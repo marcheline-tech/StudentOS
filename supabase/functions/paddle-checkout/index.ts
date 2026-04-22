@@ -5,6 +5,13 @@
 // Pass { sandbox: true } in the body to force the sandbox environment using
 // the PADDLE_SANDBOX_* secrets (used by the dev-only test checkout flow).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import {
+  cleanPaddleSecret,
+  getPaddleApiBase,
+  getPaddleEnvironment,
+  maskSecret,
+  secretDiagnostics,
+} from "../_shared/paddleConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,36 +19,21 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-// Aggressively clean a secret value: strip surrounding quotes and ALL
-// whitespace (incl. newlines/tabs) anywhere inside. Paddle rejects keys with
-// any extra characters with `authentication_malformed`.
-function cleanSecret(raw: string | undefined): string {
-  if (!raw) return "";
-  let v = raw.trim();
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-    v = v.slice(1, -1);
-  }
-  return v.replace(/\s+/g, "");
-}
-
 // Live config
-const PADDLE_API_KEY = cleanSecret(Deno.env.get("PADDLE_API_KEY"));
-const PADDLE_CLIENT_TOKEN = cleanSecret(Deno.env.get("PADDLE_CLIENT_TOKEN"));
-const PADDLE_PRICE_ID_MONTHLY = cleanSecret(Deno.env.get("PADDLE_PRICE_ID_MONTHLY"));
-const PADDLE_PRICE_ID_YEARLY = cleanSecret(Deno.env.get("PADDLE_PRICE_ID_YEARLY"));
-const PADDLE_PRICE_ID_LIFETIME = cleanSecret(Deno.env.get("PADDLE_PRICE_ID_LIFETIME"));
+const PADDLE_API_KEY = cleanPaddleSecret(Deno.env.get("PADDLE_API_KEY"));
+const PADDLE_CLIENT_TOKEN = cleanPaddleSecret(Deno.env.get("PADDLE_CLIENT_TOKEN"));
+const PADDLE_PRICE_ID_MONTHLY = cleanPaddleSecret(Deno.env.get("PADDLE_PRICE_ID_MONTHLY"));
+const PADDLE_PRICE_ID_YEARLY = cleanPaddleSecret(Deno.env.get("PADDLE_PRICE_ID_YEARLY"));
+const PADDLE_PRICE_ID_LIFETIME = cleanPaddleSecret(Deno.env.get("PADDLE_PRICE_ID_LIFETIME"));
 
 // Sandbox config
-const PADDLE_SANDBOX_API_KEY = cleanSecret(Deno.env.get("PADDLE_SANDBOX_API_KEY"));
-const PADDLE_SANDBOX_CLIENT_TOKEN = cleanSecret(Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN"));
-const PADDLE_SANDBOX_PRICE_ID_MONTHLY = cleanSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY"));
-const PADDLE_SANDBOX_PRICE_ID_YEARLY = cleanSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY"));
-const PADDLE_SANDBOX_PRICE_ID_LIFETIME = cleanSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME"));
+const PADDLE_SANDBOX_API_KEY = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_API_KEY"));
+const PADDLE_SANDBOX_CLIENT_TOKEN = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN"));
+const PADDLE_SANDBOX_PRICE_ID_MONTHLY = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY"));
+const PADDLE_SANDBOX_PRICE_ID_YEARLY = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY"));
+const PADDLE_SANDBOX_PRICE_ID_LIFETIME = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME"));
 
-const PADDLE_ENVIRONMENT =
-  (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase() === "live"
-    ? "live"
-    : "sandbox";
+const PADDLE_ENVIRONMENT = getPaddleEnvironment("sandbox");
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -93,14 +85,13 @@ Deno.serve(async (req) => {
     const priceLifetime = useSandbox ? PADDLE_SANDBOX_PRICE_ID_LIFETIME : PADDLE_PRICE_ID_LIFETIME;
 
     // Diagnostic log so we can spot env/key mismatches in the function logs.
-    // (Tokens are masked — we only print the prefix to confirm sandbox vs live.)
     console.log("paddle-checkout config", {
       requested_plan: plan,
       requested_sandbox: useSandbox,
       resolved_env: envName,
       api_base: apiBase,
-      api_key_prefix: apiKey ? apiKey.slice(0, 12) + "…" : null,
-      client_token_prefix: clientToken ? clientToken.slice(0, 12) + "…" : null,
+      api_key: secretDiagnostics(useSandbox ? Deno.env.get("PADDLE_SANDBOX_API_KEY") : Deno.env.get("PADDLE_API_KEY")),
+      client_token: secretDiagnostics(useSandbox ? Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN") : Deno.env.get("PADDLE_CLIENT_TOKEN")),
       price_monthly_present: !!priceMonthly,
       price_yearly_present: !!priceYearly,
       price_lifetime_present: !!priceLifetime,
@@ -111,8 +102,8 @@ Deno.serve(async (req) => {
       requested_sandbox: useSandbox,
       resolved_env: envName,
       api_base: apiBase,
-      api_key_prefix: apiKey ? apiKey.slice(0, 10) + "…" : null,
-      client_token_prefix: clientToken ? clientToken.slice(0, 10) + "…" : null,
+      api_key_prefix: maskSecret(apiKey),
+      client_token_prefix: maskSecret(clientToken),
       has_api_key: !!apiKey,
       has_client_token: !!clientToken,
       has_price_monthly: !!priceMonthly,
@@ -157,6 +148,7 @@ Deno.serve(async (req) => {
     // it here with a clear error rather than letting Paddle reject opaquely.
     const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_|test_)/i.test(apiKey);
     const apiKeyLooksLive = /^(apikey_live_|pdl_live_|live_)/i.test(apiKey);
+    const apiKeyLooksOpaque = /^apikey_[a-z0-9]/i.test(apiKey) && !apiKeyLooksSandbox && !apiKeyLooksLive;
     const clientTokenLooksLive = /^live_/i.test(clientToken);
     const clientTokenLooksSandbox = /^test_/i.test(clientToken);
 
@@ -168,6 +160,8 @@ Deno.serve(async (req) => {
     } else if (envName === "sandbox" && apiKeyLooksLive) {
       envMismatch = "API key looks like a LIVE key but env is SANDBOX";
       mismatchField = "api_key";
+    } else if (envName === "sandbox" && apiKeyLooksOpaque) {
+      console.warn("Opaque Paddle API key format detected; relying on environment-specific secret slot", diagnostics);
     } else if (envName === "live" && clientTokenLooksSandbox) {
       envMismatch = "Client token looks like a SANDBOX token but env is LIVE";
       mismatchField = "client_token";
