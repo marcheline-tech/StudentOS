@@ -696,6 +696,7 @@ export type Database = {
         Row: {
           allow_retake: boolean
           created_at: string
+          hide_watermark: boolean
           id: string
           is_premium_at_share: boolean
           note_id: string | null
@@ -712,6 +713,7 @@ export type Database = {
         Insert: {
           allow_retake?: boolean
           created_at?: string
+          hide_watermark?: boolean
           id?: string
           is_premium_at_share?: boolean
           note_id?: string | null
@@ -728,6 +730,7 @@ export type Database = {
         Update: {
           allow_retake?: boolean
           created_at?: string
+          hide_watermark?: boolean
           id?: string
           is_premium_at_share?: boolean
           note_id?: string | null
