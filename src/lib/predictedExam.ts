@@ -23,6 +23,7 @@ import {
   hashQuestion,
   type ExamPrediction,
 } from "@/lib/weakness";
+import { consumeTrialIfActive } from "@/lib/trial";
 
 export type PredictedExamMCQ = {
   question: string;
