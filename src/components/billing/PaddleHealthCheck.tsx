@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
-import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -36,6 +37,8 @@ export function PaddleHealthCheck() {
   const [running, setRunning] = useState(false);
   const [sending, setSending] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [payerEmail, setPayerEmail] = useState("");
+  const [syncingByEmail, setSyncingByEmail] = useState(false);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
@@ -226,6 +229,51 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const syncByPayerEmail = async () => {
+    if (syncingByEmail) return;
+    const email = payerEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("Enter a valid payer email");
+      return;
+    }
+    setSyncingByEmail(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        status?: string;
+        plan?: string | null;
+        premium_until?: string | null;
+        is_premium?: boolean;
+        subscription_id?: string;
+        transaction_id?: string;
+        customer_id?: string;
+      }>("paddle-sync-subscription", { body: { payer_email: email } });
+
+      if (error) {
+        toast.error(`Sync failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(`Sync failed: ${data?.reason ?? "unknown"}`);
+        return;
+      }
+      if (data.is_premium) {
+        toast.success(
+          `Linked Paddle customer · ${data.plan ?? "premium"}${
+            data.premium_until ? ` until ${new Date(data.premium_until).toLocaleDateString()}` : ""
+          }`,
+        );
+      } else {
+        toast.message(`Customer found but no active purchase (${data.status ?? "unknown"})`);
+      }
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setSyncingByEmail(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
@@ -297,6 +345,43 @@ export function PaddleHealthCheck() {
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>
+      </div>
+
+      <div className="space-y-1.5 rounded-md border bg-muted/30 p-2">
+        <div className="flex items-center gap-1.5 text-xs font-medium">
+          <Mail className="h-3.5 w-3.5" />
+          Sync using payer email
+        </div>
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          Use this if you paid with a different email than your account email.
+        </p>
+        <div className="flex gap-1.5">
+          <Input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="payer@example.com"
+            value={payerEmail}
+            onChange={(e) => setPayerEmail(e.target.value)}
+            disabled={syncingByEmail}
+            maxLength={255}
+            className="h-8 text-xs"
+          />
+          <Button
+            size="sm"
+            variant="default"
+            className="gap-1.5 shrink-0"
+            onClick={syncByPayerEmail}
+            disabled={syncingByEmail || !payerEmail.trim()}
+          >
+            {syncingByEmail ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RotateCw className="h-3.5 w-3.5" />
+            )}
+            Link
+          </Button>
+        </div>
       </div>
 
       {profile && !profile.is_premium && (
