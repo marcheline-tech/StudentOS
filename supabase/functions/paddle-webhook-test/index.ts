@@ -27,12 +27,12 @@ Deno.serve(async (req) => {
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
   });
-  const token = authHeader.replace("Bearer ", "");
-  const { data: claims, error: claimErr } = await supabase.auth.getClaims(token);
-  if (claimErr || !claims?.claims?.sub) {
-    return json({ ok: false, error: "unauthorized" }, 401);
+  const { data: userData, error: userErr } = await supabase.auth.getUser();
+  if (userErr || !userData?.user?.id) {
+    return json({ ok: false, error: "unauthorized", message: userErr?.message }, 401);
   }
-  const userId = claims.claims.sub as string;
+  const userId = userData.user.id;
+  const userEmail = userData.user.email ?? null;
 
   if (!PADDLE_WEBHOOK_SECRET) {
     return json({ ok: false, error: "missing_webhook_secret" }, 500);
@@ -50,6 +50,8 @@ Deno.serve(async (req) => {
       id: `txn_test_${Date.now()}`,
       status: "completed",
       customer_id: "ctm_test_lovable",
+      customer: userEmail ? { email: userEmail } : undefined,
+      customer_email: userEmail ?? undefined,
       custom_data: { user_id: userId, plan: "monthly", test: true },
       items: [
         {
@@ -111,6 +113,7 @@ Deno.serve(async (req) => {
     event_id: eventId,
     event_type: "transaction.completed",
     user_id: userId,
+    user_email: userEmail,
     webhook_url: webhookUrl,
     response_body: responseText.slice(0, 500),
   });
