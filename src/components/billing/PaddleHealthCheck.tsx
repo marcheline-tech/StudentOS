@@ -52,6 +52,45 @@ type RecentEvent = {
   diagnostics: EventDiagnostics;
 };
 
+type VerifyResult = {
+  ok: boolean;
+  reason?: string;
+  environment?: string;
+  email?: string;
+  found?: boolean;
+  account_user_id?: string;
+  account_email?: string | null;
+  customer?: {
+    id: string;
+    email: string;
+    name?: string | null;
+    status?: string | null;
+    created_at?: string | null;
+  } | null;
+  email_exact_match?: boolean;
+  subscription_count?: number;
+  best_subscription?: {
+    id: string;
+    status: string;
+    plan: string | null;
+    price_id: string | null;
+    price_name: string | null;
+    ends_at: string | null;
+    canceled_at: string | null;
+  } | null;
+  latest_transaction?: {
+    id: string;
+    status: string;
+    billed_at: string | null;
+    plan: string | null;
+    price_id: string | null;
+    price_name: string | null;
+    subscription_id: string | null;
+  } | null;
+  transaction_count?: number;
+  would_activate?: boolean;
+};
+
 const ICONS: Record<Status, JSX.Element> = {
   ok: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
   warn: <AlertCircle className="h-4 w-4 text-amber-500" />,
