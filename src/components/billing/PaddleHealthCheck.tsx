@@ -24,6 +24,34 @@ type WebhookTestResult = {
   error?: string;
 };
 
+type EventDiagnostics = {
+  signature_ok?: boolean;
+  environment?: string | null;
+  notification_id?: string | null;
+  reconciliation_path?: string;
+  matched_email?: string | null;
+  customer_id?: string | null;
+  transaction_id?: string | null;
+  raw_user_id?: string | null;
+  raw_user_id_valid?: boolean;
+  action?: string;
+  profile_updated?: boolean;
+  profile_update_error?: string | null;
+  resolved_plan?: string | null;
+  premium_until?: string | null;
+  http_response_status?: number;
+  handler_ms?: number;
+  handler_error?: string | null;
+};
+
+type RecentEvent = {
+  event_id: string;
+  event_type: string;
+  processed_at: string;
+  user_id: string | null;
+  diagnostics: EventDiagnostics;
+};
+
 const ICONS: Record<Status, JSX.Element> = {
   ok: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
   warn: <AlertCircle className="h-4 w-4 text-amber-500" />,
@@ -40,6 +68,7 @@ export function PaddleHealthCheck() {
   const [payerEmail, setPayerEmail] = useState("");
   const [syncingByEmail, setSyncingByEmail] = useState(false);
   const [replaying, setReplaying] = useState(false);
+  const [recentEvents, setRecentEvents] = useState<RecentEvent[]>([]);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
