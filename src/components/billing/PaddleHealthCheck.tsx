@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw, Mail } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw, Mail, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,7 @@ export function PaddleHealthCheck() {
   const [syncing, setSyncing] = useState(false);
   const [payerEmail, setPayerEmail] = useState("");
   const [syncingByEmail, setSyncingByEmail] = useState(false);
+  const [replaying, setReplaying] = useState(false);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
