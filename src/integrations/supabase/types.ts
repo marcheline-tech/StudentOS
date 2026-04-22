@@ -477,6 +477,7 @@ export type Database = {
       }
       paddle_events: {
         Row: {
+          diagnostics: Json
           event_id: string
           event_type: string
           payload: Json
@@ -484,6 +485,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          diagnostics?: Json
           event_id: string
           event_type: string
           payload: Json
@@ -491,6 +493,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          diagnostics?: Json
           event_id?: string
           event_type?: string
           payload?: Json
