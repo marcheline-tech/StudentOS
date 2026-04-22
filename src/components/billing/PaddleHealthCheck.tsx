@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw, Mail } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw, Mail, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,7 @@ export function PaddleHealthCheck() {
   const [syncing, setSyncing] = useState(false);
   const [payerEmail, setPayerEmail] = useState("");
   const [syncingByEmail, setSyncingByEmail] = useState(false);
+  const [replaying, setReplaying] = useState(false);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
@@ -274,6 +275,41 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const replayLatestTransaction = async () => {
+    if (replaying) return;
+    setReplaying(true);
+    try {
+      const email = payerEmail.trim().toLowerCase();
+      const body = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ? { payer_email: email }
+        : {};
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        transaction_id?: string;
+        webhook_status?: number;
+        elapsed_ms?: number;
+        webhook_response?: string;
+      }>("paddle-replay-transaction", { body });
+
+      if (error) {
+        toast.error(`Replay failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(`Replay failed: ${data?.reason ?? "unknown"}`);
+        return;
+      }
+      toast.success(
+        `Replayed txn ${data.transaction_id?.slice(0, 12) ?? ""}… → webhook HTTP ${data.webhook_status} (${data.elapsed_ms}ms)`,
+      );
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setReplaying(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
@@ -309,7 +345,7 @@ export function PaddleHealthCheck() {
         ))}
       </ul>
 
-      <div className="grid grid-cols-3 gap-2 pt-1">
+      <div className="grid grid-cols-2 gap-2 pt-1">
         <Button
           size="sm"
           variant="outline"
@@ -330,6 +366,17 @@ export function PaddleHealthCheck() {
         >
           <RotateCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
           {syncing ? "Syncing…" : "Sync Paddle"}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="gap-1.5"
+          onClick={replayLatestTransaction}
+          disabled={replaying}
+          title="Re-poll Paddle for your latest transaction and replay it as a webhook"
+        >
+          <History className={`h-3.5 w-3.5 ${replaying ? "animate-spin" : ""}`} />
+          {replaying ? "Replaying…" : "Replay last txn"}
         </Button>
         <Button
           size="sm"
