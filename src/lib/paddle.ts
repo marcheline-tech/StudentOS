@@ -92,6 +92,7 @@ function showCheckoutErrorToast(
     paddle_not_configured: "Paddle isn't fully configured on the server",
     lifetime_not_configured: "Lifetime checkout isn't configured",
     paddle_error: "Paddle rejected the request",
+    env_mismatch: "Paddle environment mismatch — checkout blocked",
     unauthorized: "You need to be signed in",
     missing_auth: "Missing authentication",
     internal: "Server error while creating checkout",

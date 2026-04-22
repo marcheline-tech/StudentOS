@@ -119,24 +119,43 @@ Deno.serve(async (req) => {
     }
 
     // Common Paddle key shapes:
-    //   live:    apikey_live_…  /  client token: live_…
-    //   sandbox: apikey_test_…  /  client token: test_…
-    const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_)/i.test(apiKey);
+    //   live:    apikey_live_… / pdl_live_…   client token: live_…
+    //   sandbox: apikey_test_… / pdl_sdbx_…   client token: test_…
+    // A live key paired with sandbox-api.paddle.com (or vice-versa) is the
+    // single most common cause of silent checkout failures, so we hard-block
+    // it here with a clear error rather than letting Paddle reject opaquely.
+    const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_|test_)/i.test(apiKey);
     const apiKeyLooksLive = /^(apikey_live_|pdl_live_|live_)/i.test(apiKey);
     const clientTokenLooksLive = /^live_/i.test(clientToken);
     const clientTokenLooksSandbox = /^test_/i.test(clientToken);
 
     let envMismatch: string | null = null;
+    let mismatchField: "api_key" | "client_token" | null = null;
     if (envName === "live" && apiKeyLooksSandbox) {
       envMismatch = "API key looks like a SANDBOX key but env is LIVE";
+      mismatchField = "api_key";
     } else if (envName === "sandbox" && apiKeyLooksLive) {
       envMismatch = "API key looks like a LIVE key but env is SANDBOX";
+      mismatchField = "api_key";
     } else if (envName === "live" && clientTokenLooksSandbox) {
       envMismatch = "Client token looks like a SANDBOX token but env is LIVE";
+      mismatchField = "client_token";
     } else if (envName === "sandbox" && clientTokenLooksLive) {
       envMismatch = "Client token looks like a LIVE token but env is SANDBOX";
+      mismatchField = "client_token";
     }
-    if (envMismatch) console.error("Env mismatch:", envMismatch, diagnostics);
+    if (envMismatch) {
+      console.error("Env mismatch — blocking checkout:", envMismatch, diagnostics);
+      return json({
+        ok: false,
+        error: "env_mismatch",
+        environment: envName,
+        env_mismatch: envMismatch,
+        mismatch_field: mismatchField,
+        api_base: apiBase,
+        diagnostics,
+      });
+    }
 
     // Pick the right price.
     let priceId = priceMonthly;
