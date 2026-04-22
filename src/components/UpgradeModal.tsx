@@ -160,7 +160,9 @@ export function UpgradeModal() {
   const [reason, setReason] = useState<UpgradeReason>({});
   const [plan, setPlan] = useState<"monthly" | "yearly" | "lifetime">("yearly");
   const [launching, setLaunching] = useState(false);
+  const [activatingTrial, setActivatingTrial] = useState(false);
   const [lifetimeTermsOpen, setLifetimeTermsOpen] = useState(false);
+  const { user, trial, refreshProfile } = useAuth();
 
   useEffect(() => {
     const onShow = (e: Event) => {
@@ -204,6 +206,48 @@ export function UpgradeModal() {
     setLifetimeTermsOpen(false);
     await launchCheckout("lifetime");
   };
+
+  const startFreeTrial = async () => {
+    if (activatingTrial) return;
+    if (!user) {
+      window.dispatchEvent(
+        new CustomEvent("studentos:auth-required", {
+          detail: { next: window.location.pathname + window.location.search },
+        }),
+      );
+      return;
+    }
+    setActivatingTrial(true);
+    try {
+      const res = await activatePremiumTrial();
+      if (res.ok) {
+        toast.success("Premium trial unlocked", {
+          description: `Full access for the next ${formatTrialRemaining(
+            new Date(res.expiresAt).getTime() - Date.now(),
+          )}.`,
+        });
+        await refreshProfile();
+        setOpen(false);
+        return;
+      }
+      const failure = res as { ok: false; reason: string };
+      if (failure.reason === "trial_already_used") {
+        toast.message("You've already used your one-time trial.");
+        await refreshProfile();
+      } else if (failure.reason === "already_premium") {
+        await refreshProfile();
+        setOpen(false);
+      } else {
+        toast.error("Couldn't start trial", { description: failure.reason });
+      }
+    } finally {
+      setActivatingTrial(false);
+    }
+  };
+
+  // Trial CTA only shows when the user is signed in and has never used it,
+  // and is currently NOT inside an active trial window.
+  const canStartTrial = !!user && !trial.hasUsed;
 
   const priceLabel =
     plan === "lifetime"
