@@ -141,10 +141,12 @@ export async function openPremiumCheckout(
   options: { sandbox?: boolean } = {}
 ): Promise<void> {
   const sandbox = options.sandbox ?? isSandboxMode();
+  track("checkout.initiated", { plan, sandbox, mode: "transaction" });
 
   // 1) Ensure user is signed in.
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
+    track("checkout.failed", { plan, sandbox, reason: "not_signed_in" });
     const next =
       window.location.pathname + window.location.search + "#pricing";
     window.dispatchEvent(
@@ -161,6 +163,12 @@ export async function openPremiumCheckout(
   });
   if (error || !data?.transactionId) {
     console.error("paddle-checkout error", error, data);
+    track("checkout.failed", {
+      plan,
+      sandbox,
+      reason: "transaction_create_failed",
+      error: error?.message ?? null,
+    });
     toast.error("Couldn't start checkout. Please try again.");
     return;
   }
@@ -170,6 +178,7 @@ export async function openPremiumCheckout(
     data.environment === "sandbox" ? "sandbox" : "production";
   const paddle = await initPaddle(data.clientToken, env);
   if (!paddle) {
+    track("checkout.failed", { plan, sandbox, reason: "paddle_init_failed" });
     toast.error("Payment system not ready. Please try again.");
     return;
   }
