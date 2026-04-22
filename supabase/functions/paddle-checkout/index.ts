@@ -130,7 +130,26 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Common Paddle key shapes:
+    // Catch the #1 cause of `authentication_malformed`: someone pasted the
+    // *client-side* token (live_…/test_…) into PADDLE_API_KEY. Paddle server
+    // API keys always start with `apikey_` or `pdl_…_apikey_`.
+    const apiKeyLooksLikeClientToken = /^(live_|test_)/i.test(apiKey);
+    const apiKeyLooksLikeServerKey = /apikey_/i.test(apiKey);
+    if (apiKeyLooksLikeClientToken || !apiKeyLooksLikeServerKey) {
+      const reason = apiKeyLooksLikeClientToken
+        ? `${useSandbox ? "PADDLE_SANDBOX_API_KEY" : "PADDLE_API_KEY"} contains a CLIENT-side token (live_…/test_…). It must be a server API key (apikey_…). Update the secret in Cloud → Connectors.`
+        : `${useSandbox ? "PADDLE_SANDBOX_API_KEY" : "PADDLE_API_KEY"} doesn't look like a Paddle server API key (expected to contain "apikey_").`;
+      console.error("Malformed Paddle API key:", reason, diagnostics);
+      return json({
+        ok: false,
+        error: "api_key_malformed",
+        environment: envName,
+        env_mismatch: reason,
+        mismatch_field: "api_key",
+        diagnostics,
+      });
+    }
+
     //   live:    apikey_live_… / pdl_live_…   client token: live_…
     //   sandbox: apikey_test_… / pdl_sdbx_…   client token: test_…
     // A live key paired with sandbox-api.paddle.com (or vice-versa) is the
