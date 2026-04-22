@@ -95,30 +95,48 @@ Deno.serve(async (req) => {
       user_id: user.id,
     });
 
+    const diagnostics = {
+      requested_sandbox: useSandbox,
+      resolved_env: envName,
+      api_base: apiBase,
+      api_key_prefix: apiKey ? apiKey.slice(0, 10) + "…" : null,
+      client_token_prefix: clientToken ? clientToken.slice(0, 10) + "…" : null,
+      has_api_key: !!apiKey,
+      has_client_token: !!clientToken,
+      has_price_monthly: !!priceMonthly,
+      has_price_yearly: !!priceYearly,
+      has_price_lifetime: !!priceLifetime,
+    };
+
     if (!apiKey || !clientToken || !priceMonthly) {
-      console.error("Missing Paddle config", {
-        useSandbox,
-        envName,
-        has_api_key: !!apiKey,
-        has_client_token: !!clientToken,
-        has_price_monthly: !!priceMonthly,
+      console.error("Missing Paddle config", diagnostics);
+      return json({
+        ok: false,
+        error: "paddle_not_configured",
+        environment: envName,
+        diagnostics,
       });
-      return json({ error: "paddle_not_configured", environment: envName }, 500);
     }
 
     // Common Paddle key shapes:
     //   live:    apikey_live_…  /  client token: live_…
     //   sandbox: apikey_test_…  /  client token: test_…
-    // A live API key paired with sandbox-api.paddle.com (or vice-versa) is the
-    // single most common cause of silent checkout failures, so warn loudly.
     const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_)/i.test(apiKey);
     const apiKeyLooksLive = /^(apikey_live_|pdl_live_|live_)/i.test(apiKey);
+    const clientTokenLooksLive = /^live_/i.test(clientToken);
+    const clientTokenLooksSandbox = /^test_/i.test(clientToken);
+
+    let envMismatch: string | null = null;
     if (envName === "live" && apiKeyLooksSandbox) {
-      console.error("Env mismatch: PADDLE_API_KEY looks like a SANDBOX key but envName=live");
+      envMismatch = "API key looks like a SANDBOX key but env is LIVE";
+    } else if (envName === "sandbox" && apiKeyLooksLive) {
+      envMismatch = "API key looks like a LIVE key but env is SANDBOX";
+    } else if (envName === "live" && clientTokenLooksSandbox) {
+      envMismatch = "Client token looks like a SANDBOX token but env is LIVE";
+    } else if (envName === "sandbox" && clientTokenLooksLive) {
+      envMismatch = "Client token looks like a LIVE token but env is SANDBOX";
     }
-    if (envName === "sandbox" && apiKeyLooksLive) {
-      console.error("Env mismatch: sandbox requested but PADDLE_SANDBOX_API_KEY looks like a LIVE key");
-    }
+    if (envMismatch) console.error("Env mismatch:", envMismatch, diagnostics);
 
     // Pick the right price.
     let priceId = priceMonthly;
@@ -126,12 +144,18 @@ Deno.serve(async (req) => {
     else if (plan === "lifetime") {
       if (!priceLifetime) {
         console.error("Missing lifetime price id", { useSandbox });
-        return json({ error: "lifetime_not_configured", environment: envName }, 500);
+        return json({
+          ok: false,
+          error: "lifetime_not_configured",
+          environment: envName,
+          diagnostics,
+        });
       }
       priceId = priceLifetime;
     }
 
-    // Lifetime is one-time; subscriptions for monthly/yearly. Both use automatic.
+    console.log("paddle-checkout config", { ...diagnostics, plan, price_id_prefix: priceId.slice(0, 8) + "…", user_id: user.id });
+
     const collectionMode = "automatic";
 
     const txRes = await fetch(`${apiBase}/transactions`, {
@@ -148,20 +172,32 @@ Deno.serve(async (req) => {
       }),
     });
 
-    const txJson = await txRes.json();
+    const txJson = await txRes.json().catch(() => ({}));
     if (!txRes.ok) {
-      console.error("Paddle tx create failed", { useSandbox, envName, txJson });
-      return json({ error: "paddle_error", environment: envName, detail: txJson }, 500);
+      console.error("Paddle tx create failed", { useSandbox, envName, status: txRes.status, txJson });
+      const paddleErr = (txJson as any)?.error ?? null;
+      return json({
+        ok: false,
+        error: "paddle_error",
+        environment: envName,
+        http_status: txRes.status,
+        paddle_code: paddleErr?.code ?? null,
+        paddle_type: paddleErr?.type ?? null,
+        paddle_detail: paddleErr?.detail ?? null,
+        env_mismatch: envMismatch,
+        diagnostics,
+      });
     }
 
     return json({
-      transactionId: txJson?.data?.id,
+      ok: true,
+      transactionId: (txJson as any)?.data?.id,
       clientToken,
       environment: envName,
     });
   } catch (e) {
     console.error("paddle-checkout error", e);
-    return json({ error: "internal", message: String(e) }, 500);
+    return json({ ok: false, error: "internal", message: String(e) });
   }
 });
 
