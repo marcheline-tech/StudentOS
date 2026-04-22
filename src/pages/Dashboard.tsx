@@ -72,6 +72,7 @@ const Dashboard = () => {
   // ?paddle=cancelled
   useEffect(() => {
     if (searchParams.get("paddle") !== "cancelled") return;
+    track("checkout.cancelled", { source: "redirect" });
     toast.message("No charge made", {
       description: "You closed the checkout — your card wasn't billed.",
     });
