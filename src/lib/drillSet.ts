@@ -10,6 +10,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { fetchMCQsByHash, type PredictedExamMCQ } from "@/lib/predictedExam";
+import { consumeTrialIfActive } from "@/lib/trial";
 
 export type DrillSetResult = {
   studySetId: string;
@@ -71,6 +72,9 @@ export async function generateDrillSet(
     console.error("generateDrillSet save failed", error);
     return null;
   }
+
+  // Premium-gated success → end the one-time trial right now (no-op for paid users).
+  void consumeTrialIfActive("generate-drill-set");
 
   return {
     studySetId: inserted.id,

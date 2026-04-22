@@ -100,3 +100,68 @@ export async function activatePremiumTrial(durationMinutes = 24 * 60): Promise<
     expiresAt: payload.trial_expires_at ? String(payload.trial_expires_at) : undefined,
   };
 }
+
+/**
+ * Convenience: end the trial only if the user is *currently* on an active
+ * trial (and not a paying premium user). Safe to call after any premium-gated
+ * action — does nothing for free or paid-premium users.
+ */
+export async function consumeTrialIfActive(reason?: string): Promise<boolean> {
+  try {
+    const { data } = await supabase
+      .from("profiles")
+      .select("is_premium, premium_until, plan, trial_started_at, trial_expires_at")
+      .maybeSingle();
+    if (!data) return false;
+    const paidActive =
+      !!data.is_premium &&
+      !!data.plan &&
+      (!data.premium_until || new Date(data.premium_until).getTime() > Date.now());
+    if (paidActive) return false;
+    const trial = getTrialState(data);
+    if (!trial.isActive) return false;
+    const res = await consumePremiumTrial(reason);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * End the user's active premium trial right now (e.g. immediately after the
+ * first premium-gated action completes). Paying premium users are unaffected.
+ *
+ * Also dispatches a `studentos:trial-consumed` window event so the auth
+ * context can refresh and the UI flips to the free/locked state instantly.
+ */
+export async function consumePremiumTrial(reason?: string): Promise<
+  | { ok: true; reason: string; expiresAt?: string }
+  | { ok: false; reason: string }
+> {
+  const { data, error } = await supabase.rpc("consume_premium_trial", {
+    _reason: reason ?? null,
+  });
+  if (error) {
+    return { ok: false, reason: error.message };
+  }
+  const payload = (data ?? {}) as Record<string, unknown>;
+  if (payload.ok === true) {
+    // Notify listeners so the UI re-gates without waiting for a manual reload.
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("studentos:trial-consumed", {
+          detail: {
+            reason: payload.reason,
+            expiresAt: payload.trial_expires_at,
+          },
+        }),
+      );
+    }
+    return {
+      ok: true,
+      reason: String(payload.reason ?? "consumed"),
+      expiresAt: payload.trial_expires_at ? String(payload.trial_expires_at) : undefined,
+    };
+  }
+  return { ok: false, reason: String(payload.reason ?? "unknown_error") };
+}

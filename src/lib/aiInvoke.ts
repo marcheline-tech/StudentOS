@@ -3,9 +3,19 @@
 // the upgrade modal automatically. Returns the parsed data on success.
 import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
+import { consumePremiumTrial, getTrialState } from "@/lib/trial";
+import { toast } from "sonner";
 
 
-type InvokeOptions = { body?: unknown };
+type InvokeOptions = {
+  body?: unknown;
+  /**
+   * If true, a successful call will end the user's one-time premium trial
+   * right away (used for premium-gated AI generations). Has no effect for
+   * paying premium users.
+   */
+  consumesTrial?: boolean;
+};
 
 type LimitErrorPayload = {
   error?: string;
@@ -34,7 +44,30 @@ export async function invokeAI<T = unknown>(
   functionName: string,
   options: InvokeOptions = {},
 ): Promise<T> {
-  const { data, error } = await supabase.functions.invoke<T>(functionName, options);
+  // Snapshot trial state BEFORE the call so we only consume it once and only
+  // when the user was actually using their trial (not paid premium).
+  let trialActiveBefore = false;
+  if (options.consumesTrial) {
+    try {
+      const { data } = await supabase
+        .from("profiles")
+        .select("is_premium, premium_until, plan, trial_started_at, trial_expires_at")
+        .maybeSingle();
+      const trial = getTrialState(data ?? null);
+      const paidActive =
+        !!data?.is_premium &&
+        !!data?.plan &&
+        (!data?.premium_until || new Date(data.premium_until).getTime() > Date.now());
+      trialActiveBefore = !paidActive && trial.isActive;
+    } catch {
+      // If the lookup fails we just skip the auto-consume — don't block the call.
+      trialActiveBefore = false;
+    }
+  }
+
+  const { data, error } = await supabase.functions.invoke<T>(functionName, {
+    body: options.body,
+  });
 
   if (error) {
     // supabase-js wraps non-2xx as FunctionsHttpError. Try to read the body.
@@ -62,6 +95,18 @@ export async function invokeAI<T = unknown>(
 
     const msg = parsed?.error ?? error.message ?? "Request failed";
     throw new Error(msg);
+  }
+
+  // Success: if this call consumed the trial, end it now so all gated UI
+  // flips back to the free/locked state immediately.
+  if (options.consumesTrial && trialActiveBefore) {
+    void consumePremiumTrial(functionName).then((res) => {
+      if (res.ok) {
+        toast.message("Premium trial used", {
+          description: "You're back on the free plan. Upgrade to keep premium access.",
+        });
+      }
+    });
   }
 
   return data as T;

@@ -23,6 +23,7 @@ import {
   hashQuestion,
   type ExamPrediction,
 } from "@/lib/weakness";
+import { consumeTrialIfActive } from "@/lib/trial";
 
 export type PredictedExamMCQ = {
   question: string;
@@ -162,6 +163,9 @@ export async function generatePredictedExam(count = 10): Promise<PredictedExamRe
     console.error("generatePredictedExam save failed", error);
     return null;
   }
+
+  // Premium-gated success → end the one-time trial right now (no-op for paid users).
+  void consumeTrialIfActive("generate-predicted-exam");
 
   return {
     studySetId: inserted.id,
