@@ -261,17 +261,9 @@ export function UpgradeModal() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md p-0 overflow-hidden border-0 glass">
         <div className="relative bg-gradient-to-br from-foreground/10 via-transparent to-foreground/5 p-6 pt-7">
-          <button
-            onClick={() => setOpen(false)}
-            className="absolute right-3 top-3 h-8 w-8 grid place-items-center rounded-full hover:bg-secondary text-muted-foreground"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
-
-          {/* Header */}
-          <div className="flex items-center gap-3">
-            <span className="h-10 w-10 grid place-items-center rounded-2xl bg-primary text-primary-foreground shadow-glass">
+          {/* Header — right-padded so text never slides under the built-in close (X) button */}
+          <div className="flex items-center gap-3 pr-8">
+            <span className="h-10 w-10 shrink-0 grid place-items-center rounded-2xl bg-primary text-primary-foreground shadow-glass">
               <Icon className="h-4 w-4" />
             </span>
             <div className="min-w-0">
