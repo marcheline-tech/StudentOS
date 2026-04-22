@@ -24,6 +24,7 @@ import { useTopBarActions } from "@/components/app/TopBarContext";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
+import { track } from "@/lib/analytics";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import {
