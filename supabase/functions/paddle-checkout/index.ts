@@ -12,19 +12,31 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Aggressively clean a secret value: strip surrounding quotes and ALL
+// whitespace (incl. newlines/tabs) anywhere inside. Paddle rejects keys with
+// any extra characters with `authentication_malformed`.
+function cleanSecret(raw: string | undefined): string {
+  if (!raw) return "";
+  let v = raw.trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    v = v.slice(1, -1);
+  }
+  return v.replace(/\s+/g, "");
+}
+
 // Live config
-const PADDLE_API_KEY = (Deno.env.get("PADDLE_API_KEY") ?? "").trim();
-const PADDLE_CLIENT_TOKEN = (Deno.env.get("PADDLE_CLIENT_TOKEN") ?? "").trim();
-const PADDLE_PRICE_ID_MONTHLY = (Deno.env.get("PADDLE_PRICE_ID_MONTHLY") ?? "").trim();
-const PADDLE_PRICE_ID_YEARLY = (Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "").trim();
-const PADDLE_PRICE_ID_LIFETIME = (Deno.env.get("PADDLE_PRICE_ID_LIFETIME") ?? "").trim();
+const PADDLE_API_KEY = cleanSecret(Deno.env.get("PADDLE_API_KEY"));
+const PADDLE_CLIENT_TOKEN = cleanSecret(Deno.env.get("PADDLE_CLIENT_TOKEN"));
+const PADDLE_PRICE_ID_MONTHLY = cleanSecret(Deno.env.get("PADDLE_PRICE_ID_MONTHLY"));
+const PADDLE_PRICE_ID_YEARLY = cleanSecret(Deno.env.get("PADDLE_PRICE_ID_YEARLY"));
+const PADDLE_PRICE_ID_LIFETIME = cleanSecret(Deno.env.get("PADDLE_PRICE_ID_LIFETIME"));
 
 // Sandbox config
-const PADDLE_SANDBOX_API_KEY = (Deno.env.get("PADDLE_SANDBOX_API_KEY") ?? "").trim();
-const PADDLE_SANDBOX_CLIENT_TOKEN = (Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN") ?? "").trim();
-const PADDLE_SANDBOX_PRICE_ID_MONTHLY = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY") ?? "").trim();
-const PADDLE_SANDBOX_PRICE_ID_YEARLY = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY") ?? "").trim();
-const PADDLE_SANDBOX_PRICE_ID_LIFETIME = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME") ?? "").trim();
+const PADDLE_SANDBOX_API_KEY = cleanSecret(Deno.env.get("PADDLE_SANDBOX_API_KEY"));
+const PADDLE_SANDBOX_CLIENT_TOKEN = cleanSecret(Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN"));
+const PADDLE_SANDBOX_PRICE_ID_MONTHLY = cleanSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY"));
+const PADDLE_SANDBOX_PRICE_ID_YEARLY = cleanSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY"));
+const PADDLE_SANDBOX_PRICE_ID_LIFETIME = cleanSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME"));
 
 const PADDLE_ENVIRONMENT =
   (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase() === "live"
@@ -118,7 +130,26 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Common Paddle key shapes:
+    // Catch the #1 cause of `authentication_malformed`: someone pasted the
+    // *client-side* token (live_…/test_…) into PADDLE_API_KEY. Paddle server
+    // API keys always start with `apikey_` or `pdl_…_apikey_`.
+    const apiKeyLooksLikeClientToken = /^(live_|test_)/i.test(apiKey);
+    const apiKeyLooksLikeServerKey = /apikey_/i.test(apiKey);
+    if (apiKeyLooksLikeClientToken || !apiKeyLooksLikeServerKey) {
+      const reason = apiKeyLooksLikeClientToken
+        ? `${useSandbox ? "PADDLE_SANDBOX_API_KEY" : "PADDLE_API_KEY"} contains a CLIENT-side token (live_…/test_…). It must be a server API key (apikey_…). Update the secret in Cloud → Connectors.`
+        : `${useSandbox ? "PADDLE_SANDBOX_API_KEY" : "PADDLE_API_KEY"} doesn't look like a Paddle server API key (expected to contain "apikey_").`;
+      console.error("Malformed Paddle API key:", reason, diagnostics);
+      return json({
+        ok: false,
+        error: "api_key_malformed",
+        environment: envName,
+        env_mismatch: reason,
+        mismatch_field: "api_key",
+        diagnostics,
+      });
+    }
+
     //   live:    apikey_live_… / pdl_live_…   client token: live_…
     //   sandbox: apikey_test_… / pdl_sdbx_…   client token: test_…
     // A live key paired with sandbox-api.paddle.com (or vice-versa) is the
