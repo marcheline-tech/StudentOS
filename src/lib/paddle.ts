@@ -5,7 +5,7 @@ import { toast } from "sonner";
 // Paddle client-side token is publishable (safe to ship in the bundle).
 // Falls back to env var so it can be overridden per-environment if needed.
 const PADDLE_CLIENT_TOKEN = (
-  import.meta.env.VITE_PADDLE_CLIENT_TOKEN ?? "live_7d279f61a3499fed520f7cd8c08"
+  import.meta.env.VITE_PADDLE_CLIENT_TOKEN ?? "live_6dcc218ddbd5589a9130b3f437c"
 ).trim();
 
 let paddleInstance: Paddle | undefined;
