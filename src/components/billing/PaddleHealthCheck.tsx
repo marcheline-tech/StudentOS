@@ -229,6 +229,51 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const syncByPayerEmail = async () => {
+    if (syncingByEmail) return;
+    const email = payerEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("Enter a valid payer email");
+      return;
+    }
+    setSyncingByEmail(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        status?: string;
+        plan?: string | null;
+        premium_until?: string | null;
+        is_premium?: boolean;
+        subscription_id?: string;
+        transaction_id?: string;
+        customer_id?: string;
+      }>("paddle-sync-subscription", { body: { payer_email: email } });
+
+      if (error) {
+        toast.error(`Sync failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(`Sync failed: ${data?.reason ?? "unknown"}`);
+        return;
+      }
+      if (data.is_premium) {
+        toast.success(
+          `Linked Paddle customer · ${data.plan ?? "premium"}${
+            data.premium_until ? ` until ${new Date(data.premium_until).toLocaleDateString()}` : ""
+          }`,
+        );
+      } else {
+        toast.message(`Customer found but no active purchase (${data.status ?? "unknown"})`);
+      }
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setSyncingByEmail(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
