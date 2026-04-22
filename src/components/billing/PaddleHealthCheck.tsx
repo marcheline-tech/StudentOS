@@ -261,7 +261,7 @@ export function PaddleHealthCheck() {
         ))}
       </ul>
 
-      <div className="grid grid-cols-2 gap-2 pt-1">
+      <div className="grid grid-cols-3 gap-2 pt-1">
         <Button
           size="sm"
           variant="outline"
@@ -270,7 +270,18 @@ export function PaddleHealthCheck() {
           disabled={sending}
         >
           <Send className="h-3.5 w-3.5" />
-          {sending ? "Sending…" : "Send test event"}
+          {sending ? "Sending…" : "Test event"}
+        </Button>
+        <Button
+          size="sm"
+          variant="default"
+          className="gap-1.5"
+          onClick={syncSubscription}
+          disabled={syncing}
+          title="Re-check Paddle and update your profile"
+        >
+          <RotateCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+          {syncing ? "Syncing…" : "Sync Paddle"}
         </Button>
         <Button
           size="sm"
@@ -284,7 +295,7 @@ export function PaddleHealthCheck() {
           disabled={running}
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Refresh profile
+          Refresh
         </Button>
       </div>
 
