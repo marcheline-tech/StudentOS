@@ -48,6 +48,15 @@ export function enableSandboxMode(): void {
   }
 }
 
+/** Force-disable sandbox mode for this browser session. */
+export function disableSandboxMode(): void {
+  try {
+    window.sessionStorage.removeItem(SANDBOX_FLAG_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 interface CheckoutErrorPayload {
   ok?: boolean;
   error?: string;
