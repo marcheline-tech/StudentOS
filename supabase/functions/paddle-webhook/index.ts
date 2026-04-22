@@ -291,7 +291,7 @@ Deno.serve(async (req) => {
         event_id: eventId,
         event_type: type ?? "unknown",
         user_id: userId ?? null,
-        payload: event,
+        payload: { ...event, _reconciliation: { path: reconciliationPath, matched_email: customerEmail ?? null } },
       });
     }
   } catch (e) {
