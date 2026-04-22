@@ -114,6 +114,11 @@ const Dashboard = () => {
             .eq("user_id", user.id)
             .maybeSingle();
           const isLifetime = planRow?.plan === "lifetime";
+          track("subscription.activated", {
+            plan: planRow?.plan ?? null,
+            lifetime: isLifetime,
+            premium_until: data?.premium_until ?? null,
+          });
           toast.success(
             isLifetime ? "Welcome to Lifetime! 👑" : "Welcome to Premium! 🎉",
             {
@@ -132,6 +137,7 @@ const Dashboard = () => {
         await new Promise((r) => setTimeout(r, INTERVAL_MS));
       }
       if (cancelled) return;
+      track("payment.failed", { reason: "activation_timeout" });
       toast.message("Payment received", {
         id: toastId,
         description: "Premium will unlock in a moment — refresh if it doesn't appear.",
