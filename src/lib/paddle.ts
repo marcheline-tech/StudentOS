@@ -182,6 +182,17 @@ export async function initPaddle(
           track("checkout.opened", { environment, paddle_event: name });
         } else if (name === "checkout.completed") {
           track("checkout.completed", { environment, paddle_event: name, data });
+          // Instant UI: notify the app so it can optimistically flip to Premium
+          // and start polling the backend until the webhook lands.
+          try {
+            window.dispatchEvent(
+              new CustomEvent("studentos:checkout-completed", {
+                detail: { environment, data },
+              })
+            );
+          } catch {
+            // ignore
+          }
         } else if (name === "checkout.closed") {
           // Fired when the user dismisses the overlay without paying.
           track("checkout.cancelled", { environment, paddle_event: name });
