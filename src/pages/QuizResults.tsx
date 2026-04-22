@@ -28,7 +28,7 @@ type ShareRow = {
 
 const QuizResults = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [loading, setLoading] = useState(true);
   const [share, setShare] = useState<ShareRow | null>(null);
   const [error, setError] = useState<string | null>(null);
