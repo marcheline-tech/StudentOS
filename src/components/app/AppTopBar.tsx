@@ -25,6 +25,11 @@ type Props = {
  */
 export const AppTopBar = ({ className, actions }: Props) => {
   const isMobile = useIsMobile();
+  const { profile } = useAuth();
+  const isPremium = !!(
+    profile?.is_premium ||
+    (profile?.premium_until && new Date(profile.premium_until).getTime() > Date.now())
+  );
 
   return (
     <header className={cn("sticky top-3 z-30 mx-3", className)}>
