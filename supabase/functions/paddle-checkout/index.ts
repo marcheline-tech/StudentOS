@@ -85,14 +85,13 @@ Deno.serve(async (req) => {
     const priceLifetime = useSandbox ? PADDLE_SANDBOX_PRICE_ID_LIFETIME : PADDLE_PRICE_ID_LIFETIME;
 
     // Diagnostic log so we can spot env/key mismatches in the function logs.
-    // (Tokens are masked — we only print the prefix to confirm sandbox vs live.)
     console.log("paddle-checkout config", {
       requested_plan: plan,
       requested_sandbox: useSandbox,
       resolved_env: envName,
       api_base: apiBase,
-      api_key_prefix: apiKey ? apiKey.slice(0, 12) + "…" : null,
-      client_token_prefix: clientToken ? clientToken.slice(0, 12) + "…" : null,
+      api_key: secretDiagnostics(useSandbox ? Deno.env.get("PADDLE_SANDBOX_API_KEY") : Deno.env.get("PADDLE_API_KEY")),
+      client_token: secretDiagnostics(useSandbox ? Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN") : Deno.env.get("PADDLE_CLIENT_TOKEN")),
       price_monthly_present: !!priceMonthly,
       price_yearly_present: !!priceYearly,
       price_lifetime_present: !!priceLifetime,
@@ -103,8 +102,8 @@ Deno.serve(async (req) => {
       requested_sandbox: useSandbox,
       resolved_env: envName,
       api_base: apiBase,
-      api_key_prefix: apiKey ? apiKey.slice(0, 10) + "…" : null,
-      client_token_prefix: clientToken ? clientToken.slice(0, 10) + "…" : null,
+      api_key_prefix: maskSecret(apiKey),
+      client_token_prefix: maskSecret(clientToken),
       has_api_key: !!apiKey,
       has_client_token: !!clientToken,
       has_price_monthly: !!priceMonthly,
@@ -149,7 +148,7 @@ Deno.serve(async (req) => {
     // it here with a clear error rather than letting Paddle reject opaquely.
     const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_|test_)/i.test(apiKey);
     const apiKeyLooksLive = /^(apikey_live_|pdl_live_|live_)/i.test(apiKey);
-    const clientTokenLooksLive = /^live_/i.test(clientToken);
+    const apiKeyLooksOpaque = /^apikey_[a-z0-9]/i.test(apiKey) && !apiKeyLooksSandbox && !apiKeyLooksLive;
     const clientTokenLooksSandbox = /^test_/i.test(clientToken);
 
     let envMismatch: string | null = null;
@@ -160,6 +159,8 @@ Deno.serve(async (req) => {
     } else if (envName === "sandbox" && apiKeyLooksLive) {
       envMismatch = "API key looks like a LIVE key but env is SANDBOX";
       mismatchField = "api_key";
+    } else if (envName === "sandbox" && apiKeyLooksOpaque) {
+      console.warn("Opaque Paddle API key format detected; relying on environment-specific secret slot", diagnostics);
     } else if (envName === "live" && clientTokenLooksSandbox) {
       envMismatch = "Client token looks like a SANDBOX token but env is LIVE";
       mismatchField = "client_token";

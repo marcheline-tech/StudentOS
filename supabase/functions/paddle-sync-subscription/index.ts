@@ -18,12 +18,12 @@ const PADDLE_API_BASE = getPaddleApiBase(PADDLE_ENVIRONMENT);
 const PADDLE_API_KEY_ACTIVE =
   PADDLE_ENVIRONMENT === "sandbox" ? PADDLE_SANDBOX_API_KEY : PADDLE_API_KEY;
 
-const PRICE_MONTHLY = (Deno.env.get("PADDLE_PRICE_ID_MONTHLY") ?? "").trim();
-const PRICE_YEARLY = (Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "").trim();
-const PRICE_LIFETIME = (Deno.env.get("PADDLE_PRICE_ID_LIFETIME") ?? "").trim();
-const SBX_PRICE_MONTHLY = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY") ?? "").trim();
-const SBX_PRICE_YEARLY = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY") ?? "").trim();
-const SBX_PRICE_LIFETIME = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME") ?? "").trim();
+const PRICE_MONTHLY = cleanPaddleSecret(Deno.env.get("PADDLE_PRICE_ID_MONTHLY"));
+const PRICE_YEARLY = cleanPaddleSecret(Deno.env.get("PADDLE_PRICE_ID_YEARLY"));
+const PRICE_LIFETIME = cleanPaddleSecret(Deno.env.get("PADDLE_PRICE_ID_LIFETIME"));
+const SBX_PRICE_MONTHLY = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY"));
+const SBX_PRICE_YEARLY = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY"));
+const SBX_PRICE_LIFETIME = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME"));
 
 function planForPriceId(priceId: string | null | undefined): string | null {
   if (!priceId) return null;
@@ -36,7 +36,7 @@ function planForPriceId(priceId: string | null | undefined): string | null {
 async function paddleFetch(path: string) {
   const res = await fetch(`${PADDLE_API_BASE}${path}`, {
     headers: {
-      Authorization: `Bearer ${PADDLE_API_KEY}`,
+      Authorization: `Bearer ${PADDLE_API_KEY_ACTIVE}`,
       "Content-Type": "application/json",
     },
   });
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "missing_auth" }, 401);
-    if (!PADDLE_API_KEY) return json({ error: "paddle_not_configured" }, 500);
+    if (!PADDLE_API_KEY_ACTIVE) return json({ error: "paddle_not_configured" }, 500);
 
     const supabaseUser = createClient(
       Deno.env.get("SUPABASE_URL")!,
