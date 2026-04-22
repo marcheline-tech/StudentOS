@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      return json({ error: "missing_auth" }, 401);
+      return json({ ok: false, error: "missing_auth" });
     }
 
     const supabase = createClient(
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       error: userErr,
     } = await supabase.auth.getUser();
     if (userErr || !user) {
-      return json({ error: "unauthorized" }, 401);
+      return json({ ok: false, error: "unauthorized" });
     }
 
     // Parse body once.
