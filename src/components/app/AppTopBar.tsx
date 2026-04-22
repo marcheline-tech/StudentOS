@@ -60,6 +60,7 @@ export const AppTopBar = ({ className, actions }: Props) => {
             </div>
             <div className="shrink-0 flex items-center gap-1">
               {actions}
+              {!isPremium && <PremiumUpgradeButton />}
               <LanguageSwitcher />
               <ThemeToggle />
               <AccountMenu compact />
