@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlaskConical, Play } from "lucide-react";
+import { CheckCircle2, FlaskConical, Play, Send, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -14,7 +14,18 @@ import {
   isSandboxMode,
 } from "@/lib/paddle";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+type WebhookTestResult = {
+  ok: boolean;
+  status?: number;
+  elapsed_ms?: number;
+  event_id?: string;
+  response_body?: string;
+  error?: string;
+  message?: string;
+};
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
