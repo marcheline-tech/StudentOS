@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,6 +35,7 @@ export function PaddleHealthCheck() {
   const [rows, setRows] = useState<CheckRow[]>([]);
   const [running, setRunning] = useState(false);
   const [sending, setSending] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
@@ -185,6 +186,46 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const syncSubscription = async () => {
+    if (syncing) return;
+    setSyncing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        status?: string;
+        plan?: string | null;
+        premium_until?: string | null;
+        is_premium?: boolean;
+        subscription_id?: string;
+        subscription_count?: number;
+      }>("paddle-sync-subscription", { body: {} });
+
+      if (error) {
+        toast.error(`Sync failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        const reason = data?.reason ?? "unknown";
+        toast.error(`Sync failed: ${reason}`);
+        return;
+      }
+      if (data.subscription_id) {
+        toast.success(
+          `Synced — ${data.plan ?? "subscription"} (${data.status})${
+            data.premium_until ? ` until ${new Date(data.premium_until).toLocaleDateString()}` : ""
+          }`,
+        );
+      } else {
+        toast.message("Synced — no active Paddle subscription found");
+      }
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
@@ -220,7 +261,7 @@ export function PaddleHealthCheck() {
         ))}
       </ul>
 
-      <div className="grid grid-cols-2 gap-2 pt-1">
+      <div className="grid grid-cols-3 gap-2 pt-1">
         <Button
           size="sm"
           variant="outline"
@@ -229,7 +270,18 @@ export function PaddleHealthCheck() {
           disabled={sending}
         >
           <Send className="h-3.5 w-3.5" />
-          {sending ? "Sending…" : "Send test event"}
+          {sending ? "Sending…" : "Test event"}
+        </Button>
+        <Button
+          size="sm"
+          variant="default"
+          className="gap-1.5"
+          onClick={syncSubscription}
+          disabled={syncing}
+          title="Re-check Paddle and update your profile"
+        >
+          <RotateCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+          {syncing ? "Syncing…" : "Sync Paddle"}
         </Button>
         <Button
           size="sm"
@@ -243,7 +295,7 @@ export function PaddleHealthCheck() {
           disabled={running}
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Refresh profile
+          Refresh
         </Button>
       </div>
 
