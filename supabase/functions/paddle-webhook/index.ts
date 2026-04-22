@@ -36,9 +36,10 @@ Deno.serve(async (req) => {
 
   const raw = await req.text();
   const sigHeader = req.headers.get("paddle-signature") ?? "";
+  const receivedAt = new Date().toISOString();
 
-  const ok = await verifyPaddleSignature(sigHeader, raw, PADDLE_WEBHOOK_SECRET);
-  if (!ok) {
+  const sigOk = await verifyPaddleSignature(sigHeader, raw, PADDLE_WEBHOOK_SECRET);
+  if (!sigOk) {
     console.warn("Paddle signature verification failed");
     return new Response("invalid_signature", { status: 401, headers: corsHeaders });
   }
