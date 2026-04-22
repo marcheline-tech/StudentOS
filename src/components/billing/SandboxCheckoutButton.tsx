@@ -129,7 +129,7 @@ export function SandboxCheckoutButton() {
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 space-y-4">
+      <PopoverContent align="end" className="w-80 space-y-4">
         <div className="space-y-1">
           <div className="text-sm font-semibold">Paddle debug</div>
           <p className="text-xs text-muted-foreground">
@@ -157,9 +157,61 @@ export function SandboxCheckoutButton() {
           {opening ? "Opening…" : "Run test checkout (sandbox)"}
         </Button>
 
+        <div className="space-y-2 rounded-md border border-dashed p-3">
+          <div className="space-y-0.5">
+            <div className="text-sm font-medium">Webhook delivery</div>
+            <div className="text-xs text-muted-foreground">
+              Sends a signed test event to your paddle-webhook function.
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="w-full gap-1.5"
+            onClick={sendTestWebhook}
+            disabled={sendingWebhook}
+          >
+            <Send className="h-3.5 w-3.5" />
+            {sendingWebhook ? "Sending…" : "Send test webhook"}
+          </Button>
+          {lastWebhook && (
+            <div
+              className={`flex items-start gap-2 rounded-md border p-2 text-[11px] leading-snug ${
+                lastWebhook.ok
+                  ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300"
+                  : "border-destructive/30 bg-destructive/5 text-destructive"
+              }`}
+            >
+              {lastWebhook.ok ? (
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              )}
+              <div className="space-y-0.5 break-words">
+                <div className="font-medium">
+                  {lastWebhook.ok ? "Delivered" : "Failed"} ·{" "}
+                  HTTP {lastWebhook.status ?? "?"}
+                  {typeof lastWebhook.elapsed_ms === "number" &&
+                    ` · ${lastWebhook.elapsed_ms}ms`}
+                </div>
+                {lastWebhook.event_id && (
+                  <div className="font-mono text-[10px] opacity-80">
+                    {lastWebhook.event_id}
+                  </div>
+                )}
+                {(lastWebhook.response_body || lastWebhook.error) && (
+                  <div className="font-mono text-[10px] opacity-80">
+                    {lastWebhook.response_body || lastWebhook.error}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
         <p className="text-[11px] leading-snug text-muted-foreground">
-          A toast will show the resolved environment and price id when checkout
-          opens.
+          The checkout toast shows the resolved environment + price id. The
+          webhook test reports HTTP status from your edge function.
         </p>
       </PopoverContent>
     </Popover>
