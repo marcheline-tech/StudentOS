@@ -1280,6 +1280,7 @@ export type Database = {
         }[]
       }
       claim_referral: { Args: { _code: string }; Returns: Json }
+      consume_premium_trial: { Args: { _reason?: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
       get_my_referral_stats: { Args: never; Returns: Json }
       is_owner_user: { Args: never; Returns: boolean }
