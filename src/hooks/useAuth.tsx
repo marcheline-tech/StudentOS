@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { claimPendingReferral } from "@/lib/referrals";
+import { getTrialState, hasEffectivePremium, type TrialState } from "@/lib/trial";
 
 type Profile = {
   id: string;
@@ -16,6 +17,8 @@ type Profile = {
   is_premium: boolean;
   premium_until: string | null;
   plan: string | null;
+  trial_started_at: string | null;
+  trial_expires_at: string | null;
 };
 
 type AuthCtx = {
@@ -23,6 +26,10 @@ type AuthCtx = {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  /** Trial state derived from the loaded profile. */
+  trial: TrialState;
+  /** True if the user has premium access *right now* via paid plan OR active trial. */
+  isPremiumActive: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -80,8 +87,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const trial = useMemo(() => getTrialState(profile), [profile]);
+  const isPremiumActive = useMemo(() => hasEffectivePremium(profile), [profile]);
+
+  // Auto-refresh the profile right after the trial expires so the UI flips
+  // back to the free/locked state without requiring a full reload.
+  useEffect(() => {
+    if (!trial.isActive || trial.remainingMs <= 0) return;
+    const t = window.setTimeout(() => {
+      void refreshProfile();
+    }, trial.remainingMs + 500);
+    return () => window.clearTimeout(t);
+  }, [trial.isActive, trial.remainingMs]);
+
   return (
-    <Ctx.Provider value={{ session, user, profile, loading, refreshProfile, signOut }}>
+    <Ctx.Provider
+      value={{
+        session,
+        user,
+        profile,
+        loading,
+        trial,
+        isPremiumActive,
+        refreshProfile,
+        signOut,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );

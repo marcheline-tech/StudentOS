@@ -44,7 +44,7 @@ const fireUpgradeConfetti = () => {
 
 const Dashboard = () => {
   const { t } = useTranslation();
-  const { profile, user, signOut, refreshProfile } = useAuth();
+  const { profile, user, signOut, refreshProfile, isPremiumActive, trial } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [predicting, setPredicting] = useState(false);
@@ -147,10 +147,7 @@ const Dashboard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const isPremium = !!(
-    profile?.is_premium ||
-    (profile?.premium_until && new Date(profile.premium_until).getTime() > Date.now())
-  );
+  const isPremium = isPremiumActive;
 
   const startPredictedExam = async () => {
     if (predicting) return;
