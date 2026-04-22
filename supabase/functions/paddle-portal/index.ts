@@ -2,6 +2,7 @@
 // subscription, payment method, invoices, etc. Requires a stored
 // paddle_customer_id on the user's profile (populated by the webhook).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { cleanPaddleSecret, getPaddleApiBase, getPaddleEnvironment } from "../_shared/paddleConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,15 +10,12 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const PADDLE_API_KEY = (Deno.env.get("PADDLE_API_KEY") ?? "").trim();
-const PADDLE_ENVIRONMENT =
-  (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase() === "live"
-    ? "live"
-    : "sandbox";
-const PADDLE_API_BASE =
-  PADDLE_ENVIRONMENT === "live"
-    ? "https://api.paddle.com"
-    : "https://sandbox-api.paddle.com";
+const PADDLE_API_KEY = cleanPaddleSecret(Deno.env.get("PADDLE_API_KEY"));
+const PADDLE_SANDBOX_API_KEY = cleanPaddleSecret(Deno.env.get("PADDLE_SANDBOX_API_KEY"));
+const PADDLE_ENVIRONMENT = getPaddleEnvironment("sandbox");
+const PADDLE_API_BASE = getPaddleApiBase(PADDLE_ENVIRONMENT);
+const PADDLE_API_KEY_ACTIVE =
+  PADDLE_ENVIRONMENT === "sandbox" ? PADDLE_SANDBOX_API_KEY : PADDLE_API_KEY;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
