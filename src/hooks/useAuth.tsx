@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { claimPendingReferral } from "@/lib/referrals";
 import { getTrialState, hasEffectivePremium, type TrialState } from "@/lib/trial";
 
