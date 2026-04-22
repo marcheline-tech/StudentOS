@@ -27,12 +27,12 @@ Deno.serve(async (req) => {
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
   });
-  const token = authHeader.replace("Bearer ", "");
-  const { data: claims, error: claimErr } = await supabase.auth.getClaims(token);
-  if (claimErr || !claims?.claims?.sub) {
-    return json({ ok: false, error: "unauthorized" }, 401);
+  const { data: userData, error: userErr } = await supabase.auth.getUser();
+  if (userErr || !userData?.user?.id) {
+    return json({ ok: false, error: "unauthorized", message: userErr?.message }, 401);
   }
-  const userId = claims.claims.sub as string;
+  const userId = userData.user.id;
+  const userEmail = userData.user.email ?? null;
 
   if (!PADDLE_WEBHOOK_SECRET) {
     return json({ ok: false, error: "missing_webhook_secret" }, 500);
