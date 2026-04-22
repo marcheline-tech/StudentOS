@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle, Swords } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle, Swords, Download } from "lucide-react";
 import { fetchPublicShareBySlug, buildChallengeShareUrl, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChallengeLeaderboard } from "@/components/quiz/ChallengeLeaderboard";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toPng } from "html-to-image";
 
 type ShareRow = {
   id: string;
@@ -17,6 +20,7 @@ type ShareRow = {
   score_total: number;
   payload: SharedQuizPayload | Record<string, unknown> | null;
   is_premium_at_share: boolean;
+  hide_watermark?: boolean;
   taken_at: string;
   created_at: string;
   user_id?: string | null;
