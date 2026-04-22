@@ -16,6 +16,7 @@ import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { LifetimeReceiptDialog } from "@/components/billing/LifetimeReceiptDialog";
+import { SandboxCheckoutButton } from "@/components/billing/SandboxCheckoutButton";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
@@ -285,15 +286,18 @@ const Dashboard = () => {
           : "lg:col-span-2 contents lg:block";
   };
 
-  // Inject the Customize button into the global top bar.
+  // Inject the Customize button (and owner-only sandbox button) into the global top bar.
   useTopBarActions(
-    <CustomizeDashboardSheet
-      layout={layout}
-      onChange={(next) => {
-        setLayout(next);
-        void refreshProfile();
-      }}
-    />,
+    <>
+      <SandboxCheckoutButton />
+      <CustomizeDashboardSheet
+        layout={layout}
+        onChange={(next) => {
+          setLayout(next);
+          void refreshProfile();
+        }}
+      />
+    </>,
     [layout],
   );
 

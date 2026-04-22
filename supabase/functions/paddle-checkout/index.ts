@@ -1,6 +1,9 @@
 // Creates a Paddle transaction for the authenticated user and returns the
 // transaction id + client token + environment so the frontend can open
 // Paddle.js Checkout in overlay mode.
+//
+// Pass { sandbox: true } in the body to force the sandbox environment using
+// the PADDLE_SANDBOX_* secrets (used by the dev-only test checkout flow).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -9,20 +12,24 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Live config
 const PADDLE_API_KEY = (Deno.env.get("PADDLE_API_KEY") ?? "").trim();
 const PADDLE_CLIENT_TOKEN = (Deno.env.get("PADDLE_CLIENT_TOKEN") ?? "").trim();
 const PADDLE_PRICE_ID_MONTHLY = (Deno.env.get("PADDLE_PRICE_ID_MONTHLY") ?? "").trim();
 const PADDLE_PRICE_ID_YEARLY = (Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "").trim();
 const PADDLE_PRICE_ID_LIFETIME = (Deno.env.get("PADDLE_PRICE_ID_LIFETIME") ?? "").trim();
+
+// Sandbox config
+const PADDLE_SANDBOX_API_KEY = (Deno.env.get("PADDLE_SANDBOX_API_KEY") ?? "").trim();
+const PADDLE_SANDBOX_CLIENT_TOKEN = (Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN") ?? "").trim();
+const PADDLE_SANDBOX_PRICE_ID_MONTHLY = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY") ?? "").trim();
+const PADDLE_SANDBOX_PRICE_ID_YEARLY = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY") ?? "").trim();
+const PADDLE_SANDBOX_PRICE_ID_LIFETIME = (Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME") ?? "").trim();
+
 const PADDLE_ENVIRONMENT =
   (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase() === "live"
     ? "live"
     : "sandbox";
-
-const PADDLE_API_BASE =
-  PADDLE_ENVIRONMENT === "live"
-    ? "https://api.paddle.com"
-    : "https://sandbox-api.paddle.com";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -49,60 +56,73 @@ Deno.serve(async (req) => {
       return json({ error: "unauthorized" }, 401);
     }
 
-    if (!PADDLE_API_KEY || !PADDLE_PRICE_ID_MONTHLY || !PADDLE_CLIENT_TOKEN) {
-      console.error("Missing Paddle config");
-      return json({ error: "paddle_not_configured" }, 500);
-    }
-
-    // Pick price based on requested plan.
+    // Parse body once.
     let plan: "monthly" | "yearly" | "lifetime" = "monthly";
+    let useSandbox = false;
     try {
       const body = await req.json().catch(() => ({}));
       if (body?.plan === "yearly") plan = "yearly";
       else if (body?.plan === "lifetime") plan = "lifetime";
+      useSandbox = body?.sandbox === true;
     } catch {
       // body optional
     }
 
-    let priceId = PADDLE_PRICE_ID_MONTHLY;
-    if (plan === "yearly" && PADDLE_PRICE_ID_YEARLY) priceId = PADDLE_PRICE_ID_YEARLY;
-    else if (plan === "lifetime") {
-      if (!PADDLE_PRICE_ID_LIFETIME) {
-        console.error("Missing PADDLE_PRICE_ID_LIFETIME");
-        return json({ error: "lifetime_not_configured" }, 500);
-      }
-      priceId = PADDLE_PRICE_ID_LIFETIME;
+    // Pick environment + credentials.
+    const envName = useSandbox ? "sandbox" : PADDLE_ENVIRONMENT;
+    const apiBase =
+      envName === "live"
+        ? "https://api.paddle.com"
+        : "https://sandbox-api.paddle.com";
+    const apiKey = useSandbox ? PADDLE_SANDBOX_API_KEY : PADDLE_API_KEY;
+    const clientToken = useSandbox ? PADDLE_SANDBOX_CLIENT_TOKEN : PADDLE_CLIENT_TOKEN;
+    const priceMonthly = useSandbox ? PADDLE_SANDBOX_PRICE_ID_MONTHLY : PADDLE_PRICE_ID_MONTHLY;
+    const priceYearly = useSandbox ? PADDLE_SANDBOX_PRICE_ID_YEARLY : PADDLE_PRICE_ID_YEARLY;
+    const priceLifetime = useSandbox ? PADDLE_SANDBOX_PRICE_ID_LIFETIME : PADDLE_PRICE_ID_LIFETIME;
+
+    if (!apiKey || !clientToken || !priceMonthly) {
+      console.error("Missing Paddle config", { useSandbox, envName });
+      return json({ error: "paddle_not_configured", environment: envName }, 500);
     }
 
-    // Lifetime is a one-time purchase; subscriptions for monthly/yearly.
+    // Pick the right price.
+    let priceId = priceMonthly;
+    if (plan === "yearly" && priceYearly) priceId = priceYearly;
+    else if (plan === "lifetime") {
+      if (!priceLifetime) {
+        console.error("Missing lifetime price id", { useSandbox });
+        return json({ error: "lifetime_not_configured", environment: envName }, 500);
+      }
+      priceId = priceLifetime;
+    }
+
+    // Lifetime is one-time; subscriptions for monthly/yearly. Both use automatic.
     const collectionMode = "automatic";
 
-    // Create a transaction tied to this user via custom_data so the webhook
-    // can map it back to the right profile.
-    const txRes = await fetch(`${PADDLE_API_BASE}/transactions`, {
+    const txRes = await fetch(`${apiBase}/transactions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${PADDLE_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         items: [{ price_id: priceId, quantity: 1 }],
         customer_email: user.email ?? undefined,
-        custom_data: { user_id: user.id, plan },
+        custom_data: { user_id: user.id, plan, sandbox: useSandbox },
         collection_mode: collectionMode,
       }),
     });
 
     const txJson = await txRes.json();
     if (!txRes.ok) {
-      console.error("Paddle tx create failed", txJson);
-      return json({ error: "paddle_error", detail: txJson }, 500);
+      console.error("Paddle tx create failed", { useSandbox, envName, txJson });
+      return json({ error: "paddle_error", environment: envName, detail: txJson }, 500);
     }
 
     return json({
       transactionId: txJson?.data?.id,
-      clientToken: PADDLE_CLIENT_TOKEN,
-      environment: PADDLE_ENVIRONMENT,
+      clientToken,
+      environment: envName,
     });
   } catch (e) {
     console.error("paddle-checkout error", e);
