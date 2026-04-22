@@ -1,6 +1,7 @@
 import { initializePaddle, Paddle } from "@paddle/paddle-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 
 // Paddle client-side token is publishable (safe to ship in the bundle).
 // Falls back to env var so it can be overridden per-environment if needed.
