@@ -111,7 +111,7 @@ export async function fetchPublicShareBySlug(slug: string) {
   const { data, error } = await supabase
     .from("quiz_shares")
     .select(
-      "id, public_slug, title, score_correct, score_total, payload, is_premium_at_share, taken_at, created_at, user_id"
+      "id, public_slug, title, score_correct, score_total, payload, is_premium_at_share, hide_watermark, taken_at, created_at, user_id"
     )
     .eq("public_slug", slug)
     .maybeSingle();

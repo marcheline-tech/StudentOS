@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle, Swords } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Loader2, Check, X, Share2, Trophy, Crown, Sparkles, AlertCircle, Swords, Download } from "lucide-react";
 import { fetchPublicShareBySlug, buildChallengeShareUrl, type SharedQuizPayload, type SharedMCQ } from "@/lib/quizShare";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChallengeLeaderboard } from "@/components/quiz/ChallengeLeaderboard";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toPng } from "html-to-image";
 
 type ShareRow = {
   id: string;
@@ -17,6 +20,7 @@ type ShareRow = {
   score_total: number;
   payload: SharedQuizPayload | Record<string, unknown> | null;
   is_premium_at_share: boolean;
+  hide_watermark?: boolean;
   taken_at: string;
   created_at: string;
   user_id?: string | null;
@@ -24,7 +28,7 @@ type ShareRow = {
 
 const QuizResults = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [loading, setLoading] = useState(true);
   const [share, setShare] = useState<ShareRow | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,8 +71,36 @@ const QuizResults = () => {
     };
   }, [share]);
 
-  const showWatermark = !!share && !share.is_premium_at_share;
+  const isPremiumNow =
+    !!profile?.is_premium &&
+    (!profile.premium_until || new Date(profile.premium_until) > new Date());
   const isOwner = !!user && !!share?.user_id && user.id === share.user_id;
+  // Watermark hidden if the share was made while premium OR the owner (premium)
+  // has explicitly toggled it off on this share.
+  const showWatermark =
+    !!share && !share.is_premium_at_share && !share.hide_watermark;
+
+  const toggleWatermark = async (hide: boolean) => {
+    if (!share || !isOwner) return;
+    if (!isPremiumNow) {
+      toast.error("Premium feature", {
+        description: "Upgrade to remove the watermark on shared scores.",
+      });
+      return;
+    }
+    const prev = share.hide_watermark ?? false;
+    setShare({ ...share, hide_watermark: hide });
+    const { error: updErr } = await supabase
+      .from("quiz_shares")
+      .update({ hide_watermark: hide })
+      .eq("id", share.id);
+    if (updErr) {
+      setShare({ ...share, hide_watermark: prev });
+      toast.error("Couldn't update. Try again.");
+    } else {
+      toast.success(hide ? "Watermark hidden" : "Watermark shown");
+    }
+  };
 
   const copyLink = async () => {
     try {
@@ -151,8 +183,10 @@ const QuizResults = () => {
             payload={payload}
             showWatermark={showWatermark}
             isOwner={isOwner}
+            isPremiumNow={isPremiumNow}
             onCopy={copyLink}
             onChallenge={copyChallengeLink}
+            onToggleWatermark={toggleWatermark}
           />
         ) : null}
       </section>
@@ -161,15 +195,19 @@ const QuizResults = () => {
 };
 
 const ResultsContent = ({
-  share, payload, showWatermark, isOwner, onCopy, onChallenge,
+  share, payload, showWatermark, isOwner, isPremiumNow, onCopy, onChallenge, onToggleWatermark,
 }: {
   share: ShareRow;
   payload: SharedQuizPayload;
   showWatermark: boolean;
   isOwner: boolean;
+  isPremiumNow: boolean;
   onCopy: () => void;
   onChallenge: () => void;
+  onToggleWatermark: (hide: boolean) => void;
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
   const total = share.score_total || payload.questions.length;
   const correct = share.score_correct;
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
@@ -182,10 +220,37 @@ const ResultsContent = ({
 
   const author = payload.authorName || "Someone";
 
+  const exportScoreCard = async () => {
+    if (!cardRef.current) return;
+    setExporting(true);
+    try {
+      const dataUrl = await toPng(cardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff",
+      });
+      const a = document.createElement("a");
+      const safeTitle = (share.title || payload.noteTitle || "quiz")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 40) || "quiz";
+      a.download = `${safeTitle}-score-${correct}-of-${total}.png`;
+      a.href = dataUrl;
+      a.click();
+      toast.success("Score card downloaded");
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't export score card. Try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="animate-fade-up space-y-6">
       {/* Score card */}
-      <div className="glass rounded-2xl p-6 md:p-8 relative overflow-hidden">
+      <div ref={cardRef} className="glass rounded-2xl p-6 md:p-8 relative overflow-hidden">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -227,34 +292,72 @@ const ResultsContent = ({
             />
           </div>
         </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          {isOwner && (
-            <Button
-              size="sm"
-              onClick={onChallenge}
-              className="rounded-full bg-primary text-primary-foreground shadow-soft hover:opacity-90"
-            >
-              <Swords className="h-3.5 w-3.5 mr-1.5" />
-              Beat my score
-            </Button>
-          )}
-          <Button size="sm" variant="outline" onClick={onCopy}>
-            <Share2 className="h-3.5 w-3.5 mr-1.5" /> Copy link
-          </Button>
-          <Button asChild size="sm" variant="ghost" className="rounded-full">
-            <Link to="/">
-              <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-              Make your own quiz
-            </Link>
-          </Button>
-        </div>
-        {isOwner && (
-          <p className="mt-2 text-[11px] text-muted-foreground">
-            Shares with a preview image of your score · friends can take it without signing up.
-          </p>
-        )}
       </div>
+
+      {/* Actions (kept outside the captured score card so they don't end up in the PNG) */}
+      <div className="flex flex-wrap items-center gap-2">
+        {isOwner && (
+          <Button
+            size="sm"
+            onClick={onChallenge}
+            className="rounded-full bg-primary text-primary-foreground shadow-soft hover:opacity-90"
+          >
+            <Swords className="h-3.5 w-3.5 mr-1.5" />
+            Beat my score
+          </Button>
+        )}
+        <Button size="sm" variant="outline" onClick={onCopy}>
+          <Share2 className="h-3.5 w-3.5 mr-1.5" /> Copy link
+        </Button>
+        <Button size="sm" variant="outline" onClick={exportScoreCard} disabled={exporting}>
+          {exporting ? (
+            <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+          ) : (
+            <Download className="h-3.5 w-3.5 mr-1.5" />
+          )}
+          Export score card
+        </Button>
+        <Button asChild size="sm" variant="ghost" className="rounded-full">
+          <Link to="/">
+            <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+            Make your own quiz
+          </Link>
+        </Button>
+      </div>
+
+      {/* Owner-only watermark toggle */}
+      {isOwner && (
+        <div className="rounded-xl border border-border bg-card/60 px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-sm font-medium">
+              <Crown className="h-3.5 w-3.5 text-primary" />
+              Hide watermark
+              {!isPremiumNow && (
+                <span className="ml-1 rounded-full bg-primary-soft text-primary text-[10px] px-1.5 py-0.5 uppercase tracking-wide">
+                  Premium
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {isPremiumNow
+                ? "Removes the “Made with the free plan” footer on this shared score."
+                : "Upgrade to remove the free-plan footer from your shared scores."}
+            </p>
+          </div>
+          <Switch
+            checked={!!share.hide_watermark || share.is_premium_at_share}
+            disabled={!isPremiumNow || share.is_premium_at_share}
+            onCheckedChange={(v) => onToggleWatermark(v)}
+            aria-label="Hide watermark on this share"
+          />
+        </div>
+      )}
+
+      {isOwner && (
+        <p className="text-[11px] text-muted-foreground -mt-2">
+          Shares with a preview image of your score · friends can take it without signing up.
+        </p>
+      )}
 
       {/* Leaderboard / Challenge */}
       <ChallengeLeaderboard
