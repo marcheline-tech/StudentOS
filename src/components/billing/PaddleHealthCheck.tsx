@@ -186,6 +186,46 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const syncSubscription = async () => {
+    if (syncing) return;
+    setSyncing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        status?: string;
+        plan?: string | null;
+        premium_until?: string | null;
+        is_premium?: boolean;
+        subscription_id?: string;
+        subscription_count?: number;
+      }>("paddle-sync-subscription", { body: {} });
+
+      if (error) {
+        toast.error(`Sync failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        const reason = data?.reason ?? "unknown";
+        toast.error(`Sync failed: ${reason}`);
+        return;
+      }
+      if (data.subscription_id) {
+        toast.success(
+          `Synced — ${data.plan ?? "subscription"} (${data.status})${
+            data.premium_until ? ` until ${new Date(data.premium_until).toLocaleDateString()}` : ""
+          }`,
+        );
+      } else {
+        toast.message("Synced — no active Paddle subscription found");
+      }
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
