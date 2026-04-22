@@ -1,57 +1,70 @@
-// Paddle.js loader + checkout opener. Loads the official Paddle.js script,
-// initializes it with the client token returned from our edge function, and
-// opens the overlay checkout for a transaction id.
+import { initializePaddle, Paddle } from "@paddle/paddle-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-declare global {
-  interface Window {
-    Paddle?: {
-      Environment: { set: (env: "sandbox" | "production") => void };
-      Initialized?: boolean;
-      Initialize: (opts: { token: string; eventCallback?: (e: unknown) => void }) => void;
-      Checkout: {
-        open: (opts: {
-          transactionId?: string;
-          settings?: Record<string, unknown>;
-        }) => void;
-      };
-    };
+const PADDLE_CLIENT_TOKEN = (import.meta.env.VITE_PADDLE_CLIENT_TOKEN ?? "").trim();
+
+let paddleInstance: Paddle | undefined;
+let initPromise: Promise<Paddle | undefined> | null = null;
+let initializedForToken: string | null = null;
+
+/**
+ * Initialize Paddle.js using the official npm package.
+ * Safe to call multiple times — returns the same singleton instance.
+ */
+export async function initPaddle(token?: string): Promise<Paddle | undefined> {
+  if (paddleInstance && (!token || initializedForToken === token)) {
+    return paddleInstance;
   }
-}
+  if (initPromise && (!token || initializedForToken === token)) {
+    return initPromise;
+  }
 
-const SCRIPT_SRC = "https://cdn.paddle.com/paddle/v2/paddle.js";
-let scriptPromise: Promise<void> | null = null;
+  const clientToken = token || PADDLE_CLIENT_TOKEN;
+  if (!clientToken) {
+    console.warn("[Paddle] Client token not configured. Set VITE_PADDLE_CLIENT_TOKEN or pass token at checkout.");
+    return undefined;
+  }
 
-function loadPaddleScript(): Promise<void> {
-  if (typeof window === "undefined") return Promise.reject(new Error("no_window"));
-  if (window.Paddle) return Promise.resolve();
-  if (scriptPromise) return scriptPromise;
-  scriptPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${SCRIPT_SRC}"]`
-    );
-    if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("paddle_load_failed")));
-      return;
-    }
-    const s = document.createElement("script");
-    s.src = SCRIPT_SRC;
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("paddle_load_failed"));
-    document.head.appendChild(s);
+  initPromise = initializePaddle({
+    environment: "production",
+    token: clientToken,
+    eventCallback: (event) => {
+      // eslint-disable-next-line no-console
+      console.debug("[Paddle event]", event);
+    },
   });
-  return scriptPromise;
+
+  paddleInstance = await initPromise;
+  initializedForToken = clientToken;
+
+  if (paddleInstance) {
+    // eslint-disable-next-line no-console
+    console.log("[Paddle] Initialized successfully");
+  } else {
+    console.warn("[Paddle] Initialization returned undefined");
+  }
+
+  return paddleInstance;
 }
 
-let initializedFor: string | null = null;
+/**
+ * Get the current Paddle instance without triggering init.
+ * Useful for components that need to check readiness.
+ */
+export function getPaddle(): Paddle | undefined {
+  return paddleInstance;
+}
 
+/**
+ * Open the Paddle overlay checkout for the chosen plan.
+ * Reuses the global Paddle instance if already initialized,
+ * otherwise initializes lazily using the token from the backend.
+ */
 export async function openPremiumCheckout(
   plan: "monthly" | "yearly" | "lifetime" = "monthly"
 ): Promise<void> {
-  // 1) Make sure user is signed in. If not, show a sign-in prompt modal first.
+  // 1) Ensure user is signed in.
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
     const next =
@@ -68,40 +81,21 @@ export async function openPremiumCheckout(
   const { data, error } = await supabase.functions.invoke("paddle-checkout", {
     body: { plan },
   });
-  if (error || !data?.transactionId || !data?.clientToken) {
+  if (error || !data?.transactionId) {
     console.error("paddle-checkout error", error, data);
     toast.error("Couldn't start checkout. Please try again.");
     return;
   }
 
-  // 3) Load Paddle.js and initialize once per client token.
-  try {
-    await loadPaddleScript();
-  } catch (e) {
-    console.error(e);
-    toast.error("Couldn't load Paddle. Please try again.");
+  // 3) Ensure Paddle is initialized (lazy if not done on app load).
+  const paddle = await initPaddle(data.clientToken);
+  if (!paddle) {
+    toast.error("Payment system not ready. Please try again.");
     return;
-  }
-  if (!window.Paddle) {
-    toast.error("Paddle failed to initialize.");
-    return;
-  }
-
-  if (initializedFor !== data.clientToken) {
-    window.Paddle.Environment.set(data.environment === "live" ? "production" : "sandbox");
-    window.Paddle.Initialize({
-      token: data.clientToken,
-      eventCallback: (e) => {
-        // Useful for debugging in dev
-        // eslint-disable-next-line no-console
-        console.debug("[Paddle event]", e);
-      },
-    });
-    initializedFor = data.clientToken;
   }
 
   // 4) Open overlay checkout.
-  window.Paddle.Checkout.open({
+  paddle.Checkout.open({
     transactionId: data.transactionId,
     settings: {
       displayMode: "overlay",
