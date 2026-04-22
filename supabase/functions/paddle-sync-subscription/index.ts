@@ -167,12 +167,53 @@ Deno.serve(async (req) => {
         is_premium: isActive,
       };
     } else {
-      // No subscriptions — leave any lifetime plan untouched, otherwise mark non-premium.
-      if (profile?.plan !== "lifetime") {
+      // No subscription — fall back to the most recent COMPLETED transaction
+      // for this customer (covers lifetime / one-off purchases).
+      const txs = await paddleFetch(
+        `/transactions?customer_id=${encodeURIComponent(customerId)}&status=completed&per_page=20&order_by=billed_at[DESC]`,
+      );
+      type Tx = {
+        id: string;
+        status: string;
+        billed_at?: string;
+        items?: Array<{ price?: { id?: string } }>;
+        subscription_id?: string | null;
+      };
+      const txList = (txs.payload?.data ?? []) as Tx[];
+      const latestTx = txList[0];
+
+      if (latestTx) {
+        const priceId = latestTx.items?.[0]?.price?.id ?? null;
+        const plan = planForPriceId(priceId);
+        if (plan === "lifetime") {
+          update.plan = "lifetime";
+          update.is_premium = true;
+          update.premium_until = null;
+        } else if (plan) {
+          // Treat the latest paid txn as a 1-month / 1-year grant.
+          const months = plan === "yearly" ? 12 : 1;
+          const ends = new Date();
+          ends.setMonth(ends.getMonth() + months);
+          update.plan = plan;
+          update.is_premium = true;
+          update.premium_until = ends.toISOString();
+        }
+        if (latestTx.subscription_id) update.paddle_subscription_id = latestTx.subscription_id;
+        result = {
+          ...result,
+          status: "linked_via_transaction",
+          transaction_id: latestTx.id,
+          plan,
+          premium_until: update.premium_until ?? null,
+          is_premium: update.is_premium ?? false,
+        };
+      } else if (profile?.plan !== "lifetime") {
         update.is_premium = false;
         update.paddle_subscription_id = null;
+        result = { ...result, status: "no_subscription_or_transaction" };
+      } else {
+        result = { ...result, status: "no_subscription_lifetime_kept" };
       }
-      result = { ...result, status: "no_subscription" };
     }
 
     const { error: updErr } = await supabaseAdmin
