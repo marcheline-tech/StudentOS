@@ -50,6 +50,8 @@ Deno.serve(async (req) => {
       id: `txn_test_${Date.now()}`,
       status: "completed",
       customer_id: "ctm_test_lovable",
+      customer: userEmail ? { email: userEmail } : undefined,
+      customer_email: userEmail ?? undefined,
       custom_data: { user_id: userId, plan: "monthly", test: true },
       items: [
         {
