@@ -149,6 +149,7 @@ Deno.serve(async (req) => {
     const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_|test_)/i.test(apiKey);
     const apiKeyLooksLive = /^(apikey_live_|pdl_live_|live_)/i.test(apiKey);
     const apiKeyLooksOpaque = /^apikey_[a-z0-9]/i.test(apiKey) && !apiKeyLooksSandbox && !apiKeyLooksLive;
+    const clientTokenLooksLive = /^live_/i.test(clientToken);
     const clientTokenLooksSandbox = /^test_/i.test(clientToken);
 
     let envMismatch: string | null = null;

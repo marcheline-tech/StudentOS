@@ -47,14 +47,14 @@ Deno.serve(async (req) => {
     const customerId = profile?.paddle_customer_id;
     if (!customerId) return json({ error: "no_customer" }, 404);
 
-    if (!PADDLE_API_KEY) return json({ error: "paddle_not_configured" }, 500);
+    if (!PADDLE_API_KEY_ACTIVE) return json({ error: "paddle_not_configured" }, 500);
 
     const res = await fetch(
       `${PADDLE_API_BASE}/customers/${customerId}/portal-sessions`,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${PADDLE_API_KEY}`,
+          Authorization: `Bearer ${PADDLE_API_KEY_ACTIVE}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(
