@@ -37,6 +37,8 @@ export function PaddleHealthCheck() {
   const [running, setRunning] = useState(false);
   const [sending, setSending] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [payerEmail, setPayerEmail] = useState("");
+  const [syncingByEmail, setSyncingByEmail] = useState(false);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
