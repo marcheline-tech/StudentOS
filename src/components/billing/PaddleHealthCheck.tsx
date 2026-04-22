@@ -110,10 +110,16 @@ export function PaddleHealthCheck() {
     // 2. paddle_events entries (owner-only RLS — safe call)
     const { data: events, error: eventsErr } = await supabase
       .from("paddle_events")
-      .select("event_id, event_type, processed_at, user_id")
-      .eq("user_id", user.id)
+      .select("event_id, event_type, processed_at, user_id, diagnostics")
       .order("processed_at", { ascending: false })
-      .limit(5);
+      .limit(8);
+
+    setRecentEvents(
+      ((events ?? []) as Array<RecentEvent & { diagnostics: unknown }>).map((e) => ({
+        ...e,
+        diagnostics: (e.diagnostics ?? {}) as EventDiagnostics,
+      })),
+    );
 
     if (eventsErr) {
       next[1] = { key: "events", label: "paddle_events entries", status: "warn", detail: eventsErr.message };
