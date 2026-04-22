@@ -522,6 +522,8 @@ export type Database = {
           plan_streak_current: number
           plan_streak_last_day: string | null
           premium_until: string | null
+          trial_expires_at: string | null
+          trial_started_at: string | null
           updated_at: string
           user_id: string
           user_type: string | null
@@ -548,6 +550,8 @@ export type Database = {
           plan_streak_current?: number
           plan_streak_last_day?: string | null
           premium_until?: string | null
+          trial_expires_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           user_id: string
           user_type?: string | null
@@ -574,6 +578,8 @@ export type Database = {
           plan_streak_current?: number
           plan_streak_last_day?: string | null
           premium_until?: string | null
+          trial_expires_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           user_id?: string
           user_type?: string | null
@@ -1235,6 +1241,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_premium_trial: {
+        Args: { _duration_minutes?: number }
+        Returns: Json
+      }
       admin_create_promo_code: {
         Args: {
           _code: string
