@@ -1,4 +1,5 @@
 // Returns Paddle price IDs for frontend direct checkout.
+// Pass { sandbox: true } in the body to get sandbox price IDs + sandbox client token.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -32,7 +33,26 @@ Deno.serve(async (req) => {
       return json({ error: "unauthorized" }, 401);
     }
 
+    let sandbox = false;
+    try {
+      const body = await req.json().catch(() => ({}));
+      sandbox = body?.sandbox === true;
+    } catch {
+      // body optional
+    }
+
+    if (sandbox) {
+      return json({
+        environment: "sandbox",
+        clientToken: Deno.env.get("PADDLE_SANDBOX_CLIENT_TOKEN") ?? null,
+        monthly: Deno.env.get("PADDLE_SANDBOX_PRICE_ID_MONTHLY") ?? null,
+        yearly: Deno.env.get("PADDLE_SANDBOX_PRICE_ID_YEARLY") ?? null,
+        lifetime: Deno.env.get("PADDLE_SANDBOX_PRICE_ID_LIFETIME") ?? null,
+      });
+    }
+
     return json({
+      environment: "live",
       monthly: Deno.env.get("PADDLE_PRICE_ID_MONTHLY") ?? null,
       yearly: Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? null,
       lifetime: Deno.env.get("PADDLE_PRICE_ID_LIFETIME") ?? null,
