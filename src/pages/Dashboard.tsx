@@ -24,6 +24,7 @@ import { useTopBarActions } from "@/components/app/TopBarContext";
 import { generatePredictedExam } from "@/lib/predictedExam";
 import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
+import { track } from "@/lib/analytics";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import {
@@ -71,6 +72,7 @@ const Dashboard = () => {
   // ?paddle=cancelled
   useEffect(() => {
     if (searchParams.get("paddle") !== "cancelled") return;
+    track("checkout.cancelled", { source: "redirect" });
     toast.message("No charge made", {
       description: "You closed the checkout — your card wasn't billed.",
     });
@@ -112,6 +114,11 @@ const Dashboard = () => {
             .eq("user_id", user.id)
             .maybeSingle();
           const isLifetime = planRow?.plan === "lifetime";
+          track("subscription.activated", {
+            plan: planRow?.plan ?? null,
+            lifetime: isLifetime,
+            premium_until: data?.premium_until ?? null,
+          });
           toast.success(
             isLifetime ? "Welcome to Lifetime! 👑" : "Welcome to Premium! 🎉",
             {
@@ -130,6 +137,7 @@ const Dashboard = () => {
         await new Promise((r) => setTimeout(r, INTERVAL_MS));
       }
       if (cancelled) return;
+      track("payment.failed", { reason: "activation_timeout" });
       toast.message("Payment received", {
         id: toastId,
         description: "Premium will unlock in a moment — refresh if it doesn't appear.",

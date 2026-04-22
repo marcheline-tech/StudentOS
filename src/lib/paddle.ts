@@ -1,6 +1,7 @@
 import { initializePaddle, Paddle } from "@paddle/paddle-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 
 // Paddle client-side token is publishable (safe to ship in the bundle).
 // Falls back to env var so it can be overridden per-environment if needed.
@@ -84,6 +85,25 @@ export async function initPaddle(
     eventCallback: (event) => {
       // eslint-disable-next-line no-console
       console.debug("[Paddle event]", event);
+      // Map a few high-signal Paddle.js events into our analytics stream.
+      try {
+        const name = (event as unknown as { name?: string })?.name ?? "";
+        const data = (event as unknown as { data?: unknown })?.data ?? {};
+        if (name === "checkout.loaded") {
+          track("checkout.opened", { environment, paddle_event: name });
+        } else if (name === "checkout.completed") {
+          track("checkout.completed", { environment, paddle_event: name, data });
+        } else if (name === "checkout.closed") {
+          // Fired when the user dismisses the overlay without paying.
+          track("checkout.cancelled", { environment, paddle_event: name });
+        } else if (name === "checkout.payment.failed") {
+          track("payment.failed", { environment, paddle_event: name, data });
+        } else if (name === "checkout.error") {
+          track("checkout.failed", { environment, paddle_event: name, data });
+        }
+      } catch {
+        // analytics must never break Paddle
+      }
     },
   });
 
@@ -121,10 +141,12 @@ export async function openPremiumCheckout(
   options: { sandbox?: boolean } = {}
 ): Promise<void> {
   const sandbox = options.sandbox ?? isSandboxMode();
+  track("checkout.initiated", { plan, sandbox, mode: "transaction" });
 
   // 1) Ensure user is signed in.
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
+    track("checkout.failed", { plan, sandbox, reason: "not_signed_in" });
     const next =
       window.location.pathname + window.location.search + "#pricing";
     window.dispatchEvent(
@@ -141,6 +163,12 @@ export async function openPremiumCheckout(
   });
   if (error || !data?.transactionId) {
     console.error("paddle-checkout error", error, data);
+    track("checkout.failed", {
+      plan,
+      sandbox,
+      reason: "transaction_create_failed",
+      error: error?.message ?? null,
+    });
     toast.error("Couldn't start checkout. Please try again.");
     return;
   }
@@ -150,6 +178,7 @@ export async function openPremiumCheckout(
     data.environment === "sandbox" ? "sandbox" : "production";
   const paddle = await initPaddle(data.clientToken, env);
   if (!paddle) {
+    track("checkout.failed", { plan, sandbox, reason: "paddle_init_failed" });
     toast.error("Payment system not ready. Please try again.");
     return;
   }
@@ -176,10 +205,12 @@ export async function openDirectCheckout(
   options: { sandbox?: boolean; clientToken?: string } = {}
 ): Promise<void> {
   const sandbox = options.sandbox ?? isSandboxMode();
+  track("checkout.initiated", { priceId, sandbox, mode: "direct" });
 
   // 1) Ensure user is signed in.
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
+    track("checkout.failed", { priceId, sandbox, reason: "not_signed_in" });
     window.dispatchEvent(
       new CustomEvent("studentos:auth-required", {
         detail: { next: window.location.pathname + window.location.search },
@@ -192,6 +223,7 @@ export async function openDirectCheckout(
   const env: "production" | "sandbox" = sandbox ? "sandbox" : "production";
   const paddle = await initPaddle(options.clientToken, env);
   if (!paddle) {
+    track("checkout.failed", { priceId, sandbox, reason: "paddle_init_failed" });
     toast.error("Payment system not ready. Please try again.");
     return;
   }

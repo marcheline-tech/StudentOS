@@ -5,7 +5,15 @@
 
 export type AnalyticsEvent =
   | "dashboard.weakest_note.drill_clicked"
-  | "dashboard.weakest_note.viewed";
+  | "dashboard.weakest_note.viewed"
+  // Subscription / checkout funnel
+  | "checkout.initiated"
+  | "checkout.opened"
+  | "checkout.failed"
+  | "checkout.cancelled"
+  | "checkout.completed"
+  | "subscription.activated"
+  | "payment.failed";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   const payload = { event, ts: new Date().toISOString(), ...props };
