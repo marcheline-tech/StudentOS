@@ -44,7 +44,7 @@ const fireUpgradeConfetti = () => {
 
 const Dashboard = () => {
   const { t } = useTranslation();
-  const { profile, user, signOut, refreshProfile } = useAuth();
+  const { profile, user, signOut, refreshProfile, isPremiumActive, trial } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [predicting, setPredicting] = useState(false);
