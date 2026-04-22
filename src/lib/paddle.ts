@@ -48,6 +48,84 @@ export function enableSandboxMode(): void {
   }
 }
 
+interface CheckoutErrorPayload {
+  ok?: boolean;
+  error?: string;
+  environment?: string;
+  http_status?: number;
+  paddle_code?: string | null;
+  paddle_type?: string | null;
+  paddle_detail?: string | null;
+  env_mismatch?: string | null;
+  message?: string;
+  diagnostics?: {
+    requested_sandbox?: boolean;
+    resolved_env?: string;
+    api_key_prefix?: string | null;
+    client_token_prefix?: string | null;
+    has_api_key?: boolean;
+    has_client_token?: boolean;
+    has_price_monthly?: boolean;
+    has_price_yearly?: boolean;
+    has_price_lifetime?: boolean;
+  };
+}
+
+/**
+ * Render a structured Paddle backend error into a sonner toast that surfaces
+ * the actual failure mode (env mismatch, missing config, Paddle rejection).
+ * Sensitive values (full keys/tokens) are never shown — only safe prefixes
+ * already masked by the edge function.
+ */
+function showCheckoutErrorToast(
+  data: CheckoutErrorPayload | null | undefined,
+  invokeError?: string | null
+): void {
+  if (!data && invokeError) {
+    toast.error("Checkout request failed", { description: invokeError });
+    return;
+  }
+  const code = data?.error ?? "unknown";
+  const env = data?.environment ?? data?.diagnostics?.resolved_env ?? "?";
+
+  const titleByCode: Record<string, string> = {
+    paddle_not_configured: "Paddle isn't fully configured on the server",
+    lifetime_not_configured: "Lifetime checkout isn't configured",
+    paddle_error: "Paddle rejected the request",
+    unauthorized: "You need to be signed in",
+    missing_auth: "Missing authentication",
+    internal: "Server error while creating checkout",
+  };
+  const title = titleByCode[code] ?? `Checkout failed (${code})`;
+
+  // Build a multi-line description with the diagnostic details.
+  const lines: string[] = [];
+  lines.push(`env: ${env}`);
+  if (data?.env_mismatch) lines.push(`⚠ ${data.env_mismatch}`);
+  if (data?.paddle_code) lines.push(`paddle.code: ${data.paddle_code}`);
+  if (data?.paddle_type) lines.push(`paddle.type: ${data.paddle_type}`);
+  if (data?.paddle_detail) lines.push(`detail: ${data.paddle_detail}`);
+  if (data?.http_status) lines.push(`http: ${data.http_status}`);
+  if (code === "paddle_not_configured" && data?.diagnostics) {
+    const d = data.diagnostics;
+    lines.push(
+      `keys → api:${d.has_api_key ? "✓" : "✗"} token:${d.has_client_token ? "✓" : "✗"} price:${d.has_price_monthly ? "✓" : "✗"}`
+    );
+  }
+  if (data?.diagnostics?.api_key_prefix) {
+    lines.push(`api key: ${data.diagnostics.api_key_prefix}`);
+  }
+  if (data?.diagnostics?.client_token_prefix) {
+    lines.push(`client token: ${data.diagnostics.client_token_prefix}`);
+  }
+  if (invokeError) lines.push(`invoke: ${invokeError}`);
+
+  toast.error(title, {
+    description: lines.join("\n"),
+    duration: 12000,
+  });
+}
+
 /**
  * Initialize Paddle.js using the official npm package.
  * Safe to call multiple times — returns the same singleton instance.
