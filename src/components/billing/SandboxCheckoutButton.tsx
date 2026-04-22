@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { PaddleHealthCheck } from "@/components/billing/PaddleHealthCheck";
+import { SandboxLiveDemo } from "@/components/billing/SandboxLiveDemo";
 
 type WebhookTestResult = {
   ok: boolean;
@@ -159,6 +160,8 @@ export function SandboxCheckoutButton() {
           <Play className="h-3.5 w-3.5" />
           {opening ? "Opening…" : "Run test checkout (sandbox)"}
         </Button>
+
+        <SandboxLiveDemo />
 
         <div className="space-y-2 rounded-md border border-dashed p-3">
           <div className="space-y-0.5">
