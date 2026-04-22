@@ -57,19 +57,20 @@ export function LockedFeatureCard({
       onTrialActivated?.();
       return;
     }
-    const reason = res.reason;
-    if (reason === "trial_already_used") {
+    // res is now the failure variant.
+    const failure = res as { ok: false; reason: string };
+    if (failure.reason === "trial_already_used") {
       toast.message("Trial already used", {
         description: "Upgrade to keep premium access.",
       });
       await refreshProfile();
       return;
     }
-    if (reason === "already_premium") {
+    if (failure.reason === "already_premium") {
       await refreshProfile();
       return;
     }
-    toast.error("Couldn't start trial", { description: reason });
+    toast.error("Couldn't start trial", { description: failure.reason });
   };
 
   return (
