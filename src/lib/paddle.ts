@@ -104,3 +104,43 @@ export async function openPremiumCheckout(
     },
   });
 }
+
+/**
+ * Open Paddle overlay checkout directly with a price ID (subscription mode).
+ * Uses the already-initialized Paddle instance. Passes customer email
+ * and user_id via customData so the backend webhook can link the payment.
+ */
+export async function openDirectCheckout(
+  priceId: string,
+  customerEmail?: string
+): Promise<void> {
+  // 1) Ensure user is signed in.
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) {
+    window.dispatchEvent(
+      new CustomEvent("studentos:auth-required", {
+        detail: { next: window.location.pathname + window.location.search },
+      })
+    );
+    return;
+  }
+
+  // 2) Ensure Paddle is initialized.
+  const paddle = await initPaddle();
+  if (!paddle) {
+    toast.error("Payment system not ready. Please try again.");
+    return;
+  }
+
+  // 3) Open overlay checkout with price ID (subscription mode).
+  paddle.Checkout.open({
+    items: [{ priceId, quantity: 1 }],
+    customer: customerEmail ? { email: customerEmail } : undefined,
+    customData: { user_id: sessionData.session.user.id },
+    settings: {
+      displayMode: "overlay",
+      theme: "dark",
+      successUrl: `${window.location.origin}/dashboard?paddle=success`,
+    },
+  });
+}
