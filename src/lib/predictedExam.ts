@@ -163,6 +163,9 @@ export async function generatePredictedExam(count = 10): Promise<PredictedExamRe
     return null;
   }
 
+  // Premium-gated success → end the one-time trial right now (no-op for paid users).
+  void consumeTrialIfActive("generate-predicted-exam");
+
   return {
     studySetId: inserted.id,
     noteId: inserted.note_id,

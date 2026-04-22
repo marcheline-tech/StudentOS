@@ -102,6 +102,32 @@ export async function activatePremiumTrial(durationMinutes = 24 * 60): Promise<
 }
 
 /**
+ * Convenience: end the trial only if the user is *currently* on an active
+ * trial (and not a paying premium user). Safe to call after any premium-gated
+ * action — does nothing for free or paid-premium users.
+ */
+export async function consumeTrialIfActive(reason?: string): Promise<boolean> {
+  try {
+    const { data } = await supabase
+      .from("profiles")
+      .select("is_premium, premium_until, plan, trial_started_at, trial_expires_at")
+      .maybeSingle();
+    if (!data) return false;
+    const paidActive =
+      !!data.is_premium &&
+      !!data.plan &&
+      (!data.premium_until || new Date(data.premium_until).getTime() > Date.now());
+    if (paidActive) return false;
+    const trial = getTrialState(data);
+    if (!trial.isActive) return false;
+    const res = await consumePremiumTrial(reason);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * End the user's active premium trial right now (e.g. immediately after the
  * first premium-gated action completes). Paying premium users are unaffected.
  *
