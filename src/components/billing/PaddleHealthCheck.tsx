@@ -275,6 +275,41 @@ export function PaddleHealthCheck() {
     }
   };
 
+  const replayLatestTransaction = async () => {
+    if (replaying) return;
+    setReplaying(true);
+    try {
+      const email = payerEmail.trim().toLowerCase();
+      const body = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ? { payer_email: email }
+        : {};
+      const { data, error } = await supabase.functions.invoke<{
+        ok: boolean;
+        reason?: string;
+        transaction_id?: string;
+        webhook_status?: number;
+        elapsed_ms?: number;
+        webhook_response?: string;
+      }>("paddle-replay-transaction", { body });
+
+      if (error) {
+        toast.error(`Replay failed: ${error.message}`);
+        return;
+      }
+      if (!data?.ok) {
+        toast.error(`Replay failed: ${data?.reason ?? "unknown"}`);
+        return;
+      }
+      toast.success(
+        `Replayed txn ${data.transaction_id?.slice(0, 12) ?? ""}… → webhook HTTP ${data.webhook_status} (${data.elapsed_ms}ms)`,
+      );
+      await refreshProfile();
+      await runChecks();
+    } finally {
+      setReplaying(false);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-dashed p-3">
       <div className="flex items-start justify-between gap-2">
