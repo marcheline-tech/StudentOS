@@ -69,6 +69,9 @@ export function PaddleHealthCheck() {
   const [syncingByEmail, setSyncingByEmail] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [recentEvents, setRecentEvents] = useState<RecentEvent[]>([]);
+  const [verifying, setVerifying] = useState(false);
+  const [activatingFromPreview, setActivatingFromPreview] = useState(false);
+  const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
