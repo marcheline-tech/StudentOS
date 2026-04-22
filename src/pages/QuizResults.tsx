@@ -183,8 +183,10 @@ const QuizResults = () => {
             payload={payload}
             showWatermark={showWatermark}
             isOwner={isOwner}
+            isPremiumNow={isPremiumNow}
             onCopy={copyLink}
             onChallenge={copyChallengeLink}
+            onToggleWatermark={toggleWatermark}
           />
         ) : null}
       </section>
@@ -193,15 +195,19 @@ const QuizResults = () => {
 };
 
 const ResultsContent = ({
-  share, payload, showWatermark, isOwner, onCopy, onChallenge,
+  share, payload, showWatermark, isOwner, isPremiumNow, onCopy, onChallenge, onToggleWatermark,
 }: {
   share: ShareRow;
   payload: SharedQuizPayload;
   showWatermark: boolean;
   isOwner: boolean;
+  isPremiumNow: boolean;
   onCopy: () => void;
   onChallenge: () => void;
+  onToggleWatermark: (hide: boolean) => void;
 }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
   const total = share.score_total || payload.questions.length;
   const correct = share.score_correct;
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
