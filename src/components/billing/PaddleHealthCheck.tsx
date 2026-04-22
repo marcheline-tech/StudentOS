@@ -466,6 +466,74 @@ export function PaddleHealthCheck() {
         </div>
       </div>
 
+      {recentEvents.length > 0 && (
+        <div className="space-y-1.5 rounded-md border bg-muted/30 p-2">
+          <div className="text-xs font-medium">Recent webhook events</div>
+          <ul className="space-y-1.5">
+            {recentEvents.map((ev) => {
+              const d = ev.diagnostics ?? {};
+              const isSuccess = d.profile_updated === true;
+              const isFailure =
+                d.handler_error || d.profile_update_error || d.action === "skipped_no_user";
+              const dotClass = isSuccess
+                ? "bg-emerald-500"
+                : isFailure
+                ? "bg-destructive"
+                : "bg-amber-500";
+              const when = new Date(ev.processed_at);
+              const mins = Math.round((Date.now() - when.getTime()) / 60_000);
+              const ago = mins < 1 ? "just now" : mins < 60 ? `${mins}m ago` : `${Math.round(mins / 60)}h ago`;
+              return (
+                <li
+                  key={ev.event_id}
+                  className="rounded border bg-background p-1.5 text-[11px] leading-snug"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} />
+                    <span className="font-medium truncate">{ev.event_type}</span>
+                    <span className="text-muted-foreground">· {ago}</span>
+                    {d.environment && (
+                      <span className="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono uppercase text-[10px]">
+                        {d.environment}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-muted-foreground">
+                    <span>
+                      lookup: <span className="font-mono text-foreground">{d.reconciliation_path ?? "—"}</span>
+                    </span>
+                    <span>
+                      action: <span className="font-mono text-foreground">{d.action ?? "—"}</span>
+                    </span>
+                    <span>
+                      user: <span className="font-mono text-foreground">{ev.user_id ? `${ev.user_id.slice(0, 8)}…` : "unmatched"}</span>
+                    </span>
+                    <span>
+                      http: <span className="font-mono text-foreground">{d.http_response_status ?? "—"}</span>
+                    </span>
+                    {d.notification_id && (
+                      <span className="col-span-2 truncate">
+                        ntf: <span className="font-mono text-foreground">{d.notification_id}</span>
+                      </span>
+                    )}
+                    {d.matched_email && (
+                      <span className="col-span-2 truncate">
+                        email: <span className="font-mono text-foreground">{d.matched_email}</span>
+                      </span>
+                    )}
+                    {(d.profile_update_error || d.handler_error) && (
+                      <span className="col-span-2 text-destructive">
+                        error: {d.profile_update_error || d.handler_error}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       {profile && !profile.is_premium && (
         <p className="text-[11px] leading-snug text-muted-foreground">
           Tip: if "Send test event" turns the row green, your webhook is wired correctly — real
