@@ -80,9 +80,44 @@ Deno.serve(async (req) => {
     const priceYearly = useSandbox ? PADDLE_SANDBOX_PRICE_ID_YEARLY : PADDLE_PRICE_ID_YEARLY;
     const priceLifetime = useSandbox ? PADDLE_SANDBOX_PRICE_ID_LIFETIME : PADDLE_PRICE_ID_LIFETIME;
 
+    // Diagnostic log so we can spot env/key mismatches in the function logs.
+    // (Tokens are masked — we only print the prefix to confirm sandbox vs live.)
+    console.log("paddle-checkout config", {
+      requested_plan: plan,
+      requested_sandbox: useSandbox,
+      resolved_env: envName,
+      api_base: apiBase,
+      api_key_prefix: apiKey ? apiKey.slice(0, 12) + "…" : null,
+      client_token_prefix: clientToken ? clientToken.slice(0, 12) + "…" : null,
+      price_monthly_present: !!priceMonthly,
+      price_yearly_present: !!priceYearly,
+      price_lifetime_present: !!priceLifetime,
+      user_id: user.id,
+    });
+
     if (!apiKey || !clientToken || !priceMonthly) {
-      console.error("Missing Paddle config", { useSandbox, envName });
+      console.error("Missing Paddle config", {
+        useSandbox,
+        envName,
+        has_api_key: !!apiKey,
+        has_client_token: !!clientToken,
+        has_price_monthly: !!priceMonthly,
+      });
       return json({ error: "paddle_not_configured", environment: envName }, 500);
+    }
+
+    // Common Paddle key shapes:
+    //   live:    apikey_live_…  /  client token: live_…
+    //   sandbox: apikey_test_…  /  client token: test_…
+    // A live API key paired with sandbox-api.paddle.com (or vice-versa) is the
+    // single most common cause of silent checkout failures, so warn loudly.
+    const apiKeyLooksSandbox = /^(apikey_test_|pdl_sdbx_|sdbx_)/i.test(apiKey);
+    const apiKeyLooksLive = /^(apikey_live_|pdl_live_|live_)/i.test(apiKey);
+    if (envName === "live" && apiKeyLooksSandbox) {
+      console.error("Env mismatch: PADDLE_API_KEY looks like a SANDBOX key but envName=live");
+    }
+    if (envName === "sandbox" && apiKeyLooksLive) {
+      console.error("Env mismatch: sandbox requested but PADDLE_SANDBOX_API_KEY looks like a LIVE key");
     }
 
     // Pick the right price.
