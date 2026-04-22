@@ -205,10 +205,12 @@ export async function openDirectCheckout(
   options: { sandbox?: boolean; clientToken?: string } = {}
 ): Promise<void> {
   const sandbox = options.sandbox ?? isSandboxMode();
+  track("checkout.initiated", { priceId, sandbox, mode: "direct" });
 
   // 1) Ensure user is signed in.
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
+    track("checkout.failed", { priceId, sandbox, reason: "not_signed_in" });
     window.dispatchEvent(
       new CustomEvent("studentos:auth-required", {
         detail: { next: window.location.pathname + window.location.search },
@@ -221,6 +223,7 @@ export async function openDirectCheckout(
   const env: "production" | "sandbox" = sandbox ? "sandbox" : "production";
   const paddle = await initPaddle(options.clientToken, env);
   if (!paddle) {
+    track("checkout.failed", { priceId, sandbox, reason: "paddle_init_failed" });
     toast.error("Payment system not ready. Please try again.");
     return;
   }
