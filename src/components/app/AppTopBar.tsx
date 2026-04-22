@@ -5,6 +5,8 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccountMenu } from "./AccountMenu";
+import { PremiumUpgradeButton } from "@/components/billing/PremiumUpgradeButton";
+import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +25,11 @@ type Props = {
  */
 export const AppTopBar = ({ className, actions }: Props) => {
   const isMobile = useIsMobile();
+  const { profile } = useAuth();
+  const isPremium = !!(
+    profile?.is_premium ||
+    (profile?.premium_until && new Date(profile.premium_until).getTime() > Date.now())
+  );
 
   return (
     <header className={cn("sticky top-3 z-30 mx-3", className)}>
@@ -40,6 +47,7 @@ export const AppTopBar = ({ className, actions }: Props) => {
           <div className="flex-1 flex items-center justify-end min-w-0 gap-0.5">
             <GlobalSearch compact />
             {actions}
+            {!isPremium && <PremiumUpgradeButton />}
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
@@ -52,6 +60,7 @@ export const AppTopBar = ({ className, actions }: Props) => {
             </div>
             <div className="shrink-0 flex items-center gap-1">
               {actions}
+              {!isPremium && <PremiumUpgradeButton />}
               <LanguageSwitcher />
               <ThemeToggle />
               <AccountMenu compact />
