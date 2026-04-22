@@ -35,6 +35,7 @@ export function PaddleHealthCheck() {
   const [rows, setRows] = useState<CheckRow[]>([]);
   const [running, setRunning] = useState(false);
   const [sending, setSending] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const runChecks = useCallback(async () => {
     if (!user) return;
