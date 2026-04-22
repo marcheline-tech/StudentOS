@@ -58,21 +58,25 @@ Deno.serve(async (req) => {
   const data: AnyObj = event?.data ?? {};
   let userId: string | undefined = data?.custom_data?.user_id;
 
+  // Part 3 — debug logging so we can confirm what Paddle is sending us.
+  const customerEmail: string | undefined =
+    data?.customer?.email ?? data?.customer_email ?? data?.billing_details?.email;
+  console.log("Webhook custom_data:", data?.custom_data ?? null);
+  console.log("Webhook email:", customerEmail ?? null);
+
   // Fallback: if no custom_data.user_id, try matching by customer email.
   if (!userId) {
-    const email: string | undefined =
-      data?.customer?.email ??
-      data?.customer_email ??
-      data?.billing_details?.email;
-    if (email) {
+    if (customerEmail) {
       const { data: prof } = await supabase
         .from("profiles")
         .select("user_id")
-        .ilike("email", email)
+        .ilike("email", customerEmail)
         .maybeSingle();
       if (prof?.user_id) {
         userId = prof.user_id;
-        console.log("Matched user by email", email, "->", userId);
+        console.log("Matched user by email", customerEmail, "->", userId);
+      } else {
+        console.warn("No profile match for email", customerEmail);
       }
     }
   }
