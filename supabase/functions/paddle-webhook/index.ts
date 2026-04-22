@@ -16,6 +16,9 @@ const PADDLE_WEBHOOK_SECRET = Deno.env.get("PADDLE_WEBHOOK_SECRET") ?? "";
 const PADDLE_PRICE_ID_LIFETIME = (Deno.env.get("PADDLE_PRICE_ID_LIFETIME") ?? "").trim();
 const PADDLE_PRICE_ID_YEARLY = (Deno.env.get("PADDLE_PRICE_ID_YEARLY") ?? "").trim();
 const PADDLE_PRICE_ID_MONTHLY = (Deno.env.get("PADDLE_PRICE_ID_MONTHLY") ?? "").trim();
+const PADDLE_API_KEY = (Deno.env.get("PADDLE_API_KEY") ?? "").trim();
+const PADDLE_SANDBOX_API_KEY = (Deno.env.get("PADDLE_SANDBOX_API_KEY") ?? "").trim();
+const PADDLE_ENVIRONMENT = (Deno.env.get("PADDLE_ENVIRONMENT") ?? "live").trim().toLowerCase();
 
 // Far-future date for lifetime plans.
 const LIFETIME_UNTIL = "2099-12-31T00:00:00Z";
@@ -56,32 +59,104 @@ Deno.serve(async (req) => {
   const eventId: string | undefined = event?.event_id;
   const type: string | undefined = event?.event_type;
   const data: AnyObj = event?.data ?? {};
-  let userId: string | undefined = data?.custom_data?.user_id;
+  const rawUserId: unknown = data?.custom_data?.user_id;
+  let userId: string | undefined = isValidUuid(rawUserId) ? String(rawUserId) : undefined;
+  let reconciliationPath: string = userId ? "custom_data" : "none";
 
-  // Part 3 — debug logging so we can confirm what Paddle is sending us.
-  const customerEmail: string | undefined =
+  if (rawUserId && !userId) {
+    console.warn("Malformed custom_data.user_id, ignoring:", rawUserId);
+  }
+
+  // Debug logging so we can confirm what Paddle is sending us.
+  let customerEmail: string | undefined =
     data?.customer?.email ?? data?.customer_email ?? data?.billing_details?.email;
+  const customerId: string | undefined = data?.customer_id as string | undefined;
   console.log("Webhook custom_data:", data?.custom_data ?? null);
   console.log("Webhook email:", customerEmail ?? null);
+  console.log("Webhook customer_id:", customerId ?? null);
 
-  // Fallback: if no custom_data.user_id, try matching by customer email.
-  if (!userId) {
-    if (customerEmail) {
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .ilike("email", customerEmail)
-        .maybeSingle();
-      if (prof?.user_id) {
-        userId = prof.user_id;
-        console.log("Matched user by email", customerEmail, "->", userId);
-      } else {
-        console.warn("No profile match for email", customerEmail);
-      }
+  // Fallback 1: match profile by email present in webhook payload.
+  if (!userId && customerEmail) {
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("user_id")
+      .ilike("email", customerEmail)
+      .maybeSingle();
+    if (prof?.user_id) {
+      userId = prof.user_id;
+      reconciliationPath = "payload_email";
+      console.log("[reconcile] Matched user by payload email", customerEmail, "->", userId);
+    } else {
+      console.warn("[reconcile] No profile match for payload email", customerEmail);
     }
   }
 
-  console.log("Paddle event", type, "id", eventId, "user", userId);
+  // Fallback 2: ask Paddle for the customer email by customer_id, then match.
+  if (!userId && customerId) {
+    const fetchedEmail = await fetchPaddleCustomerEmail(customerId);
+    if (fetchedEmail) {
+      customerEmail = customerEmail ?? fetchedEmail;
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .ilike("email", fetchedEmail)
+        .maybeSingle();
+      if (prof?.user_id) {
+        userId = prof.user_id;
+        reconciliationPath = "paddle_customer_lookup";
+        console.log(
+          "[reconcile] Matched user via Paddle customer lookup",
+          customerId,
+          fetchedEmail,
+          "->",
+          userId,
+        );
+      } else {
+        console.warn(
+          "[reconcile] Paddle customer email had no profile match",
+          customerId,
+          fetchedEmail,
+        );
+      }
+    } else {
+      console.warn("[reconcile] Could not fetch email for Paddle customer", customerId);
+    }
+  }
+
+  // Fallback 3: match by previously-stored paddle_customer_id on a profile.
+  if (!userId && customerId) {
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("user_id")
+      .eq("paddle_customer_id", customerId)
+      .maybeSingle();
+    if (prof?.user_id) {
+      userId = prof.user_id;
+      reconciliationPath = "stored_customer_id";
+      console.log(
+        "[reconcile] Matched user via stored paddle_customer_id",
+        customerId,
+        "->",
+        userId,
+      );
+    }
+  }
+
+  if (!userId) {
+    reconciliationPath = "unmatched";
+    console.warn("[reconcile] Could not resolve user for event", eventId, type);
+  }
+
+  console.log(
+    "Paddle event",
+    type,
+    "id",
+    eventId,
+    "user",
+    userId,
+    "path",
+    reconciliationPath,
+  );
 
   // ---------- Idempotency: skip if we've seen this event_id before ----------
   if (eventId) {
@@ -216,7 +291,7 @@ Deno.serve(async (req) => {
         event_id: eventId,
         event_type: type ?? "unknown",
         user_id: userId ?? null,
-        payload: event,
+        payload: { ...event, _reconciliation: { path: reconciliationPath, matched_email: customerEmail ?? null } },
       });
     }
   } catch (e) {
@@ -283,4 +358,41 @@ async function verifyPaddleSignature(
   let diff = 0;
   for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ h1.charCodeAt(i);
   return diff === 0;
+}
+
+/** Strict UUID v1-v5 check so we don't trust garbage from custom_data. */
+function isValidUuid(v: unknown): boolean {
+  if (typeof v !== "string") return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v.trim());
+}
+
+/** Look up a Paddle customer by ID and return their email, if available. */
+async function fetchPaddleCustomerEmail(customerId: string): Promise<string | null> {
+  const isSandbox = PADDLE_ENVIRONMENT === "sandbox";
+  const apiKey = isSandbox ? PADDLE_SANDBOX_API_KEY : PADDLE_API_KEY;
+  const baseUrl = isSandbox
+    ? "https://sandbox-api.paddle.com"
+    : "https://api.paddle.com";
+  if (!apiKey) {
+    console.warn("[reconcile] No Paddle API key configured for env", PADDLE_ENVIRONMENT);
+    return null;
+  }
+  try {
+    const res = await fetch(`${baseUrl}/customers/${encodeURIComponent(customerId)}`, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+    });
+    if (!res.ok) {
+      console.warn("[reconcile] Paddle customer fetch failed", res.status, await res.text());
+      return null;
+    }
+    const json = await res.json();
+    const email: string | undefined = json?.data?.email;
+    return email ? email.trim().toLowerCase() : null;
+  } catch (e) {
+    console.error("[reconcile] Paddle customer fetch error", e);
+    return null;
+  }
 }
