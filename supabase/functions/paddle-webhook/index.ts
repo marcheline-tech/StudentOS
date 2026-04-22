@@ -359,3 +359,40 @@ async function verifyPaddleSignature(
   for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ h1.charCodeAt(i);
   return diff === 0;
 }
+
+/** Strict UUID v1-v5 check so we don't trust garbage from custom_data. */
+function isValidUuid(v: unknown): boolean {
+  if (typeof v !== "string") return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v.trim());
+}
+
+/** Look up a Paddle customer by ID and return their email, if available. */
+async function fetchPaddleCustomerEmail(customerId: string): Promise<string | null> {
+  const isSandbox = PADDLE_ENVIRONMENT === "sandbox";
+  const apiKey = isSandbox ? PADDLE_SANDBOX_API_KEY : PADDLE_API_KEY;
+  const baseUrl = isSandbox
+    ? "https://sandbox-api.paddle.com"
+    : "https://api.paddle.com";
+  if (!apiKey) {
+    console.warn("[reconcile] No Paddle API key configured for env", PADDLE_ENVIRONMENT);
+    return null;
+  }
+  try {
+    const res = await fetch(`${baseUrl}/customers/${encodeURIComponent(customerId)}`, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+    });
+    if (!res.ok) {
+      console.warn("[reconcile] Paddle customer fetch failed", res.status, await res.text());
+      return null;
+    }
+    const json = await res.json();
+    const email: string | undefined = json?.data?.email;
+    return email ? email.trim().toLowerCase() : null;
+  } catch (e) {
+    console.error("[reconcile] Paddle customer fetch error", e);
+    return null;
+  }
+}
