@@ -56,7 +56,26 @@ Deno.serve(async (req) => {
   const eventId: string | undefined = event?.event_id;
   const type: string | undefined = event?.event_type;
   const data: AnyObj = event?.data ?? {};
-  const userId: string | undefined = data?.custom_data?.user_id;
+  let userId: string | undefined = data?.custom_data?.user_id;
+
+  // Fallback: if no custom_data.user_id, try matching by customer email.
+  if (!userId) {
+    const email: string | undefined =
+      data?.customer?.email ??
+      data?.customer_email ??
+      data?.billing_details?.email;
+    if (email) {
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .ilike("email", email)
+        .maybeSingle();
+      if (prof?.user_id) {
+        userId = prof.user_id;
+        console.log("Matched user by email", email, "->", userId);
+      }
+    }
+  }
 
   console.log("Paddle event", type, "id", eventId, "user", userId);
 
