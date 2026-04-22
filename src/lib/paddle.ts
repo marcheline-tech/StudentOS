@@ -162,14 +162,24 @@ export async function openPremiumCheckout(
     body: { plan, sandbox },
   });
   if (error || !data?.transactionId) {
-    console.error("paddle-checkout error", error, data);
+    console.error("paddle-checkout error", { error, data });
     track("checkout.failed", {
       plan,
       sandbox,
       reason: "transaction_create_failed",
       error: error?.message ?? null,
+      backend_error: data?.error ?? null,
+      backend_detail: data?.detail ?? null,
     });
-    toast.error("Couldn't start checkout. Please try again.");
+    const reason =
+      data?.error === "paddle_not_configured"
+        ? "Paddle isn't fully configured on the server."
+        : data?.error === "lifetime_not_configured"
+          ? "Lifetime checkout isn't configured."
+          : data?.error === "paddle_error"
+            ? `Paddle rejected the request${data?.detail?.error?.code ? ` (${data.detail.error.code})` : ""}.`
+            : "Couldn't start checkout. Please try again.";
+    toast.error(reason);
     return;
   }
 
