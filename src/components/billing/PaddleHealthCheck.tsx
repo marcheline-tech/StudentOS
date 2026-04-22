@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw, Send, AlertCircle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
