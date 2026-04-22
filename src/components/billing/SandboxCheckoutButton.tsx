@@ -1,29 +1,60 @@
-import { useState } from "react";
-import { FlaskConical } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FlaskConical, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { openPremiumCheckout, enableSandboxMode } from "@/lib/paddle";
+import { Switch } from "@/components/ui/switch";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  openPremiumCheckout,
+  enableSandboxMode,
+  disableSandboxMode,
+  isSandboxMode,
+} from "@/lib/paddle";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
 
 /**
- * Dev-only "Test checkout (sandbox)" button. Only renders for the owner email.
- * Forces a Paddle sandbox transaction so upgrades can be validated end-to-end
- * without charging real users.
+ * Owner-only debug toggle. Exposes:
+ *   • a sticky sandbox-mode switch (controls all checkout calls for this session)
+ *   • a "Run test checkout" button that opens Paddle sandbox checkout
+ *
+ * After opening, a separate toast surfaces the resolved env + price id so we
+ * can confirm which Paddle environment was actually used.
  */
 export function SandboxCheckoutButton() {
   const { user } = useAuth();
   const [opening, setOpening] = useState(false);
+  const [sandbox, setSandbox] = useState(false);
+
+  useEffect(() => {
+    setSandbox(isSandboxMode());
+  }, []);
 
   if (!user?.email || user.email.toLowerCase() !== OWNER_EMAIL) return null;
 
-  const handleClick = async () => {
+  const toggle = (next: boolean) => {
+    setSandbox(next);
+    if (next) {
+      enableSandboxMode();
+      toast.info("Sandbox mode ON — checkouts use Paddle sandbox.");
+    } else {
+      disableSandboxMode();
+      toast.info("Sandbox mode OFF — checkouts use Paddle live.");
+    }
+  };
+
+  const runTest = async () => {
     if (opening) return;
     setOpening(true);
     try {
+      // Force sandbox for this run regardless of toggle state.
       enableSandboxMode();
-      toast.info("Opening sandbox checkout — no real charge will be made.");
+      setSandbox(true);
       await openPremiumCheckout("monthly", { sandbox: true });
     } catch (e) {
       console.error("Sandbox checkout error", e);
@@ -34,16 +65,53 @@ export function SandboxCheckoutButton() {
   };
 
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="rounded-full border-dashed gap-1.5"
-      onClick={handleClick}
-      disabled={opening}
-      title="Owner-only: opens Paddle sandbox checkout"
-    >
-      <FlaskConical className="h-3.5 w-3.5" />
-      <span>Test checkout (sandbox)</span>
-    </Button>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          className="rounded-full border-dashed gap-1.5"
+          title="Owner-only Paddle debug controls"
+        >
+          <FlaskConical className="h-3.5 w-3.5" />
+          <span>
+            Paddle: <span className="font-medium">{sandbox ? "sandbox" : "live"}</span>
+          </span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 space-y-4">
+        <div className="space-y-1">
+          <div className="text-sm font-semibold">Paddle debug</div>
+          <p className="text-xs text-muted-foreground">
+            Owner-only. Sticky for this browser session.
+          </p>
+        </div>
+
+        <label className="flex items-center justify-between gap-3 rounded-md border p-3">
+          <div className="space-y-0.5">
+            <div className="text-sm font-medium">Sandbox mode</div>
+            <div className="text-xs text-muted-foreground">
+              All checkouts hit Paddle sandbox.
+            </div>
+          </div>
+          <Switch checked={sandbox} onCheckedChange={toggle} />
+        </label>
+
+        <Button
+          size="sm"
+          className="w-full gap-1.5"
+          onClick={runTest}
+          disabled={opening}
+        >
+          <Play className="h-3.5 w-3.5" />
+          {opening ? "Opening…" : "Run test checkout (sandbox)"}
+        </Button>
+
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          A toast will show the resolved environment and price id when checkout
+          opens.
+        </p>
+      </PopoverContent>
+    </Popover>
   );
 }

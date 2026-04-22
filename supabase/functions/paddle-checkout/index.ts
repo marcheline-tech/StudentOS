@@ -244,6 +244,9 @@ Deno.serve(async (req) => {
       transactionId: (txJson as any)?.data?.id,
       clientToken,
       environment: envName,
+      apiBase,
+      plan,
+      priceId,
     });
   } catch (e) {
     console.error("paddle-checkout error", e);
