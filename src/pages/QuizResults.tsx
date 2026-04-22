@@ -71,8 +71,36 @@ const QuizResults = () => {
     };
   }, [share]);
 
-  const showWatermark = !!share && !share.is_premium_at_share;
+  const isPremiumNow =
+    !!profile?.is_premium &&
+    (!profile.premium_until || new Date(profile.premium_until) > new Date());
   const isOwner = !!user && !!share?.user_id && user.id === share.user_id;
+  // Watermark hidden if the share was made while premium OR the owner (premium)
+  // has explicitly toggled it off on this share.
+  const showWatermark =
+    !!share && !share.is_premium_at_share && !share.hide_watermark;
+
+  const toggleWatermark = async (hide: boolean) => {
+    if (!share || !isOwner) return;
+    if (!isPremiumNow) {
+      toast.error("Premium feature", {
+        description: "Upgrade to remove the watermark on shared scores.",
+      });
+      return;
+    }
+    const prev = share.hide_watermark ?? false;
+    setShare({ ...share, hide_watermark: hide });
+    const { error: updErr } = await supabase
+      .from("quiz_shares")
+      .update({ hide_watermark: hide })
+      .eq("id", share.id);
+    if (updErr) {
+      setShare({ ...share, hide_watermark: prev });
+      toast.error("Couldn't update. Try again.");
+    } else {
+      toast.success(hide ? "Watermark hidden" : "Watermark shown");
+    }
+  };
 
   const copyLink = async () => {
     try {
