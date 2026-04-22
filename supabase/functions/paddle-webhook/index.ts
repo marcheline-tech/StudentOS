@@ -56,32 +56,104 @@ Deno.serve(async (req) => {
   const eventId: string | undefined = event?.event_id;
   const type: string | undefined = event?.event_type;
   const data: AnyObj = event?.data ?? {};
-  let userId: string | undefined = data?.custom_data?.user_id;
+  const rawUserId: unknown = data?.custom_data?.user_id;
+  let userId: string | undefined = isValidUuid(rawUserId) ? String(rawUserId) : undefined;
+  let reconciliationPath: string = userId ? "custom_data" : "none";
 
-  // Part 3 — debug logging so we can confirm what Paddle is sending us.
-  const customerEmail: string | undefined =
+  if (rawUserId && !userId) {
+    console.warn("Malformed custom_data.user_id, ignoring:", rawUserId);
+  }
+
+  // Debug logging so we can confirm what Paddle is sending us.
+  let customerEmail: string | undefined =
     data?.customer?.email ?? data?.customer_email ?? data?.billing_details?.email;
+  const customerId: string | undefined = data?.customer_id as string | undefined;
   console.log("Webhook custom_data:", data?.custom_data ?? null);
   console.log("Webhook email:", customerEmail ?? null);
+  console.log("Webhook customer_id:", customerId ?? null);
 
-  // Fallback: if no custom_data.user_id, try matching by customer email.
-  if (!userId) {
-    if (customerEmail) {
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .ilike("email", customerEmail)
-        .maybeSingle();
-      if (prof?.user_id) {
-        userId = prof.user_id;
-        console.log("Matched user by email", customerEmail, "->", userId);
-      } else {
-        console.warn("No profile match for email", customerEmail);
-      }
+  // Fallback 1: match profile by email present in webhook payload.
+  if (!userId && customerEmail) {
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("user_id")
+      .ilike("email", customerEmail)
+      .maybeSingle();
+    if (prof?.user_id) {
+      userId = prof.user_id;
+      reconciliationPath = "payload_email";
+      console.log("[reconcile] Matched user by payload email", customerEmail, "->", userId);
+    } else {
+      console.warn("[reconcile] No profile match for payload email", customerEmail);
     }
   }
 
-  console.log("Paddle event", type, "id", eventId, "user", userId);
+  // Fallback 2: ask Paddle for the customer email by customer_id, then match.
+  if (!userId && customerId) {
+    const fetchedEmail = await fetchPaddleCustomerEmail(customerId);
+    if (fetchedEmail) {
+      customerEmail = customerEmail ?? fetchedEmail;
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .ilike("email", fetchedEmail)
+        .maybeSingle();
+      if (prof?.user_id) {
+        userId = prof.user_id;
+        reconciliationPath = "paddle_customer_lookup";
+        console.log(
+          "[reconcile] Matched user via Paddle customer lookup",
+          customerId,
+          fetchedEmail,
+          "->",
+          userId,
+        );
+      } else {
+        console.warn(
+          "[reconcile] Paddle customer email had no profile match",
+          customerId,
+          fetchedEmail,
+        );
+      }
+    } else {
+      console.warn("[reconcile] Could not fetch email for Paddle customer", customerId);
+    }
+  }
+
+  // Fallback 3: match by previously-stored paddle_customer_id on a profile.
+  if (!userId && customerId) {
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("user_id")
+      .eq("paddle_customer_id", customerId)
+      .maybeSingle();
+    if (prof?.user_id) {
+      userId = prof.user_id;
+      reconciliationPath = "stored_customer_id";
+      console.log(
+        "[reconcile] Matched user via stored paddle_customer_id",
+        customerId,
+        "->",
+        userId,
+      );
+    }
+  }
+
+  if (!userId) {
+    reconciliationPath = "unmatched";
+    console.warn("[reconcile] Could not resolve user for event", eventId, type);
+  }
+
+  console.log(
+    "Paddle event",
+    type,
+    "id",
+    eventId,
+    "user",
+    userId,
+    "path",
+    reconciliationPath,
+  );
 
   // ---------- Idempotency: skip if we've seen this event_id before ----------
   if (eventId) {
