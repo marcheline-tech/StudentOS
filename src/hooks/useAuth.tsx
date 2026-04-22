@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { claimPendingReferral } from "@/lib/referrals";
 import { getTrialState, hasEffectivePremium, type TrialState } from "@/lib/trial";
 
@@ -108,6 +109,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener("studentos:trial-consumed", onConsumed);
     return () => window.removeEventListener("studentos:trial-consumed", onConsumed);
   }, []);
+
+  // Instant Premium UI on Paddle checkout success.
+  // 1) Optimistically flip is_premium so the UI unlocks immediately.
+  // 2) Poll the backend (the webhook is the source of truth) until the
+  //    server confirms the upgrade — then stop. If the webhook never lands,
+  //    the optimistic flag will be reconciled by the next real profile load.
+  useEffect(() => {
+    let cancelled = false;
+    let toastId: string | number | undefined;
+
+    const onCheckoutCompleted = () => {
+      if (!user) return;
+
+      // 1) Optimistic local flip
+      setProfile((prev) =>
+        prev
+          ? { ...prev, is_premium: true, plan: prev.plan ?? "premium" }
+          : prev
+      );
+
+      // 2) Toast
+      toastId = toast.success("You're now Premium 🎉", {
+        description: "Unlocking your premium features…",
+        duration: 5000,
+      });
+
+      // 3) Poll backend until webhook confirms (max ~30s)
+      const start = Date.now();
+      const poll = async () => {
+        if (cancelled || !user) return;
+        try {
+          const { data } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (cancelled) return;
+          if (data) setProfile(data as Profile);
+          const confirmed =
+            !!data &&
+            (data as Profile).is_premium === true &&
+            !!(data as Profile).plan;
+          if (confirmed) {
+            if (toastId !== undefined) toast.dismiss(toastId);
+            toast.success("Premium activated", {
+              description: "Your account is now fully upgraded.",
+            });
+            return;
+          }
+          if (Date.now() - start < 30_000) {
+            window.setTimeout(poll, 2000);
+          }
+        } catch {
+          if (Date.now() - start < 30_000) {
+            window.setTimeout(poll, 2000);
+          }
+        }
+      };
+      window.setTimeout(poll, 1500);
+    };
+
+    window.addEventListener("studentos:checkout-completed", onCheckoutCompleted);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("studentos:checkout-completed", onCheckoutCompleted);
+    };
+  }, [user]);
 
   return (
     <Ctx.Provider
