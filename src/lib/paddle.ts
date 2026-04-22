@@ -85,6 +85,25 @@ export async function initPaddle(
     eventCallback: (event) => {
       // eslint-disable-next-line no-console
       console.debug("[Paddle event]", event);
+      // Map a few high-signal Paddle.js events into our analytics stream.
+      try {
+        const name = (event as { name?: string })?.name ?? "";
+        const data = (event as { data?: Record<string, unknown> })?.data ?? {};
+        if (name === "checkout.loaded") {
+          track("checkout.opened", { environment, paddle_event: name });
+        } else if (name === "checkout.completed") {
+          track("checkout.completed", { environment, paddle_event: name, data });
+        } else if (name === "checkout.closed") {
+          // Fired when the user dismisses the overlay without paying.
+          track("checkout.cancelled", { environment, paddle_event: name });
+        } else if (name === "checkout.payment.failed") {
+          track("payment.failed", { environment, paddle_event: name, data });
+        } else if (name === "checkout.error") {
+          track("checkout.failed", { environment, paddle_event: name, data });
+        }
+      } catch {
+        // analytics must never break Paddle
+      }
     },
   });
 
