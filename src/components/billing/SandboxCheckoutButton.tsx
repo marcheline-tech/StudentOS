@@ -38,9 +38,11 @@ const OWNER_EMAIL = "setiawanmarcheline@gmail.com";
  * can confirm which Paddle environment was actually used.
  */
 export function SandboxCheckoutButton() {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const [opening, setOpening] = useState(false);
   const [sandbox, setSandbox] = useState(false);
+  const [sendingWebhook, setSendingWebhook] = useState(false);
+  const [lastWebhook, setLastWebhook] = useState<WebhookTestResult | null>(null);
 
   useEffect(() => {
     setSandbox(isSandboxMode());
@@ -72,6 +74,43 @@ export function SandboxCheckoutButton() {
       toast.error("Sandbox checkout failed. Check the function logs.");
     } finally {
       setOpening(false);
+    }
+  };
+
+  const sendTestWebhook = async () => {
+    if (sendingWebhook) return;
+    setSendingWebhook(true);
+    setLastWebhook(null);
+    try {
+      const { data, error } = await supabase.functions.invoke<WebhookTestResult>(
+        "paddle-webhook-test",
+        { body: {} },
+      );
+      if (error) {
+        const result: WebhookTestResult = { ok: false, error: error.message };
+        setLastWebhook(result);
+        toast.error(`Webhook test failed: ${error.message}`);
+        return;
+      }
+      setLastWebhook(data ?? { ok: false, error: "no_response" });
+      if (data?.ok) {
+        toast.success(
+          `Webhook delivered — HTTP ${data.status} in ${data.elapsed_ms}ms`,
+        );
+        // Profile may have just been upgraded; refresh.
+        void refreshProfile();
+        window.dispatchEvent(new CustomEvent("studentos:billing-refresh"));
+      } else {
+        toast.error(
+          `Webhook returned HTTP ${data?.status ?? "?"} — ${data?.response_body || data?.error || "unknown"}`,
+        );
+      }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      setLastWebhook({ ok: false, error: message });
+      toast.error(`Webhook test crashed: ${message}`);
+    } finally {
+      setSendingWebhook(false);
     }
   };
 
