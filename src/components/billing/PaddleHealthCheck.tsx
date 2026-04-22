@@ -345,7 +345,7 @@ export function PaddleHealthCheck() {
         ))}
       </ul>
 
-      <div className="grid grid-cols-3 gap-2 pt-1">
+      <div className="grid grid-cols-2 gap-2 pt-1">
         <Button
           size="sm"
           variant="outline"
@@ -366,6 +366,17 @@ export function PaddleHealthCheck() {
         >
           <RotateCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
           {syncing ? "Syncing…" : "Sync Paddle"}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="gap-1.5"
+          onClick={replayLatestTransaction}
+          disabled={replaying}
+          title="Re-poll Paddle for your latest transaction and replay it as a webhook"
+        >
+          <History className={`h-3.5 w-3.5 ${replaying ? "animate-spin" : ""}`} />
+          {replaying ? "Replaying…" : "Replay last txn"}
         </Button>
         <Button
           size="sm"
