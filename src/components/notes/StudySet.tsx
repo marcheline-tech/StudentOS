@@ -107,6 +107,8 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
           count: m === "flashcards" ? 8 : m === "table" ? 8 : 6,
           technique,
         },
+        // Premium-gated AI generation — ends the one-time trial right after success.
+        consumesTrial: true,
       });
       const payload = (data?.data ?? {}) as Payloads[Mode];
 

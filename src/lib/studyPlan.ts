@@ -78,7 +78,11 @@ export async function createPlan(
   input: GenInput,
   title?: string,
 ): Promise<string> {
-  const ai = await invokeAI<GenResponse>("generate-study-plan", { body: input });
+  const ai = await invokeAI<GenResponse>("generate-study-plan", {
+    body: input,
+    // Smart Plans are premium-gated — consume the one-time trial on success.
+    consumesTrial: true,
+  });
 
   const totalMinutesPerDay = ai.days.map((d) =>
     d.sessions.reduce((acc, s) => acc + (s.minutes ?? 0), 0),
