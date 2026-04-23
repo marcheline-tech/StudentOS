@@ -31,7 +31,6 @@ import {
 import { useTheme, type ThemeMode } from "@/hooks/useTheme";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SUPPORTED_LANGS } from "@/i18n";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const PALETTE_OPTIONS: { value: BackgroundPalette; label: string; swatch: string }[] = [
