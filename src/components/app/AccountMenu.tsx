@@ -3,7 +3,7 @@
 // proper Sign out action that uses the AuthProvider's signOut().
 // On mobile, the menu also exposes the language switcher and theme toggle so
 // the top bar can stay uncluttered.
-import { Crown, Globe, Languages, LogOut, Monitor, Moon, Palette, Sparkles, Sun, User as UserIcon } from "lucide-react";
+import { Crown, Globe, LogOut, Monitor, Moon, Palette, Sparkles, Sun, User as UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
