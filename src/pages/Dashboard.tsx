@@ -16,10 +16,7 @@ import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { LifetimeReceiptDialog } from "@/components/billing/LifetimeReceiptDialog";
-import {
-  GcalSyncComingSoonDialog,
-  showGcalComingSoon,
-} from "@/components/billing/GcalSyncComingSoonDialog";
+import { GcalSyncComingSoonDialog } from "@/components/billing/GcalSyncComingSoonDialog";
 import { SandboxCheckoutButton } from "@/components/billing/SandboxCheckoutButton";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
@@ -136,8 +133,6 @@ const Dashboard = () => {
             // Slight delay so the confetti & toast land first.
             setTimeout(() => setLifetimeCardOpen(true), 700);
           }
-          // Inform newly-premium users that GCal sync isn't live yet.
-          setTimeout(() => showGcalComingSoon(), isLifetime ? 1800 : 1100);
           return;
         }
         await new Promise((r) => setTimeout(r, INTERVAL_MS));
