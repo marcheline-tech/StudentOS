@@ -1,7 +1,9 @@
-// Compact account menu shown in the sidebar footer / bottom dock.
+// Compact account menu shown in the sidebar footer / bottom dock / mobile top bar.
 // Triggers the avatar -> opens a dropdown with the user's email and a
 // proper Sign out action that uses the AuthProvider's signOut().
-import { Crown, LogOut, Palette, Sparkles, User as UserIcon } from "lucide-react";
+// On mobile, the menu also exposes the language switcher and theme toggle so
+// the top bar can stay uncluttered.
+import { Crown, Globe, Languages, LogOut, Monitor, Moon, Palette, Sparkles, Sun, User as UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,10 @@ import {
   useAnimatedBackground,
   type BackgroundPalette,
 } from "@/hooks/useAnimatedBackground";
+import { useTheme, type ThemeMode } from "@/hooks/useTheme";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { SUPPORTED_LANGS } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const PALETTE_OPTIONS: { value: BackgroundPalette; label: string; swatch: string }[] = [
