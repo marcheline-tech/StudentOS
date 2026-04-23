@@ -58,10 +58,13 @@ interface Props {
 }
 
 export const AccountMenu = ({ compact = false }: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, profile, signOut } = useAuth();
   const { enabled: bgEnabled, setEnabled: setBgEnabled, palette, setPalette } = useAnimatedBackground();
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
+  const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const currentLang = (i18n.resolvedLanguage || i18n.language || "en").slice(0, 2);
 
   if (!user) return null;
 
