@@ -69,7 +69,7 @@ export function GcalSyncComingSoonDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : finish(false))}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md [&>button.absolute]:hidden">
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
             <CalendarClock className="h-6 w-6 text-primary" />
