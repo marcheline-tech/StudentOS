@@ -376,6 +376,7 @@ const Dashboard = () => {
         open={lifetimeCardOpen}
         onOpenChange={setLifetimeCardOpen}
       />
+      <GcalSyncComingSoonDialog />
     </main>
   );
 };
