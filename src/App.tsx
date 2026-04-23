@@ -32,6 +32,7 @@ import LifetimeCardView from "./pages/LifetimeCardView.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { AuthRequiredModal } from "@/components/AuthRequiredModal";
+import { GcalSyncComingSoonDialog } from "@/components/billing/GcalSyncComingSoonDialog";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,7 @@ const App = () => (
           <ScrollToTop />
           <AuthProvider>
             <AuthRequiredModal />
+            <GcalSyncComingSoonDialog />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />

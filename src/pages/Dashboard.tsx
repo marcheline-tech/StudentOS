@@ -16,7 +16,7 @@ import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
 import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
 import { BillingCard } from "@/components/dashboard/BillingCard";
 import { LifetimeReceiptDialog } from "@/components/billing/LifetimeReceiptDialog";
-import { GcalSyncComingSoonDialog } from "@/components/billing/GcalSyncComingSoonDialog";
+
 import { SandboxCheckoutButton } from "@/components/billing/SandboxCheckoutButton";
 import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
