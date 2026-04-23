@@ -1330,6 +1330,23 @@
   .animate-fade-in { animation: fade-in 0.6s ease-out both; }
   .animate-float { animation: float 8s ease-in-out infinite; }
 
+  /* iOS safe-area helpers — used by the sticky top bar and bottom dock so
+     they don't sit underneath the notch / home indicator. */
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .mt-safe { margin-top: env(safe-area-inset-top); }
+  .mb-safe { margin-bottom: env(safe-area-inset-bottom); }
+  .top-safe { top: calc(env(safe-area-inset-top) + 0.5rem); }
+  .bottom-safe { bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
+
+  /* Hide the native horizontal scrollbar while keeping scroll behavior. */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  /* iOS: prevent input zoom by ensuring inputs render at >=16px. */
+  @media (max-width: 767px) {
+    input, select, textarea { font-size: max(16px, 1rem); }
+  }
+
   /* Consistent keyboard-only focus ring for interactive elements
      (Links, buttons, cards) across the dashboard. */
   .focus-ring {
