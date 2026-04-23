@@ -257,6 +257,16 @@ export async function openPremiumCheckout(
     return;
   }
 
+  // 1b) Pre-checkout notice: Google Calendar sync isn't live yet.
+  const { confirmGcalComingSoon } = await import(
+    "@/components/billing/GcalSyncComingSoonDialog"
+  );
+  const proceed = await confirmGcalComingSoon();
+  if (!proceed) {
+    track("checkout.cancelled", { plan, sandbox, reason: "gcal_notice_cancelled" });
+    return;
+  }
+
   // 2) Ask the edge function to create a transaction. The function always
   //    returns HTTP 200 with { ok: false, … } on failure so we can read the
   //    structured payload (env mismatch, missing price, Paddle rejection).
@@ -333,6 +343,16 @@ export async function openDirectCheckout(
         detail: { next: window.location.pathname + window.location.search },
       })
     );
+    return;
+  }
+
+  // 1b) Pre-checkout notice: Google Calendar sync isn't live yet.
+  const { confirmGcalComingSoon } = await import(
+    "@/components/billing/GcalSyncComingSoonDialog"
+  );
+  const proceedGate = await confirmGcalComingSoon();
+  if (!proceedGate) {
+    track("checkout.cancelled", { priceId, sandbox, reason: "gcal_notice_cancelled" });
     return;
   }
 

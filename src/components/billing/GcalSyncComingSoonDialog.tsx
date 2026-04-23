@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarClock } from "lucide-react";
 import {
   Dialog,
@@ -10,52 +10,86 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-const STORAGE_KEY = "gcal_sync_coming_soon_dismissed_v1";
+const STORAGE_KEY = "gcal_sync_coming_soon_ack_v2";
 const EVENT_NAME = "studentos:show-gcal-coming-soon";
 
-/** Programmatically open the "Google Calendar sync coming soon" dialog. */
-export function showGcalComingSoon() {
-  window.dispatchEvent(new CustomEvent(EVENT_NAME));
+type GateDetail = { resolve: (proceed: boolean) => void };
+
+/**
+ * Show the "Google Calendar sync coming soon" notice BEFORE checkout and
+ * wait for the user to acknowledge. Resolves to `true` if they want to
+ * continue to payment, `false` if they cancel. Once acknowledged, future
+ * calls resolve to `true` immediately so we don't nag returning users.
+ */
+export function confirmGcalComingSoon(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(true);
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "1") return Promise.resolve(true);
+  } catch {
+    return Promise.resolve(true);
+  }
+  return new Promise<boolean>((resolve) => {
+    window.dispatchEvent(
+      new CustomEvent<GateDetail>(EVENT_NAME, { detail: { resolve } }),
+    );
+  });
 }
 
 /**
- * One-time informational dialog shown to newly-premium users letting them
- * know the Google Calendar sync feature is still being rolled out.
+ * Pre-checkout informational dialog letting users know Google Calendar sync
+ * is still being rolled out before they pay. The user must acknowledge to
+ * proceed; cancelling aborts the checkout flow.
  */
 export function GcalSyncComingSoonDialog() {
   const [open, setOpen] = useState(false);
+  const resolverRef = useRef<((proceed: boolean) => void) | null>(null);
 
   useEffect(() => {
-    const handler = () => {
-      if (localStorage.getItem(STORAGE_KEY) === "1") return;
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<GateDetail>).detail;
+      resolverRef.current = detail?.resolve ?? null;
       setOpen(true);
     };
     window.addEventListener(EVENT_NAME, handler as EventListener);
     return () => window.removeEventListener(EVENT_NAME, handler as EventListener);
   }, []);
 
-  const dismiss = () => {
-    localStorage.setItem(STORAGE_KEY, "1");
+  const finish = (proceed: boolean) => {
+    if (proceed) {
+      try {
+        localStorage.setItem(STORAGE_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+    }
+    resolverRef.current?.(proceed);
+    resolverRef.current = null;
     setOpen(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : dismiss())}>
+    <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : finish(false))}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
             <CalendarClock className="h-6 w-6 text-primary" />
           </div>
-          <DialogTitle className="text-center">Google Calendar sync — coming soon</DialogTitle>
+          <DialogTitle className="text-center">
+            Heads up before you upgrade
+          </DialogTitle>
           <DialogDescription className="text-center">
-            Thanks for upgrading! Heads up: <strong>Google Calendar sync</strong> is still being
-            finalized and isn't live yet. We're rolling it out in the next few days — every other
-            Premium feature is fully unlocked and ready to use right now.
+            <strong>Google Calendar sync</strong> is still being finalized and
+            isn't live yet. We're rolling it out in the next few days. Every
+            other Premium feature is fully unlocked the moment your payment
+            goes through.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="sm:justify-center">
-          <Button onClick={dismiss} className="w-full sm:w-auto">
-            Got it
+        <DialogFooter className="gap-2 sm:justify-center">
+          <Button variant="outline" onClick={() => finish(false)} className="w-full sm:w-auto">
+            Cancel
+          </Button>
+          <Button onClick={() => finish(true)} className="w-full sm:w-auto">
+            Got it — continue
           </Button>
         </DialogFooter>
       </DialogContent>
