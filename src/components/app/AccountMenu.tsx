@@ -140,6 +140,64 @@ export const AccountMenu = ({ compact = false }: Props) => {
         <DropdownMenuItem onSelect={() => navigate("/dashboard")} className="gap-2">
           <UserIcon className="h-3.5 w-3.5" /> Dashboard
         </DropdownMenuItem>
+        {isMobile && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="gap-2">
+                <Globe className="h-3.5 w-3.5" />
+                <span className="flex-1">{t("common.language")}</span>
+                <span className="text-[11px] text-muted-foreground uppercase">{currentLang}</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent className="w-44">
+                  <DropdownMenuRadioGroup
+                    value={currentLang}
+                    onValueChange={(v) => void i18n.changeLanguage(v)}
+                  >
+                    {SUPPORTED_LANGS.map((l) => (
+                      <DropdownMenuRadioItem key={l.code} value={l.code} className="gap-2">
+                        <span aria-hidden className="text-base leading-none">{l.flag}</span>
+                        {l.label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
+            </DropdownMenuSub>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="gap-2">
+                {themeMode === "dark" ? (
+                  <Moon className="h-3.5 w-3.5" />
+                ) : themeMode === "light" ? (
+                  <Sun className="h-3.5 w-3.5" />
+                ) : (
+                  <Monitor className="h-3.5 w-3.5" />
+                )}
+                <span className="flex-1">Appearance</span>
+                <span className="text-[11px] text-muted-foreground capitalize">{themeMode}</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent className="w-40">
+                  <DropdownMenuRadioGroup
+                    value={themeMode}
+                    onValueChange={(v) => setThemeMode(v as ThemeMode)}
+                  >
+                    <DropdownMenuRadioItem value="light" className="gap-2">
+                      <Sun className="h-3.5 w-3.5" /> Light
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="dark" className="gap-2">
+                      <Moon className="h-3.5 w-3.5" /> Dark
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="system" className="gap-2">
+                      <Monitor className="h-3.5 w-3.5" /> System
+                    </DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
+            </DropdownMenuSub>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={(e) => {
