@@ -31,12 +31,16 @@ const ShellInner = ({ children }: { children: ReactNode }) => {
 
         <div className={isMobile ? "" : "md:pl-[224px]"}>
           <AppTopBar actions={ctx?.actions} />
-          <main className="px-3 pt-4 pb-24 md:pb-6">{children}</main>
+          <main className="px-3 pt-3 md:pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6">
+            {children}
+          </main>
         </div>
 
         {isMobile && (
-          <div className="fixed left-0 right-0 bottom-3 px-3 z-40 container max-w-5xl mx-auto">
-            <AppSidebar variant="horizontal" />
+          <div className="fixed left-0 right-0 bottom-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-40 container max-w-5xl mx-auto pointer-events-none">
+            <div className="pointer-events-auto">
+              <AppSidebar variant="horizontal" />
+            </div>
           </div>
         )}
       </div>

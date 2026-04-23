@@ -312,8 +312,8 @@ const Dashboard = () => {
 
   return (
     <main className="min-h-screen">
-      <section className="container pt-6 md:pt-10 pb-8 animate-fade-up">
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
+      <section className="container pt-4 md:pt-10 pb-6 md:pb-8 animate-fade-up">
+        <h1 className="text-2xl md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
           <span>
             {greet}, <span className="text-foreground">{name}</span>.
           </span>
