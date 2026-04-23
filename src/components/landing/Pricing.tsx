@@ -26,7 +26,7 @@ export const FAQS = [
   },
   {
     q: "Is there a student discount?",
-    a: "StudentOS is already built — and priced — for students. At $4/month (or $36/year, ~25% off), Premium is intentionally affordable so anyone studying can unlock the full toolkit.",
+    a: "StudentOS is already built — and priced — for students. At $4/month (or $39/year, ~19% off), Premium is intentionally affordable so anyone studying can unlock the full toolkit.",
   },
   {
     q: "What payment methods do you accept?",
