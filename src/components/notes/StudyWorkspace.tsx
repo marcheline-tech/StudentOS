@@ -20,6 +20,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
 import { PomodoroTimer } from "@/components/notes/PomodoroTimer";
+import { useAuth } from "@/hooks/useAuth";
+import { cacheNote, getCachedNotes, removeCachedNote } from "@/lib/offlineNotesCache";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -41,6 +43,7 @@ type LoadedNote = Note;
  *   through them without leaving the session.
  */
 export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
+  const { user } = useAuth();
   const [notes, setNotes] = useState<Map<string, LoadedNote>>(new Map());
   const [activeId, setActiveId] = useState<string | null>(noteIds[0] ?? null);
   const [loading, setLoading] = useState(true);
@@ -63,10 +66,21 @@ export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
         .in("id", noteIds);
       if (cancelled) return;
       if (error) {
-        toast.error(error.message);
+        const cached = getCachedNotes(user?.id).filter((note) => noteIds.includes(note.id));
+        if (cached.length) {
+          const map = new Map<string, LoadedNote>();
+          cached.forEach((n) => map.set(n.id, n));
+          setNotes(map);
+          toast.message("Opened saved notes", { description: "Live sync will resume when your connection is back." });
+        } else {
+          toast.error(error.message);
+        }
       } else {
         const map = new Map<string, LoadedNote>();
-        (data ?? []).forEach((n) => map.set(n.id, n as LoadedNote));
+        (data ?? []).forEach((n) => {
+          map.set(n.id, n as LoadedNote);
+          cacheNote(user?.id, n as LoadedNote);
+        });
         setNotes(map);
         // Restore study mode of the first note if available.
         const first = data?.find((n) => n.id === noteIds[0]) as (LoadedNote & { study_mode?: string }) | undefined;
@@ -78,7 +92,7 @@ export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [noteIds]);
+  }, [noteIds, user?.id]);
 
   const activeNote = activeId ? notes.get(activeId) ?? null : null;
 
@@ -88,6 +102,7 @@ export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
       next.set(n.id, n);
       return next;
     });
+    cacheNote(user?.id, n);
   };
 
   const onNoteDeleted = (id: string) => {
@@ -96,6 +111,7 @@ export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
       next.delete(id);
       return next;
     });
+    removeCachedNote(user?.id, id);
     const remaining = noteIds.filter((nid) => nid !== id && notes.has(nid));
     if (remaining.length === 0) onExit();
     else setActiveId(remaining[0]);
