@@ -109,7 +109,7 @@ export const Hero = () => {
             <video
               src="/hero-demo.mp4"
               poster="/hero-demo-poster.jpg"
-              autoPlay
+              autoPlay={!isMobile}
               muted
               loop
               playsInline
