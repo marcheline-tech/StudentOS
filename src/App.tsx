@@ -64,8 +64,8 @@ const App = () => (
           <ScrollToTop />
           <AuthProvider>
             <AuthRequiredModal />
-            <GcalSyncComingSoonDialog />
             <Suspense fallback={<RouteFallback />}>
+              <GcalSyncComingSoonDialog />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
