@@ -40,6 +40,7 @@ import {
   SHORTCUT_META,
   type ShortcutAction,
 } from "@/lib/notesShortcuts";
+import { cacheNote, getCachedNote, getCachedNotes, removeCachedNote } from "@/lib/offlineNotesCache";
 import { cn } from "@/lib/utils";
 
 type Subject = { id: string; name: string; emoji: string };
@@ -50,6 +51,15 @@ type NoteListItem = {
   updated_at: string;
   summary: string | null;
 };
+
+const toListItems = (items: ReturnType<typeof getCachedNotes>): NoteListItem[] =>
+  items.map((note) => ({
+    id: note.id,
+    title: note.title,
+    source_type: note.source_type,
+    updated_at: note.updated_at ?? note.cached_at,
+    summary: note.summary,
+  }));
 
 const Notes = () => {
   const { user } = useAuth();
@@ -103,7 +113,7 @@ const Notes = () => {
     if (!user) return;
     (async () => {
       setLoading(true);
-      const [{ data: s }, { data: n }] = await Promise.all([
+      const [{ data: s }, { data: n, error: notesError }] = await Promise.all([
         supabase.from("subjects").select("id, name, emoji").order("created_at", { ascending: true }),
         supabase
           .from("notes")
@@ -111,7 +121,8 @@ const Notes = () => {
           .order("updated_at", { ascending: false }),
       ]);
       setSubjects((s as Subject[]) ?? []);
-      setNotes((n as NoteListItem[]) ?? []);
+      const liveNotes = (n as NoteListItem[]) ?? [];
+      setNotes(notesError ? toListItems(getCachedNotes(user.id)) : liveNotes);
       setLoading(false);
     })();
   }, [user]);
@@ -126,8 +137,8 @@ const Notes = () => {
         .select("id, title, source_type, updated_at, summary")
         .order("updated_at", { ascending: false });
       if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
-      const { data } = await q;
-      setNotes((data as NoteListItem[]) ?? []);
+      const { data, error } = await q;
+      setNotes(error ? toListItems(getCachedNotes(user.id)) : ((data as NoteListItem[]) ?? []));
     })();
   }, [activeSubject, user]);
 
@@ -141,8 +152,16 @@ const Notes = () => {
       .eq("id", id)
       .maybeSingle();
     setLoadingNote(false);
-    if (error || !data) return toast.error(error?.message ?? t("pages.notes.openError"));
+    if (error || !data) {
+      const cached = getCachedNote(user?.id, id);
+      if (!cached) return toast.error(error?.message ?? t("pages.notes.openError"));
+      setActiveNote(cached);
+      toast.message("Opened saved copy", { description: "Live sync will resume when your connection is back." });
+      setNavOpen(false);
+      return;
+    }
     setActiveNote(data as Note);
+    cacheNote(user?.id, data as Note & { updated_at?: string | null });
     // Restore the user's last-picked technique for this note (defaults to "standard").
     const saved = (data as { study_mode?: string }).study_mode;
     const valid: StudyMode[] = ["standard", "active_recall", "spaced_repetition", "feynman", "blurting"];
@@ -197,10 +216,12 @@ const Notes = () => {
   const onNoteUpdated = (n: Note) => {
     setActiveNote(n);
     setNotes((prev) => prev.map((p) => (p.id === n.id ? { ...p, summary: n.summary } : p)));
+    cacheNote(user?.id, n);
   };
   const onNoteDeleted = (id: string) => {
     setActiveNote(null);
     setNotes((prev) => prev.filter((p) => p.id !== id));
+    removeCachedNote(user?.id, id);
   };
 
   // Quick action from center → switch outputs to a specific tab.
