@@ -156,6 +156,10 @@ export const AuroraBackdrop = () => {
   const blobs = useMemo(buildBlobs, []);
 
   useEffect(() => {
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer || reduceMotion) return;
+
     const onMove = (e: MouseEvent) => {
       targetRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       targetRef.current.y = (e.clientY / window.innerHeight) * 2 - 1;
@@ -184,7 +188,7 @@ export const AuroraBackdrop = () => {
       rafRef.current = requestAnimationFrame(tick);
     };
 
-    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
     rafRef.current = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener("mousemove", onMove);
