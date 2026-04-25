@@ -399,7 +399,7 @@ const Action = ({ icon, label, to, onClick, disabled }: { icon: React.ReactNode;
     </>
   );
   const cls =
-    "group bg-background p-4 text-left text-sm hover:bg-card/60 transition-colors duration-200 block w-full min-h-[104px]";
+    "group bg-background p-4 text-left text-sm hover:bg-card/60 transition-colors duration-200 block w-full min-h-[112px] active:bg-card/60 sm:min-h-[104px]";
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
   if (onClick) return (
     <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed hover:bg-background" : ""}`}>{inner}</button>
