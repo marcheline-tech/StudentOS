@@ -38,6 +38,10 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 const queryClient = new QueryClient();
 
+const RouteFallback = () => (
+  <div className="min-h-screen bg-background" aria-label="Loading" />
+);
+
 // Wraps an authenticated page with both ProtectedRoute and AppShell so the
 // dockable sidebar appears across the whole signed-in experience.
 const AuthedShell = ({ children }: { children: React.ReactNode }) => (
@@ -57,41 +61,43 @@ const App = () => (
           <AuthProvider>
             <AuthRequiredModal />
             <GcalSyncComingSoonDialog />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route
-                path="/onboarding"
-                element={
-                  <ProtectedRoute requireOnboarded={false}>
-                    <Onboarding />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/dashboard" element={<AuthedShell><Dashboard /></AuthedShell>} />
-              <Route path="/notes" element={<AuthedShell><Notes /></AuthedShell>} />
-              <Route path="/tasks" element={<AuthedShell><Tasks /></AuthedShell>} />
-              <Route path="/calendar" element={<AuthedShell><CalendarPage /></AuthedShell>} />
-              <Route path="/feedback" element={<AuthedShell><Feedback /></AuthedShell>} />
-              <Route path="/solver" element={<AuthedShell><Solver /></AuthedShell>} />
-              <Route path="/challenges" element={<AuthedShell><Challenges /></AuthedShell>} />
-              <Route path="/study-plan" element={<AuthedShell><StudyPlan /></AuthedShell>} />
-              <Route path="/q/:slug" element={<QuizResults />} />
-              <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/refund" element={<Refund />} />
-              {/* Legacy redirects so old links keep working */}
-              <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
-              <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
-              <Route path="/refund-policy" element={<Navigate to="/refund" replace />} />
-              <Route path="/billing/cancelled" element={<BillingCancelled />} />
-              <Route path="/settings/shortcuts" element={<AuthedShell><NotesShortcutsSettings /></AuthedShell>} />
-              <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
-              <Route path="/redeem/:code" element={<Redeem />} />
-              <Route path="/lifetime/:slug" element={<LifetimeCardView />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route
+                  path="/onboarding"
+                  element={
+                    <ProtectedRoute requireOnboarded={false}>
+                      <Onboarding />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/dashboard" element={<AuthedShell><Dashboard /></AuthedShell>} />
+                <Route path="/notes" element={<AuthedShell><Notes /></AuthedShell>} />
+                <Route path="/tasks" element={<AuthedShell><Tasks /></AuthedShell>} />
+                <Route path="/calendar" element={<AuthedShell><CalendarPage /></AuthedShell>} />
+                <Route path="/feedback" element={<AuthedShell><Feedback /></AuthedShell>} />
+                <Route path="/solver" element={<AuthedShell><Solver /></AuthedShell>} />
+                <Route path="/challenges" element={<AuthedShell><Challenges /></AuthedShell>} />
+                <Route path="/study-plan" element={<AuthedShell><StudyPlan /></AuthedShell>} />
+                <Route path="/q/:slug" element={<QuizResults />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/refund" element={<Refund />} />
+                {/* Legacy redirects so old links keep working */}
+                <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
+                <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
+                <Route path="/refund-policy" element={<Navigate to="/refund" replace />} />
+                <Route path="/billing/cancelled" element={<BillingCancelled />} />
+                <Route path="/settings/shortcuts" element={<AuthedShell><NotesShortcutsSettings /></AuthedShell>} />
+                <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
+                <Route path="/redeem/:code" element={<Redeem />} />
+                <Route path="/lifetime/:slug" element={<LifetimeCardView />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
