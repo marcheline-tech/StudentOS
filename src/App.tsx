@@ -11,7 +11,6 @@ import { AppShell } from "@/components/app/AppShell";
 import { Navigate } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { AuthRequiredModal } from "@/components/AuthRequiredModal";
-import { GcalSyncComingSoonDialog } from "@/components/billing/GcalSyncComingSoonDialog";
 
 const Index = lazy(() => import("./pages/Index.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
@@ -35,6 +34,11 @@ const Redeem = lazy(() => import("./pages/Redeem.tsx"));
 const NotesShortcutsSettings = lazy(() => import("./pages/NotesShortcutsSettings.tsx"));
 const LifetimeCardView = lazy(() => import("./pages/LifetimeCardView.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const GcalSyncComingSoonDialog = lazy(() =>
+  import("@/components/billing/GcalSyncComingSoonDialog").then((module) => ({
+    default: module.GcalSyncComingSoonDialog,
+  })),
+);
 
 const queryClient = new QueryClient();
 
