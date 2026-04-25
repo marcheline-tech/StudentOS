@@ -101,13 +101,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [trial.isActive, trial.remainingMs]);
 
-  // Re-gate immediately when the trial is consumed by a premium-gated action.
+  // Re-gate immediately when the trial is activated or consumed.
   useEffect(() => {
-    const onConsumed = () => {
+    const onTrialChange = () => {
       void refreshProfile();
     };
-    window.addEventListener("studentos:trial-consumed", onConsumed);
-    return () => window.removeEventListener("studentos:trial-consumed", onConsumed);
+    window.addEventListener("studentos:trial-activated", onTrialChange);
+    window.addEventListener("studentos:trial-consumed", onTrialChange);
+    return () => {
+      window.removeEventListener("studentos:trial-activated", onTrialChange);
+      window.removeEventListener("studentos:trial-consumed", onTrialChange);
+    };
   }, []);
 
   // Instant Premium UI on Paddle checkout success.
