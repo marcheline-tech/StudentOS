@@ -87,6 +87,16 @@ export async function activatePremiumTrial(durationMinutes = 24 * 60): Promise<
   }
   const payload = (data ?? {}) as Record<string, unknown>;
   if (payload.ok === true) {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("studentos:trial-activated", {
+          detail: {
+            startedAt: payload.trial_started_at,
+            expiresAt: payload.trial_expires_at,
+          },
+        }),
+      );
+    }
     return {
       ok: true,
       startedAt: String(payload.trial_started_at),
