@@ -13,7 +13,7 @@ export const Hero = () => {
   const { ref: glowBRef, offset: glowBOffset } = useParallax<HTMLDivElement>(-0.14, 60);
   return (
     <section className="relative overflow-hidden">
-      <div className="container pt-10 pb-18 md:pt-24 md:pb-32 text-center relative">
+      <div className="container pt-10 pb-20 md:pt-24 md:pb-32 text-center relative">
         {/* Soft white-to-transparent veil behind hero copy so the headline + body
             stays crisp over the darker, busier blob backdrop. Sized to roughly
             the copy block; fades fully at the edges. Hidden in dark mode. */}
@@ -59,7 +59,7 @@ export const Hero = () => {
           ref={demoRef}
           className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms] will-change-transform"
           style={{
-            transform: `translate3d(0, ${demoOffset}px, 0)`,
+            transform: isMobile ? "none" : `translate3d(0, ${demoOffset}px, 0)`,
             transition: isMobile ? "none" : "transform 120ms linear",
           }}
         >
