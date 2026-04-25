@@ -71,6 +71,11 @@ type Copy = {
   cta: string;
 };
 
+const trialHintFor = (feature?: string) =>
+  feature
+    ? `Try ${feature} once with full Premium access. No card needed.`
+    : "Try Premium once with full access. No card needed.";
+
 function copyFor(reason: UpgradeReason): Copy {
   const v: UpgradeVariant = reason.variant ?? "default";
 
@@ -182,6 +187,8 @@ export function UpgradeModal() {
   }, []);
 
   const { Icon, eyebrow, headline, sub } = copyFor(reason);
+  const canStartTrial = !!user && !trial.hasUsed;
+  const isTrialFirstGate = canStartTrial && ["locked_feature", "second_plan", "smart_adjust", "limit"].includes(reason.variant ?? "default");
 
   const launchCheckout = async (which: "monthly" | "yearly" | "lifetime") => {
     if (launching) return;
@@ -221,10 +228,10 @@ export function UpgradeModal() {
     try {
       const res = await activatePremiumTrial();
       if (res.ok) {
-        toast.success("Premium trial unlocked", {
-          description: `Full access for the next ${formatTrialRemaining(
+        toast.success(isTrialFirstGate ? "Premium unlocked for this try" : "Premium trial unlocked", {
+          description: `${formatTrialRemaining(
             new Date(res.expiresAt).getTime() - Date.now(),
-          )}.`,
+          )} of full access. After that, Premium features return to the paywall.`,
         });
         await refreshProfile();
         setOpen(false);
@@ -244,10 +251,6 @@ export function UpgradeModal() {
       setActivatingTrial(false);
     }
   };
-
-  // Trial CTA only shows when the user is signed in and has never used it,
-  // and is currently NOT inside an active trial window.
-  const canStartTrial = !!user && !trial.hasUsed;
 
   const priceLabel =
     plan === "lifetime"
@@ -277,6 +280,23 @@ export function UpgradeModal() {
           </div>
 
           <p className="mt-3 text-sm text-muted-foreground leading-snug">{sub}</p>
+
+          {isTrialFirstGate && (
+            <div className="mt-5 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+              <p className="text-sm font-medium">Try it once first</p>
+              <p className="mt-1 text-xs leading-snug text-muted-foreground">{trialHintFor(reason.feature)}</p>
+              <Button
+                type="button"
+                size="lg"
+                onClick={startFreeTrial}
+                disabled={activatingTrial || launching}
+                className="mt-3 w-full rounded-full shadow-soft"
+              >
+                <Sparkles className="h-4 w-4 mr-1.5" />
+                {activatingTrial ? "Unlocking…" : "Try Premium once"}
+              </Button>
+            </div>
+          )}
 
           {/* Plan toggle */}
           <div className="mt-5 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Billing period">
@@ -333,7 +353,7 @@ export function UpgradeModal() {
             Continue · {priceLabel}
           </Button>
 
-          {canStartTrial && (
+          {canStartTrial && !isTrialFirstGate && (
             <Button
               type="button"
               variant="ghost"
