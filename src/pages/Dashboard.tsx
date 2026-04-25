@@ -206,7 +206,7 @@ const Dashboard = () => {
             <h2 className="text-sm font-semibold tracking-tight uppercase font-mono text-muted-foreground/80 [letter-spacing:0.14em]">
               {t("dashboard.actions.title")}
             </h2>
-            <div className="paper-grid mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="paper-grid mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
               <Action icon={<Plus className="h-4 w-4" />} label={t("dashboard.actions.newNote")} to="/notes" />
               <Action icon={<Wand2 className="h-4 w-4" />} label={t("dashboard.actions.solve")} to="/solver" />
               <Action icon={<ListTodo className="h-4 w-4" />} label={t("dashboard.actions.tasks")} to="/tasks" />
@@ -312,8 +312,8 @@ const Dashboard = () => {
 
   return (
     <main className="min-h-screen">
-      <section className="container pt-4 md:pt-10 pb-6 md:pb-8 animate-fade-up">
-        <h1 className="text-2xl md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
+      <section className="container pt-3 md:pt-10 pb-5 md:pb-8 animate-fade-up">
+        <h1 className="text-2xl leading-tight md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
           <span>
             {greet}, <span className="text-foreground">{name}</span>.
           </span>
@@ -336,7 +336,7 @@ const Dashboard = () => {
           return (
             <section
               key={`full-${section.id}-${idx}`}
-              className={`${wrapperBase} ${idx === 0 ? "" : "mt-6"} ${isLast ? "pb-16" : ""}`}
+              className={`${wrapperBase} ${idx === 0 ? "" : "mt-5 md:mt-6"} ${isLast ? "pb-20 md:pb-16" : ""}`}
             >
               {renderWidget(section.id)}
             </section>
@@ -346,7 +346,7 @@ const Dashboard = () => {
         return (
           <section
             key={`grid-${idx}`}
-            className={`${wrapperBase} ${idx === 0 ? "" : "mt-6"} ${isLast ? "pb-16" : ""}`}
+            className={`${wrapperBase} ${idx === 0 ? "" : "mt-5 md:mt-6"} ${isLast ? "pb-20 md:pb-16" : ""}`}
           >
             <div className="paper-grid grid lg:grid-cols-6">
               {section.ids.map((id) => (
@@ -399,7 +399,7 @@ const Action = ({ icon, label, to, onClick, disabled }: { icon: React.ReactNode;
     </>
   );
   const cls =
-    "group bg-background p-4 text-left text-sm hover:bg-card/60 transition-colors duration-200 block w-full min-h-[104px]";
+    "group bg-background p-4 text-left text-sm hover:bg-card/60 transition-colors duration-200 block w-full min-h-[112px] active:bg-card/60 sm:min-h-[104px]";
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
   if (onClick) return (
     <button onClick={onClick} disabled={disabled} className={`${cls} ${disabled ? "opacity-70 cursor-not-allowed hover:bg-background" : ""}`}>{inner}</button>

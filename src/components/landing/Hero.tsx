@@ -3,15 +3,17 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useParallax } from "@/hooks/useParallax";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Hero = () => {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const { ref: demoRef, offset: demoOffset } = useParallax<HTMLDivElement>(0.08, 36);
   const { ref: glowARef, offset: glowAOffset } = useParallax<HTMLDivElement>(0.22, 80);
   const { ref: glowBRef, offset: glowBOffset } = useParallax<HTMLDivElement>(-0.14, 60);
   return (
     <section className="relative overflow-hidden">
-      <div className="container pt-16 pb-24 md:pt-24 md:pb-32 text-center relative">
+      <div className="container pt-10 pb-20 md:pt-24 md:pb-32 text-center relative">
         {/* Soft white-to-transparent veil behind hero copy so the headline + body
             stays crisp over the darker, busier blob backdrop. Sized to roughly
             the copy block; fades fully at the edges. Hidden in dark mode. */}
@@ -31,7 +33,7 @@ export const Hero = () => {
           {t("hero.badge")}
         </div>
 
-        <h1 className="mt-6 text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] animate-fade-up">
+        <h1 className="mt-5 text-4xl sm:text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] animate-fade-up">
           {t("hero.titleA")} <span className="text-gradient">{t("hero.titleB")}</span>
         </h1>
 
@@ -42,13 +44,13 @@ export const Hero = () => {
           {t("hero.supporting")}
         </p>
 
-        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-up [animation-delay:160ms]">
-          <Button asChild size="lg" className="rounded-full px-7 shadow-elevated">
+        <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 animate-fade-up [animation-delay:160ms]">
+          <Button asChild size="lg" className="h-12 rounded-full px-7 shadow-elevated sm:h-11">
             <Link to="/auth?mode=signup">
               {t("hero.ctaPrimary")} <ArrowRight className="ml-1.5 h-4 w-4" />
             </Link>
           </Button>
-          <Button asChild size="lg" variant="ghost" className="rounded-full px-7">
+          <Button asChild size="lg" variant="ghost" className="h-12 rounded-full px-7 sm:h-11">
             <a href="#features">{t("hero.ctaSecondary")}</a>
           </Button>
         </div>
@@ -57,8 +59,8 @@ export const Hero = () => {
           ref={demoRef}
           className="mt-16 md:mt-20 relative max-w-5xl mx-auto animate-fade-up [animation-delay:240ms] will-change-transform"
           style={{
-            transform: `translate3d(0, ${demoOffset}px, 0)`,
-            transition: "transform 120ms linear",
+            transform: isMobile ? "none" : `translate3d(0, ${demoOffset}px, 0)`,
+            transition: isMobile ? "none" : "transform 120ms linear",
           }}
         >
           {/* Soft ambient backdrop (existing) */}

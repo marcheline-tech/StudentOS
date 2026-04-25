@@ -54,9 +54,9 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50">
-      <div className="container mt-4">
-        <nav className="glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+    <header className="sticky top-[env(safe-area-inset-top)] z-50">
+      <div className="container mt-3 md:mt-4">
+        <nav className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 md:px-4">
           <Logo />
           <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <a
@@ -82,11 +82,13 @@ export const Navbar = () => {
             </Link>
           </div>
           <div className="flex items-center gap-1">
-            <LanguageSwitcher />
+            <div className="hidden sm:block">
+              <LanguageSwitcher />
+            </div>
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/auth">{t("common.signIn")}</Link>
             </Button>
-            <Button asChild size="sm" className="rounded-full shadow-soft">
+            <Button asChild size="sm" className="h-11 rounded-full px-4 shadow-soft sm:h-9 sm:px-3">
               <Link to="/auth?mode=signup">{t("common.startFree")}</Link>
             </Button>
 
@@ -96,28 +98,28 @@ export const Navbar = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="md:hidden ml-1"
+                  className="md:hidden ml-1 h-11 w-11"
                   aria-label={t("nav.openMenu", { defaultValue: "Open menu" })}
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[82%] max-w-sm">
+              <SheetContent side="right" className="w-[88%] max-w-sm px-5 pt-safe">
                 <SheetHeader>
                   <SheetTitle className="text-left">
                     <Logo />
                   </SheetTitle>
                 </SheetHeader>
-                <nav className="mt-8 flex flex-col gap-1 text-base">
+                <nav className="mt-8 flex flex-col gap-2 text-base">
                   <button
                     onClick={handleMobileHash("features")}
-                    className="text-left rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                    className="min-h-12 text-left rounded-xl px-3 py-3 hover:bg-muted/60 transition active:bg-muted"
                   >
                     {t("nav.features")}
                   </button>
                   <button
                     onClick={handleMobileHash("how")}
-                    className="text-left rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                    className="min-h-12 text-left rounded-xl px-3 py-3 hover:bg-muted/60 transition active:bg-muted"
                   >
                     {t("nav.howItWorks")}
                   </button>
@@ -127,7 +129,7 @@ export const Navbar = () => {
                       setMobileOpen(false);
                       window.scrollTo({ top: 0, behavior: "auto" });
                     }}
-                    className="rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                    className="min-h-12 rounded-xl px-3 py-3 hover:bg-muted/60 transition active:bg-muted"
                   >
                     {t("nav.pricing")}
                   </Link>
@@ -135,13 +137,13 @@ export const Navbar = () => {
                   <Link
                     to="/auth"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-3 py-3 hover:bg-muted/60 transition"
+                    className="min-h-12 rounded-xl px-3 py-3 hover:bg-muted/60 transition active:bg-muted"
                   >
                     {t("common.signIn")}
                   </Link>
                   <Button
                     asChild
-                    className="mt-2 rounded-full shadow-soft"
+                    className="mt-2 h-12 rounded-full shadow-soft"
                     onClick={() => setMobileOpen(false)}
                   >
                     <Link to="/auth?mode=signup">{t("common.startFree")}</Link>

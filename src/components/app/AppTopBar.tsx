@@ -34,17 +34,17 @@ export const AppTopBar = ({ className, actions }: Props) => {
   return (
     <header
       className={cn(
-        "sticky z-30 mx-3 mt-3 md:mt-3",
+        "sticky z-30 mx-4 mt-3 md:mx-3 md:mt-3",
         // Push the bar below the iOS notch on mobile.
         "top-[max(0.75rem,env(safe-area-inset-top))]",
         className,
       )}
     >
-      <div className="glass-bar rounded-2xl px-2 py-1.5 flex items-center gap-1.5 md:px-3 md:py-2 md:gap-3">
+      <div className="glass-bar rounded-2xl px-2 py-2 flex items-center gap-1.5 md:px-3 md:py-2 md:gap-3">
         <Link
           to="/dashboard"
           aria-label="StudentOS home"
-          className="shrink-0 h-10 w-10 grid place-items-center rounded-xl glow-hover"
+          className="shrink-0 h-11 w-11 md:h-10 md:w-10 grid place-items-center rounded-xl glow-hover"
         >
           <Logo />
         </Link>
@@ -52,7 +52,7 @@ export const AppTopBar = ({ className, actions }: Props) => {
         {isMobile ? (
           // Mobile: keep it minimal — search, page actions, upgrade, account.
           // Language + theme + palette live inside the AccountMenu.
-          <div className="flex-1 flex items-center justify-end min-w-0 gap-0.5">
+          <div className="flex-1 flex items-center justify-end min-w-0 gap-1">
             <GlobalSearch compact />
             {actions}
             {!isPremium && <PremiumUpgradeButton />}

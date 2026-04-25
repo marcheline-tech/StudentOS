@@ -82,7 +82,7 @@ export const Pricing = () => {
 
   return (
     <>
-    <section id="pricing" className="container py-24 md:py-32">
+    <section id="pricing" className="container py-16 md:py-32">
       {/* HERO */}
       <div className="relative text-center max-w-2xl mx-auto">
         <HeadingVeil height={320} topOffset={-30} />
@@ -90,7 +90,7 @@ export const Pricing = () => {
           <Sparkles className="h-3 w-3" />
           {t("landing.pricing.badge")}
         </div>
-        <h1 className="mt-4 text-4xl md:text-6xl font-semibold tracking-tight text-foreground">
+        <h1 className="mt-4 text-3xl sm:text-4xl md:text-6xl font-semibold tracking-tight text-foreground">
           {t("landing.pricing.title1")} <span className="text-muted-foreground">{t("landing.pricing.title2")}</span>
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
@@ -100,7 +100,7 @@ export const Pricing = () => {
         <div
           role="tablist"
           aria-label={t("landing.pricing.billingAria")}
-          className="mt-8 inline-flex items-center rounded-full border border-border bg-card/60 p-1 backdrop-blur"
+          className="mt-8 grid w-full max-w-sm grid-cols-3 items-stretch rounded-2xl border border-border bg-card/60 p-1 backdrop-blur sm:inline-flex sm:w-auto sm:max-w-none sm:rounded-full"
         >
           <BillingTab
             label={t("landing.pricing.monthly")}
@@ -238,8 +238,8 @@ export const Pricing = () => {
           </p>
         </div>
 
-        <div className="mt-8 overflow-hidden rounded-2xl border border-border/60 bg-card/40 backdrop-blur-sm">
-          <div className="grid grid-cols-4 gap-px bg-border/40 text-sm">
+        <div className="mt-8 overflow-x-auto rounded-2xl border border-border/60 bg-card/40 backdrop-blur-sm no-scrollbar">
+          <div className="grid min-w-[680px] grid-cols-4 gap-px bg-border/40 text-sm md:min-w-0">
             {/* Header row */}
             <LimitsHeader>{t("landing.pricing.colFeature")}</LimitsHeader>
             <LimitsHeader>{t("landing.pricing.colFree")}</LimitsHeader>
@@ -329,7 +329,7 @@ export const Pricing = () => {
 
       {/* FINAL CTA */}
       <div className="mt-24 max-w-3xl mx-auto">
-        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-10 md:p-14 text-center">
+            <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/40 backdrop-blur-xl p-6 md:p-14 text-center">
           <div
             aria-hidden
             className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_top,hsl(var(--primary)/0.25),transparent_60%)]"
@@ -344,11 +344,11 @@ export const Pricing = () => {
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 onClick={handleUpgradeClick}
-                className="rounded-full px-6"
+                className="h-12 rounded-full px-6 sm:h-10"
               >
                 {t("landing.pricing.upgrade")}
               </Button>
-              <Button asChild variant="outline" className="rounded-full px-6">
+              <Button asChild variant="outline" className="h-12 rounded-full px-6 sm:h-10">
                 <Link to="/auth?mode=signup">{t("landing.pricing.startFree")}</Link>
               </Button>
             </div>
@@ -442,7 +442,7 @@ const BillingTab = ({
     role="tab"
     aria-selected={active}
     onClick={onClick}
-    className={`relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+    className={`relative inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:justify-start sm:gap-2 sm:rounded-full sm:px-4 sm:py-1.5 sm:text-sm ${
       active
         ? "bg-primary text-primary-foreground shadow-soft"
         : "text-muted-foreground hover:text-foreground"
@@ -451,7 +451,7 @@ const BillingTab = ({
     {label}
     {badge && (
       <span
-        className={`text-[10px] uppercase tracking-wide rounded-full px-1.5 py-0.5 ${
+        className={`text-[9px] uppercase tracking-wide rounded-full px-1.5 py-0.5 sm:text-[10px] ${
           active ? "bg-white/20" : "bg-primary/15 text-primary"
         }`}
       >

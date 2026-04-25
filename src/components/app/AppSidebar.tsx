@@ -102,7 +102,7 @@ export const AppSidebar = ({ variant }: Props) => {
     return (
       <aside
         aria-label="Primary"
-        className="glass-bar rounded-2xl px-1 py-1 flex items-stretch gap-0.5"
+        className="glass-bar rounded-2xl px-1.5 py-1.5 flex items-stretch gap-0.5"
       >
         {primary.map((item) => {
           const Icon = item.icon;
@@ -115,7 +115,7 @@ export const AppSidebar = ({ variant }: Props) => {
               data-accent={item.accent}
               title={t(item.i18n)}
               className={cn(
-                "flex-1 inline-flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 min-h-[52px] text-[10px] font-medium transition-all",
+                "flex-1 inline-flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 min-h-[58px] text-[10px] font-medium transition-all active:scale-[0.98]",
                 active
                   ? "bg-foreground/10 text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10",
@@ -134,7 +134,7 @@ export const AppSidebar = ({ variant }: Props) => {
               aria-label="More"
               data-state={overflowActive ? "active" : undefined}
               className={cn(
-                "flex-1 inline-flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 min-h-[52px] text-[10px] font-medium transition-all",
+                "flex-1 inline-flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 min-h-[58px] text-[10px] font-medium transition-all active:scale-[0.98]",
                 overflowActive
                   ? "bg-foreground/10 text-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10",
@@ -146,12 +146,12 @@ export const AppSidebar = ({ variant }: Props) => {
           </SheetTrigger>
           <SheetContent
             side="bottom"
-            className="rounded-t-3xl border-t border-border/60 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+            className="rounded-t-3xl border-t border-border/60 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           >
             <SheetHeader className="text-left">
               <SheetTitle className="text-sm font-semibold">{t("sidebar.groupTools")}</SheetTitle>
             </SheetHeader>
-            <nav className="mt-3 grid grid-cols-3 gap-2">
+            <nav className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {overflow.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.to);
@@ -163,7 +163,7 @@ export const AppSidebar = ({ variant }: Props) => {
                     aria-current={active ? "page" : undefined}
                     data-accent={item.accent}
                     className={cn(
-                      "flex flex-col items-center justify-center gap-2 rounded-2xl border border-border/60 px-2 py-4 text-[12px] font-medium transition-all",
+                      "flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border border-border/60 px-2 py-4 text-[12px] font-medium transition-all active:scale-[0.98]",
                       active
                         ? "bg-foreground/10 text-foreground border-foreground/20"
                         : "text-muted-foreground hover:text-foreground hover:bg-foreground/5",

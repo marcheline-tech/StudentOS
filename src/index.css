@@ -1344,7 +1344,24 @@
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   /* iOS: prevent input zoom by ensuring inputs render at >=16px. */
   @media (max-width: 767px) {
+    html {
+      scroll-padding-top: calc(env(safe-area-inset-top) + 5rem);
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      overflow-x: hidden;
+    }
     input, select, textarea { font-size: max(16px, 1rem); }
+    button,
+    a,
+    [role="button"],
+    [role="tab"] {
+      touch-action: manipulation;
+    }
+    .container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
   }
 
   /* Consistent keyboard-only focus ring for interactive elements
