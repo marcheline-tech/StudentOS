@@ -27,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { track } from "@/lib/analytics";
 import { toast } from "sonner";
+import { getCachedNotes, type CachedNote } from "@/lib/offlineNotesCache";
 import confetti from "canvas-confetti";
 import {
   resolveLayout,
@@ -52,6 +53,7 @@ const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [predicting, setPredicting] = useState(false);
   const [lifetimeCardOpen, setLifetimeCardOpen] = useState(false);
+  const [recentOfflineNotes, setRecentOfflineNotes] = useState<CachedNote[]>([]);
   const [layout, setLayout] = useState<DashboardLayout>(
     (profile as unknown as { dashboard_layout?: DashboardLayout })?.dashboard_layout ?? {},
   );
@@ -61,6 +63,11 @@ const Dashboard = () => {
     const next = (profile as unknown as { dashboard_layout?: DashboardLayout })?.dashboard_layout;
     if (next) setLayout(next);
   }, [profile]);
+
+  useEffect(() => {
+    if (!user) return;
+    setRecentOfflineNotes(getCachedNotes(user.id).slice(0, 4));
+  }, [user]);
 
   const name = profile?.display_name || user?.email?.split("@")[0] || "there";
   const greet = (() => {
@@ -226,7 +233,24 @@ const Dashboard = () => {
             <div className="flex items-center gap-2 text-sm font-medium">
               <BookOpen className="h-4 w-4 text-primary" /> {t("dashboard.recentNotes")}
             </div>
-            <EmptyState text={t("dashboard.recentNotesEmpty")} />
+            {recentOfflineNotes.length > 0 ? (
+              <div className="mt-4 space-y-2">
+                {recentOfflineNotes.map((note) => (
+                  <Link
+                    key={note.id}
+                    to={`/notes?note=${note.id}`}
+                    className="block rounded-xl border border-border/70 bg-background p-3 transition-colors hover:bg-card/60 active:bg-card/60"
+                  >
+                    <div className="line-clamp-1 text-sm font-medium">{note.title}</div>
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {note.summary || note.content || "Saved for offline review"}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState text={t("dashboard.recentNotesEmpty")} />
+            )}
           </div>
         );
       case "study_plan":
