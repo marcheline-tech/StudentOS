@@ -442,7 +442,7 @@ const BillingTab = ({
     role="tab"
     aria-selected={active}
     onClick={onClick}
-    className={`relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+    className={`relative inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-medium transition-colors sm:min-h-0 sm:justify-start sm:gap-2 sm:rounded-full sm:px-4 sm:py-1.5 sm:text-sm ${
       active
         ? "bg-primary text-primary-foreground shadow-soft"
         : "text-muted-foreground hover:text-foreground"
@@ -451,7 +451,7 @@ const BillingTab = ({
     {label}
     {badge && (
       <span
-        className={`text-[10px] uppercase tracking-wide rounded-full px-1.5 py-0.5 ${
+        className={`text-[9px] uppercase tracking-wide rounded-full px-1.5 py-0.5 sm:text-[10px] ${
           active ? "bg-white/20" : "bg-primary/15 text-primary"
         }`}
       >
