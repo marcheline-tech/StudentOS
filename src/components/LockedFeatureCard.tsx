@@ -36,6 +36,7 @@ export function LockedFeatureCard({
 }: Props) {
   const { trial, refreshProfile, user } = useAuth();
   const trialUsed = trial.hasUsed;
+  const tryCopy = trialUsed ? "Free trial used" : "Try Premium once";
 
   const startTrial = async () => {
     if (!user) {
@@ -48,10 +49,10 @@ export function LockedFeatureCard({
     }
     const res = await activatePremiumTrial();
     if (res.ok) {
-      toast.success("Premium trial started", {
-        description: `You have full access for the next ${formatTrialRemaining(
+      toast.success("Premium unlocked for this try", {
+        description: `${formatTrialRemaining(
           new Date(res.expiresAt).getTime() - Date.now(),
-        )}.`,
+        )} of full access. After that, Premium features return to the paywall.`,
       });
       await refreshProfile();
       onTrialActivated?.();
@@ -101,7 +102,7 @@ export function LockedFeatureCard({
               className="rounded-full"
             >
               <Crown className="h-3.5 w-3.5 mr-1.5" />
-              Upgrade — from $4/mo
+              {trialUsed ? "Upgrade — from $4/mo" : "View plans"}
             </Button>
             {!trialUsed && (
               <Button
@@ -111,7 +112,7 @@ export function LockedFeatureCard({
                 className="rounded-full"
               >
                 <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                Try free for 24h
+                {tryCopy}
               </Button>
             )}
             {trialUsed && (
