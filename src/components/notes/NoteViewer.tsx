@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Sparkles,
@@ -22,6 +23,8 @@ import {
   Eye,
   EyeOff,
   Send,
+  Plus,
+  Upload,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -41,6 +44,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 
 export type Note = {
@@ -62,6 +67,21 @@ export type StudyMode =
   | "spaced_repetition"
   | "feynman"
   | "blurting";
+
+type NoteSourceKind = "text" | "pdf" | "image" | "audio" | "video" | "link";
+
+type NoteSource = {
+  id: string;
+  note_id: string;
+  source_type: NoteSourceKind;
+  title: string;
+  content: string | null;
+  url: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_size: number | null;
+  position: number;
+};
 
 type Props = {
   note: Note;
@@ -106,8 +126,18 @@ export const NoteViewer = ({
   onStudyModeChange,
   onRequestOutput,
 }: Props) => {
+  const { user } = useAuth();
   const [summarizing, setSummarizing] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [sources, setSources] = useState<NoteSource[]>([]);
+  const [sourcesLoading, setSourcesLoading] = useState(false);
+  const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
+  const [addingSource, setAddingSource] = useState(false);
+  const [sourceTab, setSourceTab] = useState<NoteSourceKind>("text");
+  const [sourceTitle, setSourceTitle] = useState("");
+  const [sourceText, setSourceText] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [searchParams] = useSearchParams();
   const autoStartReview = searchParams.get("review") === "1";
 
@@ -119,6 +149,25 @@ export const NoteViewer = ({
   useEffect(() => {
     setSummaryOpen(true);
     setRevealNote(false);
+    setSourceDialogOpen(false);
+  }, [note.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSourcesLoading(true);
+    supabase
+      .from("note_sources")
+      .select("id, note_id, source_type, title, content, url, file_path, file_name, file_size, position")
+      .eq("note_id", note.id)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) console.error("load note sources:", error);
+        setSources(((data ?? []) as NoteSource[]).filter((source) => source.note_id === note.id));
+        setSourcesLoading(false);
+      });
+    return () => { cancelled = true; };
   }, [note.id]);
 
   // Listen for global "request summarize" events (keyboard shortcut)
@@ -174,10 +223,87 @@ export const NoteViewer = ({
     if (note.file_path) {
       await supabase.storage.from("notes").remove([note.file_path]);
     }
+    const sourcePaths = sources.map((source) => source.file_path).filter(Boolean) as string[];
+    if (sourcePaths.length) await supabase.storage.from("notes").remove(sourcePaths);
     const { error } = await supabase.from("notes").delete().eq("id", note.id);
     if (error) return toast.error(error.message);
     toast.success("Note deleted");
     onDeleted(note.id);
+  };
+
+  const resetSourceForm = () => {
+    setSourceTitle("");
+    setSourceText("");
+    setSourceUrl("");
+    setSourceFile(null);
+    setSourceTab("text");
+  };
+
+  const addSource = async () => {
+    if (!user) return;
+    const title = sourceTitle.trim();
+    if (!title) return toast.error("Add a source title");
+    if (sourceTab === "text" && !sourceText.trim()) return toast.error("Paste source text first");
+    if (sourceTab === "link") {
+      try {
+        const u = new URL(sourceUrl.trim());
+        if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Invalid URL");
+      } catch {
+        return toast.error("Enter a valid source URL");
+      }
+    }
+    if (["pdf", "image", "audio", "video"].includes(sourceTab) && !sourceFile) return toast.error("Choose a file first");
+
+    setAddingSource(true);
+    try {
+      let file_path: string | null = null;
+      let file_name: string | null = null;
+      let file_size: number | null = null;
+      if (sourceFile && sourceTab !== "text" && sourceTab !== "link") {
+        const safeName = sourceFile.name.replace(/[^a-zA-Z0-9_.-]/g, "_");
+        file_path = `${user.id}/${note.id}/sources/${crypto.randomUUID()}-${safeName}`;
+        file_name = sourceFile.name;
+        file_size = sourceFile.size;
+        const { error: uploadError } = await supabase.storage
+          .from("notes")
+          .upload(file_path, sourceFile, { contentType: sourceFile.type || undefined, upsert: false });
+        if (uploadError) throw uploadError;
+      }
+
+      const { data, error } = await supabase
+        .from("note_sources")
+        .insert({
+          user_id: user.id,
+          note_id: note.id,
+          source_type: sourceTab,
+          title: title.slice(0, 200),
+          content: sourceTab === "text" ? sourceText.trim() : null,
+          url: sourceTab === "link" ? sourceUrl.trim() : null,
+          file_path,
+          file_name: sourceTab === "link" ? sourceUrl.trim() : file_name,
+          file_size,
+          position: sources.length,
+        })
+        .select("id, note_id, source_type, title, content, url, file_path, file_name, file_size, position")
+        .single();
+      if (error) throw error;
+      setSources((prev) => [...prev, data as NoteSource]);
+      resetSourceForm();
+      setSourceDialogOpen(false);
+      toast.success("Source added");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add source");
+    } finally {
+      setAddingSource(false);
+    }
+  };
+
+  const removeSource = async (source: NoteSource) => {
+    if (source.file_path) await supabase.storage.from("notes").remove([source.file_path]);
+    const { error } = await supabase.from("note_sources").delete().eq("id", source.id);
+    if (error) return toast.error(error.message);
+    setSources((prev) => prev.filter((item) => item.id !== source.id));
+    toast.success("Source removed");
   };
 
   const summarizeLabel =
@@ -193,7 +319,7 @@ export const NoteViewer = ({
               ? "Regenerate summary"
               : "Summarize";
 
-  const hasContext = !!note.summary || !!note.content;
+  const hasContext = !!note.summary || !!note.content || sources.length > 0;
 
   // Behavior flags driven by study technique
   const hideSummaryInitially = studyMode === "active_recall";
@@ -274,7 +400,58 @@ export const NoteViewer = ({
           disabled={!hasContext}
           onClick={() => onRequestOutput?.("mindmap")}
         />
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setSourceDialogOpen(true)}
+          className="rounded-full text-xs gap-1.5"
+        >
+          <Plus className="h-3.5 w-3.5" /> Add source
+        </Button>
       </div>
+
+      <Dialog open={sourceDialogOpen} onOpenChange={(open) => { if (!addingSource) setSourceDialogOpen(open); if (!open) resetSourceForm(); }}>
+        <DialogContent className="sm:max-w-xl rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Add source</DialogTitle>
+            <DialogDescription>Add another text, link, or file source to this note.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input value={sourceTitle} onChange={(e) => setSourceTitle(e.target.value)} placeholder="Source title" className="h-11 rounded-xl" />
+            <Tabs value={sourceTab} onValueChange={(value) => { setSourceTab(value as NoteSourceKind); setSourceFile(null); }}>
+              <TabsList className="rounded-full flex-wrap h-auto">
+                <TabsTrigger value="text" className="rounded-full"><FileText className="h-4 w-4 mr-1.5" />Text</TabsTrigger>
+                <TabsTrigger value="link" className="rounded-full"><LinkIcon className="h-4 w-4 mr-1.5" />Link</TabsTrigger>
+                <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />PDF</TabsTrigger>
+                <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />Image</TabsTrigger>
+                <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />Audio</TabsTrigger>
+                <TabsTrigger value="video" className="rounded-full"><VideoIcon className="h-4 w-4 mr-1.5" />Video</TabsTrigger>
+              </TabsList>
+              <TabsContent value="text" className="mt-3">
+                <Textarea value={sourceText} onChange={(e) => setSourceText(e.target.value)} placeholder="Paste source text…" rows={7} className="rounded-xl resize-none" />
+              </TabsContent>
+              <TabsContent value="link" className="mt-3">
+                <Input type="url" inputMode="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://…" className="h-11 rounded-xl" />
+              </TabsContent>
+              {(["pdf", "image", "audio", "video"] as const).map((kind) => (
+                <TabsContent key={kind} value={kind} className="mt-3">
+                  <label className="block rounded-xl border border-dashed border-border bg-secondary/40 p-6 text-center cursor-pointer hover:bg-secondary transition">
+                    <input type="file" accept={kind === "pdf" ? "application/pdf" : `${kind}/*`} className="hidden" onChange={(e) => setSourceFile(e.target.files?.[0] ?? null)} />
+                    <Upload className="h-5 w-5 mx-auto text-muted-foreground" />
+                    <div className="mt-2 text-sm">{sourceFile ? <span className="font-medium">{sourceFile.name}</span> : `Choose ${kind} file`}</div>
+                  </label>
+                </TabsContent>
+              ))}
+            </Tabs>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setSourceDialogOpen(false)} disabled={addingSource}>Cancel</Button>
+            <Button onClick={addSource} disabled={addingSource} className="rounded-full">
+              {addingSource && <Loader2 className="h-4 w-4 animate-spin mr-1.5" />} Add source
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Study mode selector */}
       {onStudyModeChange && (
@@ -309,6 +486,24 @@ export const NoteViewer = ({
 
       {/* Scrollable body — sticky summary on top, then content */}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pb-6 space-y-5">
+        <div className="rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+              Sources
+            </h3>
+            <Button variant="ghost" size="sm" onClick={() => setSourceDialogOpen(true)} className="h-7 rounded-full text-xs gap-1">
+              <Plus className="h-3.5 w-3.5" /> Add
+            </Button>
+          </div>
+          <div className="mt-2 space-y-1.5">
+            <SourceRow source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }} primary />
+            {sources.map((source) => (
+              <SourceRow key={source.id} source={source} onRemove={() => removeSource(source)} />
+            ))}
+            {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
+          </div>
+        </div>
+
         {/* Sticky summary */}
         {note.summary && (
           <div className="sticky top-0 -mx-6 px-6 pt-1 pb-3 bg-gradient-to-b from-background via-background to-background/95 backdrop-blur-sm z-10">
@@ -567,6 +762,45 @@ export const NoteViewer = ({
 };
 
 /* ---------------- Quick action button ---------------- */
+const SourceRow = ({
+  source,
+  primary,
+  onRemove,
+}: {
+  source: NoteSource;
+  primary?: boolean;
+  onRemove?: () => void;
+}) => {
+  const Icon = source.source_type === "pdf" ? FileText
+    : source.source_type === "image" ? ImageIcon
+    : source.source_type === "audio" ? Mic
+    : source.source_type === "video" ? VideoIcon
+    : source.source_type === "link" ? LinkIcon
+    : FileText;
+  const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-background/60 border border-border/50 px-2.5 py-2 text-sm">
+      <span className="h-7 w-7 rounded-md bg-foreground/5 grid place-items-center shrink-0">
+        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className="truncate font-medium">{source.title}</span>
+          {primary && <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] text-muted-foreground">main</span>}
+        </div>
+        <div className="text-[11px] text-muted-foreground truncate">
+          {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{href}</a> : source.file_name ?? source.source_type}
+        </div>
+      </div>
+      {onRemove && (
+        <Button variant="ghost" size="icon" onClick={onRemove} className="h-7 w-7 rounded-full text-muted-foreground hover:text-destructive" aria-label="Remove source">
+          <Trash2 className="h-3.5 w-3.5" />
+        </Button>
+      )}
+    </div>
+  );
+};
+
 const QuickActionBtn = ({
   icon: Icon,
   label,

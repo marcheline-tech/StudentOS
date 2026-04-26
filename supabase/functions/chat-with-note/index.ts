@@ -50,10 +50,26 @@ Deno.serve(async (req) => {
       });
     }
 
+    const { data: sources } = await supabase
+      .from("note_sources")
+      .select("title, source_type, content, url, file_name")
+      .eq("note_id", noteId)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    const sourcesContext = (sources ?? [])
+      .map((source, index) => [
+        `Source ${index + 1}: ${source.title ?? source.file_name ?? source.url ?? "Untitled"} (${source.source_type})`,
+        source.url ? `URL: ${source.url}` : "",
+        source.content ? source.content.slice(0, 6000) : source.file_name ? `File: ${source.file_name}` : "",
+      ].filter(Boolean).join("\n"))
+      .join("\n\n---\n\n");
+
     const noteContext = [
       `Title: ${note.title}`,
       note.summary ? `\nSummary:\n${note.summary}` : "",
       note.content ? `\nFull note content:\n${note.content.slice(0, 12000)}` : "",
+      sourcesContext ? `\nAdditional sources:\n${sourcesContext.slice(0, 12000)}` : "",
     ].join("\n").trim();
 
     const systemPrompt =

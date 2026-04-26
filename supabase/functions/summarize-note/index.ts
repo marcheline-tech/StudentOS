@@ -112,6 +112,13 @@ Deno.serve(async (req) => {
       });
     }
 
+    const { data: noteSources } = await supabase
+      .from("note_sources")
+      .select("title, source_type, content, url, file_path, file_name")
+      .eq("note_id", noteId)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true });
+
     const { data: profile } = await supabase
       .from("profiles")
       .select("user_type")
@@ -120,6 +127,15 @@ Deno.serve(async (req) => {
     const level = profile?.user_type === "college" ? "college" : "high_school";
 
     let sourceText = (note.content ?? "").trim();
+    const extraText = (noteSources ?? [])
+      .filter((source) => source.source_type === "text" || source.source_type === "link")
+      .map((source) => [
+        `Source: ${source.title ?? source.file_name ?? source.url ?? "Untitled"}`,
+        source.url ? `URL: ${source.url}` : "",
+        source.content ?? "",
+      ].filter(Boolean).join("\n"))
+      .join("\n\n---\n\n");
+    if (extraText) sourceText = [sourceText, extraText].filter(Boolean).join("\n\n--- Additional sources ---\n\n");
 
     // Build multimodal user content. Gemini (via OpenAI-compatible gateway) accepts inline files
     // as `image_url` data URLs for images, PDFs and audio.
@@ -149,6 +165,15 @@ Deno.serve(async (req) => {
       parts.push({ type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } });
     }
 
+    for (const source of (noteSources ?? []).filter((s) => ["pdf", "image", "audio", "video"].includes(s.source_type) && s.file_path)) {
+      const { data: file } = await supabase.storage.from("notes").download(source.file_path!);
+      if (!file) continue;
+      const buf = new Uint8Array(await file.arrayBuffer());
+      if (buf.length > MAX_INLINE_BYTES) continue;
+      const mime = guessMime(source.source_type, source.file_name);
+      parts.push({ type: "image_url", image_url: { url: `data:${mime};base64,${bufferToBase64(buf)}` } });
+    }
+
     if (sourceText.length > MAX_CHARS) sourceText = sourceText.slice(0, MAX_CHARS);
 
     const intro =
@@ -169,6 +194,7 @@ Deno.serve(async (req) => {
       text:
         `Note title: ${note.title}\n\n` +
         `${intro}\n\n` +
+        (noteSources?.length ? `This note has ${noteSources.length} additional source(s). Synthesize across all sources.\n\n` : "") +
         (sourceText ? `Additional context from the student:\n${sourceText}\n` : ""),
     });
 
