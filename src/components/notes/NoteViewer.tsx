@@ -126,8 +126,18 @@ export const NoteViewer = ({
   onStudyModeChange,
   onRequestOutput,
 }: Props) => {
+  const { user } = useAuth();
   const [summarizing, setSummarizing] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [sources, setSources] = useState<NoteSource[]>([]);
+  const [sourcesLoading, setSourcesLoading] = useState(false);
+  const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
+  const [addingSource, setAddingSource] = useState(false);
+  const [sourceTab, setSourceTab] = useState<NoteSourceKind>("text");
+  const [sourceTitle, setSourceTitle] = useState("");
+  const [sourceText, setSourceText] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [searchParams] = useSearchParams();
   const autoStartReview = searchParams.get("review") === "1";
 
@@ -139,6 +149,25 @@ export const NoteViewer = ({
   useEffect(() => {
     setSummaryOpen(true);
     setRevealNote(false);
+    setSourceDialogOpen(false);
+  }, [note.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSourcesLoading(true);
+    supabase
+      .from("note_sources")
+      .select("id, note_id, source_type, title, content, url, file_path, file_name, file_size, position")
+      .eq("note_id", note.id)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) console.error("load note sources:", error);
+        setSources(((data ?? []) as NoteSource[]).filter((source) => source.note_id === note.id));
+        setSourcesLoading(false);
+      });
+    return () => { cancelled = true; };
   }, [note.id]);
 
   // Listen for global "request summarize" events (keyboard shortcut)
