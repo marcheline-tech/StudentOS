@@ -221,7 +221,7 @@ const Notes = () => {
 
   const onNoteUpdated = (n: Note) => {
     setActiveNote(n);
-    setNotes((prev) => prev.map((p) => (p.id === n.id ? { ...p, summary: n.summary } : p)));
+    setNotes((prev) => prev.map((p) => (p.id === n.id ? { ...p, summary: n.summary, subject_id: n.subject_id ?? null } : p)));
     cacheNote(user?.id, n);
   };
   const onNoteDeleted = (id: string) => {
@@ -238,6 +238,22 @@ const Notes = () => {
     else setStudyMode("standard");
     setOutputsNonce((n) => n + 1);
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
+  };
+
+  const moveNoteToSubject = async (noteId: string, subjectId: string | null) => {
+    const previousNotes = notes;
+    const previousActive = activeNote;
+    setNotes((prev) => prev.map((note) => (note.id === noteId ? { ...note, subject_id: subjectId } : note)));
+    setActiveNote((prev) => (prev?.id === noteId ? { ...prev, subject_id: subjectId } : prev));
+    const { error } = await supabase.from("notes").update({ subject_id: subjectId }).eq("id", noteId);
+    if (error) {
+      setNotes(previousNotes);
+      setActiveNote(previousActive);
+      toast.error(error.message);
+      return;
+    }
+    const folder = subjectId ? subjects.find((subject) => subject.id === subjectId)?.name : "Unfiled";
+    toast.success(`Moved to ${folder ?? "folder"}`);
   };
 
   // Persist study mode whenever the user changes it for the active note.
