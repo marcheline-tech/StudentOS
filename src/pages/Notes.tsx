@@ -30,6 +30,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useNotesShortcuts } from "@/hooks/useNotesShortcuts";
 import {
   findActionForKey,
@@ -53,6 +54,7 @@ type NoteListItem = {
   source_type: Note["source_type"];
   updated_at: string;
   summary: string | null;
+  subject_id: string | null;
 };
 
 const toListItems = (items: ReturnType<typeof getCachedNotes>): NoteListItem[] =>
@@ -62,6 +64,7 @@ const toListItems = (items: ReturnType<typeof getCachedNotes>): NoteListItem[] =
     source_type: note.source_type,
     updated_at: note.updated_at ?? note.cached_at,
     summary: note.summary,
+    subject_id: note.subject_id ?? null,
   }));
 
 const Notes = () => {
@@ -120,7 +123,7 @@ const Notes = () => {
         supabase.from("subjects").select("id, name, emoji").order("created_at", { ascending: true }),
         supabase
           .from("notes")
-          .select("id, title, source_type, updated_at, summary")
+          .select("id, title, source_type, updated_at, summary, subject_id")
           .order("updated_at", { ascending: false }),
       ]);
       setSubjects((s as Subject[]) ?? []);
@@ -137,11 +140,18 @@ const Notes = () => {
     (async () => {
       let q = supabase
         .from("notes")
-        .select("id, title, source_type, updated_at, summary")
+        .select("id, title, source_type, updated_at, summary, subject_id")
         .order("updated_at", { ascending: false });
-      if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
+      if (activeSubject === "unfiled") q = q.is("subject_id", null);
+      else if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
       const { data, error } = await q;
-      setNotes(error ? toListItems(getCachedNotes(user.id)) : ((data as NoteListItem[]) ?? []));
+      const cached = toListItems(getCachedNotes(user.id));
+      const filteredCached = activeSubject === "unfiled"
+        ? cached.filter((note) => !note.subject_id)
+        : activeSubject === "all"
+          ? cached
+          : cached.filter((note) => note.subject_id === activeSubject);
+      setNotes(error ? filteredCached : ((data as NoteListItem[]) ?? []));
     })();
   }, [activeSubject, user]);
 
@@ -151,7 +161,7 @@ const Notes = () => {
     setStudyMode("standard");
     const { data, error } = await supabase
       .from("notes")
-      .select("id, title, content, source_type, file_path, file_name, summary, study_mode")
+      .select("id, title, content, source_type, file_path, file_name, summary, study_mode, subject_id")
       .eq("id", id)
       .maybeSingle();
     setLoadingNote(false);
@@ -201,7 +211,7 @@ const Notes = () => {
   const handleNoteCreated = async (id: string) => {
     const { data } = await supabase
       .from("notes")
-      .select("id, title, source_type, updated_at, summary")
+      .select("id, title, source_type, updated_at, summary, subject_id")
       .order("updated_at", { ascending: false });
     setNotes((data as NoteListItem[]) ?? []);
     openNote(id);
@@ -218,7 +228,7 @@ const Notes = () => {
 
   const onNoteUpdated = (n: Note) => {
     setActiveNote(n);
-    setNotes((prev) => prev.map((p) => (p.id === n.id ? { ...p, summary: n.summary } : p)));
+    setNotes((prev) => prev.map((p) => (p.id === n.id ? { ...p, summary: n.summary, subject_id: n.subject_id ?? null } : p)));
     cacheNote(user?.id, n);
   };
   const onNoteDeleted = (id: string) => {
@@ -235,6 +245,22 @@ const Notes = () => {
     else setStudyMode("standard");
     setOutputsNonce((n) => n + 1);
     toast.success(`Opened ${m === "mcq" ? "quiz" : m} on the right →`);
+  };
+
+  const moveNoteToSubject = async (noteId: string, subjectId: string | null) => {
+    const previousNotes = notes;
+    const previousActive = activeNote;
+    setNotes((prev) => prev.map((note) => (note.id === noteId ? { ...note, subject_id: subjectId } : note)));
+    setActiveNote((prev) => (prev?.id === noteId ? { ...prev, subject_id: subjectId } : prev));
+    const { error } = await supabase.from("notes").update({ subject_id: subjectId }).eq("id", noteId);
+    if (error) {
+      setNotes(previousNotes);
+      setActiveNote(previousActive);
+      toast.error(error.message);
+      return;
+    }
+    const folder = subjectId ? subjects.find((subject) => subject.id === subjectId)?.name : "Unfiled";
+    toast.success(`Moved to ${folder ?? "folder"}`);
   };
 
   // Persist study mode whenever the user changes it for the active note.
@@ -330,14 +356,14 @@ const Notes = () => {
     <aside className="glass rounded-2xl p-4 flex flex-col min-h-0 h-full">
       <div className="flex items-center justify-between px-1 pb-3">
         <h2 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
-          Subjects
+          Folders
         </h2>
         <Button
           size="icon"
           variant="ghost"
           className="h-7 w-7 rounded-full hover:bg-foreground/5"
           onClick={() => setNewSubjectOpen(true)}
-          aria-label="New subject"
+          aria-label="New folder"
         >
           <Plus className="h-4 w-4" />
         </Button>
@@ -348,6 +374,12 @@ const Notes = () => {
           onClick={() => setActiveSubject("all")}
           emoji="🗂️"
           name="All notes"
+        />
+        <SubjectButton
+          active={activeSubject === "unfiled"}
+          onClick={() => setActiveSubject("unfiled")}
+          emoji="📥"
+          name="Unfiled"
         />
         {subjects.map((s) => (
           <SubjectButton
@@ -426,7 +458,8 @@ const Notes = () => {
                 <div className="text-sm font-medium truncate">{n.title}</div>
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                   {n.summary && <Sparkles className="h-3 w-3" />}
-                  {new Date(n.updated_at).toLocaleDateString()}
+                  <span>{new Date(n.updated_at).toLocaleDateString()}</span>
+                  <span className="truncate">· {subjects.find((subject) => subject.id === n.subject_id)?.name ?? "Unfiled"}</span>
                 </div>
               </div>
             </div>
@@ -478,6 +511,24 @@ const Notes = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {activeNote && (
+            <Select
+              value={activeNote.subject_id ?? "unfiled"}
+              onValueChange={(value) => void moveNoteToSubject(activeNote.id, value === "unfiled" ? null : value)}
+            >
+              <SelectTrigger className="h-9 w-[132px] rounded-full text-xs sm:w-[180px]" aria-label="Move note to folder">
+                <SelectValue placeholder="Move to folder" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value="unfiled">📥 Unfiled</SelectItem>
+                {subjects.map((subject) => (
+                  <SelectItem key={subject.id} value={subject.id}>
+                    {subject.emoji} {subject.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Button
             size="sm"
             className="rounded-full gap-1.5 shadow-soft"
