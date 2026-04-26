@@ -8,6 +8,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 export const Hero = () => {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const shouldLoadDemoVideo = isMobile === false;
   const { ref: demoRef, offset: demoOffset } = useParallax<HTMLDivElement>(0.08, 36);
   const { ref: glowARef, offset: glowAOffset } = useParallax<HTMLDivElement>(0.22, 80);
   const { ref: glowBRef, offset: glowBOffset } = useParallax<HTMLDivElement>(-0.14, 60);
@@ -107,13 +108,13 @@ export const Hero = () => {
 
           <div className="glass-strong rounded-3xl p-2 md:p-3 relative">
             <video
-              src="/hero-demo.mp4"
+              src={shouldLoadDemoVideo ? "/hero-demo.mp4" : undefined}
               poster="/hero-demo-poster.jpg"
-              autoPlay={!isMobile}
+              autoPlay={shouldLoadDemoVideo}
               muted
               loop
               playsInline
-              preload="metadata"
+              preload={shouldLoadDemoVideo ? "metadata" : "none"}
               aria-label="StudentOS note generation demo"
               className="w-full h-auto rounded-2xl object-cover aspect-video bg-foreground/5"
             />

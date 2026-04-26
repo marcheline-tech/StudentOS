@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -24,11 +24,8 @@ import {
   BookOpenCheck,
 } from "lucide-react";
 import { NewSubjectDialog } from "@/components/notes/NewSubjectDialog";
-import { NewNoteDialog } from "@/components/notes/NewNoteDialog";
-import { NoteViewer, type Note, type StudyMode } from "@/components/notes/NoteViewer";
-import { ModePickerDialog, type NotesMode } from "@/components/notes/ModePickerDialog";
-import { StudySessionPicker } from "@/components/notes/StudySessionPicker";
-import { StudyWorkspace } from "@/components/notes/StudyWorkspace";
+import type { Note, StudyMode } from "@/components/notes/NoteViewer";
+import type { NotesMode } from "@/components/notes/ModePickerDialog";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -42,6 +39,12 @@ import {
 } from "@/lib/notesShortcuts";
 import { cacheNote, getCachedNote, getCachedNotes, removeCachedNote } from "@/lib/offlineNotesCache";
 import { cn } from "@/lib/utils";
+
+const NewNoteDialog = lazy(() => import("@/components/notes/NewNoteDialog").then((module) => ({ default: module.NewNoteDialog })));
+const NoteViewer = lazy(() => import("@/components/notes/NoteViewer").then((module) => ({ default: module.NoteViewer })));
+const ModePickerDialog = lazy(() => import("@/components/notes/ModePickerDialog").then((module) => ({ default: module.ModePickerDialog })));
+const StudySessionPicker = lazy(() => import("@/components/notes/StudySessionPicker").then((module) => ({ default: module.StudySessionPicker })));
+const StudyWorkspace = lazy(() => import("@/components/notes/StudyWorkspace").then((module) => ({ default: module.StudyWorkspace })));
 
 type Subject = { id: string; name: string; emoji: string };
 type NoteListItem = {

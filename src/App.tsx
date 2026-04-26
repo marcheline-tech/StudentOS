@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -54,6 +54,17 @@ const AuthedShell = ({ children }: { children: React.ReactNode }) => (
   </ProtectedRoute>
 );
 
+const DeferredGcalDialog = () => {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setReady(true), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  return ready ? <GcalSyncComingSoonDialog /> : null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -65,7 +76,7 @@ const App = () => (
           <AuthProvider>
             <AuthRequiredModal />
             <Suspense fallback={<RouteFallback />}>
-              <GcalSyncComingSoonDialog />
+              <DeferredGcalDialog />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />

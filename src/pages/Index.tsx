@@ -1,16 +1,17 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Navbar } from "@/components/landing/Navbar";
 import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
 import { Hero } from "@/components/landing/Hero";
-import { Problem } from "@/components/landing/Problem";
-import { Solution } from "@/components/landing/Solution";
-import { Features } from "@/components/landing/Features";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Pricing } from "@/components/landing/Pricing";
-import { FinalCta } from "@/components/landing/FinalCta";
-import { Footer } from "@/components/landing/Footer";
 import { capturePendingReferralFromUrl } from "@/lib/referrals";
 import { useForceLightMode } from "@/hooks/useForceLightMode";
+
+const Problem = lazy(() => import("@/components/landing/Problem").then((module) => ({ default: module.Problem })));
+const Solution = lazy(() => import("@/components/landing/Solution").then((module) => ({ default: module.Solution })));
+const Features = lazy(() => import("@/components/landing/Features").then((module) => ({ default: module.Features })));
+const HowItWorks = lazy(() => import("@/components/landing/HowItWorks").then((module) => ({ default: module.HowItWorks })));
+const Pricing = lazy(() => import("@/components/landing/Pricing").then((module) => ({ default: module.Pricing })));
+const FinalCta = lazy(() => import("@/components/landing/FinalCta").then((module) => ({ default: module.FinalCta })));
+const Footer = lazy(() => import("@/components/landing/Footer").then((module) => ({ default: module.Footer })));
 
 const Index = () => {
   // Landing page is always presented in light mode — users pick their theme
@@ -25,13 +26,15 @@ const Index = () => {
       <AuroraBackdrop />
       <Navbar />
       <Hero />
-      <Problem />
-      <Solution />
-      <Features />
-      <HowItWorks />
-      <Pricing />
-      <FinalCta />
-      <Footer />
+      <Suspense fallback={null}>
+        <Problem />
+        <Solution />
+        <Features />
+        <HowItWorks />
+        <Pricing />
+        <FinalCta />
+        <Footer />
+      </Suspense>
     </main>
   );
 };
