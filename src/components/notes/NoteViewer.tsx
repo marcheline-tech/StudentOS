@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Sparkles,
@@ -22,6 +23,8 @@ import {
   Eye,
   EyeOff,
   Send,
+  Plus,
+  Upload,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -41,6 +44,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 
 export type Note = {
@@ -62,6 +68,21 @@ export type StudyMode =
   | "spaced_repetition"
   | "feynman"
   | "blurting";
+
+type NoteSourceKind = "text" | "pdf" | "image" | "audio" | "video" | "link";
+
+type NoteSource = {
+  id: string;
+  note_id: string;
+  source_type: NoteSourceKind;
+  title: string;
+  content: string | null;
+  url: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_size: number | null;
+  position: number;
+};
 
 type Props = {
   note: Note;
