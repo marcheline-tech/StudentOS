@@ -16,6 +16,22 @@ let initializedEnvironment: "production" | "sandbox" | null = null;
 
 const SANDBOX_FLAG_KEY = "studentos:paddle-sandbox";
 
+const currentReturnPath = () => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("paddle");
+  url.searchParams.delete("env");
+  url.searchParams.delete("return_to");
+  return `${url.pathname}${url.search}${url.hash}` || "/dashboard";
+};
+
+const checkoutSuccessUrl = (sandbox: boolean) => {
+  const url = new URL("/dashboard", window.location.origin);
+  url.searchParams.set("paddle", "success");
+  if (sandbox) url.searchParams.set("env", "sandbox");
+  url.searchParams.set("return_to", currentReturnPath());
+  return url.toString();
+};
+
 /**
  * Whether the app is currently in Paddle sandbox mode (sticky for the session).
  * Activated by visiting any URL with `?paddle=sandbox` (cleared with `?paddle=live`).
@@ -247,8 +263,7 @@ export async function openPremiumCheckout(
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
     track("checkout.failed", { plan, sandbox, reason: "not_signed_in" });
-    const next =
-      window.location.pathname + window.location.search + "#pricing";
+    const next = currentReturnPath();
     window.dispatchEvent(
       new CustomEvent("studentos:auth-required", {
         detail: { plan, next },
@@ -316,7 +331,7 @@ export async function openPremiumCheckout(
     settings: {
       displayMode: "overlay",
       theme: "dark",
-      successUrl: `${window.location.origin}/dashboard?paddle=success${sandbox ? "&env=sandbox" : ""}`,
+      successUrl: checkoutSuccessUrl(sandbox),
     },
   });
 }
@@ -340,7 +355,7 @@ export async function openDirectCheckout(
     track("checkout.failed", { priceId, sandbox, reason: "not_signed_in" });
     window.dispatchEvent(
       new CustomEvent("studentos:auth-required", {
-        detail: { next: window.location.pathname + window.location.search },
+        detail: { next: currentReturnPath() },
       })
     );
     return;
@@ -373,7 +388,7 @@ export async function openDirectCheckout(
     settings: {
       displayMode: "overlay",
       theme: "dark",
-      successUrl: `${window.location.origin}/dashboard?paddle=success${sandbox ? "&env=sandbox" : ""}`,
+      successUrl: checkoutSuccessUrl(sandbox),
     },
   });
 }
