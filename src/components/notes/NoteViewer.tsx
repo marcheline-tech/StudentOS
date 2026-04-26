@@ -762,6 +762,45 @@ export const NoteViewer = ({
 };
 
 /* ---------------- Quick action button ---------------- */
+const SourceRow = ({
+  source,
+  primary,
+  onRemove,
+}: {
+  source: NoteSource;
+  primary?: boolean;
+  onRemove?: () => void;
+}) => {
+  const Icon = source.source_type === "pdf" ? FileText
+    : source.source_type === "image" ? ImageIcon
+    : source.source_type === "audio" ? Mic
+    : source.source_type === "video" ? VideoIcon
+    : source.source_type === "link" ? LinkIcon
+    : FileText;
+  const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
+  return (
+    <div className="flex items-center gap-2 rounded-lg bg-background/60 border border-border/50 px-2.5 py-2 text-sm">
+      <span className="h-7 w-7 rounded-md bg-foreground/5 grid place-items-center shrink-0">
+        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className="truncate font-medium">{source.title}</span>
+          {primary && <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] text-muted-foreground">main</span>}
+        </div>
+        <div className="text-[11px] text-muted-foreground truncate">
+          {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{href}</a> : source.file_name ?? source.source_type}
+        </div>
+      </div>
+      {onRemove && (
+        <Button variant="ghost" size="icon" onClick={onRemove} className="h-7 w-7 rounded-full text-muted-foreground hover:text-destructive" aria-label="Remove source">
+          <Trash2 className="h-3.5 w-3.5" />
+        </Button>
+      )}
+    </div>
+  );
+};
+
 const QuickActionBtn = ({
   icon: Icon,
   label,
