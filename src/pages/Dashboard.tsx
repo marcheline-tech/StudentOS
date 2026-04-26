@@ -35,6 +35,10 @@ import {
   type WidgetId,
 } from "@/components/dashboard/widgetRegistry";
 
+const getSafeReturnPath = (value: string | null) => {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  return value;
+};
 
 const fireUpgradeConfetti = () => {
   const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
@@ -94,6 +98,7 @@ const Dashboard = () => {
   // ?paddle=success polling
   useEffect(() => {
     if (searchParams.get("paddle") !== "success" || !user) return;
+    const returnTo = getSafeReturnPath(searchParams.get("return_to"));
 
     let cancelled = false;
     const toastId = toast.loading("Activating your Premium…");
@@ -141,6 +146,9 @@ const Dashboard = () => {
             // Slight delay so the confetti & toast land first.
             setTimeout(() => setLifetimeCardOpen(true), 700);
           }
+          if (returnTo !== "/dashboard") {
+            setTimeout(() => navigate(returnTo, { replace: true }), 450);
+          }
           return;
         }
         await new Promise((r) => setTimeout(r, INTERVAL_MS));
@@ -157,6 +165,8 @@ const Dashboard = () => {
 
     const next = new URLSearchParams(searchParams);
     next.delete("paddle");
+    next.delete("env");
+    next.delete("return_to");
     setSearchParams(next, { replace: true });
 
     return () => {
