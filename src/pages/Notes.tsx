@@ -505,6 +505,24 @@ const Notes = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {activeNote && (
+            <Select
+              value={activeNote.subject_id ?? "unfiled"}
+              onValueChange={(value) => void moveNoteToSubject(activeNote.id, value === "unfiled" ? null : value)}
+            >
+              <SelectTrigger className="h-9 w-[132px] rounded-full text-xs sm:w-[180px]" aria-label="Move note to folder">
+                <SelectValue placeholder="Move to folder" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value="unfiled">📥 Unfiled</SelectItem>
+                {subjects.map((subject) => (
+                  <SelectItem key={subject.id} value={subject.id}>
+                    {subject.emoji} {subject.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Button
             size="sm"
             className="rounded-full gap-1.5 shadow-soft"
