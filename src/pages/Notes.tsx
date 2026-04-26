@@ -349,14 +349,14 @@ const Notes = () => {
     <aside className="glass rounded-2xl p-4 flex flex-col min-h-0 h-full">
       <div className="flex items-center justify-between px-1 pb-3">
         <h2 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
-          Subjects
+          Folders
         </h2>
         <Button
           size="icon"
           variant="ghost"
           className="h-7 w-7 rounded-full hover:bg-foreground/5"
           onClick={() => setNewSubjectOpen(true)}
-          aria-label="New subject"
+          aria-label="New folder"
         >
           <Plus className="h-4 w-4" />
         </Button>
@@ -367,6 +367,12 @@ const Notes = () => {
           onClick={() => setActiveSubject("all")}
           emoji="🗂️"
           name="All notes"
+        />
+        <SubjectButton
+          active={activeSubject === "unfiled"}
+          onClick={() => setActiveSubject("unfiled")}
+          emoji="📥"
+          name="Unfiled"
         />
         {subjects.map((s) => (
           <SubjectButton
