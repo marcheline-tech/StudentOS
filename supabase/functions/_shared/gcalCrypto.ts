@@ -15,7 +15,7 @@ let cachedKey: CryptoKey | null = null;
 async function getKey(): Promise<CryptoKey> {
   if (cachedKey) return cachedKey;
   const raw = hexToBytes(HEX_KEY);
-  cachedKey = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  cachedKey = await crypto.subtle.importKey("raw", raw.buffer as ArrayBuffer, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
   return cachedKey;
 }
 
