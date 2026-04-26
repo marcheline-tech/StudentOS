@@ -30,6 +30,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useNotesShortcuts } from "@/hooks/useNotesShortcuts";
 import {
   findActionForKey,
@@ -53,6 +54,7 @@ type NoteListItem = {
   source_type: Note["source_type"];
   updated_at: string;
   summary: string | null;
+  subject_id: string | null;
 };
 
 const toListItems = (items: ReturnType<typeof getCachedNotes>): NoteListItem[] =>
@@ -62,6 +64,7 @@ const toListItems = (items: ReturnType<typeof getCachedNotes>): NoteListItem[] =
     source_type: note.source_type,
     updated_at: note.updated_at ?? note.cached_at,
     summary: note.summary,
+    subject_id: note.subject_id ?? null,
   }));
 
 const Notes = () => {
