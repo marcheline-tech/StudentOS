@@ -452,7 +452,8 @@ const Notes = () => {
                 <div className="text-sm font-medium truncate">{n.title}</div>
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                   {n.summary && <Sparkles className="h-3 w-3" />}
-                  {new Date(n.updated_at).toLocaleDateString()}
+                  <span>{new Date(n.updated_at).toLocaleDateString()}</span>
+                  <span className="truncate">· {subjects.find((subject) => subject.id === n.subject_id)?.name ?? "Unfiled"}</span>
                 </div>
               </div>
             </div>
