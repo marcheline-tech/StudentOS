@@ -1,24 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { BookOpen, Target, Plus, ListTodo, Loader2, CalendarDays, Wand2 } from "lucide-react";
-import { DueTodayWidget } from "@/components/dashboard/DueTodayWidget";
 import { StreakCard } from "@/components/dashboard/StreakCard";
-import { TasksWidget } from "@/components/dashboard/TasksWidget";
-import { UpcomingEventsWidget } from "@/components/dashboard/UpcomingEventsWidget";
-import { WeakestNoteWidget } from "@/components/dashboard/WeakestNoteWidget";
 import { XpCard } from "@/components/dashboard/XpCard";
-import { ReferralCard } from "@/components/dashboard/ReferralCard";
-import { FeedbackCard } from "@/components/dashboard/FeedbackCard";
-import { ChallengesWidget } from "@/components/dashboard/ChallengesWidget";
-import { StudyPlanWidget } from "@/components/dashboard/StudyPlanWidget";
-import { BillingCard } from "@/components/dashboard/BillingCard";
 import { LifetimeReceiptDialog } from "@/components/billing/LifetimeReceiptDialog";
 
 import { SandboxCheckoutButton } from "@/components/billing/SandboxCheckoutButton";
-import { PhilosopherQuoteCard } from "@/components/dashboard/PhilosopherQuoteCard";
 import { TodaySummaryBanner } from "@/components/dashboard/TodaySummaryBanner";
 import { CustomizeDashboardSheet } from "@/components/dashboard/CustomizeDashboardSheet";
 import { useTopBarActions } from "@/components/app/TopBarContext";
@@ -35,10 +25,29 @@ import {
   type WidgetId,
 } from "@/components/dashboard/widgetRegistry";
 
+const DueTodayWidget = lazy(() => import("@/components/dashboard/DueTodayWidget").then((module) => ({ default: module.DueTodayWidget })));
+const TasksWidget = lazy(() => import("@/components/dashboard/TasksWidget").then((module) => ({ default: module.TasksWidget })));
+const UpcomingEventsWidget = lazy(() => import("@/components/dashboard/UpcomingEventsWidget").then((module) => ({ default: module.UpcomingEventsWidget })));
+const WeakestNoteWidget = lazy(() => import("@/components/dashboard/WeakestNoteWidget").then((module) => ({ default: module.WeakestNoteWidget })));
+const ReferralCard = lazy(() => import("@/components/dashboard/ReferralCard").then((module) => ({ default: module.ReferralCard })));
+const FeedbackCard = lazy(() => import("@/components/dashboard/FeedbackCard").then((module) => ({ default: module.FeedbackCard })));
+const ChallengesWidget = lazy(() => import("@/components/dashboard/ChallengesWidget").then((module) => ({ default: module.ChallengesWidget })));
+const StudyPlanWidget = lazy(() => import("@/components/dashboard/StudyPlanWidget").then((module) => ({ default: module.StudyPlanWidget })));
+const BillingCard = lazy(() => import("@/components/dashboard/BillingCard").then((module) => ({ default: module.BillingCard })));
+const PhilosopherQuoteCard = lazy(() => import("@/components/dashboard/PhilosopherQuoteCard").then((module) => ({ default: module.PhilosopherQuoteCard })));
+
 const getSafeReturnPath = (value: string | null) => {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
   return value;
 };
+
+const WidgetFallback = () => (
+  <div className="paper-cell min-h-[220px] animate-pulse" aria-hidden="true" />
+);
+
+const LazyWidget = ({ children }: { children: React.ReactNode }) => (
+  <Suspense fallback={<WidgetFallback />}>{children}</Suspense>
+);
 
 const fireUpgradeConfetti = () => {
   const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
@@ -265,25 +274,25 @@ const Dashboard = () => {
           </div>
         );
       case "study_plan":
-        return <StudyPlanWidget />;
+        return <LazyWidget><StudyPlanWidget /></LazyWidget>;
       case "upcoming_events":
-        return <UpcomingEventsWidget />;
+        return <LazyWidget><UpcomingEventsWidget /></LazyWidget>;
       case "tasks":
-        return <TasksWidget />;
+        return <LazyWidget><TasksWidget /></LazyWidget>;
       case "due_today":
-        return <DueTodayWidget />;
+        return <LazyWidget><DueTodayWidget /></LazyWidget>;
       case "weakest_note":
-        return <WeakestNoteWidget />;
+        return <LazyWidget><WeakestNoteWidget /></LazyWidget>;
       case "challenges":
-        return <ChallengesWidget />;
+        return <LazyWidget><ChallengesWidget /></LazyWidget>;
       case "philosopher_quote":
-        return <PhilosopherQuoteCard />;
+        return <LazyWidget><PhilosopherQuoteCard /></LazyWidget>;
       case "referral":
-        return <ReferralCard />;
+        return <LazyWidget><ReferralCard /></LazyWidget>;
       case "billing":
-        return <BillingCard />;
+        return <LazyWidget><BillingCard /></LazyWidget>;
       case "feedback":
-        return <FeedbackCard />;
+        return <LazyWidget><FeedbackCard /></LazyWidget>;
       default:
         return null;
     }

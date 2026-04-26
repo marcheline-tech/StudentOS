@@ -107,17 +107,34 @@ export const Hero = () => {
           />
 
           <div className="glass-strong rounded-3xl p-2 md:p-3 relative">
-            <video
-              src={shouldLoadDemoVideo ? "/hero-demo.mp4" : undefined}
-              poster="/hero-demo-poster.jpg"
-              autoPlay={shouldLoadDemoVideo}
-              muted
-              loop
-              playsInline
-              preload={shouldLoadDemoVideo ? "metadata" : "none"}
-              aria-label="StudentOS note generation demo"
-              className="w-full h-auto rounded-2xl object-cover aspect-video bg-foreground/5"
-            />
+            {shouldLoadDemoVideo ? (
+              <video
+                src="/hero-demo.mp4"
+                poster="/hero-demo-poster-1280.webp"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="StudentOS note generation demo"
+                className="w-full h-auto rounded-2xl object-cover aspect-video bg-foreground/5"
+              />
+            ) : (
+              <picture>
+                <source srcSet="/hero-demo-poster-640.webp" type="image/webp" media="(max-width: 767px)" />
+                <source srcSet="/hero-demo-poster-1280.webp" type="image/webp" />
+                <img
+                  src="/hero-demo-poster.jpg"
+                  alt="StudentOS note generation demo"
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                  className="w-full h-auto rounded-2xl object-cover aspect-video bg-foreground/5"
+                />
+              </picture>
+            )}
           </div>
         </div>
       </div>
