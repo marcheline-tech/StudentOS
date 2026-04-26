@@ -123,7 +123,7 @@ const Notes = () => {
         supabase.from("subjects").select("id, name, emoji").order("created_at", { ascending: true }),
         supabase
           .from("notes")
-          .select("id, title, source_type, updated_at, summary")
+          .select("id, title, source_type, updated_at, summary, subject_id")
           .order("updated_at", { ascending: false }),
       ]);
       setSubjects((s as Subject[]) ?? []);
@@ -140,7 +140,7 @@ const Notes = () => {
     (async () => {
       let q = supabase
         .from("notes")
-        .select("id, title, source_type, updated_at, summary")
+        .select("id, title, source_type, updated_at, summary, subject_id")
         .order("updated_at", { ascending: false });
       if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
       const { data, error } = await q;
@@ -154,7 +154,7 @@ const Notes = () => {
     setStudyMode("standard");
     const { data, error } = await supabase
       .from("notes")
-      .select("id, title, content, source_type, file_path, file_name, summary, study_mode")
+      .select("id, title, content, source_type, file_path, file_name, summary, study_mode, subject_id")
       .eq("id", id)
       .maybeSingle();
     setLoadingNote(false);
@@ -204,7 +204,7 @@ const Notes = () => {
   const handleNoteCreated = async (id: string) => {
     const { data } = await supabase
       .from("notes")
-      .select("id, title, source_type, updated_at, summary")
+      .select("id, title, source_type, updated_at, summary, subject_id")
       .order("updated_at", { ascending: false });
     setNotes((data as NoteListItem[]) ?? []);
     openNote(id);
