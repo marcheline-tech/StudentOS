@@ -28,7 +28,6 @@ import { showUpgradePrompt } from "@/components/UpgradeModal";
 import { track } from "@/lib/analytics";
 import { toast } from "sonner";
 import { getCachedNotes, type CachedNote } from "@/lib/offlineNotesCache";
-import confetti from "canvas-confetti";
 import {
   resolveLayout,
   widgetMeta,
@@ -39,11 +38,13 @@ import {
 
 const fireUpgradeConfetti = () => {
   const defaults = { spread: 70, ticks: 200, gravity: 0.9, decay: 0.94, startVelocity: 35, zIndex: 9999 };
-  confetti({ ...defaults, particleCount: 80, origin: { x: 0.5, y: 0.3 } });
-  setTimeout(() => {
-    confetti({ ...defaults, particleCount: 50, angle: 60, origin: { x: 0, y: 0.6 } });
-    confetti({ ...defaults, particleCount: 50, angle: 120, origin: { x: 1, y: 0.6 } });
-  }, 200);
+  void import("canvas-confetti").then(({ default: confetti }) => {
+    confetti({ ...defaults, particleCount: 80, origin: { x: 0.5, y: 0.3 } });
+    setTimeout(() => {
+      confetti({ ...defaults, particleCount: 50, angle: 60, origin: { x: 0, y: 0.6 } });
+      confetti({ ...defaults, particleCount: 50, angle: 120, origin: { x: 1, y: 0.6 } });
+    }, 200);
+  });
 };
 
 const Dashboard = () => {
