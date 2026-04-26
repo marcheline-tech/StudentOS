@@ -400,7 +400,58 @@ export const NoteViewer = ({
           disabled={!hasContext}
           onClick={() => onRequestOutput?.("mindmap")}
         />
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setSourceDialogOpen(true)}
+          className="rounded-full text-xs gap-1.5"
+        >
+          <Plus className="h-3.5 w-3.5" /> Add source
+        </Button>
       </div>
+
+      <Dialog open={sourceDialogOpen} onOpenChange={(open) => { if (!addingSource) setSourceDialogOpen(open); if (!open) resetSourceForm(); }}>
+        <DialogContent className="sm:max-w-xl rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Add source</DialogTitle>
+            <DialogDescription>Add another text, link, or file source to this note.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input value={sourceTitle} onChange={(e) => setSourceTitle(e.target.value)} placeholder="Source title" className="h-11 rounded-xl" />
+            <Tabs value={sourceTab} onValueChange={(value) => { setSourceTab(value as NoteSourceKind); setSourceFile(null); }}>
+              <TabsList className="rounded-full flex-wrap h-auto">
+                <TabsTrigger value="text" className="rounded-full"><FileText className="h-4 w-4 mr-1.5" />Text</TabsTrigger>
+                <TabsTrigger value="link" className="rounded-full"><LinkIcon className="h-4 w-4 mr-1.5" />Link</TabsTrigger>
+                <TabsTrigger value="pdf" className="rounded-full"><Upload className="h-4 w-4 mr-1.5" />PDF</TabsTrigger>
+                <TabsTrigger value="image" className="rounded-full"><ImageIcon className="h-4 w-4 mr-1.5" />Image</TabsTrigger>
+                <TabsTrigger value="audio" className="rounded-full"><Mic className="h-4 w-4 mr-1.5" />Audio</TabsTrigger>
+                <TabsTrigger value="video" className="rounded-full"><VideoIcon className="h-4 w-4 mr-1.5" />Video</TabsTrigger>
+              </TabsList>
+              <TabsContent value="text" className="mt-3">
+                <Textarea value={sourceText} onChange={(e) => setSourceText(e.target.value)} placeholder="Paste source text…" rows={7} className="rounded-xl resize-none" />
+              </TabsContent>
+              <TabsContent value="link" className="mt-3">
+                <Input type="url" inputMode="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://…" className="h-11 rounded-xl" />
+              </TabsContent>
+              {(["pdf", "image", "audio", "video"] as const).map((kind) => (
+                <TabsContent key={kind} value={kind} className="mt-3">
+                  <label className="block rounded-xl border border-dashed border-border bg-secondary/40 p-6 text-center cursor-pointer hover:bg-secondary transition">
+                    <input type="file" accept={kind === "pdf" ? "application/pdf" : `${kind}/*`} className="hidden" onChange={(e) => setSourceFile(e.target.files?.[0] ?? null)} />
+                    <Upload className="h-5 w-5 mx-auto text-muted-foreground" />
+                    <div className="mt-2 text-sm">{sourceFile ? <span className="font-medium">{sourceFile.name}</span> : `Choose ${kind} file`}</div>
+                  </label>
+                </TabsContent>
+              ))}
+            </Tabs>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setSourceDialogOpen(false)} disabled={addingSource}>Cancel</Button>
+            <Button onClick={addSource} disabled={addingSource} className="rounded-full">
+              {addingSource && <Loader2 className="h-4 w-4 animate-spin mr-1.5" />} Add source
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Study mode selector */}
       {onStudyModeChange && (
@@ -435,6 +486,24 @@ export const NoteViewer = ({
 
       {/* Scrollable body — sticky summary on top, then content */}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pb-6 space-y-5">
+        <div className="rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+              Sources
+            </h3>
+            <Button variant="ghost" size="sm" onClick={() => setSourceDialogOpen(true)} className="h-7 rounded-full text-xs gap-1">
+              <Plus className="h-3.5 w-3.5" /> Add
+            </Button>
+          </div>
+          <div className="mt-2 space-y-1.5">
+            <SourceRow source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }} primary />
+            {sources.map((source) => (
+              <SourceRow key={source.id} source={source} onRemove={() => removeSource(source)} />
+            ))}
+            {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
+          </div>
+        </div>
+
         {/* Sticky summary */}
         {note.summary && (
           <div className="sticky top-0 -mx-6 px-6 pt-1 pb-3 bg-gradient-to-b from-background via-background to-background/95 backdrop-blur-sm z-10">
