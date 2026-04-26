@@ -145,7 +145,13 @@ const Notes = () => {
       if (activeSubject === "unfiled") q = q.is("subject_id", null);
       else if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
       const { data, error } = await q;
-      setNotes(error ? toListItems(getCachedNotes(user.id)) : ((data as NoteListItem[]) ?? []));
+      const cached = toListItems(getCachedNotes(user.id));
+      const filteredCached = activeSubject === "unfiled"
+        ? cached.filter((note) => !note.subject_id)
+        : activeSubject === "all"
+          ? cached
+          : cached.filter((note) => note.subject_id === activeSubject);
+      setNotes(error ? filteredCached : ((data as NoteListItem[]) ?? []));
     })();
   }, [activeSubject, user]);
 
