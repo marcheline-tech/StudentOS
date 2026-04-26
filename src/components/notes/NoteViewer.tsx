@@ -223,10 +223,87 @@ export const NoteViewer = ({
     if (note.file_path) {
       await supabase.storage.from("notes").remove([note.file_path]);
     }
+    const sourcePaths = sources.map((source) => source.file_path).filter(Boolean) as string[];
+    if (sourcePaths.length) await supabase.storage.from("notes").remove(sourcePaths);
     const { error } = await supabase.from("notes").delete().eq("id", note.id);
     if (error) return toast.error(error.message);
     toast.success("Note deleted");
     onDeleted(note.id);
+  };
+
+  const resetSourceForm = () => {
+    setSourceTitle("");
+    setSourceText("");
+    setSourceUrl("");
+    setSourceFile(null);
+    setSourceTab("text");
+  };
+
+  const addSource = async () => {
+    if (!user) return;
+    const title = sourceTitle.trim();
+    if (!title) return toast.error("Add a source title");
+    if (sourceTab === "text" && !sourceText.trim()) return toast.error("Paste source text first");
+    if (sourceTab === "link") {
+      try {
+        const u = new URL(sourceUrl.trim());
+        if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("Invalid URL");
+      } catch {
+        return toast.error("Enter a valid source URL");
+      }
+    }
+    if (["pdf", "image", "audio", "video"].includes(sourceTab) && !sourceFile) return toast.error("Choose a file first");
+
+    setAddingSource(true);
+    try {
+      let file_path: string | null = null;
+      let file_name: string | null = null;
+      let file_size: number | null = null;
+      if (sourceFile && sourceTab !== "text" && sourceTab !== "link") {
+        const safeName = sourceFile.name.replace(/[^a-zA-Z0-9_.-]/g, "_");
+        file_path = `${user.id}/${note.id}/sources/${crypto.randomUUID()}-${safeName}`;
+        file_name = sourceFile.name;
+        file_size = sourceFile.size;
+        const { error: uploadError } = await supabase.storage
+          .from("notes")
+          .upload(file_path, sourceFile, { contentType: sourceFile.type || undefined, upsert: false });
+        if (uploadError) throw uploadError;
+      }
+
+      const { data, error } = await supabase
+        .from("note_sources")
+        .insert({
+          user_id: user.id,
+          note_id: note.id,
+          source_type: sourceTab,
+          title: title.slice(0, 200),
+          content: sourceTab === "text" ? sourceText.trim() : null,
+          url: sourceTab === "link" ? sourceUrl.trim() : null,
+          file_path,
+          file_name: sourceTab === "link" ? sourceUrl.trim() : file_name,
+          file_size,
+          position: sources.length,
+        })
+        .select("id, note_id, source_type, title, content, url, file_path, file_name, file_size, position")
+        .single();
+      if (error) throw error;
+      setSources((prev) => [...prev, data as NoteSource]);
+      resetSourceForm();
+      setSourceDialogOpen(false);
+      toast.success("Source added");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add source");
+    } finally {
+      setAddingSource(false);
+    }
+  };
+
+  const removeSource = async (source: NoteSource) => {
+    if (source.file_path) await supabase.storage.from("notes").remove([source.file_path]);
+    const { error } = await supabase.from("note_sources").delete().eq("id", source.id);
+    if (error) return toast.error(error.message);
+    setSources((prev) => prev.filter((item) => item.id !== source.id));
+    toast.success("Source removed");
   };
 
   const summarizeLabel =
@@ -242,7 +319,7 @@ export const NoteViewer = ({
               ? "Regenerate summary"
               : "Summarize";
 
-  const hasContext = !!note.summary || !!note.content;
+  const hasContext = !!note.summary || !!note.content || sources.length > 0;
 
   // Behavior flags driven by study technique
   const hideSummaryInitially = studyMode === "active_recall";
