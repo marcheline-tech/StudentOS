@@ -142,7 +142,8 @@ const Notes = () => {
         .from("notes")
         .select("id, title, source_type, updated_at, summary, subject_id")
         .order("updated_at", { ascending: false });
-      if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
+      if (activeSubject === "unfiled") q = q.is("subject_id", null);
+      else if (activeSubject !== "all") q = q.eq("subject_id", activeSubject);
       const { data, error } = await q;
       setNotes(error ? toListItems(getCachedNotes(user.id)) : ((data as NoteListItem[]) ?? []));
     })();
