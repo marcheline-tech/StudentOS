@@ -790,6 +790,7 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(() => timerMinutes * 60);
   const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
+  const optionLabel = (index: number) => String.fromCharCode(65 + index);
 
   const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); setTimeLeft(timerMinutes * 60); };
 
@@ -930,10 +931,19 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
 
       {questions.map((q, qi) => {
         const picked = answers[qi];
+        const isAnswered = Number.isInteger(picked);
+        const isCorrectAnswer = picked === q.correctIndex;
         return (
-          <div key={qi} className="rounded-xl border border-border p-4">
-            <div className="text-xs text-muted-foreground">Question {qi + 1}</div>
-            <p className="mt-1 font-medium text-foreground">{q.question}</p>
+          <div key={qi} className={`rounded-xl border p-4 ${submitted ? isCorrectAnswer ? "border-border bg-secondary/20" : "border-destructive/30 bg-destructive/5" : "border-border"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs text-muted-foreground">Question {qi + 1}</div>
+              {submitted && (
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${isCorrectAnswer ? "bg-secondary text-foreground" : "bg-destructive/10 text-destructive"}`}>
+                  {isCorrectAnswer ? "Correct" : isAnswered ? "Review" : "Unanswered"}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 font-medium leading-relaxed text-foreground">{q.question}</p>
             <RadioGroup
               className="mt-3"
               value={picked !== undefined ? String(picked) : undefined}
@@ -953,7 +963,7 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
                   >
                     <RadioGroupItem id={`q${qi}-o${oi}`} value={String(oi)} className="mt-1" />
                     <Label htmlFor={`q${qi}-o${oi}`} className="text-sm font-normal leading-relaxed cursor-pointer flex-1">
-                      {opt}
+                      <span className="mr-1.5 font-medium text-muted-foreground">{optionLabel(oi)}.</span>{opt}
                     </Label>
                     {isCorrect && <Check className="h-4 w-4 text-foreground shrink-0 mt-1" />}
                     {isWrongPick && <X className="h-4 w-4 text-destructive shrink-0 mt-1" />}
@@ -962,9 +972,24 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
               })}
             </RadioGroup>
             {submitted && (
-              <p className="mt-3 text-xs text-muted-foreground border-t border-border pt-2">
-                <span className="font-medium text-foreground">Why:</span> {q.explanation}
-              </p>
+              <div className="mt-3 grid gap-2 rounded-xl border border-border bg-background/70 p-3 text-sm sm:grid-cols-2">
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Selected</div>
+                  <p className="mt-1 text-foreground">
+                    {isAnswered ? `${optionLabel(picked)}. ${q.options[picked]}` : "No answer selected"}
+                  </p>
+                </div>
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Correct answer</div>
+                  <p className="mt-1 font-medium text-foreground">
+                    {optionLabel(q.correctIndex)}. {q.options[q.correctIndex]}
+                  </p>
+                </div>
+                <div className="border-t border-border pt-2 sm:col-span-2">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Explanation</div>
+                  <p className="mt-1 text-muted-foreground leading-relaxed">{q.explanation}</p>
+                </div>
+              </div>
             )}
           </div>
         );
