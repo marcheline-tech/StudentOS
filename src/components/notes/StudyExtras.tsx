@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Loader2, RotateCw, Brain, Repeat, Zap, Lightbulb, ChevronRight } from "lucide-react";
+import { Loader2, RotateCw, Brain, Repeat, Zap, Lightbulb, ChevronRight, ChevronDown, Focus } from "lucide-react";
 
 export type StudyTechnique =
   | "default"
@@ -115,15 +115,7 @@ export type MindMap = {
   branches?: { label: string; children?: { label: string; children?: { label: string }[] }[] }[];
 };
 
-const BRANCH_TONES = [
-  "border-primary/40 bg-primary-soft text-primary",
-  "border-amber-400/40 bg-amber-400/10 text-amber-700 dark:text-amber-300",
-  "border-emerald-400/40 bg-emerald-400/10 text-emerald-700 dark:text-emerald-300",
-  "border-sky-400/40 bg-sky-400/10 text-sky-700 dark:text-sky-300",
-  "border-rose-400/40 bg-rose-400/10 text-rose-700 dark:text-rose-300",
-  "border-violet-400/40 bg-violet-400/10 text-violet-700 dark:text-violet-300",
-  "border-teal-400/40 bg-teal-400/10 text-teal-700 dark:text-teal-300",
-];
+const BRANCH_TONES = ["bg-primary text-primary-foreground", "bg-secondary text-secondary-foreground", "bg-accent text-accent-foreground"];
 
 export function MindMapView({
   data,
@@ -135,41 +127,66 @@ export function MindMapView({
   regenerating: boolean;
 }) {
   const branches = data.branches ?? [];
+  const [expanded, setExpanded] = useState<Record<number, boolean>>(() =>
+    Object.fromEntries(branches.map((_, index) => [index, true])),
+  );
+  const [focused, setFocused] = useState<number | null>(null);
+  const visibleBranches = focused === null ? branches : branches.filter((_, index) => index === focused);
+
   return (
     <div>
-      <div className="rounded-2xl border border-border bg-secondary/30 p-5 md:p-6">
-        <div className="mx-auto inline-flex max-w-full items-center gap-2 rounded-2xl bg-primary text-primary-foreground px-4 py-2 shadow-glass mb-5">
-          <Brain className="h-4 w-4 shrink-0" />
-          <span className="font-medium leading-tight">{data.root}</span>
+      <div className="rounded-2xl border border-border bg-secondary/30 p-4 md:p-6 overflow-hidden">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-2xl bg-primary text-primary-foreground px-4 py-2 shadow-glass">
+            <Brain className="h-4 w-4 shrink-0" />
+            <span className="font-medium leading-tight truncate">{data.root}</span>
+          </div>
+          {focused !== null && (
+            <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setFocused(null)}>
+              Show all
+            </Button>
+          )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          {branches.map((b, bi) => {
+        <div className="relative mt-5 grid gap-3 lg:grid-cols-2">
+          {visibleBranches.map((b) => {
+            const bi = branches.indexOf(b);
             const tone = BRANCH_TONES[bi % BRANCH_TONES.length];
+            const isExpanded = expanded[bi] ?? true;
             return (
               <div
                 key={bi}
-                className="rounded-xl border border-border bg-background/60 p-3"
+                className="rounded-xl border border-border bg-background/80 p-3 shadow-soft transition hover:border-foreground/20"
               >
-                <div className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-sm font-medium ${tone}`}>
-                  {b.label}
+                <div className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((prev) => ({ ...prev, [bi]: !isExpanded }))}
+                    className={`inline-flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium ${tone}`}
+                  >
+                    {isExpanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+                    <span className="truncate">{b.label}</span>
+                  </button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full shrink-0" onClick={() => setFocused(bi)}>
+                    <Focus className="h-3.5 w-3.5" />
+                  </Button>
                 </div>
-                {b.children && b.children.length > 0 && (
-                  <ul className="mt-2 space-y-1.5 pl-1">
+                {isExpanded && b.children && b.children.length > 0 && (
+                  <ul className="mt-3 space-y-2 pl-1">
                     {b.children.map((c, ci) => (
                       <li key={ci} className="text-sm">
-                        <div className="flex items-start gap-1.5">
+                        <div className="flex items-start gap-2 rounded-lg border border-border/70 bg-secondary/30 p-2">
                           <ChevronRight className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
                           <div className="min-w-0">
-                            <div className="text-foreground">{c.label}</div>
+                            <div className="text-foreground leading-snug">{c.label}</div>
                             {c.children && c.children.length > 0 && (
-                              <ul className="mt-1 space-y-0.5 pl-3 border-l border-dashed border-border">
+                              <ul className="mt-2 grid gap-1 pl-3 border-l border-dashed border-border">
                                 {c.children.map((g, gi) => (
                                   <li
                                     key={gi}
-                                    className="text-xs text-muted-foreground pl-1.5"
+                                    className="rounded-md bg-background/70 px-2 py-1 text-xs text-muted-foreground"
                                   >
-                                    • {g.label}
+                                    {g.label}
                                   </li>
                                 ))}
                               </ul>
