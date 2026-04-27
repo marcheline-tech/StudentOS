@@ -56,7 +56,19 @@ type SavedSet =
   | { id: string; mode: "mindmap"; payload: Payloads["mindmap"]; created_at: string }
   | { id: string; mode: "table"; payload: Payloads["table"]; created_at: string };
 
-export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialMode = "flashcards" }: { noteId: string; hasSummary: boolean; autoStartReview?: boolean; initialMode?: Mode }) => {
+export const StudySet = ({
+  noteId,
+  hasSummary,
+  autoStartReview = false,
+  initialMode = "flashcards",
+  selectedSourceIds = [],
+}: {
+  noteId: string;
+  hasSummary: boolean;
+  autoStartReview?: boolean;
+  initialMode?: Mode;
+  selectedSourceIds?: string[];
+}) => {
   const [mode, setMode] = useState<Mode>(initialMode);
 
   // Allow parent to switch the active output mode (e.g. when study technique changes)
@@ -112,6 +124,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
           mode: m,
           count: m === "mcq" ? Number(mcqCount) : m === "flashcards" ? 8 : m === "table" ? 8 : 6,
           difficulty: m === "mcq" ? mcqDifficulty : undefined,
+          sourceIds: selectedSourceIds.length ? selectedSourceIds : undefined,
           technique,
         },
         // Premium-gated AI generation — ends the one-time trial right after success.
