@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -15,7 +15,7 @@ import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
-  Share2, Copy, Network, Table as TableIcon,
+  Share2, Copy, Network, Table as TableIcon, Clock,
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
@@ -35,6 +35,7 @@ import {
 
 type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
 type MCQDifficulty = "easy" | "medium" | "hard" | "exam";
+type TimerMinutes = 0 | 5 | 10 | 20;
 
 type Flashcard = { front: string; back: string };
 type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
@@ -66,6 +67,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
   const [technique, setTechnique] = useState<StudyTechnique>("default");
   const [mcqCount, setMcqCount] = useState("8");
   const [mcqDifficulty, setMcqDifficulty] = useState<MCQDifficulty>("medium");
+  const [mcqTimerMinutes, setMcqTimerMinutes] = useState<TimerMinutes>(0);
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [], mindmap: [], table: [] });
   const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null, mindmap: null, table: null });
