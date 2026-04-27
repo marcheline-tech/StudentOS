@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -33,6 +34,7 @@ import {
 } from "@/components/notes/StudyExtras";
 
 type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
+type MCQDifficulty = "easy" | "medium" | "hard" | "exam";
 
 type Flashcard = { front: string; back: string };
 type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
@@ -62,6 +64,8 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
   }, [initialMode]);
 
   const [technique, setTechnique] = useState<StudyTechnique>("default");
+  const [mcqCount, setMcqCount] = useState("8");
+  const [mcqDifficulty, setMcqDifficulty] = useState<MCQDifficulty>("medium");
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [], mindmap: [], table: [] });
   const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null, mindmap: null, table: null });
@@ -104,7 +108,8 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
         body: {
           noteId,
           mode: m,
-          count: m === "flashcards" ? 8 : m === "table" ? 8 : 6,
+          count: m === "mcq" ? Number(mcqCount) : m === "flashcards" ? 8 : m === "table" ? 8 : 6,
+          difficulty: m === "mcq" ? mcqDifficulty : undefined,
           technique,
         },
         // Premium-gated AI generation — ends the one-time trial right after success.
@@ -222,6 +227,52 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
     </div>
   );
 
+  const MCQControls = ({
+    count,
+    difficulty,
+    onCountChange,
+    onDifficultyChange,
+    disabled,
+  }: {
+    count: string;
+    difficulty: MCQDifficulty;
+    onCountChange: (value: string) => void;
+    onDifficultyChange: (value: MCQDifficulty) => void;
+    disabled: boolean;
+  }) => (
+    <div className="mb-4 rounded-xl border border-border bg-secondary/30 p-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Questions</Label>
+          <Select value={count} onValueChange={onCountChange} disabled={disabled}>
+            <SelectTrigger className="h-9 rounded-full bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[5, 8, 10, 12].map((value) => (
+                <SelectItem key={value} value={String(value)}>{value} questions</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Difficulty</Label>
+          <Select value={difficulty} onValueChange={(value) => onDifficultyChange(value as MCQDifficulty)} disabled={disabled}>
+            <SelectTrigger className="h-9 rounded-full bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="easy">Easy</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+              <SelectItem value="hard">Hard</SelectItem>
+              <SelectItem value="exam">Exam-style</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  );
+
   const ExportMenu = ({ m }: { m: Mode }) => {
     const set = active[m];
     if (!set) return null;
@@ -324,6 +375,13 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
         </TabsContent>
 
         <TabsContent value="mcq" className="mt-4">
+          <MCQControls
+            count={mcqCount}
+            difficulty={mcqDifficulty}
+            onCountChange={setMcqCount}
+            onDifficultyChange={setMcqDifficulty}
+            disabled={loading === "mcq"}
+          />
           {active.mcq && active.mcq.mode === "mcq" && active.mcq.payload.questions?.length ? (
             <>
               <Header m="mcq" />

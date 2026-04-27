@@ -11,6 +11,14 @@ const corsHeaders = {
 
 type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
 type Technique = "active_recall" | "spaced_repetition" | "blurting" | "feynman" | "default";
+type Difficulty = "easy" | "medium" | "hard" | "exam";
+
+const DIFFICULTY_GUIDANCE: Record<Difficulty, string> = {
+  easy: "Use straightforward recall questions, obvious-but-plausible distractors, and simple wording.",
+  medium: "Use balanced comprehension questions with plausible distractors and concise explanations.",
+  hard: "Use nuanced application questions that require connecting ideas, with highly plausible distractors.",
+  exam: "Use exam-style scenario questions with realistic stems, common traps, and explanation of the tested concept.",
+};
 
 const TECHNIQUE_GUIDANCE: Record<Technique, string> = {
   default: "",
@@ -24,7 +32,7 @@ const TECHNIQUE_GUIDANCE: Record<Technique, string> = {
     "Optimize for the FEYNMAN TECHNIQUE: questions should ask the learner to explain a concept in plain, simple language as if teaching a beginner. Model answers should be analogy-rich and jargon-free.",
 };
 
-const toolFor = (mode: Mode, count: number) => {
+const toolFor = (mode: Mode, count: number, difficulty: Difficulty = "medium") => {
   if (mode === "flashcards") {
     return {
       type: "function",
@@ -58,7 +66,7 @@ const toolFor = (mode: Mode, count: number) => {
       type: "function",
       function: {
         name: "make_mcq",
-        description: `Create exactly ${count} multiple-choice questions with 4 options each.`,
+          description: `Create exactly ${count} ${difficulty} multiple-choice questions with 4 options each.`,
         parameters: {
           type: "object",
           properties: {
@@ -121,7 +129,7 @@ const toolFor = (mode: Mode, count: number) => {
       type: "function",
       function: {
         name: "make_mindmap",
-        description: "Create a hierarchical mind map of the note's main concepts (max 3 levels deep).",
+        description: "Create a neatly organized hierarchical mind map of the note's main concepts. Use 4-6 balanced branches, short labels, and max 3 levels deep.",
         parameters: {
           type: "object",
           properties: {
@@ -226,6 +234,10 @@ Deno.serve(async (req) => {
     const noteId: string | undefined = body.noteId;
     const mode: Mode = (body.mode ?? "flashcards") as Mode;
     const technique: Technique = (body.technique ?? "default") as Technique;
+    const rawDifficulty = String(body.difficulty ?? "medium");
+    const difficulty: Difficulty = ["easy", "medium", "hard", "exam"].includes(rawDifficulty)
+      ? rawDifficulty as Difficulty
+      : "medium";
     const count: number = Math.min(Math.max(Number(body.count) || 6, 3), 12);
     if (!noteId || !["flashcards", "mcq", "open", "mindmap", "table"].includes(mode)) {
       return new Response(JSON.stringify({ error: "noteId and valid mode required" }), {
@@ -291,9 +303,11 @@ Deno.serve(async (req) => {
 
     const userPrompt =
       `Note title: ${note.title}\n\nNote content:\n${source.slice(0, 8000)}\n\n` +
-      `Generate ${mode === "mindmap" || mode === "table" ? "" : count + " "}${modeLabel} that cover the most important ideas.`;
+      `Generate ${mode === "mindmap" || mode === "table" ? "" : count + " "}${modeLabel} that cover the most important ideas.` +
+      (mode === "mcq" ? ` Difficulty: ${difficulty}. ${DIFFICULTY_GUIDANCE[difficulty]}` : "") +
+      (mode === "mindmap" ? " Organize it like a clean NotebookLM-style concept map: balanced branches, compact labels, no duplicate ideas, and clear parent-child relationships." : "");
 
-    const tool = toolFor(mode, count);
+    const tool = toolFor(mode, count, difficulty);
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
