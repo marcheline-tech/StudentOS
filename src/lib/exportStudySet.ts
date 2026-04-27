@@ -228,3 +228,24 @@ export const exportOpenPDF = (questions: Open[], noteTitle: string) => {
   drawFooter(ctx);
   ctx.doc.save(`${slugify(noteTitle)}-open.pdf`);
 };
+
+export const exportMindMapPDF = (mindMap: MindMap, noteTitle: string) => {
+  const branches = mindMap.branches ?? [];
+  const ctx = newPdf(`${noteTitle} — Mind Map`);
+  drawHeader(ctx, mindMap.root || noteTitle, `Mind map · ${branches.length} branch${branches.length === 1 ? "" : "es"}`);
+
+  branches.forEach((branch, i) => {
+    ensureSpace(ctx, 90);
+    drawWrapped(ctx, `${i + 1}. ${branch.label}`, { size: 13, bold: true, gap: 6 });
+    (branch.children ?? []).forEach((child) => {
+      drawWrapped(ctx, `• ${child.label}`, { size: 11, indent: 16, color: 45, gap: 3 });
+      (child.children ?? []).forEach((grandchild) => {
+        drawWrapped(ctx, `– ${grandchild.label}`, { size: 10, indent: 32, color: 105, gap: 2 });
+      });
+    });
+    ctx.y += 8;
+  });
+
+  drawFooter(ctx);
+  ctx.doc.save(`${slugify(noteTitle)}-mind-map.pdf`);
+};
