@@ -234,6 +234,9 @@ Deno.serve(async (req) => {
     const noteId: string | undefined = body.noteId;
     const mode: Mode = (body.mode ?? "flashcards") as Mode;
     const technique: Technique = (body.technique ?? "default") as Technique;
+    const sourceIds: string[] = Array.isArray(body.sourceIds)
+      ? body.sourceIds.filter((id: unknown) => typeof id === "string")
+      : [];
     const rawDifficulty = String(body.difficulty ?? "medium");
     const difficulty: Difficulty = ["easy", "medium", "hard", "exam"].includes(rawDifficulty)
       ? rawDifficulty as Difficulty
@@ -266,12 +269,31 @@ Deno.serve(async (req) => {
       });
     }
 
-    const source = (note.summary && note.summary.trim().length > 40)
-      ? note.summary
-      : (note.content ?? "");
+    const { data: noteSources } = await supabase
+      .from("note_sources")
+      .select("id, title, source_type, content, url, file_name")
+      .eq("note_id", noteId)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    const selectedSet = new Set(sourceIds);
+    const useMainNote = sourceIds.length === 0 || selectedSet.has(noteId);
+    const selectedSources = (noteSources ?? []).filter((source) => sourceIds.length === 0 || selectedSet.has(source.id));
+    const sourceParts = [
+      useMainNote ? [
+        `Source: ${note.title} (main note)`,
+        note.summary && note.summary.trim().length > 40 ? note.summary : note.content ?? "",
+      ].filter(Boolean).join("\n") : "",
+      ...selectedSources.map((source) => [
+        `Source: ${source.title ?? source.file_name ?? source.url ?? "Untitled"} (${source.source_type})`,
+        source.url ? `URL: ${source.url}` : "",
+        source.content ?? (source.file_name ? `Attached file: ${source.file_name}` : ""),
+      ].filter(Boolean).join("\n")),
+    ].filter((part) => part.trim().length > 0);
+    const source = sourceParts.join("\n\n---\n\n");
     if (!source || source.trim().length < 20) {
       return new Response(
-        JSON.stringify({ error: "Note has no summary or content yet. Summarize it first." }),
+        JSON.stringify({ error: "Selected sources do not have enough text yet. Add text snippets or summarize the note first." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

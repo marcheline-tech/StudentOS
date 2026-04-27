@@ -33,6 +33,7 @@ import { StudySet } from "./StudySet";
 import { NoteChat } from "./NoteChat";
 import { WeakSpots } from "./WeakSpots";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -131,6 +132,7 @@ export const NoteViewer = ({
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [sources, setSources] = useState<NoteSource[]>([]);
   const [sourcesLoading, setSourcesLoading] = useState(false);
+  const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>([note.id]);
   const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [addingSource, setAddingSource] = useState(false);
   const [sourceTab, setSourceTab] = useState<NoteSourceKind>("text");
@@ -164,7 +166,13 @@ export const NoteViewer = ({
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) console.error("load note sources:", error);
-        setSources(((data ?? []) as NoteSource[]).filter((source) => source.note_id === note.id));
+        const loadedSources = ((data ?? []) as NoteSource[]).filter((source) => source.note_id === note.id);
+        setSources(loadedSources);
+        setSelectedSourceIds((prev) => {
+          const allowed = new Set([note.id, ...loadedSources.map((source) => source.id)]);
+          const kept = prev.filter((id) => allowed.has(id));
+          return kept.length ? kept : [note.id, ...loadedSources.map((source) => source.id)];
+        });
         setSourcesLoading(false);
       });
     return () => { cancelled = true; };
@@ -303,7 +311,20 @@ export const NoteViewer = ({
     const { error } = await supabase.from("note_sources").delete().eq("id", source.id);
     if (error) return toast.error(error.message);
     setSources((prev) => prev.filter((item) => item.id !== source.id));
+    setSelectedSourceIds((prev) => prev.filter((id) => id !== source.id));
     toast.success("Source removed");
+  };
+
+  const allSourceIds = useMemo(() => [note.id, ...sources.map((source) => source.id)], [note.id, sources]);
+  const selectedCount = selectedSourceIds.filter((id) => allSourceIds.includes(id)).length;
+  const toggleSourceSelection = (sourceId: string) => {
+    setSelectedSourceIds((prev) => {
+      if (prev.includes(sourceId)) {
+        const next = prev.filter((id) => id !== sourceId);
+        return next.length ? next : prev;
+      }
+      return [...prev, sourceId];
+    });
   };
 
   const summarizeLabel =
@@ -488,17 +509,36 @@ export const NoteViewer = ({
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pb-6 space-y-5">
         <div className="rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
-              Sources
-            </h3>
-            <Button variant="ghost" size="sm" onClick={() => setSourceDialogOpen(true)} className="h-7 rounded-full text-xs gap-1">
-              <Plus className="h-3.5 w-3.5" /> Add
-            </Button>
+            <div>
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                Sources
+              </h3>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{selectedCount} selected for study generation</p>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="sm" onClick={() => setSelectedSourceIds(allSourceIds)} className="h-7 rounded-full text-xs">
+                All
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setSourceDialogOpen(true)} className="h-7 rounded-full text-xs gap-1">
+                <Plus className="h-3.5 w-3.5" /> Add
+              </Button>
+            </div>
           </div>
           <div className="mt-2 space-y-1.5">
-            <SourceRow source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }} primary />
+            <SourceRow
+              source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }}
+              primary
+              selected={selectedSourceIds.includes(note.id)}
+              onToggle={() => toggleSourceSelection(note.id)}
+            />
             {sources.map((source) => (
-              <SourceRow key={source.id} source={source} onRemove={() => removeSource(source)} />
+              <SourceRow
+                key={source.id}
+                source={source}
+                selected={selectedSourceIds.includes(source.id)}
+                onToggle={() => toggleSourceSelection(source.id)}
+                onRemove={() => removeSource(source)}
+              />
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
@@ -692,6 +732,7 @@ export const NoteViewer = ({
           hasSummary={hasContext}
           autoStartReview={autoStartReview}
           initialMode={outputInitial}
+          selectedSourceIds={selectedSourceIds}
         />
       </TabsContent>
       <TabsContent value="weak" className="mt-2 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 data-[state=inactive]:hidden">
@@ -735,7 +776,7 @@ export const NoteViewer = ({
         {note.summary ? <Markdown>{note.summary}</Markdown> : <p className="text-sm text-muted-foreground">No summary.</p>}
       </TabsContent>
       <TabsContent value="study" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
-        <StudySet noteId={note.id} hasSummary={hasContext} autoStartReview={autoStartReview} />
+        <StudySet noteId={note.id} hasSummary={hasContext} autoStartReview={autoStartReview} selectedSourceIds={selectedSourceIds} />
       </TabsContent>
       <TabsContent value="weak" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
         <WeakSpots noteId={note.id} />
@@ -765,10 +806,14 @@ export const NoteViewer = ({
 const SourceRow = ({
   source,
   primary,
+  selected = true,
+  onToggle,
   onRemove,
 }: {
   source: NoteSource;
   primary?: boolean;
+  selected?: boolean;
+  onToggle?: () => void;
   onRemove?: () => void;
 }) => {
   const Icon = source.source_type === "pdf" ? FileText
@@ -780,6 +825,9 @@ const SourceRow = ({
   const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
   return (
     <div className="flex items-center gap-2 rounded-lg bg-background/60 border border-border/50 px-2.5 py-2 text-sm">
+      {onToggle && (
+        <Checkbox checked={selected} onCheckedChange={onToggle} variant="glow" aria-label={`Use ${source.title} for study generation`} />
+      )}
       <span className="h-7 w-7 rounded-md bg-foreground/5 grid place-items-center shrink-0">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </span>
