@@ -783,16 +783,18 @@ const RateBtn = ({
 };
 
 /* ---------- MCQ ---------- */
-const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerating }: { noteId: string; studySetId: string; noteTitle: string; questions: MCQ[]; onRegen: () => void; regenerating: boolean }) => {
+const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onRegen, regenerating }: { noteId: string; studySetId: string; noteTitle: string; questions: MCQ[]; timerMinutes: TimerMinutes; onRegen: () => void; regenerating: boolean }) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(() => timerMinutes * 60);
   const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
 
-  const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); };
+  const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); setTimeLeft(timerMinutes * 60); };
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
+    if (submitted) return;
     setSubmitted(true);
     // Record one row per answered question for the Weakness Detector.
     try {
@@ -844,7 +846,24 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerati
     } catch {
       /* ignore */
     }
-  };
+  }, [answers, noteId, questions, score, studySetId, submitted]);
+
+  useEffect(() => {
+    setTimeLeft(timerMinutes * 60);
+  }, [timerMinutes, studySetId]);
+
+  useEffect(() => {
+    if (submitted || timerMinutes === 0) return;
+    if (timeLeft <= 0) {
+      void handleSubmit();
+      toast.info("Time's up — quiz submitted automatically");
+      return;
+    }
+    const id = window.setTimeout(() => setTimeLeft((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [handleSubmit, submitted, timeLeft, timerMinutes]);
+
+  const timerLabel = `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}`;
 
   const handleShare = async () => {
     if (sharing) return;
