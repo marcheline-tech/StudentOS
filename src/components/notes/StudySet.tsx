@@ -404,8 +404,10 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
           <MCQControls
             count={mcqCount}
             difficulty={mcqDifficulty}
+            timerMinutes={mcqTimerMinutes}
             onCountChange={setMcqCount}
             onDifficultyChange={setMcqDifficulty}
+            onTimerChange={setMcqTimerMinutes}
             disabled={loading === "mcq"}
           />
           {active.mcq && active.mcq.mode === "mcq" && active.mcq.payload.questions?.length ? (
@@ -417,6 +419,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
                 studySetId={active.mcq.id}
                 noteTitle={noteTitle}
                 questions={active.mcq.payload.questions}
+                timerMinutes={mcqTimerMinutes}
                 onRegen={() => generate("mcq")}
                 regenerating={loading === "mcq"}
               />
