@@ -509,17 +509,36 @@ export const NoteViewer = ({
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pb-6 space-y-5">
         <div className="rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
-              Sources
-            </h3>
-            <Button variant="ghost" size="sm" onClick={() => setSourceDialogOpen(true)} className="h-7 rounded-full text-xs gap-1">
-              <Plus className="h-3.5 w-3.5" /> Add
-            </Button>
+            <div>
+              <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                Sources
+              </h3>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{selectedCount} selected for study generation</p>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="sm" onClick={() => setSelectedSourceIds(allSourceIds)} className="h-7 rounded-full text-xs">
+                All
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setSourceDialogOpen(true)} className="h-7 rounded-full text-xs gap-1">
+                <Plus className="h-3.5 w-3.5" /> Add
+              </Button>
+            </div>
           </div>
           <div className="mt-2 space-y-1.5">
-            <SourceRow source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }} primary />
+            <SourceRow
+              source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }}
+              primary
+              selected={selectedSourceIds.includes(note.id)}
+              onToggle={() => toggleSourceSelection(note.id)}
+            />
             {sources.map((source) => (
-              <SourceRow key={source.id} source={source} onRemove={() => removeSource(source)} />
+              <SourceRow
+                key={source.id}
+                source={source}
+                selected={selectedSourceIds.includes(source.id)}
+                onToggle={() => toggleSourceSelection(source.id)}
+                onRemove={() => removeSource(source)}
+              />
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
