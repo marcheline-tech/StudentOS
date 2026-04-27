@@ -232,18 +232,22 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
   const MCQControls = ({
     count,
     difficulty,
+    timerMinutes,
     onCountChange,
     onDifficultyChange,
+    onTimerChange,
     disabled,
   }: {
     count: string;
     difficulty: MCQDifficulty;
+    timerMinutes: TimerMinutes;
     onCountChange: (value: string) => void;
     onDifficultyChange: (value: MCQDifficulty) => void;
+    onTimerChange: (value: TimerMinutes) => void;
     disabled: boolean;
   }) => (
     <div className="mb-4 rounded-xl border border-border bg-secondary/30 p-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1.4fr]">
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">Questions</Label>
           <Select value={count} onValueChange={onCountChange} disabled={disabled}>
@@ -270,6 +274,26 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
               <SelectItem value="exam">Exam-style</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Timer</Label>
+          <div className="grid grid-cols-4 gap-1 rounded-full border border-border bg-background p-1">
+            {([0, 5, 10, 20] as TimerMinutes[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                disabled={disabled}
+                onClick={() => onTimerChange(value)}
+                className={`rounded-full px-2 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+                  timerMinutes === value
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                }`}
+              >
+                {value === 0 ? "Off" : `${value}m`}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
