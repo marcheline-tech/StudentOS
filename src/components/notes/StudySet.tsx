@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -15,7 +15,7 @@ import {
   Sparkles, Loader2, RotateCw, ChevronLeft, ChevronRight,
   Check, X, Eye, EyeOff, Layers, ListChecks, MessageSquare,
   History, Trash2, Brain, Shuffle, Download, FileText, FileSpreadsheet,
-  Share2, Copy, Network, Table as TableIcon,
+  Share2, Copy, Network, Table as TableIcon, Clock,
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
@@ -35,6 +35,7 @@ import {
 
 type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
 type MCQDifficulty = "easy" | "medium" | "hard" | "exam";
+type TimerMinutes = 0 | 5 | 10 | 20;
 
 type Flashcard = { front: string; back: string };
 type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
@@ -66,6 +67,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
   const [technique, setTechnique] = useState<StudyTechnique>("default");
   const [mcqCount, setMcqCount] = useState("8");
   const [mcqDifficulty, setMcqDifficulty] = useState<MCQDifficulty>("medium");
+  const [mcqTimerMinutes, setMcqTimerMinutes] = useState<TimerMinutes>(0);
   const [loading, setLoading] = useState<Mode | null>(null);
   const [saved, setSaved] = useState<Record<Mode, SavedSet[]>>({ flashcards: [], mcq: [], open: [], mindmap: [], table: [] });
   const [active, setActive] = useState<Record<Mode, SavedSet | null>>({ flashcards: null, mcq: null, open: null, mindmap: null, table: null });
@@ -230,18 +232,22 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
   const MCQControls = ({
     count,
     difficulty,
+    timerMinutes,
     onCountChange,
     onDifficultyChange,
+    onTimerChange,
     disabled,
   }: {
     count: string;
     difficulty: MCQDifficulty;
+    timerMinutes: TimerMinutes;
     onCountChange: (value: string) => void;
     onDifficultyChange: (value: MCQDifficulty) => void;
+    onTimerChange: (value: TimerMinutes) => void;
     disabled: boolean;
   }) => (
     <div className="mb-4 rounded-xl border border-border bg-secondary/30 p-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1.4fr]">
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">Questions</Label>
           <Select value={count} onValueChange={onCountChange} disabled={disabled}>
@@ -268,6 +274,26 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
               <SelectItem value="exam">Exam-style</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Timer</Label>
+          <div className="grid grid-cols-4 gap-1 rounded-full border border-border bg-background p-1">
+            {([0, 5, 10, 20] as TimerMinutes[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                disabled={disabled}
+                onClick={() => onTimerChange(value)}
+                className={`rounded-full px-2 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+                  timerMinutes === value
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                }`}
+              >
+                {value === 0 ? "Off" : `${value}m`}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -378,8 +404,10 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
           <MCQControls
             count={mcqCount}
             difficulty={mcqDifficulty}
+            timerMinutes={mcqTimerMinutes}
             onCountChange={setMcqCount}
             onDifficultyChange={setMcqDifficulty}
+            onTimerChange={setMcqTimerMinutes}
             disabled={loading === "mcq"}
           />
           {active.mcq && active.mcq.mode === "mcq" && active.mcq.payload.questions?.length ? (
@@ -391,6 +419,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
                 studySetId={active.mcq.id}
                 noteTitle={noteTitle}
                 questions={active.mcq.payload.questions}
+                timerMinutes={mcqTimerMinutes}
                 onRegen={() => generate("mcq")}
                 regenerating={loading === "mcq"}
               />
@@ -754,16 +783,18 @@ const RateBtn = ({
 };
 
 /* ---------- MCQ ---------- */
-const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerating }: { noteId: string; studySetId: string; noteTitle: string; questions: MCQ[]; onRegen: () => void; regenerating: boolean }) => {
+const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onRegen, regenerating }: { noteId: string; studySetId: string; noteTitle: string; questions: MCQ[]; timerMinutes: TimerMinutes; onRegen: () => void; regenerating: boolean }) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(() => timerMinutes * 60);
   const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
 
-  const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); };
+  const reset = () => { setAnswers({}); setSubmitted(false); setShareUrl(null); setTimeLeft(timerMinutes * 60); };
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
+    if (submitted) return;
     setSubmitted(true);
     // Record one row per answered question for the Weakness Detector.
     try {
@@ -815,7 +846,24 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerati
     } catch {
       /* ignore */
     }
-  };
+  }, [answers, noteId, questions, score, studySetId, submitted]);
+
+  useEffect(() => {
+    setTimeLeft(timerMinutes * 60);
+  }, [timerMinutes, studySetId]);
+
+  useEffect(() => {
+    if (submitted || timerMinutes === 0) return;
+    if (timeLeft <= 0) {
+      void handleSubmit();
+      toast.info("Time's up — quiz submitted automatically");
+      return;
+    }
+    const id = window.setTimeout(() => setTimeLeft((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [handleSubmit, submitted, timeLeft, timerMinutes]);
+
+  const timerLabel = `${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}`;
 
   const handleShare = async () => {
     if (sharing) return;
@@ -870,6 +918,16 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerati
 
   return (
     <div className="space-y-4">
+      {timerMinutes > 0 && (
+        <div className={`sticky top-3 z-10 flex items-center justify-between gap-3 rounded-xl border border-border bg-background/95 px-3 py-2 shadow-soft backdrop-blur ${timeLeft <= 60 && !submitted ? "text-destructive" : "text-foreground"}`}>
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Clock className="h-4 w-4" />
+            {submitted ? "Timer stopped" : "Time left"}
+          </div>
+          <div className="font-mono text-sm font-semibold tabular-nums">{timerLabel}</div>
+        </div>
+      )}
+
       {questions.map((q, qi) => {
         const picked = answers[qi];
         return (
@@ -916,6 +974,10 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, onRegen, regenerati
         {submitted ? (
           <div className="text-sm">
             Score: <span className="font-semibold">{score} / {questions.length}</span>
+          </div>
+        ) : timerMinutes > 0 ? (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1.5 text-xs text-muted-foreground">
+            <Clock className="h-3.5 w-3.5" /> Auto-submit at {timerLabel}
           </div>
         ) : <span />}
         <div className="flex items-center gap-2 flex-wrap">
