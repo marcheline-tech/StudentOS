@@ -4,6 +4,10 @@ import { jsPDF } from "jspdf";
 export type Flashcard = { front: string; back: string };
 export type MCQ = { question: string; options: string[]; correctIndex: number; explanation: string };
 export type Open = { question: string; answer: string };
+export type MindMap = {
+  root: string;
+  branches?: { label: string; children?: { label: string; children?: { label: string }[] }[] }[];
+};
 
 const triggerDownload = (blob: Blob, filename: string) => {
   const url = URL.createObjectURL(blob);
@@ -184,6 +188,33 @@ export const exportMCQPDF = (questions: MCQ[], noteTitle: string) => {
   ctx.doc.save(`${slugify(noteTitle)}-mcq.pdf`);
 };
 
+export const exportMCQScorecardPDF = (
+  questions: MCQ[],
+  noteTitle: string,
+  answers: Record<number, number>,
+) => {
+  const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.correctIndex ? 1 : 0), 0);
+  const pct = questions.length ? Math.round((score / questions.length) * 100) : 0;
+  const ctx = newPdf(`${noteTitle} — MCQ Scorecard`);
+  drawHeader(ctx, noteTitle, `MCQ scorecard · ${score}/${questions.length} · ${pct}%`);
+
+  questions.forEach((q, i) => {
+    const picked = answers[i];
+    const selected = Number.isInteger(picked) ? String.fromCharCode(65 + picked) : "—";
+    const correct = String.fromCharCode(65 + q.correctIndex);
+    const status = picked === q.correctIndex ? "Correct" : Number.isInteger(picked) ? "Review" : "Unanswered";
+    ensureSpace(ctx, 128);
+    drawWrapped(ctx, `${i + 1}. ${q.question}`, { size: 12, bold: true, gap: 6 });
+    drawWrapped(ctx, `${status} · Selected: ${selected} · Correct: ${correct}`, { size: 10, bold: true, indent: 14, color: 55, gap: 6 });
+    if (Number.isInteger(picked)) drawWrapped(ctx, `Selected answer: ${q.options[picked]}`, { size: 10, indent: 14, color: 75, gap: 2 });
+    drawWrapped(ctx, `Correct answer: ${q.options[q.correctIndex]}`, { size: 10, indent: 14, color: 40, gap: 4 });
+    if (q.explanation) drawWrapped(ctx, `Explanation: ${q.explanation}`, { size: 10, indent: 14, color: 100, gap: 14 });
+  });
+
+  drawFooter(ctx);
+  ctx.doc.save(`${slugify(noteTitle)}-mcq-scorecard.pdf`);
+};
+
 export const exportOpenPDF = (questions: Open[], noteTitle: string) => {
   const ctx = newPdf(`${noteTitle} — Open Questions`);
   drawHeader(ctx, noteTitle, `Open-ended · ${questions.length} question${questions.length === 1 ? "" : "s"}`);
@@ -196,4 +227,25 @@ export const exportOpenPDF = (questions: Open[], noteTitle: string) => {
 
   drawFooter(ctx);
   ctx.doc.save(`${slugify(noteTitle)}-open.pdf`);
+};
+
+export const exportMindMapPDF = (mindMap: MindMap, noteTitle: string) => {
+  const branches = mindMap.branches ?? [];
+  const ctx = newPdf(`${noteTitle} — Mind Map`);
+  drawHeader(ctx, mindMap.root || noteTitle, `Mind map · ${branches.length} branch${branches.length === 1 ? "" : "es"}`);
+
+  branches.forEach((branch, i) => {
+    ensureSpace(ctx, 90);
+    drawWrapped(ctx, `${i + 1}. ${branch.label}`, { size: 13, bold: true, gap: 6 });
+    (branch.children ?? []).forEach((child) => {
+      drawWrapped(ctx, `• ${child.label}`, { size: 11, indent: 16, color: 45, gap: 3 });
+      (child.children ?? []).forEach((grandchild) => {
+        drawWrapped(ctx, `– ${grandchild.label}`, { size: 10, indent: 32, color: 105, gap: 2 });
+      });
+    });
+    ctx.y += 8;
+  });
+
+  drawFooter(ctx);
+  ctx.doc.save(`${slugify(noteTitle)}-mind-map.pdf`);
 };
