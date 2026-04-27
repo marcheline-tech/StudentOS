@@ -33,6 +33,7 @@ import { StudySet } from "./StudySet";
 import { NoteChat } from "./NoteChat";
 import { WeakSpots } from "./WeakSpots";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -131,6 +132,7 @@ export const NoteViewer = ({
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [sources, setSources] = useState<NoteSource[]>([]);
   const [sourcesLoading, setSourcesLoading] = useState(false);
+  const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>([note.id]);
   const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [addingSource, setAddingSource] = useState(false);
   const [sourceTab, setSourceTab] = useState<NoteSourceKind>("text");
@@ -164,7 +166,13 @@ export const NoteViewer = ({
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) console.error("load note sources:", error);
-        setSources(((data ?? []) as NoteSource[]).filter((source) => source.note_id === note.id));
+        const loadedSources = ((data ?? []) as NoteSource[]).filter((source) => source.note_id === note.id);
+        setSources(loadedSources);
+        setSelectedSourceIds((prev) => {
+          const allowed = new Set([note.id, ...loadedSources.map((source) => source.id)]);
+          const kept = prev.filter((id) => allowed.has(id));
+          return kept.length ? kept : [note.id, ...loadedSources.map((source) => source.id)];
+        });
         setSourcesLoading(false);
       });
     return () => { cancelled = true; };
@@ -303,7 +311,20 @@ export const NoteViewer = ({
     const { error } = await supabase.from("note_sources").delete().eq("id", source.id);
     if (error) return toast.error(error.message);
     setSources((prev) => prev.filter((item) => item.id !== source.id));
+    setSelectedSourceIds((prev) => prev.filter((id) => id !== source.id));
     toast.success("Source removed");
+  };
+
+  const allSourceIds = useMemo(() => [note.id, ...sources.map((source) => source.id)], [note.id, sources]);
+  const selectedCount = selectedSourceIds.filter((id) => allSourceIds.includes(id)).length;
+  const toggleSourceSelection = (sourceId: string) => {
+    setSelectedSourceIds((prev) => {
+      if (prev.includes(sourceId)) {
+        const next = prev.filter((id) => id !== sourceId);
+        return next.length ? next : prev;
+      }
+      return [...prev, sourceId];
+    });
   };
 
   const summarizeLabel =
