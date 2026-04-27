@@ -918,6 +918,16 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
 
   return (
     <div className="space-y-4">
+      {timerMinutes > 0 && (
+        <div className={`sticky top-3 z-10 flex items-center justify-between gap-3 rounded-xl border border-border bg-background/95 px-3 py-2 shadow-soft backdrop-blur ${timeLeft <= 60 && !submitted ? "text-destructive" : "text-foreground"}`}>
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Clock className="h-4 w-4" />
+            {submitted ? "Timer stopped" : "Time left"}
+          </div>
+          <div className="font-mono text-sm font-semibold tabular-nums">{timerLabel}</div>
+        </div>
+      )}
+
       {questions.map((q, qi) => {
         const picked = answers[qi];
         return (
@@ -964,6 +974,10 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
         {submitted ? (
           <div className="text-sm">
             Score: <span className="font-semibold">{score} / {questions.length}</span>
+          </div>
+        ) : timerMinutes > 0 ? (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1.5 text-xs text-muted-foreground">
+            <Clock className="h-3.5 w-3.5" /> Auto-submit at {timerLabel}
           </div>
         ) : <span />}
         <div className="flex items-center gap-2 flex-wrap">
