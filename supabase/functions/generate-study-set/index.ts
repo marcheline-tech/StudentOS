@@ -234,6 +234,10 @@ Deno.serve(async (req) => {
     const noteId: string | undefined = body.noteId;
     const mode: Mode = (body.mode ?? "flashcards") as Mode;
     const technique: Technique = (body.technique ?? "default") as Technique;
+    const rawDifficulty = String(body.difficulty ?? "medium");
+    const difficulty: Difficulty = ["easy", "medium", "hard", "exam"].includes(rawDifficulty)
+      ? rawDifficulty as Difficulty
+      : "medium";
     const count: number = Math.min(Math.max(Number(body.count) || 6, 3), 12);
     if (!noteId || !["flashcards", "mcq", "open", "mindmap", "table"].includes(mode)) {
       return new Response(JSON.stringify({ error: "noteId and valid mode required" }), {
@@ -299,9 +303,11 @@ Deno.serve(async (req) => {
 
     const userPrompt =
       `Note title: ${note.title}\n\nNote content:\n${source.slice(0, 8000)}\n\n` +
-      `Generate ${mode === "mindmap" || mode === "table" ? "" : count + " "}${modeLabel} that cover the most important ideas.`;
+      `Generate ${mode === "mindmap" || mode === "table" ? "" : count + " "}${modeLabel} that cover the most important ideas.` +
+      (mode === "mcq" ? ` Difficulty: ${difficulty}. ${DIFFICULTY_GUIDANCE[difficulty]}` : "") +
+      (mode === "mindmap" ? " Organize it like a clean NotebookLM-style concept map: balanced branches, compact labels, no duplicate ideas, and clear parent-child relationships." : "");
 
-    const tool = toolFor(mode, count);
+    const tool = toolFor(mode, count, difficulty);
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
