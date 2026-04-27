@@ -732,6 +732,7 @@ export const NoteViewer = ({
           hasSummary={hasContext}
           autoStartReview={autoStartReview}
           initialMode={outputInitial}
+          selectedSourceIds={selectedSourceIds}
         />
       </TabsContent>
       <TabsContent value="weak" className="mt-2 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 data-[state=inactive]:hidden">
@@ -775,7 +776,7 @@ export const NoteViewer = ({
         {note.summary ? <Markdown>{note.summary}</Markdown> : <p className="text-sm text-muted-foreground">No summary.</p>}
       </TabsContent>
       <TabsContent value="study" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
-        <StudySet noteId={note.id} hasSummary={hasContext} autoStartReview={autoStartReview} />
+        <StudySet noteId={note.id} hasSummary={hasContext} autoStartReview={autoStartReview} selectedSourceIds={selectedSourceIds} />
       </TabsContent>
       <TabsContent value="weak" className="mt-4 flex-1 min-h-0 data-[state=inactive]:hidden">
         <WeakSpots noteId={note.id} />
