@@ -12,3 +12,17 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /auth
+Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /notes
+Disallow: /tasks
+Disallow: /calendar
+Disallow: /feedback
+Disallow: /solver
+Disallow: /challenges
+Disallow: /study-plan
+Disallow: /settings/
+Disallow: /admin/
+
+Sitemap: https://www.student-os.net/sitemap.xml
