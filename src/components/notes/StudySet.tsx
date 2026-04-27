@@ -227,6 +227,52 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
     </div>
   );
 
+  const MCQControls = ({
+    count,
+    difficulty,
+    onCountChange,
+    onDifficultyChange,
+    disabled,
+  }: {
+    count: string;
+    difficulty: MCQDifficulty;
+    onCountChange: (value: string) => void;
+    onDifficultyChange: (value: MCQDifficulty) => void;
+    disabled: boolean;
+  }) => (
+    <div className="mb-4 rounded-xl border border-border bg-secondary/30 p-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Questions</Label>
+          <Select value={count} onValueChange={onCountChange} disabled={disabled}>
+            <SelectTrigger className="h-9 rounded-full bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[5, 8, 10, 12].map((value) => (
+                <SelectItem key={value} value={String(value)}>{value} questions</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Difficulty</Label>
+          <Select value={difficulty} onValueChange={(value) => onDifficultyChange(value as MCQDifficulty)} disabled={disabled}>
+            <SelectTrigger className="h-9 rounded-full bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="easy">Easy</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+              <SelectItem value="hard">Hard</SelectItem>
+              <SelectItem value="exam">Exam-style</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  );
+
   const ExportMenu = ({ m }: { m: Mode }) => {
     const set = active[m];
     if (!set) return null;
