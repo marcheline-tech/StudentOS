@@ -11,6 +11,14 @@ const corsHeaders = {
 
 type Mode = "flashcards" | "mcq" | "open" | "mindmap" | "table";
 type Technique = "active_recall" | "spaced_repetition" | "blurting" | "feynman" | "default";
+type Difficulty = "easy" | "medium" | "hard" | "exam";
+
+const DIFFICULTY_GUIDANCE: Record<Difficulty, string> = {
+  easy: "Use straightforward recall questions, obvious-but-plausible distractors, and simple wording.",
+  medium: "Use balanced comprehension questions with plausible distractors and concise explanations.",
+  hard: "Use nuanced application questions that require connecting ideas, with highly plausible distractors.",
+  exam: "Use exam-style scenario questions with realistic stems, common traps, and explanation of the tested concept.",
+};
 
 const TECHNIQUE_GUIDANCE: Record<Technique, string> = {
   default: "",
@@ -24,7 +32,7 @@ const TECHNIQUE_GUIDANCE: Record<Technique, string> = {
     "Optimize for the FEYNMAN TECHNIQUE: questions should ask the learner to explain a concept in plain, simple language as if teaching a beginner. Model answers should be analogy-rich and jargon-free.",
 };
 
-const toolFor = (mode: Mode, count: number) => {
+const toolFor = (mode: Mode, count: number, difficulty: Difficulty = "medium") => {
   if (mode === "flashcards") {
     return {
       type: "function",
@@ -58,7 +66,7 @@ const toolFor = (mode: Mode, count: number) => {
       type: "function",
       function: {
         name: "make_mcq",
-        description: `Create exactly ${count} multiple-choice questions with 4 options each.`,
+          description: `Create exactly ${count} ${difficulty} multiple-choice questions with 4 options each.`,
         parameters: {
           type: "object",
           properties: {
@@ -121,7 +129,7 @@ const toolFor = (mode: Mode, count: number) => {
       type: "function",
       function: {
         name: "make_mindmap",
-        description: "Create a hierarchical mind map of the note's main concepts (max 3 levels deep).",
+        description: "Create a neatly organized hierarchical mind map of the note's main concepts. Use 4-6 balanced branches, short labels, and max 3 levels deep.",
         parameters: {
           type: "object",
           properties: {
