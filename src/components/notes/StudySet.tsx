@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { type Rating, type ReviewState, NEW_STATE, cardKey, schedule, formatNextDue, isDue, formatRelative, formatAbsolute } from "@/lib/srs";
 import {
-  exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportOpenPDF,
+  exportFlashcardsCSV, exportFlashcardsPDF, exportMCQPDF, exportMCQScorecardPDF, exportMindMapPDF, exportOpenPDF,
 } from "@/lib/exportStudySet";
 import { logReviewToday } from "@/lib/streak";
 import { createOrGetQuizShare, type SharedMCQ } from "@/lib/quizShare";
@@ -318,6 +318,9 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
           const qs = set.payload.questions ?? [];
           if (qs.length === 0) return toast.error("Nothing to export");
           exportOpenPDF(qs, noteTitle);
+        } else if (set.mode === "mindmap") {
+          if (!set.payload.root) return toast.error("Nothing to export");
+          exportMindMapPDF(set.payload, noteTitle);
         } else {
           return toast.info("Export not available for this mode yet.");
         }
@@ -343,7 +346,7 @@ export const StudySet = ({ noteId, hasSummary, autoStartReview = false, initialM
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport("pdf"); }}>
             <FileText className="h-3.5 w-3.5 mr-2" />
-            Printable PDF
+            {m === "mcq" ? "Study deck PDF" : m === "mindmap" ? "Mind map PDF" : "Printable PDF"}
           </DropdownMenuItem>
           {m === "flashcards" && (
             <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleExport("csv"); }}>
