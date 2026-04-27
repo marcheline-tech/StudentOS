@@ -1019,6 +1019,20 @@ const MCQQuiz = ({ noteId, studySetId, noteTitle, questions, timerMinutes, onReg
               {shareUrl ? "Re-copy share link" : "Share results"}
             </Button>
           )}
+          {submitted && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={() => {
+                exportMCQScorecardPDF(questions, noteTitle, answers);
+                toast.success("Scorecard PDF downloaded");
+              }}
+            >
+              <FileText className="h-3.5 w-3.5 mr-1.5" />
+              Scorecard PDF
+            </Button>
+          )}
           {submitted ? (
             <Button size="sm" className="rounded-full" onClick={reset}>Retry</Button>
           ) : (
