@@ -806,10 +806,14 @@ export const NoteViewer = ({
 const SourceRow = ({
   source,
   primary,
+  selected = true,
+  onToggle,
   onRemove,
 }: {
   source: NoteSource;
   primary?: boolean;
+  selected?: boolean;
+  onToggle?: () => void;
   onRemove?: () => void;
 }) => {
   const Icon = source.source_type === "pdf" ? FileText
@@ -821,6 +825,9 @@ const SourceRow = ({
   const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
   return (
     <div className="flex items-center gap-2 rounded-lg bg-background/60 border border-border/50 px-2.5 py-2 text-sm">
+      {onToggle && (
+        <Checkbox checked={selected} onCheckedChange={onToggle} variant="glow" aria-label={`Use ${source.title} for study generation`} />
+      )}
       <span className="h-7 w-7 rounded-md bg-foreground/5 grid place-items-center shrink-0">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </span>
