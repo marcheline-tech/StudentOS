@@ -25,6 +25,8 @@ import {
   Send,
   Plus,
   Upload,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -145,11 +147,13 @@ export const NoteViewer = ({
 
   // Per-mode UI toggles
   const [summaryOpen, setSummaryOpen] = useState(true);
+  const [summaryFocus, setSummaryFocus] = useState(false);
   const [revealNote, setRevealNote] = useState(false);
 
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
+    setSummaryFocus(false);
     setRevealNote(false);
     setSourceDialogOpen(false);
   }, [note.id]);
@@ -367,7 +371,7 @@ export const NoteViewer = ({
   const centerBlock = (
     <div className="flex flex-col h-full animate-fade-in">
       {/* Header — title + meta + delete */}
-      <div className="px-6 pt-6 pb-3 flex items-start justify-between gap-3 shrink-0">
+      <div className={cn("px-4 pt-4 pb-3 sm:px-6 sm:pt-6 flex items-start justify-between gap-3 shrink-0", summaryFocus && "hidden")}>
         <div className="min-w-0">
           <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
             {note.source_type}
@@ -406,7 +410,7 @@ export const NoteViewer = ({
       </div>
 
       {/* Quick actions — generate / summarize */}
-      <div className="px-6 pb-3 flex flex-wrap items-center gap-2 shrink-0">
+      <div className={cn("px-4 pb-3 sm:px-6 flex flex-wrap items-center gap-2 shrink-0", summaryFocus && "hidden")}>
         <Button
           size="sm"
           onClick={summarize}
@@ -493,7 +497,7 @@ export const NoteViewer = ({
 
       {/* Study mode selector */}
       {onStudyModeChange && (
-        <div className="px-6 pb-4 shrink-0">
+        <div className={cn("px-4 pb-4 sm:px-6 shrink-0", summaryFocus && "hidden")}>
           <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono mb-2">
             Study mode
           </div>
@@ -523,8 +527,8 @@ export const NoteViewer = ({
       )}
 
       {/* Scrollable body — sticky summary on top, then content */}
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pb-6 space-y-5">
-        <div className="rounded-xl border border-border/60 bg-foreground/[0.03] p-3">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-5 sm:px-6 sm:pb-6 space-y-5">
+        <div className={cn("rounded-xl border border-border/60 bg-foreground/[0.03] p-3", summaryFocus && "hidden")}>
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
@@ -578,12 +582,12 @@ export const NoteViewer = ({
 
         {/* Sticky summary */}
         {note.summary && (
-          <div className="sticky top-0 -mx-6 px-6 pt-1 pb-3 bg-gradient-to-b from-background via-background to-background/95 backdrop-blur-sm z-10">
-            <div className="rounded-xl bg-foreground/5 border border-border/60">
+          <div className={cn("sticky top-0 z-10", summaryFocus ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl" : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 bg-gradient-to-b from-background/80 via-background/65 to-background/35 backdrop-blur-xl")}>
+            <div className={cn("rounded-2xl border border-border/60 bg-background/45 shadow-glass backdrop-blur-xl", summaryFocus && "min-h-[calc(100dvh-7rem)]")}>
               <button
                 type="button"
                 onClick={() => setSummaryOpen((o) => !o)}
-                className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left"
+                className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left sm:px-5"
               >
                 <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   <Sparkles className="h-3.5 w-3.5" /> AI Summary
@@ -593,14 +597,36 @@ export const NoteViewer = ({
                     </span>
                   )}
                 </span>
-                {summaryOpen ? (
-                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                )}
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setSummaryOpen(true);
+                      setSummaryFocus((value) => !value);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" && event.key !== " ") return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setSummaryOpen(true);
+                      setSummaryFocus((value) => !value);
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+                    aria-label={summaryFocus ? "Exit summary focus" : "Expand summary"}
+                  >
+                    {summaryFocus ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                  </span>
+                  {summaryOpen ? (
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </span>
               </button>
               {summaryOpen && !hideSummaryInitially && (
-                <div className="px-4 pb-4">
+                <div className={cn("px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
@@ -638,12 +664,12 @@ export const NoteViewer = ({
         )}
 
         {/* Feynman prompt */}
-        {studyMode === "feynman" && hasContext && (
+        {studyMode === "feynman" && hasContext && !summaryFocus && (
           <FeynmanPanel noteId={note.id} noteTitle={note.title} />
         )}
 
         {/* Media preview */}
-        {note.file_name && note.source_type !== "text" && (
+        {note.file_name && note.source_type !== "text" && !summaryFocus && (
           note.source_type === "link" ? (
             <a
               href={note.file_name}
@@ -670,26 +696,26 @@ export const NoteViewer = ({
           )
         )}
 
-        {note.source_type === "image" && signedUrl && (
+        {note.source_type === "image" && signedUrl && !summaryFocus && (
           <div className="rounded-xl overflow-hidden border border-border bg-secondary/40">
             <img src={signedUrl} alt={note.title} className="w-full max-h-[480px] object-contain" />
           </div>
         )}
 
-        {note.source_type === "audio" && signedUrl && (
+        {note.source_type === "audio" && signedUrl && !summaryFocus && (
           <div className="rounded-xl border border-border bg-secondary/40 p-4">
             <audio src={signedUrl} controls className="w-full" />
           </div>
         )}
 
-        {note.source_type === "video" && signedUrl && (
+        {note.source_type === "video" && signedUrl && !summaryFocus && (
           <div className="rounded-xl overflow-hidden border border-border bg-black">
             <video src={signedUrl} controls className="w-full max-h-[480px] bg-black" />
           </div>
         )}
 
         {/* Original content */}
-        {note.content && (
+        {note.content && !summaryFocus && (
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
