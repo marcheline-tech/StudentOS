@@ -107,6 +107,8 @@ type Props = {
   onRequestOutput?: (mode: "flashcards" | "mcq" | "open" | "mindmap" | "table") => void;
 };
 
+const summaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
+
 const STUDY_MODES: {
   value: StudyMode;
   label: string;
@@ -156,11 +158,15 @@ export const NoteViewer = ({
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
-    setSummaryFocus(false);
+    setSummaryFocus(localStorage.getItem(summaryFocusStorageKey(note.id)) === "true");
     setCombinedSourcesOpen(true);
     setRevealNote(false);
     setSourceDialogOpen(false);
   }, [note.id]);
+
+  useEffect(() => {
+    localStorage.setItem(summaryFocusStorageKey(note.id), String(summaryFocus));
+  }, [note.id, summaryFocus]);
 
   useEffect(() => {
     let cancelled = false;
