@@ -315,7 +315,24 @@ export const NoteViewer = ({
     toast.success("Source removed");
   };
 
-  const allSourceIds = useMemo(() => [note.id, ...sources.map((source) => source.id)], [note.id, sources]);
+  const primarySource = useMemo<NoteSource>(() => ({
+    id: note.id,
+    note_id: note.id,
+    source_type: note.source_type,
+    title: note.title,
+    content: note.content,
+    url: note.source_type === "link" ? note.file_name : null,
+    file_path: note.file_path,
+    file_name: note.file_name,
+    file_size: null,
+    position: -1,
+  }), [note.content, note.file_name, note.file_path, note.id, note.source_type, note.title]);
+  const sourceItems = useMemo(() => [primarySource, ...sources], [primarySource, sources]);
+  const allSourceIds = useMemo(() => sourceItems.map((source) => source.id), [sourceItems]);
+  const selectedSourcesForPreview = useMemo(
+    () => sourceItems.filter((source) => selectedSourceIds.includes(source.id)),
+    [selectedSourceIds, sourceItems],
+  );
   const selectedCount = selectedSourceIds.filter((id) => allSourceIds.includes(id)).length;
   const toggleSourceSelection = (sourceId: string) => {
     setSelectedSourceIds((prev) => {
@@ -526,7 +543,7 @@ export const NoteViewer = ({
           </div>
           <div className="mt-2 space-y-1.5">
             <SourceRow
-              source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }}
+              source={primarySource}
               primary
               selected={selectedSourceIds.includes(note.id)}
               onToggle={() => toggleSourceSelection(note.id)}
@@ -541,6 +558,21 @@ export const NoteViewer = ({
               />
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
+          </div>
+          <div className="mt-3 rounded-lg border border-border/60 bg-background/70 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                Combined Sources
+              </h4>
+              <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] text-muted-foreground">
+                {selectedSourcesForPreview.length} included
+              </span>
+            </div>
+            <div className="mt-2 grid gap-1.5">
+              {selectedSourcesForPreview.map((source) => (
+                <CombinedSourcePreview key={source.id} source={source} primary={source.id === note.id} />
+              ))}
+            </div>
           </div>
         </div>
 
