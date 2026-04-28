@@ -630,11 +630,21 @@ export const NoteViewer = ({
         {/* Sticky summary */}
         {note.summary && (
           <div
-            className={cn("sticky top-0 z-10", summaryFocus ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl" : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 bg-gradient-to-b from-background/80 via-background/65 to-background/35 backdrop-blur-xl")}
+            className={cn(
+              "sticky top-0 z-10 isolate mb-3",
+              summaryFocus
+                ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl"
+                : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4 bg-gradient-to-b from-background/90 via-background/75 to-background/45 backdrop-blur-xl",
+            )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
           >
-            <div className={cn("rounded-2xl border border-border/60 bg-background/45 shadow-glass backdrop-blur-xl", summaryFocus && "min-h-[calc(100dvh-7rem)]")}>
+            <div
+              className={cn(
+                "flex flex-col rounded-2xl border border-border/60 bg-background/45 shadow-glass backdrop-blur-xl",
+                summaryFocus ? "min-h-[calc(100dvh-7rem)]" : "max-h-[52dvh] sm:max-h-[56dvh]",
+              )}
+            >
               {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
               <button
                 type="button"
@@ -678,12 +688,12 @@ export const NoteViewer = ({
                 </span>
               </button>
               {summaryOpen && !hideSummaryInitially && (
-                <div className={cn("px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
+                <div className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
               {summaryOpen && hideSummaryInitially && (
-                <div className="px-4 pb-4">
+                <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-4">
                   <p className="text-sm text-muted-foreground">
                     Try the quiz on the right first — then come back to check yourself.
                   </p>
