@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -150,6 +150,8 @@ export const NoteViewer = ({
   const [summaryFocus, setSummaryFocus] = useState(false);
   const [combinedSourcesOpen, setCombinedSourcesOpen] = useState(true);
   const [revealNote, setRevealNote] = useState(false);
+  const summaryTouchStartY = useRef<number | null>(null);
+  const summaryTouchStartX = useRef<number | null>(null);
 
   // Reset per-note transient UI state
   useEffect(() => {
@@ -364,6 +366,23 @@ export const NoteViewer = ({
               : "Summarize";
 
   const hasContext = !!note.summary || !!note.content || sources.length > 0;
+
+  const handleSummaryTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!summaryFocus) return;
+    const touch = event.touches[0];
+    summaryTouchStartY.current = touch.clientY;
+    summaryTouchStartX.current = touch.clientX;
+  };
+
+  const handleSummaryTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!summaryFocus || summaryTouchStartY.current === null || summaryTouchStartX.current === null) return;
+    const touch = event.changedTouches[0];
+    const deltaY = touch.clientY - summaryTouchStartY.current;
+    const deltaX = Math.abs(touch.clientX - summaryTouchStartX.current);
+    summaryTouchStartY.current = null;
+    summaryTouchStartX.current = null;
+    if (deltaY > 80 && deltaX < 80) setSummaryFocus(false);
+  };
 
   // Behavior flags driven by study technique
   const hideSummaryInitially = studyMode === "active_recall";
@@ -604,8 +623,13 @@ export const NoteViewer = ({
 
         {/* Sticky summary */}
         {note.summary && (
-          <div className={cn("sticky top-0 z-10", summaryFocus ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl" : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 bg-gradient-to-b from-background/80 via-background/65 to-background/35 backdrop-blur-xl")}>
+          <div
+            className={cn("sticky top-0 z-10", summaryFocus ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl" : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 bg-gradient-to-b from-background/80 via-background/65 to-background/35 backdrop-blur-xl")}
+            onTouchStart={handleSummaryTouchStart}
+            onTouchEnd={handleSummaryTouchEnd}
+          >
             <div className={cn("rounded-2xl border border-border/60 bg-background/45 shadow-glass backdrop-blur-xl", summaryFocus && "min-h-[calc(100dvh-7rem)]")}>
+              {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
               <button
                 type="button"
                 onClick={() => setSummaryOpen((o) => !o)}
