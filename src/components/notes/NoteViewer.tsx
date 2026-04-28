@@ -148,12 +148,14 @@ export const NoteViewer = ({
   // Per-mode UI toggles
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [summaryFocus, setSummaryFocus] = useState(false);
+  const [combinedSourcesOpen, setCombinedSourcesOpen] = useState(true);
   const [revealNote, setRevealNote] = useState(false);
 
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
     setSummaryFocus(false);
+    setCombinedSourcesOpen(true);
     setRevealNote(false);
     setSourceDialogOpen(false);
   }, [note.id]);
@@ -563,19 +565,39 @@ export const NoteViewer = ({
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
-          <div className="mt-3 rounded-lg border border-border/60 bg-background/70 p-3">
-            <div className="flex items-center justify-between gap-2">
+          <div className="mt-3 overflow-hidden rounded-xl border border-border/60 bg-background/35 shadow-glass backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => setCombinedSourcesOpen((open) => !open)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-foreground/5"
+            >
               <h4 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
                 Combined Sources
               </h4>
-              <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] text-muted-foreground">
-                {selectedSourcesForPreview.length} included
+              <span className="flex items-center gap-2">
+                <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] text-muted-foreground">
+                  {selectedSourcesForPreview.length} included
+                </span>
+                {combinedSourcesOpen ? (
+                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                )}
               </span>
-            </div>
-            <div className="mt-2 grid gap-1.5">
-              {selectedSourcesForPreview.map((source) => (
-                <CombinedSourcePreview key={source.id} source={source} primary={source.id === note.id} />
-              ))}
+            </button>
+            <div
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+                combinedSourcesOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+              )}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="grid gap-1.5 px-3 pb-3 pt-0">
+                  {selectedSourcesForPreview.map((source) => (
+                    <CombinedSourcePreview key={source.id} source={source} primary={source.id === note.id} />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
