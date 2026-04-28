@@ -1,7 +1,8 @@
 // Mind map and data table renderers + study technique selector for StudySet.
 // Kept separate so StudySet.tsx stays readable.
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Loader2, RotateCw, Brain, Repeat, Zap, Lightbulb, ChevronRight, ChevronDown, Focus } from "lucide-react";
+import { Loader2, RotateCw, Brain, Repeat, Zap, Lightbulb, ChevronRight, ChevronDown, Focus, Search, X } from "lucide-react";
 
 export type StudyTechnique =
   | "default"
@@ -131,6 +132,24 @@ export function MindMapView({
     Object.fromEntries(branches.map((_, index) => [index, true])),
   );
   const [focused, setFocused] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const matchingBranchIndex = useMemo(() => {
+    if (!normalizedQuery) return null;
+    return branches.findIndex((branch) => {
+      const childText = branch.children
+        ?.flatMap((child) => [child.label, ...(child.children?.map((grandchild) => grandchild.label) ?? [])])
+        .join(" ") ?? "";
+      return `${branch.label} ${childText}`.toLowerCase().includes(normalizedQuery);
+    });
+  }, [branches, normalizedQuery]);
+
+  useEffect(() => {
+    if (!normalizedQuery || matchingBranchIndex === null || matchingBranchIndex < 0) return;
+    setFocused(matchingBranchIndex);
+    setExpanded((prev) => ({ ...prev, [matchingBranchIndex]: true }));
+  }, [matchingBranchIndex, normalizedQuery]);
+
   const visibleBranches = focused === null ? branches : branches.filter((_, index) => index === focused);
 
   return (
@@ -145,6 +164,36 @@ export function MindMapView({
             <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setFocused(null)}>
               Show all
             </Button>
+          )}
+        </div>
+
+        <div className="mt-4 max-w-xl">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search concepts"
+              variant="glow"
+              className="h-11 rounded-full pl-9 pr-10"
+            />
+            {query && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full"
+                onClick={() => {
+                  setQuery("");
+                  setFocused(null);
+                }}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+          {normalizedQuery && matchingBranchIndex === -1 && (
+            <p className="mt-2 text-xs text-muted-foreground">No matching concept found.</p>
           )}
         </div>
 
