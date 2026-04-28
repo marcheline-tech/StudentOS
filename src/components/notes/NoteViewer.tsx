@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -150,6 +150,8 @@ export const NoteViewer = ({
   const [summaryFocus, setSummaryFocus] = useState(false);
   const [combinedSourcesOpen, setCombinedSourcesOpen] = useState(true);
   const [revealNote, setRevealNote] = useState(false);
+  const summaryTouchStartY = useRef<number | null>(null);
+  const summaryTouchStartX = useRef<number | null>(null);
 
   // Reset per-note transient UI state
   useEffect(() => {
@@ -364,6 +366,23 @@ export const NoteViewer = ({
               : "Summarize";
 
   const hasContext = !!note.summary || !!note.content || sources.length > 0;
+
+  const handleSummaryTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!summaryFocus) return;
+    const touch = event.touches[0];
+    summaryTouchStartY.current = touch.clientY;
+    summaryTouchStartX.current = touch.clientX;
+  };
+
+  const handleSummaryTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!summaryFocus || summaryTouchStartY.current === null || summaryTouchStartX.current === null) return;
+    const touch = event.changedTouches[0];
+    const deltaY = touch.clientY - summaryTouchStartY.current;
+    const deltaX = Math.abs(touch.clientX - summaryTouchStartX.current);
+    summaryTouchStartY.current = null;
+    summaryTouchStartX.current = null;
+    if (deltaY > 80 && deltaX < 80) setSummaryFocus(false);
+  };
 
   // Behavior flags driven by study technique
   const hideSummaryInitially = studyMode === "active_recall";
