@@ -623,8 +623,13 @@ export const NoteViewer = ({
 
         {/* Sticky summary */}
         {note.summary && (
-          <div className={cn("sticky top-0 z-10", summaryFocus ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl" : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 bg-gradient-to-b from-background/80 via-background/65 to-background/35 backdrop-blur-xl")}>
+          <div
+            className={cn("sticky top-0 z-10", summaryFocus ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl" : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 bg-gradient-to-b from-background/80 via-background/65 to-background/35 backdrop-blur-xl")}
+            onTouchStart={handleSummaryTouchStart}
+            onTouchEnd={handleSummaryTouchEnd}
+          >
             <div className={cn("rounded-2xl border border-border/60 bg-background/45 shadow-glass backdrop-blur-xl", summaryFocus && "min-h-[calc(100dvh-7rem)]")}>
+              {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
               <button
                 type="button"
                 onClick={() => setSummaryOpen((o) => !o)}
