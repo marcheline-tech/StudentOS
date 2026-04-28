@@ -25,6 +25,8 @@ import {
   Send,
   Plus,
   Upload,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -145,11 +147,13 @@ export const NoteViewer = ({
 
   // Per-mode UI toggles
   const [summaryOpen, setSummaryOpen] = useState(true);
+  const [summaryFocus, setSummaryFocus] = useState(false);
   const [revealNote, setRevealNote] = useState(false);
 
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
+    setSummaryFocus(false);
     setRevealNote(false);
     setSourceDialogOpen(false);
   }, [note.id]);
