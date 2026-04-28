@@ -315,7 +315,24 @@ export const NoteViewer = ({
     toast.success("Source removed");
   };
 
-  const allSourceIds = useMemo(() => [note.id, ...sources.map((source) => source.id)], [note.id, sources]);
+  const primarySource = useMemo<NoteSource>(() => ({
+    id: note.id,
+    note_id: note.id,
+    source_type: note.source_type,
+    title: note.title,
+    content: note.content,
+    url: note.source_type === "link" ? note.file_name : null,
+    file_path: note.file_path,
+    file_name: note.file_name,
+    file_size: null,
+    position: -1,
+  }), [note.content, note.file_name, note.file_path, note.id, note.source_type, note.title]);
+  const sourceItems = useMemo(() => [primarySource, ...sources], [primarySource, sources]);
+  const allSourceIds = useMemo(() => sourceItems.map((source) => source.id), [sourceItems]);
+  const selectedSourcesForPreview = useMemo(
+    () => sourceItems.filter((source) => selectedSourceIds.includes(source.id)),
+    [selectedSourceIds, sourceItems],
+  );
   const selectedCount = selectedSourceIds.filter((id) => allSourceIds.includes(id)).length;
   const toggleSourceSelection = (sourceId: string) => {
     setSelectedSourceIds((prev) => {
@@ -526,7 +543,7 @@ export const NoteViewer = ({
           </div>
           <div className="mt-2 space-y-1.5">
             <SourceRow
-              source={{ id: note.id, note_id: note.id, source_type: note.source_type, title: note.title, content: note.content, url: note.source_type === "link" ? note.file_name : null, file_path: note.file_path, file_name: note.file_name, file_size: null, position: -1 }}
+              source={primarySource}
               primary
               selected={selectedSourceIds.includes(note.id)}
               onToggle={() => toggleSourceSelection(note.id)}
@@ -541,6 +558,21 @@ export const NoteViewer = ({
               />
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
+          </div>
+          <div className="mt-3 rounded-lg border border-border/60 bg-background/70 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
+                Combined Sources
+              </h4>
+              <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-[10px] text-muted-foreground">
+                {selectedSourcesForPreview.length} included
+              </span>
+            </div>
+            <div className="mt-2 grid gap-1.5">
+              {selectedSourcesForPreview.map((source) => (
+                <CombinedSourcePreview key={source.id} source={source} primary={source.id === note.id} />
+              ))}
+            </div>
           </div>
         </div>
 
@@ -845,6 +877,32 @@ const SourceRow = ({
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
       )}
+    </div>
+  );
+};
+
+const CombinedSourcePreview = ({ source, primary }: { source: NoteSource; primary?: boolean }) => {
+  const Icon = source.source_type === "pdf" ? FileText
+    : source.source_type === "image" ? ImageIcon
+    : source.source_type === "audio" ? Mic
+    : source.source_type === "video" ? VideoIcon
+    : source.source_type === "link" ? LinkIcon
+    : FileText;
+  const detail = source.file_name ?? source.url ?? source.source_type;
+  const preview = source.content?.trim().replace(/\s+/g, " ");
+
+  return (
+    <div className="flex items-start gap-2 rounded-md bg-foreground/[0.03] px-2.5 py-2">
+      <span className="mt-0.5 h-6 w-6 rounded-md bg-foreground/5 grid place-items-center shrink-0">
+        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 text-xs font-medium">
+          <span className="truncate">{source.title}</span>
+          {primary && <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] text-muted-foreground">main</span>}
+        </div>
+        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{preview || detail}</p>
+      </div>
     </div>
   );
 };
