@@ -881,6 +881,32 @@ const SourceRow = ({
   );
 };
 
+const CombinedSourcePreview = ({ source, primary }: { source: NoteSource; primary?: boolean }) => {
+  const Icon = source.source_type === "pdf" ? FileText
+    : source.source_type === "image" ? ImageIcon
+    : source.source_type === "audio" ? Mic
+    : source.source_type === "video" ? VideoIcon
+    : source.source_type === "link" ? LinkIcon
+    : FileText;
+  const detail = source.file_name ?? source.url ?? source.source_type;
+  const preview = source.content?.trim().replace(/\s+/g, " ");
+
+  return (
+    <div className="flex items-start gap-2 rounded-md bg-foreground/[0.03] px-2.5 py-2">
+      <span className="mt-0.5 h-6 w-6 rounded-md bg-foreground/5 grid place-items-center shrink-0">
+        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 text-xs font-medium">
+          <span className="truncate">{source.title}</span>
+          {primary && <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] text-muted-foreground">main</span>}
+        </div>
+        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{preview || detail}</p>
+      </div>
+    </div>
+  );
+};
+
 const QuickActionBtn = ({
   icon: Icon,
   label,
