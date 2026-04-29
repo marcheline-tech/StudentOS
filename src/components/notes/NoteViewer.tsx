@@ -555,7 +555,7 @@ export const NoteViewer = ({
 
       {/* Scrollable body — sticky summary on top, then content */}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-5 sm:px-6 sm:pb-6 space-y-5">
-        <div className={cn("rounded-xl border border-border/60 bg-foreground/[0.03] p-3", summaryFocus && "hidden")}>
+        <div className={cn("rounded-xl border border-border/50 bg-background/20 p-3 shadow-glass backdrop-blur-xl", summaryFocus && "hidden")}>
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
@@ -590,7 +590,7 @@ export const NoteViewer = ({
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
-          <div className="mt-3 overflow-hidden rounded-xl border border-border/60 bg-background/35 shadow-glass backdrop-blur-xl">
+          <div className="mt-3 overflow-hidden rounded-xl border border-border/50 bg-background/20 shadow-glass backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setCombinedSourcesOpen((open) => !open)}
@@ -617,7 +617,7 @@ export const NoteViewer = ({
               )}
             >
               <div className="min-h-0 overflow-hidden">
-                <div className="grid gap-1.5 px-3 pb-3 pt-0">
+                <div className="grid min-h-24 max-h-[48dvh] resize-y gap-1.5 overflow-auto px-3 pb-3 pt-0 overscroll-contain">
                   {selectedSourcesForPreview.map((source) => (
                     <CombinedSourcePreview key={source.id} source={source} primary={source.id === note.id} />
                   ))}
@@ -630,19 +630,19 @@ export const NoteViewer = ({
         {/* Sticky summary */}
         {note.summary && (
           <div
-            className={cn(
-              "sticky top-0 z-10 isolate mb-3",
-              summaryFocus
-                ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/45 backdrop-blur-xl"
-                : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4 bg-gradient-to-b from-background/90 via-background/75 to-background/45 backdrop-blur-xl",
+              className={cn(
+                "sticky top-0 z-10 isolate mb-3",
+                summaryFocus
+                  ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/25 backdrop-blur-xl"
+                  : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4 bg-gradient-to-b from-background/55 via-background/30 to-transparent backdrop-blur-xl",
             )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
           >
             <div
               className={cn(
-                "flex flex-col rounded-2xl border border-border/60 bg-background/45 shadow-glass backdrop-blur-xl",
-                summaryFocus ? "min-h-[calc(100dvh-7rem)]" : "max-h-[52dvh] sm:max-h-[56dvh]",
+                "flex flex-col rounded-2xl border border-border/50 bg-background/25 shadow-glass backdrop-blur-xl",
+                summaryFocus ? "min-h-[calc(100dvh-7rem)]" : "min-h-44 max-h-[72dvh] resize-y overflow-auto sm:max-h-[78dvh]",
               )}
             >
               {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
@@ -688,7 +688,7 @@ export const NoteViewer = ({
                 </span>
               </button>
               {summaryOpen && !hideSummaryInitially && (
-                <div className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
+                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
@@ -944,7 +944,7 @@ const SourceRow = ({
     : FileText;
   const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-background/60 border border-border/50 px-2.5 py-2 text-sm">
+    <div className="flex items-center gap-2 rounded-lg border border-border/40 bg-background/25 px-2.5 py-2 text-sm backdrop-blur-md">
       {onToggle && (
         <Checkbox checked={selected} onCheckedChange={onToggle} variant="glow" aria-label={`Use ${source.title} for study generation`} />
       )}
@@ -980,7 +980,7 @@ const CombinedSourcePreview = ({ source, primary }: { source: NoteSource; primar
   const preview = source.content?.trim().replace(/\s+/g, " ");
 
   return (
-    <div className="flex items-start gap-2 rounded-md bg-foreground/[0.03] px-2.5 py-2">
+    <div className="flex items-start gap-2 rounded-md border border-border/30 bg-background/20 px-2.5 py-2 backdrop-blur-md">
       <span className="mt-0.5 h-6 w-6 rounded-md bg-foreground/5 grid place-items-center shrink-0">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </span>
