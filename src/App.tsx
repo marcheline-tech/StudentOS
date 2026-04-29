@@ -85,7 +85,9 @@ const App = () => (
           <ScrollToTop />
           <AuthProvider>
             <AuthRequiredModal />
-            <DeferredGcalDialog />
+            <Suspense fallback={null}>
+              <DeferredGcalDialog />
+            </Suspense>
             <Routes>
                 <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
                 <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
