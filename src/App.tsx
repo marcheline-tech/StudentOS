@@ -43,15 +43,25 @@ const GcalSyncComingSoonDialog = lazy(() =>
 const queryClient = new QueryClient();
 
 const RouteFallback = () => (
-  <div className="min-h-screen bg-background" aria-label="Loading" />
+  <div className="min-h-[50vh] rounded-2xl bg-background/20 backdrop-blur-sm" aria-label="Loading" />
 );
 
 // Wraps an authenticated page with both ProtectedRoute and AppShell so the
 // dockable sidebar appears across the whole signed-in experience.
 const AuthedShell = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute>
-    <AppShell>{children}</AppShell>
+    <AppShell>
+      <Suspense fallback={<RouteFallback />}>
+        {children}
+      </Suspense>
+    </AppShell>
   </ProtectedRoute>
+);
+
+const PublicRoute = ({ children }: { children: React.ReactNode }) => (
+  <Suspense fallback={<RouteFallback />}>
+    {children}
+  </Suspense>
 );
 
 const DeferredGcalDialog = () => {
@@ -75,16 +85,15 @@ const App = () => (
           <ScrollToTop />
           <AuthProvider>
             <AuthRequiredModal />
-            <Suspense fallback={<RouteFallback />}>
-              <DeferredGcalDialog />
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/auth" element={<Auth />} />
+            <DeferredGcalDialog />
+            <Routes>
+                <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
+                <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
                 <Route
                   path="/onboarding"
                   element={
                     <ProtectedRoute requireOnboarded={false}>
-                      <Onboarding />
+                      <PublicRoute><Onboarding /></PublicRoute>
                     </ProtectedRoute>
                   }
                 />
@@ -96,23 +105,22 @@ const App = () => (
                 <Route path="/solver" element={<AuthedShell><Solver /></AuthedShell>} />
                 <Route path="/challenges" element={<AuthedShell><Challenges /></AuthedShell>} />
                 <Route path="/study-plan" element={<AuthedShell><StudyPlan /></AuthedShell>} />
-                <Route path="/q/:slug" element={<QuizResults />} />
-                <Route path="/pricing" element={<PricingPage />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/privacy" element={<Privacy />} />
-                <Route path="/refund" element={<Refund />} />
+                <Route path="/q/:slug" element={<PublicRoute><QuizResults /></PublicRoute>} />
+                <Route path="/pricing" element={<PublicRoute><PricingPage /></PublicRoute>} />
+                <Route path="/terms" element={<PublicRoute><Terms /></PublicRoute>} />
+                <Route path="/privacy" element={<PublicRoute><Privacy /></PublicRoute>} />
+                <Route path="/refund" element={<PublicRoute><Refund /></PublicRoute>} />
                 {/* Legacy redirects so old links keep working */}
                 <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
                 <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
                 <Route path="/refund-policy" element={<Navigate to="/refund" replace />} />
-                <Route path="/billing/cancelled" element={<BillingCancelled />} />
+                <Route path="/billing/cancelled" element={<PublicRoute><BillingCancelled /></PublicRoute>} />
                 <Route path="/settings/shortcuts" element={<AuthedShell><NotesShortcutsSettings /></AuthedShell>} />
                 <Route path="/admin/promo-codes" element={<AuthedShell><AdminPromoCodes /></AuthedShell>} />
-                <Route path="/redeem/:code" element={<Redeem />} />
-                <Route path="/lifetime/:slug" element={<LifetimeCardView />} />
-                <Route path="*" element={<NotFound />} />
+                <Route path="/redeem/:code" element={<PublicRoute><Redeem /></PublicRoute>} />
+                <Route path="/lifetime/:slug" element={<PublicRoute><LifetimeCardView /></PublicRoute>} />
+                <Route path="*" element={<PublicRoute><NotFound /></PublicRoute>} />
               </Routes>
-            </Suspense>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
