@@ -82,6 +82,9 @@ const Auth = () => {
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: `${window.location.origin}/dashboard`,
+        extraParams: {
+          prompt: "consent select_account",
+        },
       });
       if (result.error) throw result.error;
     } catch (err: unknown) {
