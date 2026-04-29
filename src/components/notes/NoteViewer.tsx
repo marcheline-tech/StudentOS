@@ -555,7 +555,7 @@ export const NoteViewer = ({
 
       {/* Scrollable body — sticky summary on top, then content */}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-5 sm:px-6 sm:pb-6 space-y-5">
-        <div className={cn("rounded-xl border border-border/60 bg-foreground/[0.03] p-3", summaryFocus && "hidden")}>
+        <div className={cn("rounded-xl border border-border/50 bg-background/20 p-3 shadow-glass backdrop-blur-xl", summaryFocus && "hidden")}>
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
@@ -590,7 +590,7 @@ export const NoteViewer = ({
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
-          <div className="mt-3 overflow-hidden rounded-xl border border-border/60 bg-background/35 shadow-glass backdrop-blur-xl">
+          <div className="mt-3 overflow-hidden rounded-xl border border-border/50 bg-background/20 shadow-glass backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setCombinedSourcesOpen((open) => !open)}
@@ -617,7 +617,7 @@ export const NoteViewer = ({
               )}
             >
               <div className="min-h-0 overflow-hidden">
-                <div className="grid gap-1.5 px-3 pb-3 pt-0">
+                <div className="grid min-h-24 max-h-[48dvh] resize-y gap-1.5 overflow-auto px-3 pb-3 pt-0 overscroll-contain">
                   {selectedSourcesForPreview.map((source) => (
                     <CombinedSourcePreview key={source.id} source={source} primary={source.id === note.id} />
                   ))}
