@@ -44,6 +44,19 @@ const Auth = () => {
     if (session) navigate("/dashboard", { replace: true });
   }, [session, navigate]);
 
+  useEffect(() => {
+    const error = params.get("error");
+    const description = params.get("error_description") ?? "";
+    const denied = error === "access_denied" || /denied|cancel/i.test(description);
+
+    if (!error || !denied) return;
+
+    toast.error("Google sign-in wasn't completed", {
+      description: "No worries — choose Continue with Google again and allow the requested permissions to finish signing in.",
+    });
+    navigate("/auth", { replace: true });
+  }, [params, navigate]);
+
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse({ email, password });
@@ -89,7 +102,12 @@ const Auth = () => {
       if (result.error) throw result.error;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed";
-      toast.error(msg);
+      const canceled = /access_denied|denied|cancel/i.test(msg);
+      toast.error(canceled ? "Google sign-in wasn't completed" : msg, {
+        description: canceled
+          ? "Try again and choose Allow on the Google permissions screen to continue."
+          : "Please try Continue with Google again in a moment.",
+      });
       setLoading(false);
     }
   };
