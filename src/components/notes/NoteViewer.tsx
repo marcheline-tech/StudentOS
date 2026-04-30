@@ -624,7 +624,7 @@ export const NoteViewer = ({
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
-          <div className="mt-3 overflow-hidden rounded-xl border border-border/50 bg-background/20 shadow-glass backdrop-blur-xl">
+          <div className="glass-soft mt-3 overflow-hidden rounded-xl">
             <button
               type="button"
               onClick={() => setCombinedSourcesOpen((open) => !open)}
