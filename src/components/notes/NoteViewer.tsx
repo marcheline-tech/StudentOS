@@ -589,7 +589,7 @@ export const NoteViewer = ({
 
       {/* Scrollable body — sticky summary on top, then content */}
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-5 sm:px-6 sm:pb-6 space-y-5">
-        <div className={cn("rounded-xl border border-border/50 bg-background/20 p-3 shadow-glass backdrop-blur-xl", summaryFocus && "hidden")}>
+        <div className={cn("glass-soft rounded-xl p-3", summaryFocus && "hidden")}>
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground font-mono">
@@ -624,7 +624,7 @@ export const NoteViewer = ({
             ))}
             {sourcesLoading && <div className="text-xs text-muted-foreground px-2 py-1">Loading sources…</div>}
           </div>
-          <div className="mt-3 overflow-hidden rounded-xl border border-border/50 bg-background/20 shadow-glass backdrop-blur-xl">
+          <div className="glass-soft mt-3 overflow-hidden rounded-xl">
             <button
               type="button"
               onClick={() => setCombinedSourcesOpen((open) => !open)}
@@ -665,10 +665,8 @@ export const NoteViewer = ({
         {note.summary && (
           <div
               className={cn(
-                "sticky top-0 z-10 isolate mb-3",
-                summaryFocus
-                  ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/10 backdrop-blur-md"
-                  : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4",
+                "sticky top-0 z-10 isolate mb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
+                summaryFocus ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
@@ -681,7 +679,7 @@ export const NoteViewer = ({
                   : { height: summaryHeight }
               }
               className={cn(
-                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md transition-[height,max-height,min-height] duration-300 ease-out",
+                "glass flex flex-col rounded-2xl transition-[height,max-height,min-height] duration-300 ease-out",
                 summaryFocus
                   ? "min-h-[calc(100dvh-7rem)]"
                   : summaryOpen
@@ -988,7 +986,7 @@ const SourceRow = ({
     : FileText;
   const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/40 bg-background/25 px-2.5 py-2 text-sm backdrop-blur-md">
+    <div className="glass-soft flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm">
       {onToggle && (
         <Checkbox checked={selected} onCheckedChange={onToggle} variant="glow" aria-label={`Use ${source.title} for study generation`} />
       )}
@@ -1024,7 +1022,7 @@ const CombinedSourcePreview = ({ source, primary }: { source: NoteSource; primar
   const preview = source.content?.trim().replace(/\s+/g, " ");
 
   return (
-    <div className="flex items-start gap-2 rounded-md border border-border/30 bg-background/20 px-2.5 py-2 backdrop-blur-md">
+    <div className="glass-soft flex items-start gap-2 rounded-md px-2.5 py-2">
       <span className="mt-0.5 h-6 w-6 rounded-md bg-foreground/5 grid place-items-center shrink-0">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </span>

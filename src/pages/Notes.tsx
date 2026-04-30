@@ -632,7 +632,7 @@ const Notes = () => {
           {/* COL 3 — Center workspace: summary + content + quick actions + study mode */}
           <ResizablePanel defaultSize={43} minSize={25}>
           <div className="min-h-0 h-full px-1">
-          <section className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl">
+          <section className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
           {loadingNote && (
             <div className="flex-1 grid place-items-center">
               <Loader2 className="h-6 w-6 animate-spin text-foreground" />
@@ -664,7 +664,7 @@ const Notes = () => {
           <ResizablePanelGroup direction="vertical" autoSaveId="notes-rail-v2">
             {/* TOP — Persistent AI chat */}
             <ResizablePanel defaultSize={45} minSize={20}>
-              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl mb-1">
+              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden mb-1">
                 <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
                   <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
                     <MessageSquare className="h-3.5 w-3.5" />
@@ -702,7 +702,7 @@ const Notes = () => {
 
             {/* BOTTOM — AI outputs (study set + weak spots) */}
             <ResizablePanel defaultSize={55} minSize={20}>
-              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl mt-1">
+              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden mt-1">
                 <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
                   <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
                     <Wand2 className="h-3.5 w-3.5" />
