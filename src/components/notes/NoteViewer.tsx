@@ -108,6 +108,7 @@ type Props = {
 };
 
 const summaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
+const summaryHeightStorageKey = (noteId: string) => `notes:summary-height:${noteId}`;
 
 const STUDY_MODES: {
   value: StudyMode;
@@ -154,11 +155,16 @@ export const NoteViewer = ({
   const [revealNote, setRevealNote] = useState(false);
   const summaryTouchStartY = useRef<number | null>(null);
   const summaryTouchStartX = useRef<number | null>(null);
+  const summaryCardRef = useRef<HTMLDivElement | null>(null);
+  const [summaryHeight, setSummaryHeight] = useState<number | null>(null);
 
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
     setSummaryFocus(localStorage.getItem(summaryFocusStorageKey(note.id)) === "true");
+    const stored = localStorage.getItem(summaryHeightStorageKey(note.id));
+    const parsed = stored ? Number.parseInt(stored, 10) : NaN;
+    setSummaryHeight(Number.isFinite(parsed) && parsed > 0 ? parsed : null);
     setCombinedSourcesOpen(true);
     setRevealNote(false);
     setSourceDialogOpen(false);
@@ -167,6 +173,34 @@ export const NoteViewer = ({
   useEffect(() => {
     localStorage.setItem(summaryFocusStorageKey(note.id), String(summaryFocus));
   }, [note.id, summaryFocus]);
+
+  // Persist user-driven height changes (drag handle on the card) per note.
+  useEffect(() => {
+    if (summaryFocus) return; // focus mode uses full viewport height
+    const el = summaryCardRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let raf = 0;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const next = Math.round(entry.contentRect.height);
+      if (next <= 0) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setSummaryHeight(next);
+        try {
+          localStorage.setItem(summaryHeightStorageKey(note.id), String(next));
+        } catch {
+          /* storage quota — non-fatal */
+        }
+      });
+    });
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [note.id, summaryFocus, note.summary]);
 
   useEffect(() => {
     let cancelled = false;
@@ -640,9 +674,19 @@ export const NoteViewer = ({
             onTouchEnd={handleSummaryTouchEnd}
           >
             <div
+              ref={summaryCardRef}
+              style={
+                summaryFocus || !summaryOpen || summaryHeight == null
+                  ? undefined
+                  : { height: summaryHeight }
+              }
               className={cn(
-                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md",
-                summaryFocus ? "min-h-[calc(100dvh-7rem)]" : "min-h-44 max-h-[72dvh] resize-y overflow-auto sm:max-h-[78dvh]",
+                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md transition-[height,max-height,min-height] duration-300 ease-out",
+                summaryFocus
+                  ? "min-h-[calc(100dvh-7rem)]"
+                  : summaryOpen
+                    ? "min-h-44 max-h-[72dvh] resize-y overflow-hidden sm:max-h-[78dvh]"
+                    : "min-h-0 max-h-14 overflow-hidden",
               )}
             >
               {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
