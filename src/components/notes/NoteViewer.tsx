@@ -674,9 +674,19 @@ export const NoteViewer = ({
             onTouchEnd={handleSummaryTouchEnd}
           >
             <div
+              ref={summaryCardRef}
+              style={
+                summaryFocus || !summaryOpen || summaryHeight == null
+                  ? undefined
+                  : { height: summaryHeight }
+              }
               className={cn(
-                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md",
-                summaryFocus ? "min-h-[calc(100dvh-7rem)]" : "min-h-44 max-h-[72dvh] resize-y overflow-auto sm:max-h-[78dvh]",
+                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md transition-[height,max-height,min-height] duration-300 ease-out",
+                summaryFocus
+                  ? "min-h-[calc(100dvh-7rem)]"
+                  : summaryOpen
+                    ? "min-h-44 max-h-[72dvh] resize-y overflow-hidden sm:max-h-[78dvh]"
+                    : "min-h-0 max-h-14 overflow-hidden",
               )}
             >
               {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
