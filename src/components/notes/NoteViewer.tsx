@@ -665,10 +665,8 @@ export const NoteViewer = ({
         {note.summary && (
           <div
               className={cn(
-                "sticky top-0 z-10 isolate mb-3",
-                summaryFocus
-                  ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/10 backdrop-blur-md"
-                  : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4",
+                "sticky top-0 z-10 isolate mb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
+                summaryFocus ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
@@ -681,7 +679,7 @@ export const NoteViewer = ({
                   : { height: summaryHeight }
               }
               className={cn(
-                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md transition-[height,max-height,min-height] duration-300 ease-out",
+                "glass flex flex-col rounded-2xl transition-[height,max-height,min-height] duration-300 ease-out",
                 summaryFocus
                   ? "min-h-[calc(100dvh-7rem)]"
                   : summaryOpen
