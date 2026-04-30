@@ -111,8 +111,11 @@ type Props = {
   onRequestOutput?: (mode: "flashcards" | "mcq" | "open" | "mindmap" | "table") => void;
 };
 
-const summaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
+type SummaryMode = "normal" | "tall" | "fullscreen";
+const summaryModeStorageKey = (noteId: string) => `notes:summary-mode:${noteId}`;
 const summaryHeightStorageKey = (noteId: string) => `notes:summary-height:${noteId}`;
+// Legacy boolean key — migrated on first load so existing users keep their preference.
+const legacySummaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
 
 const STUDY_MODES: {
   value: StudyMode;
