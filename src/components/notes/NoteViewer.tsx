@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,9 @@ import {
   Upload,
   Maximize2,
   Minimize2,
+  Expand,
+  Shrink,
+  X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -107,8 +111,11 @@ type Props = {
   onRequestOutput?: (mode: "flashcards" | "mcq" | "open" | "mindmap" | "table") => void;
 };
 
-const summaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
+type SummaryMode = "normal" | "tall" | "fullscreen";
+const summaryModeStorageKey = (noteId: string) => `notes:summary-mode:${noteId}`;
 const summaryHeightStorageKey = (noteId: string) => `notes:summary-height:${noteId}`;
+// Legacy boolean key — migrated on first load so existing users keep their preference.
+const legacySummaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
 
 const STUDY_MODES: {
   value: StudyMode;
@@ -150,7 +157,10 @@ export const NoteViewer = ({
 
   // Per-mode UI toggles
   const [summaryOpen, setSummaryOpen] = useState(true);
-  const [summaryFocus, setSummaryFocus] = useState(false);
+  // Tri-state focus: "normal" (inline), "tall" (fills the center column),
+  // "fullscreen" (overlay over the whole viewport, other columns hidden).
+  const [summaryMode, setSummaryMode] = useState<SummaryMode>("normal");
+  const summaryFocus = summaryMode !== "normal";
   const [combinedSourcesOpen, setCombinedSourcesOpen] = useState(true);
   const [revealNote, setRevealNote] = useState(false);
   const summaryTouchStartY = useRef<number | null>(null);
@@ -161,9 +171,16 @@ export const NoteViewer = ({
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
-    setSummaryFocus(localStorage.getItem(summaryFocusStorageKey(note.id)) === "true");
-    const stored = localStorage.getItem(summaryHeightStorageKey(note.id));
-    const parsed = stored ? Number.parseInt(stored, 10) : NaN;
+    // Restore mode (with one-time migration from the old boolean key).
+    const stored = localStorage.getItem(summaryModeStorageKey(note.id));
+    if (stored === "normal" || stored === "tall" || stored === "fullscreen") {
+      setSummaryMode(stored);
+    } else {
+      const legacy = localStorage.getItem(legacySummaryFocusStorageKey(note.id));
+      setSummaryMode(legacy === "true" ? "tall" : "normal");
+    }
+    const storedH = localStorage.getItem(summaryHeightStorageKey(note.id));
+    const parsed = storedH ? Number.parseInt(storedH, 10) : NaN;
     setSummaryHeight(Number.isFinite(parsed) && parsed > 0 ? parsed : null);
     setCombinedSourcesOpen(true);
     setRevealNote(false);
@@ -171,12 +188,12 @@ export const NoteViewer = ({
   }, [note.id]);
 
   useEffect(() => {
-    localStorage.setItem(summaryFocusStorageKey(note.id), String(summaryFocus));
-  }, [note.id, summaryFocus]);
+    localStorage.setItem(summaryModeStorageKey(note.id), summaryMode);
+  }, [note.id, summaryMode]);
 
   // Persist user-driven height changes (drag handle on the card) per note.
   useEffect(() => {
-    if (summaryFocus) return; // focus mode uses full viewport height
+    if (summaryFocus) return; // focus modes use larger fixed heights
     const el = summaryCardRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let raf = 0;
@@ -201,6 +218,28 @@ export const NoteViewer = ({
       observer.disconnect();
     };
   }, [note.id, summaryFocus, note.summary]);
+
+  // Esc exits fullscreen / tall focus, and lock body scroll while fullscreen.
+  useEffect(() => {
+    if (summaryMode === "normal") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable=true]")) return;
+      e.preventDefault();
+      setSummaryMode("normal");
+    };
+    window.addEventListener("keydown", onKey);
+    if (summaryMode === "fullscreen" && typeof document !== "undefined") {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+        window.removeEventListener("keydown", onKey);
+      };
+    }
+    return () => window.removeEventListener("keydown", onKey);
+  }, [summaryMode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -421,7 +460,7 @@ export const NoteViewer = ({
     const deltaX = Math.abs(touch.clientX - summaryTouchStartX.current);
     summaryTouchStartY.current = null;
     summaryTouchStartX.current = null;
-    if (deltaY > 80 && deltaX < 80) setSummaryFocus(false);
+    if (deltaY > 80 && deltaX < 80) setSummaryMode("normal");
   };
 
   // Behavior flags driven by study technique
@@ -661,12 +700,12 @@ export const NoteViewer = ({
           </div>
         </div>
 
-        {/* Sticky summary */}
-        {note.summary && (
+        {/* Sticky summary (inline) — hidden while fullscreen overlay is active */}
+        {note.summary && summaryMode !== "fullscreen" && (
           <div
               className={cn(
                 "sticky top-0 z-10 isolate mb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
-                summaryFocus ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
+                summaryMode === "tall" ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
@@ -674,63 +713,32 @@ export const NoteViewer = ({
             <div
               ref={summaryCardRef}
               style={
-                summaryFocus || !summaryOpen || summaryHeight == null
+                summaryMode === "tall" || !summaryOpen || summaryHeight == null
                   ? undefined
                   : { height: summaryHeight }
               }
               className={cn(
                 "glass flex flex-col rounded-2xl transition-[height,max-height,min-height] duration-300 ease-out",
-                summaryFocus
+                summaryMode === "tall"
                   ? "min-h-[calc(100dvh-7rem)]"
                   : summaryOpen
                     ? "min-h-44 max-h-[72dvh] resize-y overflow-hidden sm:max-h-[78dvh]"
                     : "min-h-0 max-h-14 overflow-hidden",
               )}
             >
-              {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
-              <button
-                type="button"
-                onClick={() => setSummaryOpen((o) => !o)}
-                className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left sm:px-5"
-              >
-                <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5" /> AI Summary
-                  {hideSummaryInitially && (
-                    <span className="ml-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
-                      Hidden in active recall
-                    </span>
-                  )}
-                </span>
-                <span className="flex items-center gap-1.5 shrink-0">
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setSummaryOpen(true);
-                      setSummaryFocus((value) => !value);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" && event.key !== " ") return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setSummaryOpen(true);
-                      setSummaryFocus((value) => !value);
-                    }}
-                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
-                    aria-label={summaryFocus ? "Exit summary focus" : "Expand summary"}
-                  >
-                    {summaryFocus ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-                  </span>
-                  {summaryOpen ? (
-                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </span>
-              </button>
+              {summaryMode === "tall" && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
+              <SummaryHeader
+                mode={summaryMode}
+                open={summaryOpen}
+                onToggleOpen={() => setSummaryOpen((o) => !o)}
+                onSetMode={(m) => {
+                  setSummaryOpen(true);
+                  setSummaryMode(m);
+                }}
+                hideSummaryInitially={hideSummaryInitially}
+              />
               {summaryOpen && !hideSummaryInitially && (
-                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
+                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}>
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
@@ -750,6 +758,26 @@ export const NoteViewer = ({
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Placeholder so other columns stay where they were while the
+            fullscreen overlay is open — preserves scroll position. */}
+        {note.summary && summaryMode === "fullscreen" && (
+          <div className="mb-3 -mx-4 sm:-mx-6 px-4 sm:px-6">
+            <button
+              type="button"
+              onClick={() => setSummaryMode("normal")}
+              className="glass flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground"
+            >
+              <span className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5" /> AI Summary
+                <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
+                  Open in fullscreen
+                </span>
+              </span>
+              <Shrink className="h-4 w-4" />
+            </button>
           </div>
         )}
 
@@ -949,17 +977,148 @@ export const NoteViewer = ({
     </Tabs>
   );
 
+  // Fullscreen overlay — rendered to document.body so it floats above the
+  // entire app shell while leaving inline component state intact.
+  const fullscreenOverlay =
+    note.summary && summaryMode === "fullscreen" && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex flex-col bg-background/70 backdrop-blur-2xl animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+            aria-label="AI Summary fullscreen"
+          >
+            <div className="absolute inset-0" onClick={() => setSummaryMode("normal")} aria-hidden />
+            <div className="relative mx-auto my-6 flex w-full max-w-4xl flex-1 min-h-0 flex-col px-4 sm:my-10 sm:px-6">
+              <div className="glass flex flex-col rounded-2xl flex-1 min-h-0 overflow-hidden">
+                <SummaryHeader
+                  mode={summaryMode}
+                  open={summaryOpen}
+                  onToggleOpen={() => setSummaryOpen((o) => !o)}
+                  onSetMode={(m) => {
+                    setSummaryOpen(true);
+                    setSummaryMode(m);
+                  }}
+                  hideSummaryInitially={hideSummaryInitially}
+                />
+                {summaryOpen && !hideSummaryInitially && (
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 text-base leading-relaxed sm:px-10 sm:text-lg">
+                    <Markdown>{note.summary}</Markdown>
+                  </div>
+                )}
+                {summaryOpen && hideSummaryInitially && (
+                  <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pb-6">
+                    <p className="text-sm text-muted-foreground">
+                      Try the quiz first — then come back to check yourself.
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 -ml-2"
+                      onClick={() => onStudyModeChange?.("standard")}
+                    >
+                      <Eye className="h-3.5 w-3.5 mr-1.5" /> Reveal anyway
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <p className="mt-3 text-center text-[11px] text-muted-foreground">
+                Press <kbd className="rounded border border-border/60 bg-foreground/5 px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> to exit
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   // ---------------- Dispatch ----------------
-  if (view === "center") return centerBlock;
-  if (view === "chat") return chatBlock;
-  if (view === "outputs") return outputsBlock;
-  if (view === "source") return sourceBlock;
-  if (view === "ai") return aiBlock;
+  const block =
+    view === "center" ? centerBlock
+    : view === "chat" ? chatBlock
+    : view === "outputs" ? outputsBlock
+    : view === "source" ? sourceBlock
+    : view === "ai" ? aiBlock
+    : (
+      <div className="glass rounded-2xl p-6 md:p-8 animate-fade-in">
+        {sourceBlock}
+        <div className="mt-8">{aiBlock}</div>
+      </div>
+    );
 
   return (
-    <div className="glass rounded-2xl p-6 md:p-8 animate-fade-in">
-      {sourceBlock}
-      <div className="mt-8">{aiBlock}</div>
+    <>
+      {block}
+      {fullscreenOverlay}
+    </>
+  );
+};
+
+/* ---------------- AI Summary header (collapse + tall + fullscreen) ---------------- */
+const SummaryHeader = ({
+  mode,
+  open,
+  onToggleOpen,
+  onSetMode,
+  hideSummaryInitially,
+}: {
+  mode: SummaryMode;
+  open: boolean;
+  onToggleOpen: () => void;
+  onSetMode: (m: SummaryMode) => void;
+  hideSummaryInitially: boolean;
+}) => {
+  const cycleTall = () => onSetMode(mode === "tall" ? "normal" : "tall");
+  const cycleFullscreen = () => onSetMode(mode === "fullscreen" ? "normal" : "fullscreen");
+  return (
+    <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:px-5">
+      <button
+        type="button"
+        onClick={onToggleOpen}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground"
+      >
+        <Sparkles className="h-3.5 w-3.5 shrink-0" /> AI Summary
+        {hideSummaryInitially && (
+          <span className="ml-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
+            Hidden in active recall
+          </span>
+        )}
+      </button>
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={cycleTall}
+          className={cn(
+            "grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground",
+            mode === "tall" && "bg-foreground/10 text-foreground",
+          )}
+          aria-pressed={mode === "tall"}
+          aria-label={mode === "tall" ? "Exit tall mode" : "Fill column"}
+          title={mode === "tall" ? "Exit tall mode" : "Fill column"}
+        >
+          {mode === "tall" ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={cycleFullscreen}
+          className={cn(
+            "grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground",
+            mode === "fullscreen" && "bg-foreground/10 text-foreground",
+          )}
+          aria-pressed={mode === "fullscreen"}
+          aria-label={mode === "fullscreen" ? "Exit fullscreen" : "Open fullscreen"}
+          title={mode === "fullscreen" ? "Exit fullscreen (Esc)" : "Open fullscreen"}
+        >
+          {mode === "fullscreen" ? <X className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground"
+          aria-label={open ? "Collapse summary" : "Expand summary"}
+        >
+          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+      </div>
     </div>
   );
 };
