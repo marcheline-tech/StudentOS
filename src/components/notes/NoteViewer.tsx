@@ -1053,6 +1053,76 @@ export const NoteViewer = ({
   );
 };
 
+/* ---------------- AI Summary header (collapse + tall + fullscreen) ---------------- */
+const SummaryHeader = ({
+  mode,
+  open,
+  onToggleOpen,
+  onSetMode,
+  hideSummaryInitially,
+}: {
+  mode: SummaryMode;
+  open: boolean;
+  onToggleOpen: () => void;
+  onSetMode: (m: SummaryMode) => void;
+  hideSummaryInitially: boolean;
+}) => {
+  const cycleTall = () => onSetMode(mode === "tall" ? "normal" : "tall");
+  const cycleFullscreen = () => onSetMode(mode === "fullscreen" ? "normal" : "fullscreen");
+  return (
+    <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:px-5">
+      <button
+        type="button"
+        onClick={onToggleOpen}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground"
+      >
+        <Sparkles className="h-3.5 w-3.5 shrink-0" /> AI Summary
+        {hideSummaryInitially && (
+          <span className="ml-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
+            Hidden in active recall
+          </span>
+        )}
+      </button>
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={cycleTall}
+          className={cn(
+            "grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground",
+            mode === "tall" && "bg-foreground/10 text-foreground",
+          )}
+          aria-pressed={mode === "tall"}
+          aria-label={mode === "tall" ? "Exit tall mode" : "Fill column"}
+          title={mode === "tall" ? "Exit tall mode" : "Fill column"}
+        >
+          {mode === "tall" ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={cycleFullscreen}
+          className={cn(
+            "grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground",
+            mode === "fullscreen" && "bg-foreground/10 text-foreground",
+          )}
+          aria-pressed={mode === "fullscreen"}
+          aria-label={mode === "fullscreen" ? "Exit fullscreen" : "Open fullscreen"}
+          title={mode === "fullscreen" ? "Exit fullscreen (Esc)" : "Open fullscreen"}
+        >
+          {mode === "fullscreen" ? <X className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground"
+          aria-label={open ? "Collapse summary" : "Expand summary"}
+        >
+          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 /* ---------------- Quick action button ---------------- */
 const SourceRow = ({
   source,
