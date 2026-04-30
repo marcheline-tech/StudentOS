@@ -986,7 +986,7 @@ const SourceRow = ({
     : FileText;
   const href = source.url ?? (source.source_type === "link" ? source.file_name : null);
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/40 bg-background/25 px-2.5 py-2 text-sm backdrop-blur-md">
+    <div className="glass-soft flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm">
       {onToggle && (
         <Checkbox checked={selected} onCheckedChange={onToggle} variant="glow" aria-label={`Use ${source.title} for study generation`} />
       )}
