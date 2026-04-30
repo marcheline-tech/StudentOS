@@ -678,12 +678,12 @@ export const NoteViewer = ({
           </div>
         </div>
 
-        {/* Sticky summary */}
-        {note.summary && (
+        {/* Sticky summary (inline) — hidden while fullscreen overlay is active */}
+        {note.summary && summaryMode !== "fullscreen" && (
           <div
               className={cn(
                 "sticky top-0 z-10 isolate mb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
-                summaryFocus ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
+                summaryMode === "tall" ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
@@ -691,63 +691,32 @@ export const NoteViewer = ({
             <div
               ref={summaryCardRef}
               style={
-                summaryFocus || !summaryOpen || summaryHeight == null
+                summaryMode === "tall" || !summaryOpen || summaryHeight == null
                   ? undefined
                   : { height: summaryHeight }
               }
               className={cn(
                 "glass flex flex-col rounded-2xl transition-[height,max-height,min-height] duration-300 ease-out",
-                summaryFocus
+                summaryMode === "tall"
                   ? "min-h-[calc(100dvh-7rem)]"
                   : summaryOpen
                     ? "min-h-44 max-h-[72dvh] resize-y overflow-hidden sm:max-h-[78dvh]"
                     : "min-h-0 max-h-14 overflow-hidden",
               )}
             >
-              {summaryFocus && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
-              <button
-                type="button"
-                onClick={() => setSummaryOpen((o) => !o)}
-                className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left sm:px-5"
-              >
-                <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5" /> AI Summary
-                  {hideSummaryInitially && (
-                    <span className="ml-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
-                      Hidden in active recall
-                    </span>
-                  )}
-                </span>
-                <span className="flex items-center gap-1.5 shrink-0">
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setSummaryOpen(true);
-                      setSummaryFocus((value) => !value);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" && event.key !== " ") return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setSummaryOpen(true);
-                      setSummaryFocus((value) => !value);
-                    }}
-                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
-                    aria-label={summaryFocus ? "Exit summary focus" : "Expand summary"}
-                  >
-                    {summaryFocus ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-                  </span>
-                  {summaryOpen ? (
-                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </span>
-              </button>
+              {summaryMode === "tall" && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-foreground/20 sm:hidden" />}
+              <SummaryHeader
+                mode={summaryMode}
+                open={summaryOpen}
+                onToggleOpen={() => setSummaryOpen((o) => !o)}
+                onSetMode={(m) => {
+                  setSummaryOpen(true);
+                  setSummaryMode(m);
+                }}
+                hideSummaryInitially={hideSummaryInitially}
+              />
               {summaryOpen && !hideSummaryInitially && (
-                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryFocus && "text-base leading-relaxed sm:text-lg")}>
+                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}>
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
@@ -767,6 +736,26 @@ export const NoteViewer = ({
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Placeholder so other columns stay where they were while the
+            fullscreen overlay is open — preserves scroll position. */}
+        {note.summary && summaryMode === "fullscreen" && (
+          <div className="mb-3 -mx-4 sm:-mx-6 px-4 sm:px-6">
+            <button
+              type="button"
+              onClick={() => setSummaryMode("normal")}
+              className="glass flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground"
+            >
+              <span className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5" /> AI Summary
+                <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">
+                  Open in fullscreen
+                </span>
+              </span>
+              <Shrink className="h-4 w-4" />
+            </button>
           </div>
         )}
 
