@@ -633,15 +633,15 @@ export const NoteViewer = ({
               className={cn(
                 "sticky top-0 z-10 isolate mb-3",
                 summaryFocus
-                  ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/25 backdrop-blur-xl"
-                  : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4 bg-gradient-to-b from-background/55 via-background/30 to-transparent backdrop-blur-xl",
+                  ? "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-5 min-h-full bg-background/10 backdrop-blur-md"
+                  : "-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
           >
             <div
               className={cn(
-                "flex flex-col rounded-2xl border border-border/50 bg-background/25 shadow-glass backdrop-blur-xl",
+                "flex flex-col rounded-2xl border border-border/40 bg-background/10 shadow-glass backdrop-blur-md",
                 summaryFocus ? "min-h-[calc(100dvh-7rem)]" : "min-h-44 max-h-[72dvh] resize-y overflow-auto sm:max-h-[78dvh]",
               )}
             >
