@@ -632,7 +632,7 @@ const Notes = () => {
           {/* COL 3 — Center workspace: summary + content + quick actions + study mode */}
           <ResizablePanel defaultSize={43} minSize={25}>
           <div className="min-h-0 h-full px-1">
-          <section className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl">
+          <section className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden">
           {loadingNote && (
             <div className="flex-1 grid place-items-center">
               <Loader2 className="h-6 w-6 animate-spin text-foreground" />
