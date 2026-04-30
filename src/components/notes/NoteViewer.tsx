@@ -219,6 +219,28 @@ export const NoteViewer = ({
     };
   }, [note.id, summaryFocus, note.summary]);
 
+  // Esc exits fullscreen / tall focus, and lock body scroll while fullscreen.
+  useEffect(() => {
+    if (summaryMode === "normal") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable=true]")) return;
+      e.preventDefault();
+      setSummaryMode("normal");
+    };
+    window.addEventListener("keydown", onKey);
+    if (summaryMode === "fullscreen" && typeof document !== "undefined") {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+        window.removeEventListener("keydown", onKey);
+      };
+    }
+    return () => window.removeEventListener("keydown", onKey);
+  }, [summaryMode]);
+
   useEffect(() => {
     let cancelled = false;
     setSourcesLoading(true);
