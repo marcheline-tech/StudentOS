@@ -614,23 +614,24 @@ const Notes = () => {
 
       {/* DESKTOP — 4-column workspace. Hidden columns live in the mobile drawer/tabs below. */}
       <div className="hidden lg:block h-[calc(100vh-160px)] min-h-[600px]">
-        <ResizablePanelGroup direction="horizontal" className="gap-3 lg:gap-4">
+        <ResizablePanelGroup direction="horizontal" autoSaveId="notes-cols-v2">
           {/* COL 1 — Subjects */}
-          <ResizablePanel defaultSize={13} minSize={9} maxSize={20} className="!overflow-visible">
-            <div className="min-h-0 h-full">{SubjectsList}</div>
+          <ResizablePanel defaultSize={13} minSize={9} maxSize={20}>
+            <div className="min-h-0 h-full pr-2">{SubjectsList}</div>
           </ResizablePanel>
 
-          <ResizableHandle withHandle className="!w-1.5 !bg-transparent hover:!bg-foreground/10 rounded-full transition-colors data-[resize-handle-state=drag]:!bg-foreground/20" />
+          <ResizableHandle withHandle className="!w-3 !bg-transparent hover:!bg-foreground/5 transition-colors data-[resize-handle-state=drag]:!bg-foreground/10" />
 
           {/* COL 2 — Notes list */}
-          <ResizablePanel defaultSize={17} minSize={12} maxSize={28} className="!overflow-visible">
-            <div className="min-h-0 h-full">{NotesList}</div>
+          <ResizablePanel defaultSize={17} minSize={12} maxSize={28}>
+            <div className="min-h-0 h-full px-1">{NotesList}</div>
           </ResizablePanel>
 
-          <ResizableHandle withHandle className="!w-1.5 !bg-transparent hover:!bg-foreground/10 rounded-full transition-colors data-[resize-handle-state=drag]:!bg-foreground/20" />
+          <ResizableHandle withHandle className="!w-3 !bg-transparent hover:!bg-foreground/5 transition-colors data-[resize-handle-state=drag]:!bg-foreground/10" />
 
           {/* COL 3 — Center workspace: summary + content + quick actions + study mode */}
-          <ResizablePanel defaultSize={43} minSize={25} className="!overflow-visible">
+          <ResizablePanel defaultSize={43} minSize={25}>
+          <div className="min-h-0 h-full px-1">
           <section className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl">
           {loadingNote && (
             <div className="flex-1 grid place-items-center">
@@ -652,17 +653,18 @@ const Notes = () => {
             />
           )}
           </section>
+          </div>
           </ResizablePanel>
 
-          <ResizableHandle withHandle className="!w-1.5 !bg-transparent hover:!bg-foreground/10 rounded-full transition-colors data-[resize-handle-state=drag]:!bg-foreground/20" />
+          <ResizableHandle withHandle className="!w-3 !bg-transparent hover:!bg-foreground/5 transition-colors data-[resize-handle-state=drag]:!bg-foreground/10" />
 
           {/* COL 4 — Right rail: AI Chat (top) + AI Outputs (bottom) */}
-          <ResizablePanel defaultSize={27} minSize={20} className="!overflow-visible">
-          <section className="min-h-0 h-full">
-          <ResizablePanelGroup direction="vertical" className="gap-3 lg:gap-4 min-h-0">
+          <ResizablePanel defaultSize={27} minSize={20}>
+          <div className="min-h-0 h-full pl-2">
+          <ResizablePanelGroup direction="vertical" autoSaveId="notes-rail-v2">
             {/* TOP — Persistent AI chat */}
-            <ResizablePanel defaultSize={45} minSize={20} className="!overflow-visible">
-              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl">
+            <ResizablePanel defaultSize={45} minSize={20}>
+              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl mb-1">
                 <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
                   <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
                     <MessageSquare className="h-3.5 w-3.5" />
@@ -695,12 +697,12 @@ const Notes = () => {
 
             <ResizableHandle
               withHandle
-              className="!h-1.5 !bg-transparent hover:!bg-foreground/10 rounded-full transition-colors data-[resize-handle-state=drag]:!bg-foreground/20"
+              className="!h-3 !w-full !bg-transparent hover:!bg-foreground/5 transition-colors data-[resize-handle-state=drag]:!bg-foreground/10"
             />
 
             {/* BOTTOM — AI outputs (study set + weak spots) */}
-            <ResizablePanel defaultSize={55} minSize={20} className="!overflow-visible">
-              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl">
+            <ResizablePanel defaultSize={55} minSize={20}>
+              <div className="glass rounded-2xl flex flex-col min-h-0 h-full overflow-hidden bg-background/25 backdrop-blur-xl mt-1">
                 <div className="px-4 pt-3 pb-1 flex items-center gap-2 shrink-0">
                   <div className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">
                     <Wand2 className="h-3.5 w-3.5" />
@@ -734,7 +736,7 @@ const Notes = () => {
               </div>
             </ResizablePanel>
           </ResizablePanelGroup>
-          </section>
+          </div>
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
