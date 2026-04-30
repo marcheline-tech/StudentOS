@@ -438,7 +438,7 @@ export const NoteViewer = ({
     const deltaX = Math.abs(touch.clientX - summaryTouchStartX.current);
     summaryTouchStartY.current = null;
     summaryTouchStartX.current = null;
-    if (deltaY > 80 && deltaX < 80) setSummaryFocus(false);
+    if (deltaY > 80 && deltaX < 80) setSummaryMode("normal");
   };
 
   // Behavior flags driven by study technique
