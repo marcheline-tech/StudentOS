@@ -157,7 +157,10 @@ export const NoteViewer = ({
 
   // Per-mode UI toggles
   const [summaryOpen, setSummaryOpen] = useState(true);
-  const [summaryFocus, setSummaryFocus] = useState(false);
+  // Tri-state focus: "normal" (inline), "tall" (fills the center column),
+  // "fullscreen" (overlay over the whole viewport, other columns hidden).
+  const [summaryMode, setSummaryMode] = useState<SummaryMode>("normal");
+  const summaryFocus = summaryMode !== "normal";
   const [combinedSourcesOpen, setCombinedSourcesOpen] = useState(true);
   const [revealNote, setRevealNote] = useState(false);
   const summaryTouchStartY = useRef<number | null>(null);
@@ -168,9 +171,16 @@ export const NoteViewer = ({
   // Reset per-note transient UI state
   useEffect(() => {
     setSummaryOpen(true);
-    setSummaryFocus(localStorage.getItem(summaryFocusStorageKey(note.id)) === "true");
-    const stored = localStorage.getItem(summaryHeightStorageKey(note.id));
-    const parsed = stored ? Number.parseInt(stored, 10) : NaN;
+    // Restore mode (with one-time migration from the old boolean key).
+    const stored = localStorage.getItem(summaryModeStorageKey(note.id));
+    if (stored === "normal" || stored === "tall" || stored === "fullscreen") {
+      setSummaryMode(stored);
+    } else {
+      const legacy = localStorage.getItem(legacySummaryFocusStorageKey(note.id));
+      setSummaryMode(legacy === "true" ? "tall" : "normal");
+    }
+    const storedH = localStorage.getItem(summaryHeightStorageKey(note.id));
+    const parsed = storedH ? Number.parseInt(storedH, 10) : NaN;
     setSummaryHeight(Number.isFinite(parsed) && parsed > 0 ? parsed : null);
     setCombinedSourcesOpen(true);
     setRevealNote(false);
@@ -178,12 +188,12 @@ export const NoteViewer = ({
   }, [note.id]);
 
   useEffect(() => {
-    localStorage.setItem(summaryFocusStorageKey(note.id), String(summaryFocus));
-  }, [note.id, summaryFocus]);
+    localStorage.setItem(summaryModeStorageKey(note.id), summaryMode);
+  }, [note.id, summaryMode]);
 
   // Persist user-driven height changes (drag handle on the card) per note.
   useEffect(() => {
-    if (summaryFocus) return; // focus mode uses full viewport height
+    if (summaryFocus) return; // focus modes use larger fixed heights
     const el = summaryCardRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let raf = 0;
