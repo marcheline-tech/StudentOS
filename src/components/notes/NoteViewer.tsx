@@ -977,18 +977,79 @@ export const NoteViewer = ({
     </Tabs>
   );
 
+  // Fullscreen overlay — rendered to document.body so it floats above the
+  // entire app shell while leaving inline component state intact.
+  const fullscreenOverlay =
+    note.summary && summaryMode === "fullscreen" && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex flex-col bg-background/70 backdrop-blur-2xl animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+            aria-label="AI Summary fullscreen"
+          >
+            <div className="absolute inset-0" onClick={() => setSummaryMode("normal")} aria-hidden />
+            <div className="relative mx-auto my-6 flex w-full max-w-4xl flex-1 min-h-0 flex-col px-4 sm:my-10 sm:px-6">
+              <div className="glass flex flex-col rounded-2xl flex-1 min-h-0 overflow-hidden">
+                <SummaryHeader
+                  mode={summaryMode}
+                  open={summaryOpen}
+                  onToggleOpen={() => setSummaryOpen((o) => !o)}
+                  onSetMode={(m) => {
+                    setSummaryOpen(true);
+                    setSummaryMode(m);
+                  }}
+                  hideSummaryInitially={hideSummaryInitially}
+                />
+                {summaryOpen && !hideSummaryInitially && (
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 text-base leading-relaxed sm:px-10 sm:text-lg">
+                    <Markdown>{note.summary}</Markdown>
+                  </div>
+                )}
+                {summaryOpen && hideSummaryInitially && (
+                  <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pb-6">
+                    <p className="text-sm text-muted-foreground">
+                      Try the quiz first — then come back to check yourself.
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 -ml-2"
+                      onClick={() => onStudyModeChange?.("standard")}
+                    >
+                      <Eye className="h-3.5 w-3.5 mr-1.5" /> Reveal anyway
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <p className="mt-3 text-center text-[11px] text-muted-foreground">
+                Press <kbd className="rounded border border-border/60 bg-foreground/5 px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> to exit
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   // ---------------- Dispatch ----------------
-  if (view === "center") return centerBlock;
-  if (view === "chat") return chatBlock;
-  if (view === "outputs") return outputsBlock;
-  if (view === "source") return sourceBlock;
-  if (view === "ai") return aiBlock;
+  const block =
+    view === "center" ? centerBlock
+    : view === "chat" ? chatBlock
+    : view === "outputs" ? outputsBlock
+    : view === "source" ? sourceBlock
+    : view === "ai" ? aiBlock
+    : (
+      <div className="glass rounded-2xl p-6 md:p-8 animate-fade-in">
+        {sourceBlock}
+        <div className="mt-8">{aiBlock}</div>
+      </div>
+    );
 
   return (
-    <div className="glass rounded-2xl p-6 md:p-8 animate-fade-in">
-      {sourceBlock}
-      <div className="mt-8">{aiBlock}</div>
-    </div>
+    <>
+      {block}
+      {fullscreenOverlay}
+    </>
   );
 };
 
