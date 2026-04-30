@@ -1022,7 +1022,7 @@ const CombinedSourcePreview = ({ source, primary }: { source: NoteSource; primar
   const preview = source.content?.trim().replace(/\s+/g, " ");
 
   return (
-    <div className="flex items-start gap-2 rounded-md border border-border/30 bg-background/20 px-2.5 py-2 backdrop-blur-md">
+    <div className="glass-soft flex items-start gap-2 rounded-md px-2.5 py-2">
       <span className="mt-0.5 h-6 w-6 rounded-md bg-foreground/5 grid place-items-center shrink-0">
         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
       </span>
