@@ -108,6 +108,7 @@ type Props = {
 };
 
 const summaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
+const summaryHeightStorageKey = (noteId: string) => `notes:summary-height:${noteId}`;
 
 const STUDY_MODES: {
   value: StudyMode;
