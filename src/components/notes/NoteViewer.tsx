@@ -252,6 +252,19 @@ export const NoteViewer = ({
     };
   }, [note.id, summaryFocus, note.summary]);
 
+  // Capture scroll position before mode flips, restore it in the new container
+  // so going inline ↔ fullscreen ↔ tall keeps the user where they were reading.
+  const prevSummaryModeRef = useRef<SummaryMode>(summaryMode);
+  useLayoutEffect(() => {
+    const prev = prevSummaryModeRef.current;
+    if (prev === summaryMode) return;
+    const fromEl = prev === "fullscreen" ? fullscreenSummaryScrollRef.current : inlineSummaryScrollRef.current;
+    if (fromEl) savedSummaryScroll.current = fromEl.scrollTop;
+    const toEl = summaryMode === "fullscreen" ? fullscreenSummaryScrollRef.current : inlineSummaryScrollRef.current;
+    if (toEl) toEl.scrollTop = savedSummaryScroll.current;
+    prevSummaryModeRef.current = summaryMode;
+  }, [summaryMode]);
+
   // Esc exits fullscreen / tall focus, and lock body scroll while fullscreen.
   useEffect(() => {
     if (summaryMode === "normal") return;
