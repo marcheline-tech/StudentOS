@@ -114,6 +114,7 @@ type Props = {
 type SummaryMode = "normal" | "tall" | "fullscreen";
 const summaryModeStorageKey = (noteId: string) => `notes:summary-mode:${noteId}`;
 const summaryHeightStorageKey = (noteId: string) => `notes:summary-height:${noteId}`;
+const summaryOpenStorageKey = (noteId: string) => `notes:summary-open:${noteId}`;
 // Legacy boolean key — migrated on first load so existing users keep their preference.
 const legacySummaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
 
@@ -170,7 +171,9 @@ export const NoteViewer = ({
 
   // Reset per-note transient UI state
   useEffect(() => {
-    setSummaryOpen(true);
+    // Restore open/collapsed state per note (defaults to open).
+    const storedOpen = localStorage.getItem(summaryOpenStorageKey(note.id));
+    setSummaryOpen(storedOpen === null ? true : storedOpen !== "false");
     // Restore mode (with one-time migration from the old boolean key).
     const stored = localStorage.getItem(summaryModeStorageKey(note.id));
     if (stored === "normal" || stored === "tall" || stored === "fullscreen") {
@@ -190,6 +193,10 @@ export const NoteViewer = ({
   useEffect(() => {
     localStorage.setItem(summaryModeStorageKey(note.id), summaryMode);
   }, [note.id, summaryMode]);
+
+  useEffect(() => {
+    localStorage.setItem(summaryOpenStorageKey(note.id), String(summaryOpen));
+  }, [note.id, summaryOpen]);
 
   // Persist user-driven height changes (drag handle on the card) per note.
   // Only listen while the user is actively dragging the resize handle —
