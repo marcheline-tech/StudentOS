@@ -114,6 +114,7 @@ type Props = {
 type SummaryMode = "normal" | "tall" | "fullscreen";
 const summaryModeStorageKey = (noteId: string) => `notes:summary-mode:${noteId}`;
 const summaryHeightStorageKey = (noteId: string) => `notes:summary-height:${noteId}`;
+const summaryOpenStorageKey = (noteId: string) => `notes:summary-open:${noteId}`;
 // Legacy boolean key — migrated on first load so existing users keep their preference.
 const legacySummaryFocusStorageKey = (noteId: string) => `notes:summary-focus:${noteId}`;
 
