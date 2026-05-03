@@ -775,7 +775,10 @@ export const NoteViewer = ({
                 hideSummaryInitially={hideSummaryInitially}
               />
               {summaryOpen && !hideSummaryInitially && (
-                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}>
+                <div
+                  ref={inlineSummaryScrollRef}
+                  className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}
+                >
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
