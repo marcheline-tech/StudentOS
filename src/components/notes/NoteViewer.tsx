@@ -192,19 +192,25 @@ export const NoteViewer = ({
   }, [note.id, summaryMode]);
 
   // Persist user-driven height changes (drag handle on the card) per note.
+  // Only listen while the user is actively dragging the resize handle —
+  // otherwise the ResizeObserver feeds back into the inline style we set
+  // and causes the scroll container to jitter.
   useEffect(() => {
     if (summaryFocus) return; // focus modes use larger fixed heights
     const el = summaryCardRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    let dragging = false;
     let raf = 0;
+
     const observer = new ResizeObserver((entries) => {
+      if (!dragging) return;
       const entry = entries[0];
       if (!entry) return;
       const next = Math.round(entry.contentRect.height);
       if (next <= 0) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        setSummaryHeight(next);
+        setSummaryHeight((prev) => (prev === next ? prev : next));
         try {
           localStorage.setItem(summaryHeightStorageKey(note.id), String(next));
         } catch {
@@ -212,10 +218,26 @@ export const NoteViewer = ({
         }
       });
     });
+
+    const onPointerDown = (e: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      // Native resize handle sits in the bottom-right ~16px corner.
+      if (e.clientX > rect.right - 20 && e.clientY > rect.bottom - 20) {
+        dragging = true;
+      }
+    };
+    const onPointerUp = () => {
+      dragging = false;
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
     observer.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      el.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
     };
   }, [note.id, summaryFocus, note.summary]);
 
@@ -705,6 +727,10 @@ export const NoteViewer = ({
           <div
               className={cn(
                 "sticky top-0 z-10 isolate mb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
+                // Opaque-ish backdrop so content scrolling under the sticky
+                // summary card doesn't visually bleed through and "merge"
+                // with the sources chip below.
+                "bg-gradient-to-b from-background via-background/95 to-background/80 backdrop-blur-md",
                 summaryMode === "tall" ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
