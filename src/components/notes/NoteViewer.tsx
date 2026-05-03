@@ -727,6 +727,10 @@ export const NoteViewer = ({
           <div
               className={cn(
                 "sticky top-0 z-10 isolate mb-3 -mx-4 px-4 sm:-mx-6 sm:px-6",
+                // Opaque-ish backdrop so content scrolling under the sticky
+                // summary card doesn't visually bleed through and "merge"
+                // with the sources chip below.
+                "bg-gradient-to-b from-background via-background/95 to-background/80 backdrop-blur-md",
                 summaryMode === "tall" ? "pt-4 pb-5 min-h-full" : "pt-2 pb-4",
             )}
             onTouchStart={handleSummaryTouchStart}
