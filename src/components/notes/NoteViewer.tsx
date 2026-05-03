@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -168,6 +168,10 @@ export const NoteViewer = ({
   const summaryTouchStartX = useRef<number | null>(null);
   const summaryCardRef = useRef<HTMLDivElement | null>(null);
   const [summaryHeight, setSummaryHeight] = useState<number | null>(null);
+  // Scroll position inside the summary body — preserved across mode swaps.
+  const inlineSummaryScrollRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenSummaryScrollRef = useRef<HTMLDivElement | null>(null);
+  const savedSummaryScroll = useRef(0);
 
   // Reset per-note transient UI state
   useEffect(() => {
@@ -247,6 +251,19 @@ export const NoteViewer = ({
       window.removeEventListener("pointerup", onPointerUp);
     };
   }, [note.id, summaryFocus, note.summary]);
+
+  // Capture scroll position before mode flips, restore it in the new container
+  // so going inline ↔ fullscreen ↔ tall keeps the user where they were reading.
+  const prevSummaryModeRef = useRef<SummaryMode>(summaryMode);
+  useLayoutEffect(() => {
+    const prev = prevSummaryModeRef.current;
+    if (prev === summaryMode) return;
+    const fromEl = prev === "fullscreen" ? fullscreenSummaryScrollRef.current : inlineSummaryScrollRef.current;
+    if (fromEl) savedSummaryScroll.current = fromEl.scrollTop;
+    const toEl = summaryMode === "fullscreen" ? fullscreenSummaryScrollRef.current : inlineSummaryScrollRef.current;
+    if (toEl) toEl.scrollTop = savedSummaryScroll.current;
+    prevSummaryModeRef.current = summaryMode;
+  }, [summaryMode]);
 
   // Esc exits fullscreen / tall focus, and lock body scroll while fullscreen.
   useEffect(() => {
@@ -771,7 +788,10 @@ export const NoteViewer = ({
                 hideSummaryInitially={hideSummaryInitially}
               />
               {summaryOpen && !hideSummaryInitially && (
-                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}>
+                <div
+                  ref={inlineSummaryScrollRef}
+                  className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}
+                >
                   <Markdown>{note.summary}</Markdown>
                 </div>
               )}
@@ -1046,7 +1066,10 @@ export const NoteViewer = ({
                   hideSummaryInitially={hideSummaryInitially}
                 />
                 {summaryOpen && !hideSummaryInitially && (
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 text-base leading-relaxed sm:px-10 sm:text-lg">
+                  <div
+                    ref={fullscreenSummaryScrollRef}
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 text-base leading-relaxed sm:px-10 sm:text-lg"
+                  >
                     <Markdown>{note.summary}</Markdown>
                   </div>
                 )}
