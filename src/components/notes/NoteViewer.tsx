@@ -168,6 +168,10 @@ export const NoteViewer = ({
   const summaryTouchStartX = useRef<number | null>(null);
   const summaryCardRef = useRef<HTMLDivElement | null>(null);
   const [summaryHeight, setSummaryHeight] = useState<number | null>(null);
+  // Scroll position inside the summary body — preserved across mode swaps.
+  const inlineSummaryScrollRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenSummaryScrollRef = useRef<HTMLDivElement | null>(null);
+  const savedSummaryScroll = useRef(0);
 
   // Reset per-note transient UI state
   useEffect(() => {
