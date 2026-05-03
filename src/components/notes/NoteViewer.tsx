@@ -1013,10 +1013,21 @@ export const NoteViewer = ({
             role="dialog"
             aria-modal="true"
             aria-label="AI Summary fullscreen"
+            onMouseDown={(e) => {
+              // Click anywhere outside the card returns to inline summary.
+              if (e.target === e.currentTarget) setSummaryMode("normal");
+            }}
           >
-            <div className="absolute inset-0" onClick={() => setSummaryMode("normal")} aria-hidden />
-            <div className="relative mx-auto my-6 flex w-full max-w-4xl flex-1 min-h-0 flex-col px-4 sm:my-10 sm:px-6">
-              <div className="glass flex flex-col rounded-2xl flex-1 min-h-0 overflow-hidden">
+            <div
+              className="mx-auto my-6 flex w-full max-w-4xl flex-1 min-h-0 flex-col px-4 sm:my-10 sm:px-6"
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget) setSummaryMode("normal");
+              }}
+            >
+              <div
+                className="glass flex flex-col rounded-2xl flex-1 min-h-0 overflow-hidden"
+                onMouseDown={(e) => e.stopPropagation()}
+              >
                 <SummaryHeader
                   mode={summaryMode}
                   open={summaryOpen}
