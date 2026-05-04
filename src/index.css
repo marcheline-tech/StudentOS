@@ -244,13 +244,26 @@
   .summary-glass {
     position: relative;
     background:
-      linear-gradient(180deg, hsl(var(--glass-tint) / 0.46), hsl(var(--background) / 0.70)),
-      hsl(var(--background) / 0.68);
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.64), hsl(var(--background) / 0.86)),
+      hsl(var(--background) / 0.84);
     border: 1px solid hsl(var(--glass-border) / 0.55);
     box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.18);
   }
+  .summary-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: hsl(var(--background) / 0.18);
+    pointer-events: none;
+  }
+  .summary-glass > * {
+    position: relative;
+    z-index: 1;
+  }
   .summary-readable {
-    text-shadow: 0 1px 10px hsl(var(--background) / 0.92);
+    text-shadow: 0 1px 12px hsl(var(--background) / 1), 0 0 2px hsl(var(--background) / 0.9);
   }
   .glass-soft {
     background: hsl(var(--glass-tint) / 0.16);
