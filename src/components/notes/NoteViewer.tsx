@@ -764,7 +764,7 @@ export const NoteViewer = ({
                   : { height: summaryHeight }
               }
               className={cn(
-                "glass-strong flex flex-col rounded-2xl transition-[height,max-height,min-height] duration-300 ease-out",
+                "summary-glass flex flex-col rounded-2xl transition-[height,max-height,min-height] duration-300 ease-out",
                 summaryMode === "tall"
                   ? "min-h-[calc(100dvh-7rem)]"
                   : summaryOpen
@@ -786,7 +786,7 @@ export const NoteViewer = ({
               {summaryOpen && !hideSummaryInitially && (
                 <div
                   ref={inlineSummaryScrollRef}
-                  className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}
+                  className={cn("summary-readable min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-5", summaryMode === "tall" && "text-base leading-relaxed sm:text-lg")}
                 >
                   <Markdown>{note.summary}</Markdown>
                 </div>
@@ -1032,7 +1032,7 @@ export const NoteViewer = ({
     note.summary && summaryMode === "fullscreen" && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="fixed inset-0 z-[100] flex flex-col bg-background/70 backdrop-blur-2xl animate-fade-in"
+            className="fixed inset-0 z-[100] flex flex-col bg-background/72 animate-fade-in"
             role="dialog"
             aria-modal="true"
             aria-label="AI Summary fullscreen"
@@ -1048,7 +1048,7 @@ export const NoteViewer = ({
               }}
             >
               <div
-                className="glass flex flex-col rounded-2xl flex-1 min-h-0 overflow-hidden"
+                className="summary-glass flex flex-col rounded-2xl flex-1 min-h-0 overflow-hidden"
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <SummaryHeader
@@ -1064,7 +1064,7 @@ export const NoteViewer = ({
                 {summaryOpen && !hideSummaryInitially && (
                   <div
                     ref={fullscreenSummaryScrollRef}
-                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 text-base leading-relaxed sm:px-10 sm:text-lg"
+                    className="summary-readable min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8 text-base leading-relaxed sm:px-10 sm:text-lg"
                   >
                     <Markdown>{note.summary}</Markdown>
                   </div>
