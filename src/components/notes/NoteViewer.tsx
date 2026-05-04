@@ -756,6 +756,7 @@ export const NoteViewer = ({
             onTouchStart={handleSummaryTouchStart}
             onTouchEnd={handleSummaryTouchEnd}
           >
+            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-background/80" />
             <div
               ref={summaryCardRef}
               style={
