@@ -241,6 +241,17 @@
     border: 1px solid hsl(var(--glass-border) / 0.55);
     box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.25);
   }
+  .summary-glass {
+    position: relative;
+    background:
+      linear-gradient(180deg, hsl(var(--glass-tint) / 0.46), hsl(var(--background) / 0.70)),
+      hsl(var(--background) / 0.68);
+    border: 1px solid hsl(var(--glass-border) / 0.55);
+    box-shadow: var(--shadow-elevated), inset 0 1px 0 hsl(var(--glass-highlight) / 0.18);
+  }
+  .summary-readable {
+    text-shadow: 0 1px 10px hsl(var(--background) / 0.92);
+  }
   .glass-soft {
     background: hsl(var(--glass-tint) / 0.16);
     backdrop-filter: saturate(135%) blur(18px);
