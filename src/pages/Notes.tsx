@@ -533,6 +533,16 @@ const Notes = () => {
           )}
           <Button
             size="sm"
+            variant="outline"
+            className="rounded-full gap-1.5"
+            onClick={() => setTopicQuizOpen(true)}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Topic quiz</span>
+            <span className="sm:hidden">Topic</span>
+          </Button>
+          <Button
+            size="sm"
             className="rounded-full gap-1.5 shadow-soft"
             onClick={() => chooseMode("study")}
           >
