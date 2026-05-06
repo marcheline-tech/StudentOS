@@ -42,6 +42,7 @@ import { cacheNote, getCachedNote, getCachedNotes, removeCachedNote } from "@/li
 import { cn } from "@/lib/utils";
 
 const NewNoteDialog = lazy(() => import("@/components/notes/NewNoteDialog").then((module) => ({ default: module.NewNoteDialog })));
+const TopicQuizDialog = lazy(() => import("@/components/notes/TopicQuizDialog").then((module) => ({ default: module.TopicQuizDialog })));
 const NoteViewer = lazy(() => import("@/components/notes/NoteViewer").then((module) => ({ default: module.NoteViewer })));
 const ModePickerDialog = lazy(() => import("@/components/notes/ModePickerDialog").then((module) => ({ default: module.ModePickerDialog })));
 const StudySessionPicker = lazy(() => import("@/components/notes/StudySessionPicker").then((module) => ({ default: module.StudySessionPicker })));
