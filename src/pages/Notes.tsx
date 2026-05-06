@@ -42,6 +42,7 @@ import { cacheNote, getCachedNote, getCachedNotes, removeCachedNote } from "@/li
 import { cn } from "@/lib/utils";
 
 const NewNoteDialog = lazy(() => import("@/components/notes/NewNoteDialog").then((module) => ({ default: module.NewNoteDialog })));
+const TopicQuizDialog = lazy(() => import("@/components/notes/TopicQuizDialog").then((module) => ({ default: module.TopicQuizDialog })));
 const NoteViewer = lazy(() => import("@/components/notes/NoteViewer").then((module) => ({ default: module.NoteViewer })));
 const ModePickerDialog = lazy(() => import("@/components/notes/ModePickerDialog").then((module) => ({ default: module.ModePickerDialog })));
 const StudySessionPicker = lazy(() => import("@/components/notes/StudySessionPicker").then((module) => ({ default: module.StudySessionPicker })));
@@ -80,6 +81,7 @@ const Notes = () => {
 
   const [newSubjectOpen, setNewSubjectOpen] = useState(false);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
+  const [topicQuizOpen, setTopicQuizOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
   // ----- Mode picker / Study session state -----
@@ -531,6 +533,16 @@ const Notes = () => {
           )}
           <Button
             size="sm"
+            variant="outline"
+            className="rounded-full gap-1.5"
+            onClick={() => setTopicQuizOpen(true)}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Topic quiz</span>
+            <span className="sm:hidden">Topic</span>
+          </Button>
+          <Button
+            size="sm"
             className="rounded-full gap-1.5 shadow-soft"
             onClick={() => chooseMode("study")}
           >
@@ -858,6 +870,9 @@ const Notes = () => {
         subjectId={activeSubject === "all" ? null : activeSubject}
         onCreated={handleNoteCreated}
       />
+      <Suspense fallback={null}>
+        <TopicQuizDialog open={topicQuizOpen} onOpenChange={setTopicQuizOpen} />
+      </Suspense>
     </div>
   );
 };
