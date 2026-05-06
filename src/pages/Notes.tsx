@@ -81,6 +81,7 @@ const Notes = () => {
 
   const [newSubjectOpen, setNewSubjectOpen] = useState(false);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
+  const [topicQuizOpen, setTopicQuizOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
   // ----- Mode picker / Study session state -----
