@@ -870,6 +870,9 @@ const Notes = () => {
         subjectId={activeSubject === "all" ? null : activeSubject}
         onCreated={handleNoteCreated}
       />
+      <Suspense fallback={null}>
+        <TopicQuizDialog open={topicQuizOpen} onOpenChange={setTopicQuizOpen} />
+      </Suspense>
     </div>
   );
 };
