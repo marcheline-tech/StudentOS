@@ -64,7 +64,10 @@ Deno.serve(async (req) => {
       scope: SCOPES,
       access_type: "offline",
       prompt: "consent select_account",
-      include_granted_scopes: "true",
+      // Do NOT set include_granted_scopes: Google hides already-granted scopes
+      // from the consent screen when this is true, which fails Google's
+      // verification requirement that the consent screen displays every
+      // requested scope.
       state: `${state}:${encodeURIComponent(returnTo)}`,
     });
 
