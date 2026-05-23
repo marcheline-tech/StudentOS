@@ -23,7 +23,7 @@ type ShareRow = {
   hide_watermark?: boolean;
   taken_at: string;
   created_at: string;
-  user_id?: string | null;
+  is_owner?: boolean;
 };
 
 const QuizResults = () => {
