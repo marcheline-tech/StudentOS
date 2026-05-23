@@ -1334,6 +1334,51 @@ export type Database = {
       consume_premium_trial: { Args: { _reason?: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
       get_my_referral_stats: { Args: never; Returns: Json }
+      get_my_share_attempt: {
+        Args: { _fingerprint?: string; _share_id: string }
+        Returns: {
+          attempted_at: string
+          display_name: string
+          id: string
+          score_correct: number
+          score_total: number
+        }[]
+      }
+      get_public_lifetime_card: {
+        Args: { _slug: string }
+        Returns: {
+          display_name: string
+          plan: string
+          purchased_at: string
+          slug: string
+        }[]
+      }
+      get_public_quiz_share: {
+        Args: { _slug: string }
+        Returns: {
+          created_at: string
+          hide_watermark: boolean
+          id: string
+          is_owner: boolean
+          is_premium_at_share: boolean
+          payload: Json
+          public_slug: string
+          score_correct: number
+          score_total: number
+          taken_at: string
+          title: string
+        }[]
+      }
+      get_share_leaderboard: {
+        Args: { _share_id: string }
+        Returns: {
+          attempted_at: string
+          display_name: string
+          id: string
+          score_correct: number
+          score_total: number
+        }[]
+      }
       is_owner_user: { Args: never; Returns: boolean }
       mark_plan_day_complete: { Args: { _day_id: string }; Returns: Json }
       qualify_referral: { Args: never; Returns: Json }
