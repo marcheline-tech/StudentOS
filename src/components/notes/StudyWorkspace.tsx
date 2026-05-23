@@ -176,7 +176,7 @@ export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-40 grid place-items-center bg-background">
+      <div className="fixed inset-0 z-40 grid place-items-center bg-background/40 backdrop-blur-sm">
         <Loader2 className="h-6 w-6 animate-spin text-foreground" />
       </div>
     );
@@ -185,7 +185,7 @@ export const StudyWorkspace = ({ noteIds, onExit, onAddMore }: Props) => {
   const openCount = [showNote, showOutputs, showTutor].filter(Boolean).length;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-background animate-fade-in">
+    <div className="fixed inset-0 z-40 flex flex-col animate-fade-in">
       {/* Top bar */}
       <header className="flex items-center gap-2 px-3 md:px-4 h-14 border-b border-border/60 bg-background/80 backdrop-blur shrink-0">
         <Button variant="ghost" size="sm" onClick={onExit} className="rounded-full gap-1.5">
