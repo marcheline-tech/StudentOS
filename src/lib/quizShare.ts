@@ -108,15 +108,17 @@ export async function createOrGetQuizShare(args: {
 }
 
 export async function fetchPublicShareBySlug(slug: string) {
-  const { data, error } = await supabase
-    .from("quiz_shares")
-    .select(
-      "id, public_slug, title, score_correct, score_total, payload, is_premium_at_share, hide_watermark, taken_at, created_at, user_id"
-    )
-    .eq("public_slug", slug)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+  // Use SECURITY DEFINER RPC so we can read a shared quiz publicly without
+  // exposing user_id / note_id to anyone with a slug.
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: Array<Record<string, unknown>> | null; error: unknown }>)(
+    "get_public_quiz_share",
+    { _slug: slug },
+  );
+  if (error) throw error as Error;
+  return (data?.[0] ?? null) as Record<string, unknown> | null;
 }
 
 /**
