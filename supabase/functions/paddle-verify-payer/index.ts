@@ -66,6 +66,10 @@ Deno.serve(async (req) => {
     const { data: { user }, error: userErr } = await supabaseUser.auth.getUser();
     if (userErr || !user) return json({ ok: false, reason: "unauthorized" }, 401);
 
+    // Owner-only: this is an admin diagnostic that returns Paddle PII for arbitrary emails.
+    const { data: isOwner } = await supabaseUser.rpc("is_owner_user");
+    if (isOwner !== true) return json({ ok: false, reason: "forbidden" }, 403);
+
     const body = await req.json().catch(() => ({}));
     const raw = (body?.payer_email ?? body?.email ?? "").toString().trim().toLowerCase();
     if (!raw || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) || raw.length > 255) {
