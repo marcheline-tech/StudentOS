@@ -20,6 +20,18 @@ Deno.serve(async (req) => {
     const clientSecret = Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET");
     if (!clientId || !clientSecret) throw new Error("OAuth credentials not configured");
 
+    // SECURITY: gate this scheduled job behind a shared secret. pg_cron invokes
+    // it with the service-role key in either `x-cron-secret` or `Authorization`.
+    const provided =
+      req.headers.get("x-cron-secret") ??
+      (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (!provided || provided !== SERVICE_KEY) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
     const now = new Date();

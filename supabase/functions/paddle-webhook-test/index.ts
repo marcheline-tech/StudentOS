@@ -34,6 +34,14 @@ Deno.serve(async (req) => {
   const userId = userData.user.id;
   const userEmail = userData.user.email ?? null;
 
+  // SECURITY: restrict to the app owner only — this test endpoint signs a real
+  // Paddle webhook event and would otherwise let any authenticated user grant
+  // themselves premium for free.
+  const { data: isOwner, error: ownerErr } = await supabase.rpc("is_owner_user");
+  if (ownerErr || isOwner !== true) {
+    return json({ ok: false, error: "forbidden" }, 403);
+  }
+
   if (!PADDLE_WEBHOOK_SECRET) {
     return json({ ok: false, error: "missing_webhook_secret" }, 500);
   }
