@@ -74,7 +74,7 @@ const QuizResults = () => {
   const isPremiumNow =
     !!profile?.is_premium &&
     (!profile.premium_until || new Date(profile.premium_until) > new Date());
-  const isOwner = !!user && !!share?.user_id && user.id === share.user_id;
+  const isOwner = !!user && !!share?.is_owner;
   // Watermark hidden if the share was made while premium OR the owner (premium)
   // has explicitly toggled it off on this share.
   const showWatermark =
