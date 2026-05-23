@@ -19,12 +19,15 @@ export default function LifetimeCardView() {
     if (!slug) return;
     let cancelled = false;
     const load = async () => {
-      const { data: row } = await supabase
-        .from("lifetime_cards")
-        .select("display_name, purchased_at")
-        .eq("slug", slug)
-        .maybeSingle();
+      const { data: rows } = await (supabase.rpc as unknown as (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ data: Array<{ display_name: string | null; purchased_at: string }> | null }>)(
+        "get_public_lifetime_card",
+        { _slug: slug },
+      );
       if (cancelled) return;
+      const row = rows?.[0];
       if (row) {
         setData({
           displayName: row.display_name ?? "Lifetime member",

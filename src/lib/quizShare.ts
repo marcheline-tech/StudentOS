@@ -108,15 +108,17 @@ export async function createOrGetQuizShare(args: {
 }
 
 export async function fetchPublicShareBySlug(slug: string) {
-  const { data, error } = await supabase
-    .from("quiz_shares")
-    .select(
-      "id, public_slug, title, score_correct, score_total, payload, is_premium_at_share, hide_watermark, taken_at, created_at, user_id"
-    )
-    .eq("public_slug", slug)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+  // Use SECURITY DEFINER RPC so we can read a shared quiz publicly without
+  // exposing user_id / note_id to anyone with a slug.
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: Array<Record<string, unknown>> | null; error: unknown }>)(
+    "get_public_quiz_share",
+    { _slug: slug },
+  );
+  if (error) throw error as Error;
+  return (data?.[0] ?? null) as Record<string, unknown> | null;
 }
 
 /**
@@ -180,35 +182,28 @@ export async function fetchMyAttemptForShare(
 ): Promise<LeaderboardEntry | null> {
   const { data: auth } = await supabase.auth.getUser();
   const userId = auth.user?.id ?? null;
-
-  let query = supabase
-    .from("quiz_share_attempts")
-    .select("id, display_name, score_correct, score_total, attempted_at, attempter_user_id")
-    .eq("share_id", shareId)
-    .limit(1);
-
-  if (userId) {
-    query = query.eq("attempter_user_id", userId);
-  } else {
-    const fp = getAttempterFingerprint();
-    query = query.is("attempter_user_id", null).eq("fingerprint", fp);
-  }
-
-  const { data, error } = await query.maybeSingle();
-  if (error) throw error;
-  return (data as LeaderboardEntry | null) ?? null;
+  const fingerprint = userId ? null : getAttempterFingerprint();
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: LeaderboardEntry[] | null; error: unknown }>)(
+    "get_my_share_attempt",
+    { _share_id: shareId, _fingerprint: fingerprint },
+  );
+  if (error) throw error as Error;
+  return data?.[0] ?? null;
 }
 
 export async function fetchLeaderboardForShare(shareId: string): Promise<LeaderboardEntry[]> {
-  const { data, error } = await supabase
-    .from("quiz_share_attempts")
-    .select("id, display_name, score_correct, score_total, attempted_at, attempter_user_id")
-    .eq("share_id", shareId)
-    .order("score_correct", { ascending: false })
-    .order("attempted_at", { ascending: true })
-    .limit(100);
-  if (error) throw error;
-  return (data ?? []) as LeaderboardEntry[];
+  const { data, error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: LeaderboardEntry[] | null; error: unknown }>)(
+    "get_share_leaderboard",
+    { _share_id: shareId },
+  );
+  if (error) throw error as Error;
+  return data ?? [];
 }
 
 export class AlreadyAttemptedError extends Error {
