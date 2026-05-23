@@ -32,6 +32,10 @@ Deno.serve(async (req) => {
       stateToken = stateRaw;
     }
   }
+  // Harden against open-redirect: only allow safe relative paths.
+  if (!returnTo.startsWith("/") || returnTo.startsWith("//") || returnTo.startsWith("/\\")) {
+    returnTo = "/calendar";
+  }
 
   try {
     if (errorParam) return bounce(returnTo, "error", errorParam);
