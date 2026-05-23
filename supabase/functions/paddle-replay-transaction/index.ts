@@ -81,25 +81,17 @@ Deno.serve(async (req) => {
     const { data: { user }, error: userErr } = await supabaseUser.auth.getUser();
     if (userErr || !user) return json({ error: "unauthorized" }, 401);
 
-    let payerEmail: string | null = null;
-    try {
-      const body = await req.json().catch(() => ({}));
-      const raw = (body?.payer_email ?? "").toString().trim().toLowerCase();
-      if (raw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) && raw.length <= 255) {
-        payerEmail = raw;
-      }
-    } catch (_) { /* ignore */ }
-
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("paddle_customer_id, email")
       .eq("user_id", user.id)
       .maybeSingle();
 
-    // Resolve Paddle customer ID.
-    let customerId = payerEmail ? null : (profile?.paddle_customer_id ?? null);
+    // SECURITY: never accept caller-supplied payer_email. Resolve via stored
+    // customer id or the authenticated user's own account email only.
+    let customerId = profile?.paddle_customer_id ?? null;
     if (!customerId) {
-      const email = payerEmail ?? user.email ?? profile?.email;
+      const email = user.email ?? profile?.email;
       if (!email) return json({ ok: false, reason: "no_customer_and_no_email" });
       const search = await paddleFetch(
         `/customers?email=${encodeURIComponent(email)}&per_page=10`,
