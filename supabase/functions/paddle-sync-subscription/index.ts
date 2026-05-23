@@ -67,29 +67,18 @@ Deno.serve(async (req) => {
     const { data: { user }, error: userErr } = await supabaseUser.auth.getUser();
     if (userErr || !user) return json({ error: "unauthorized" }, 401);
 
-    // Optional payer email override — useful when the Paddle checkout was
-    // completed with a different email than the user's account email.
-    let payerEmail: string | null = null;
-    try {
-      const body = await req.json().catch(() => ({}));
-      const raw = (body?.payer_email ?? body?.email ?? "").toString().trim().toLowerCase();
-      if (raw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) && raw.length <= 255) {
-        payerEmail = raw;
-      }
-    } catch (_) { /* ignore */ }
-
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("paddle_customer_id, paddle_subscription_id, email, plan, premium_until, is_premium")
       .eq("user_id", user.id)
       .maybeSingle();
 
-    // If a payer email was supplied, ALWAYS resolve via that email and ignore
-    // the stored customer id (the stored one might belong to a different payer).
-    let customerId = payerEmail ? null : (profile?.paddle_customer_id ?? null);
+    // SECURITY: never accept a caller-supplied payer_email. Always resolve via
+    // the stored customer id or the authenticated user's own account email.
+    let customerId = profile?.paddle_customer_id ?? null;
 
     if (!customerId) {
-      const email = payerEmail ?? user.email ?? profile?.email;
+      const email = user.email ?? profile?.email;
       if (!email) {
         return json({ ok: false, reason: "no_customer_and_no_email" }, 200);
       }
