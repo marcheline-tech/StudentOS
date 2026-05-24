@@ -58,7 +58,6 @@ const SLIDES: Slide[] = [
     kicker: "Welcome",
     title: "Your AI study system, in one place.",
     body: "StudentOS turns notes, PDFs and lectures into summaries, quizzes and flashcards — then orchestrates your week around them.",
-    Preview: PreviewWelcome,
     tint: "from-brand-lavender/40 to-brand-mint/30",
   },
   {
@@ -68,7 +67,6 @@ const SLIDES: Slide[] = [
     body: "Drop in lecture audio, a PDF or your own writing. Every note generates a summary, key terms, flashcards and quizzes you can drill.",
     connects: "Notes feed everything else — weak spots, your study plan, even tomorrow's tasks.",
     cta: { label: "Open Notes", to: "/notes" },
-    Preview: PreviewNotes,
     tint: "from-brand-mint/40 to-brand-peach/20",
   },
   {
@@ -78,7 +76,6 @@ const SLIDES: Slide[] = [
     body: "Pick an exam date and StudentOS schedules spaced review across your notes — rebalancing automatically when you fall behind.",
     connects: "Pulls from your Notes, writes blocks to Tasks and Calendar.",
     cta: { label: "Open Study Plan", to: "/study-plan" },
-    Preview: PreviewPlan,
     tint: "from-brand-peach/40 to-brand-lavender/30",
   },
   {
@@ -88,7 +85,6 @@ const SLIDES: Slide[] = [
     body: "Every plan block, quiz to retake and weak topic to revisit lands here as a tickable to-do — so 'what now?' is never a question.",
     connects: "Driven by Study Plan + weakest notes. Completed work feeds your streak and XP.",
     cta: { label: "Open Tasks", to: "/tasks" },
-    Preview: PreviewTasks,
     tint: "from-brand-lavender/40 to-brand-mint/30",
   },
   {
@@ -98,7 +94,6 @@ const SLIDES: Slide[] = [
     body: "Sync Google Calendar to see classes, deadlines and study blocks together. The plan reshuffles around real life.",
     connects: "Two-way with Study Plan and Tasks.",
     cta: { label: "Open Calendar", to: "/calendar" },
-    Preview: PreviewCalendar,
     tint: "from-brand-mint/40 to-brand-lavender/30",
   },
   {
@@ -108,7 +103,6 @@ const SLIDES: Slide[] = [
     body: "Snap a photo or paste a question — get a worked solution with steps you can actually follow, not just the answer.",
     connects: "Hard problems can be saved back to Notes for review.",
     cta: { label: "Open Solver", to: "/solver" },
-    Preview: PreviewSolver,
     tint: "from-brand-peach/40 to-brand-mint/30",
   },
   {
@@ -118,7 +112,6 @@ const SLIDES: Slide[] = [
     body: "Daily streaks, XP and head-to-head quiz leaderboards turn revision into a game worth showing up for.",
     connects: "XP comes from Notes, Tasks and Study Plan activity.",
     cta: { label: "Open Challenges", to: "/challenges" },
-    Preview: PreviewChallenges,
     tint: "from-brand-lavender/40 to-brand-peach/30",
   },
   {
@@ -127,7 +120,6 @@ const SLIDES: Slide[] = [
     title: "The Dashboard ties it all together.",
     body: "Your streak, today's tasks, upcoming events, weakest topic and study plan — all on one screen, every time you sign in.",
     connects: "You're already here. Let's go.",
-    Preview: PreviewDashboard,
     tint: "from-brand-mint/40 to-brand-lavender/30",
   },
 ];
