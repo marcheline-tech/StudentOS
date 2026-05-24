@@ -64,10 +64,10 @@ const DemoVideo = ({ src, label }: Props) => {
         ref={ref}
         src={src.url}
         muted
-        loop
-        autoPlay
+        loop={!reducedMotion}
+        autoPlay={!reducedMotion}
         playsInline
-        preload="auto"
+        preload={reducedMotion ? "metadata" : "auto"}
         aria-label={label}
         onLoadedData={() => setReady(true)}
         onPlay={() => setPlaying(true)}
