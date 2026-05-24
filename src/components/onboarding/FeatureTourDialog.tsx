@@ -407,6 +407,19 @@ export const FeatureTourDialog = () => {
           from { opacity: 0; transform: translateY(6px); }
           to { opacity: 1; transform: translateY(0); }
         }
+        @media (prefers-reduced-motion: reduce) {
+          /* Freeze the jelly blobs and any pulsing/spotlight effects;
+             keep instant fades so layout still appears. */
+          [data-tour-jelly] { animation: none !important; }
+          .animate-fade-in,
+          .animate-scale-in,
+          .animate-pulse { animation: none !important; }
+          *, *::before, *::after {
+            transition-duration: 0.001ms !important;
+            animation-duration: 0.001ms !important;
+            animation-iteration-count: 1 !important;
+          }
+        }
       `}</style>
     </div>
   );
