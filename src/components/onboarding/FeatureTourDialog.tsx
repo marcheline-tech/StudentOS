@@ -183,9 +183,22 @@ export const FeatureTourDialog = () => {
 
   const slide = SLIDES[index];
   const Icon = slide.icon;
-  const Preview = slide.Preview;
+  const Preview = lazyPreviews[index];
   const isLast = index === SLIDES.length - 1;
   const isFirst = index === 0;
+
+  // Prefetch the next slide's preview chunk so the user never waits.
+  useEffect(() => {
+    const next = previewLoaders[index + 1];
+    if (!next) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const run = () => { void next(); };
+    if (typeof w.requestIdleCallback === "function") {
+      w.requestIdleCallback(run);
+    } else {
+      window.setTimeout(run, 200);
+    }
+  }, [index]);
 
   return (
     <div
