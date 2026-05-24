@@ -357,6 +357,9 @@ const Dashboard = () => {
 
   return (
     <main className="min-h-screen">
+      <Suspense fallback={null}>
+        <FeatureTourDialog />
+      </Suspense>
       <section className="container pt-3 md:pt-10 pb-5 md:pb-8 animate-fade-up">
         <h1 className="text-2xl leading-tight md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
           <span>
