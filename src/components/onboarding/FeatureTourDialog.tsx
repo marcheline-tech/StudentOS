@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -177,20 +177,6 @@ export const FeatureTourDialog = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Prefetch the next slide's preview chunk so the user never waits.
-  useEffect(() => {
-    if (!open) return;
-    const next = previewLoaders[index + 1];
-    if (!next) return;
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    const run = () => { void next(); };
-    if (typeof w.requestIdleCallback === "function") {
-      w.requestIdleCallback(run);
-    } else {
-      window.setTimeout(run, 200);
-    }
-  }, [open, index]);
-
   const finish = () => {
     if (storageKey) {
       try { localStorage.setItem(storageKey, "done"); } catch { /* ignore */ }
@@ -202,7 +188,7 @@ export const FeatureTourDialog = () => {
 
   const slide = SLIDES[index];
   const Icon = slide.icon;
-  const Preview = lazyPreviews[index];
+  const Preview = slide.preview;
   const isLast = index === SLIDES.length - 1;
   const isFirst = index === 0;
 
@@ -303,9 +289,7 @@ export const FeatureTourDialog = () => {
               className={`absolute -inset-6 rounded-[2rem] bg-gradient-to-br ${slide.tint} blur-2xl opacity-80`}
             />
             <div className="relative h-full w-full rounded-[1.75rem] bg-background/40 backdrop-blur-xl border border-border/60 shadow-2xl p-4 md:p-6">
-              <Suspense fallback={<PreviewSkeleton />}>
-                <Preview />
-              </Suspense>
+              <Preview />
               <SpotlightAppFrame activeKey={slide.spotlight} />
             </div>
           </div>
