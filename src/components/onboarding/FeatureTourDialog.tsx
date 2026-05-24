@@ -309,6 +309,7 @@ export const FeatureTourDialog = () => {
               <Suspense fallback={<PreviewSkeleton />}>
                 <Preview />
               </Suspense>
+              <SpotlightAppFrame activeKey={slide.spotlight} />
             </div>
           </div>
         </div>
