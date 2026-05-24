@@ -1330,6 +1330,15 @@ export type Database = {
           user_id: string
         }[]
       }
+      award_xp: {
+        Args: {
+          _delta: number
+          _reason: string
+          _ref_id?: string
+          _ref_table?: string
+        }
+        Returns: undefined
+      }
       claim_referral: { Args: { _code: string }; Returns: Json }
       consume_premium_trial: { Args: { _reason?: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
