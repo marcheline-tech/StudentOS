@@ -16,19 +16,26 @@ type Props = {
  */
 const DemoVideo = ({ src, label }: Props) => {
   const ref = useRef<HTMLVideoElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(!reducedMotion);
   const [progress, setProgress] = useState(0);
 
-  // Auto-play on mount (slide becomes visible).
+  // Auto-play on mount unless the user prefers reduced motion.
+  // In reduced-motion mode we pause on the first frame so users can opt-in.
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    if (reducedMotion) {
+      v.pause();
+      setPlaying(false);
+      return;
+    }
     const tryPlay = () => v.play().catch(() => setPlaying(false));
     if (v.readyState >= 2) tryPlay();
     else v.addEventListener("canplay", tryPlay, { once: true });
     return () => v.removeEventListener("canplay", tryPlay);
-  }, []);
+  }, [reducedMotion]);
 
   const toggle = () => {
     const v = ref.current;
