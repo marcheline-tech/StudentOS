@@ -141,15 +141,7 @@ export const FeatureTourDialog = () => {
     >
       <DialogContent
         className="max-w-2xl p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl"
-        showCloseButton={false}
       >
-        <button
-          onClick={finish}
-          aria-label="Skip tour"
-          className="absolute right-4 top-4 z-10 rounded-full p-1.5 text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-colors"
-        >
-          <X className="h-4 w-4" />
-        </button>
 
         {/* Progress rail */}
         <div className="h-1 w-full bg-foreground/5">
