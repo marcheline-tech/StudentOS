@@ -35,6 +35,7 @@ const ChallengesWidget = lazy(() => import("@/components/dashboard/ChallengesWid
 const StudyPlanWidget = lazy(() => import("@/components/dashboard/StudyPlanWidget").then((module) => ({ default: module.StudyPlanWidget })));
 const BillingCard = lazy(() => import("@/components/dashboard/BillingCard").then((module) => ({ default: module.BillingCard })));
 const PhilosopherQuoteCard = lazy(() => import("@/components/dashboard/PhilosopherQuoteCard").then((module) => ({ default: module.PhilosopherQuoteCard })));
+const FeatureTourDialog = lazy(() => import("@/components/onboarding/FeatureTourDialog").then((module) => ({ default: module.FeatureTourDialog })));
 
 const getSafeReturnPath = (value: string | null) => {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
@@ -356,6 +357,9 @@ const Dashboard = () => {
 
   return (
     <main className="min-h-screen">
+      <Suspense fallback={null}>
+        <FeatureTourDialog />
+      </Suspense>
       <section className="container pt-3 md:pt-10 pb-5 md:pb-8 animate-fade-up">
         <h1 className="text-2xl leading-tight md:text-4xl font-semibold tracking-tight flex flex-wrap items-center gap-x-3 gap-y-2">
           <span>
