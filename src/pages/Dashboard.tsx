@@ -35,6 +35,7 @@ const ChallengesWidget = lazy(() => import("@/components/dashboard/ChallengesWid
 const StudyPlanWidget = lazy(() => import("@/components/dashboard/StudyPlanWidget").then((module) => ({ default: module.StudyPlanWidget })));
 const BillingCard = lazy(() => import("@/components/dashboard/BillingCard").then((module) => ({ default: module.BillingCard })));
 const PhilosopherQuoteCard = lazy(() => import("@/components/dashboard/PhilosopherQuoteCard").then((module) => ({ default: module.PhilosopherQuoteCard })));
+const FeatureTourDialog = lazy(() => import("@/components/onboarding/FeatureTourDialog").then((module) => ({ default: module.FeatureTourDialog })));
 
 const getSafeReturnPath = (value: string | null) => {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
