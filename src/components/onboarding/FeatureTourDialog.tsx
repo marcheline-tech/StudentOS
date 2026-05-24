@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -16,28 +16,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { SpotlightAppFrame, type SpotlightKey } from "./SpotlightAppFrame";
-
-/* ----- Lazy preview chunks: each step's preview is its own bundle, ----- */
-/* ----- only fetched when the slide becomes visible. ------------------- */
-
-type PreviewLoader = () => Promise<{ default: ComponentType }>;
-
-const previewLoaders: PreviewLoader[] = [
-  () => import("./previews/PreviewWelcome"),
-  () => import("./previews/PreviewNotes"),
-  () => import("./previews/PreviewPlan"),
-  () => import("./previews/PreviewTasks"),
-  () => import("./previews/PreviewCalendar"),
-  () => import("./previews/PreviewSolver"),
-  () => import("./previews/PreviewChallenges"),
-  () => import("./previews/PreviewDashboard"),
-];
-
-// Memoize so React.lazy doesn't recreate on every render.
-const lazyPreviews: LazyExoticComponent<ComponentType>[] = previewLoaders.map((loader) => lazy(loader));
+import PreviewWelcome from "./previews/PreviewWelcome";
+import PreviewNotes from "./previews/PreviewNotes";
+import PreviewPlan from "./previews/PreviewPlan";
+import PreviewTasks from "./previews/PreviewTasks";
+import PreviewCalendar from "./previews/PreviewCalendar";
+import PreviewSolver from "./previews/PreviewSolver";
+import PreviewChallenges from "./previews/PreviewChallenges";
+import PreviewDashboard from "./previews/PreviewDashboard";
 
 type Slide = {
   icon: ComponentType<{ className?: string }>;
+  preview: ComponentType;
   kicker: string;
   title: string;
   body: string;
@@ -49,15 +39,12 @@ type Slide = {
   spotlight: SpotlightKey;
 };
 
-const PreviewSkeleton = () => (
-  <div className="h-full w-full rounded-2xl bg-foreground/[0.03] border border-border/60 animate-pulse" />
-);
-
 /* ---------------- Slides ---------------- */
 
 const SLIDES: Slide[] = [
   {
     icon: Sparkles,
+    preview: PreviewWelcome,
     kicker: "Welcome",
     title: "Your AI study system, in one place.",
     body: "StudentOS turns notes, PDFs and lectures into summaries, quizzes and flashcards — then orchestrates your week around them.",
@@ -66,6 +53,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: BookOpen,
+    preview: PreviewNotes,
     kicker: "1 · Capture",
     title: "Notes are the brain.",
     body: "Drop in lecture audio, a PDF or your own writing. Every note generates a summary, key terms, flashcards and quizzes you can drill.",
@@ -76,6 +64,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: Target,
+    preview: PreviewPlan,
     kicker: "2 · Plan",
     title: "Your Study Plan keeps you on track.",
     body: "Pick an exam date and StudentOS schedules spaced review across your notes — rebalancing automatically when you fall behind.",
@@ -86,6 +75,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: ListTodo,
+    preview: PreviewTasks,
     kicker: "3 · Do",
     title: "Tasks show today's work.",
     body: "Every plan block, quiz to retake and weak topic to revisit lands here as a tickable to-do — so 'what now?' is never a question.",
@@ -96,6 +86,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: CalendarDays,
+    preview: PreviewCalendar,
     kicker: "4 · Schedule",
     title: "Calendar holds the week.",
     body: "Sync Google Calendar to see classes, deadlines and study blocks together. The plan reshuffles around real life.",
@@ -106,6 +97,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: Wand2,
+    preview: PreviewSolver,
     kicker: "5 · Unstick",
     title: "Solver explains anything.",
     body: "Snap a photo or paste a question — get a worked solution with steps you can actually follow, not just the answer.",
@@ -116,6 +108,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: Trophy,
+    preview: PreviewChallenges,
     kicker: "6 · Compete",
     title: "Challenges keep momentum.",
     body: "Daily streaks, XP and head-to-head quiz leaderboards turn revision into a game worth showing up for.",
@@ -126,6 +119,7 @@ const SLIDES: Slide[] = [
   },
   {
     icon: LayoutDashboard,
+    preview: PreviewDashboard,
     kicker: "Home base",
     title: "The Dashboard ties it all together.",
     body: "Your streak, today's tasks, upcoming events, weakest topic and study plan — all on one screen, every time you sign in.",
