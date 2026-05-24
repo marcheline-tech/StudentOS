@@ -295,7 +295,9 @@ export const FeatureTourDialog = () => {
               className={`absolute -inset-6 rounded-[2rem] bg-gradient-to-br ${slide.tint} blur-2xl opacity-80`}
             />
             <div className="relative h-full w-full rounded-[1.75rem] bg-background/40 backdrop-blur-xl border border-border/60 shadow-2xl p-4 md:p-6">
-              <Preview />
+              <Suspense fallback={<PreviewSkeleton />}>
+                <Preview />
+              </Suspense>
             </div>
           </div>
         </div>
