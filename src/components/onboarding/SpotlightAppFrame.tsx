@@ -89,10 +89,7 @@ export const SpotlightAppFrame = ({ activeKey }: { activeKey: SpotlightKey }) =>
           </div>
         </div>
 
-        {/* global dim veil — sits above content but BELOW the spotlight ring on the active item */}
-        <div className="pointer-events-none absolute inset-0 bg-background/55 mix-blend-normal" />
-
-        {/* spotlight cutout: a soft radial highlight aimed at the sidebar's active row */}
+        {/* spotlight cutout: dims the whole frame except a soft circle around the active row */}
         <SpotlightBeam activeKey={activeKey} />
 
         {/* caption */}
