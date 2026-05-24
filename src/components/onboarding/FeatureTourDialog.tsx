@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { SpotlightAppFrame, type SpotlightKey } from "./SpotlightAppFrame";
 
 /* ----- Lazy preview chunks: each step's preview is its own bundle, ----- */
 /* ----- only fetched when the slide becomes visible. ------------------- */
