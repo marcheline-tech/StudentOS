@@ -172,6 +172,20 @@ export const FeatureTourDialog = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // Prefetch the next slide's preview chunk so the user never waits.
+  useEffect(() => {
+    if (!open) return;
+    const next = previewLoaders[index + 1];
+    if (!next) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const run = () => { void next(); };
+    if (typeof w.requestIdleCallback === "function") {
+      w.requestIdleCallback(run);
+    } else {
+      window.setTimeout(run, 200);
+    }
+  }, [open, index]);
+
   const finish = () => {
     if (storageKey) {
       try { localStorage.setItem(storageKey, "done"); } catch { /* ignore */ }
@@ -186,19 +200,6 @@ export const FeatureTourDialog = () => {
   const Preview = lazyPreviews[index];
   const isLast = index === SLIDES.length - 1;
   const isFirst = index === 0;
-
-  // Prefetch the next slide's preview chunk so the user never waits.
-  useEffect(() => {
-    const next = previewLoaders[index + 1];
-    if (!next) return;
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    const run = () => { void next(); };
-    if (typeof w.requestIdleCallback === "function") {
-      w.requestIdleCallback(run);
-    } else {
-      window.setTimeout(run, 200);
-    }
-  }, [index]);
 
   return (
     <div
