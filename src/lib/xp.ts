@@ -22,19 +22,18 @@ export async function awardXp(
   delta: number,
   ref?: { table?: string; id?: string },
 ): Promise<void> {
-  if (!Number.isFinite(delta) || delta === 0) return;
+  if (!Number.isFinite(delta) || delta <= 0) return;
   try {
-    const { data: auth } = await supabase.auth.getUser();
-    const userId = auth.user?.id;
-    if (!userId) return;
-    const { error } = await supabase.from("xp_events").insert({
-      user_id: userId,
-      reason,
-      delta: Math.trunc(delta),
-      ref_table: ref?.table ?? null,
-      ref_id: ref?.id ?? null,
+    const { error } = await (supabase.rpc as unknown as (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ error: unknown }>)("award_xp", {
+      _reason: reason,
+      _delta: Math.trunc(delta),
+      _ref_table: ref?.table ?? null,
+      _ref_id: ref?.id ?? null,
     });
-    if (error) console.error("awardXp insert failed", error);
+    if (error) console.error("awardXp rpc failed", error);
   } catch (e) {
     console.error("awardXp threw", e);
   }
