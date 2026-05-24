@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { SpotlightAppFrame, type SpotlightKey } from "./SpotlightAppFrame";
 
 /* ----- Lazy preview chunks: each step's preview is its own bundle, ----- */
 /* ----- only fetched when the slide becomes visible. ------------------- */
@@ -44,6 +45,8 @@ type Slide = {
   cta?: { label: string; to: string };
   /** soft tint behind preview card */
   tint: string;
+  /** which sidebar item this step points to (null = no spotlight, e.g. welcome) */
+  spotlight: SpotlightKey;
 };
 
 const PreviewSkeleton = () => (
@@ -59,6 +62,7 @@ const SLIDES: Slide[] = [
     title: "Your AI study system, in one place.",
     body: "StudentOS turns notes, PDFs and lectures into summaries, quizzes and flashcards — then orchestrates your week around them.",
     tint: "from-brand-lavender/40 to-brand-mint/30",
+    spotlight: null,
   },
   {
     icon: BookOpen,
@@ -68,6 +72,7 @@ const SLIDES: Slide[] = [
     connects: "Notes feed everything else — weak spots, your study plan, even tomorrow's tasks.",
     cta: { label: "Open Notes", to: "/notes" },
     tint: "from-brand-mint/40 to-brand-peach/20",
+    spotlight: "notes",
   },
   {
     icon: Target,
@@ -77,6 +82,7 @@ const SLIDES: Slide[] = [
     connects: "Pulls from your Notes, writes blocks to Tasks and Calendar.",
     cta: { label: "Open Study Plan", to: "/study-plan" },
     tint: "from-brand-peach/40 to-brand-lavender/30",
+    spotlight: "plan",
   },
   {
     icon: ListTodo,
@@ -86,6 +92,7 @@ const SLIDES: Slide[] = [
     connects: "Driven by Study Plan + weakest notes. Completed work feeds your streak and XP.",
     cta: { label: "Open Tasks", to: "/tasks" },
     tint: "from-brand-lavender/40 to-brand-mint/30",
+    spotlight: "tasks",
   },
   {
     icon: CalendarDays,
@@ -95,6 +102,7 @@ const SLIDES: Slide[] = [
     connects: "Two-way with Study Plan and Tasks.",
     cta: { label: "Open Calendar", to: "/calendar" },
     tint: "from-brand-mint/40 to-brand-lavender/30",
+    spotlight: "calendar",
   },
   {
     icon: Wand2,
@@ -104,6 +112,7 @@ const SLIDES: Slide[] = [
     connects: "Hard problems can be saved back to Notes for review.",
     cta: { label: "Open Solver", to: "/solver" },
     tint: "from-brand-peach/40 to-brand-mint/30",
+    spotlight: "solver",
   },
   {
     icon: Trophy,
@@ -113,6 +122,7 @@ const SLIDES: Slide[] = [
     connects: "XP comes from Notes, Tasks and Study Plan activity.",
     cta: { label: "Open Challenges", to: "/challenges" },
     tint: "from-brand-lavender/40 to-brand-peach/30",
+    spotlight: "challenges",
   },
   {
     icon: LayoutDashboard,
@@ -121,6 +131,7 @@ const SLIDES: Slide[] = [
     body: "Your streak, today's tasks, upcoming events, weakest topic and study plan — all on one screen, every time you sign in.",
     connects: "You're already here. Let's go.",
     tint: "from-brand-mint/40 to-brand-lavender/30",
+    spotlight: "dashboard",
   },
 ];
 
@@ -298,6 +309,7 @@ export const FeatureTourDialog = () => {
               <Suspense fallback={<PreviewSkeleton />}>
                 <Preview />
               </Suspense>
+              <SpotlightAppFrame activeKey={slide.spotlight} />
             </div>
           </div>
         </div>
