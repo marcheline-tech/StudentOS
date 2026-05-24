@@ -221,6 +221,7 @@ export const FeatureTourDialog = () => {
       {/* Jelly background — fullscreen, no click-through to app */}
       <div className="absolute inset-0 overflow-hidden bg-background">
         <div
+          data-tour-jelly
           className="absolute -top-32 -left-32 h-[55vmax] w-[55vmax] rounded-full opacity-70 blur-3xl"
           style={{
             background: "radial-gradient(circle at 30% 30%, hsl(var(--brand-lavender)/0.9), transparent 60%)",
@@ -228,6 +229,7 @@ export const FeatureTourDialog = () => {
           }}
         />
         <div
+          data-tour-jelly
           className="absolute top-1/3 -right-40 h-[60vmax] w-[60vmax] rounded-full opacity-70 blur-3xl"
           style={{
             background: "radial-gradient(circle at 50% 50%, hsl(var(--brand-mint)/0.9), transparent 60%)",
@@ -235,6 +237,7 @@ export const FeatureTourDialog = () => {
           }}
         />
         <div
+          data-tour-jelly
           className="absolute -bottom-40 left-1/4 h-[55vmax] w-[55vmax] rounded-full opacity-60 blur-3xl"
           style={{
             background: "radial-gradient(circle at 50% 50%, hsl(var(--brand-peach)/0.9), transparent 60%)",
