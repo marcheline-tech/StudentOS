@@ -11,7 +11,6 @@ import {
   Sparkles,
   ArrowRight,
   ArrowLeft,
-  X,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
