@@ -45,6 +45,8 @@ type Slide = {
   cta?: { label: string; to: string };
   /** soft tint behind preview card */
   tint: string;
+  /** which sidebar item this step points to (null = no spotlight, e.g. welcome) */
+  spotlight: SpotlightKey;
 };
 
 const PreviewSkeleton = () => (
